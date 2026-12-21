@@ -1,0 +1,46 @@
+public struct PuzzleRootState: Equatable, Sendable {
+    public let currentScore: Int
+    public let bestScore: Int
+    public let canUndo: Bool
+    public let selectedSize: BoardSizeOption
+    public let board: GameBoard
+    public let overlayState: GameOverlayState
+    public let statusAnnouncement: String
+    public let headerAccessibilityLabel: String
+    public let boardAccessibilityLabel: String
+
+    public static func from(session: GameSession) -> PuzzleRootState {
+        let board = session.board
+        let overlay = GameOverlayState.from(board: board)
+        let announcement = makeStatusAnnouncement(board: board, overlay: overlay)
+        let headerLabel = "Score \(session.currentScore), Best \(session.bestScore), Board \(session.selectedSize.label)"
+        let boardLabel = "\(session.selectedSize.label) puzzle board, highest tile \(board.highestTile())"
+
+        return PuzzleRootState(
+            currentScore: session.currentScore,
+            bestScore: session.bestScore,
+            canUndo: session.canUndo,
+            selectedSize: session.selectedSize,
+            board: board,
+            overlayState: overlay,
+            statusAnnouncement: announcement,
+            headerAccessibilityLabel: headerLabel,
+            boardAccessibilityLabel: boardLabel
+        )
+    }
+
+    public static func from(controller: RapidInputController) -> PuzzleRootState {
+        from(session: controller.session)
+    }
+
+    private static func makeStatusAnnouncement(board: GameBoard, overlay: GameOverlayState) -> String {
+        switch overlay {
+        case .won(let finalScore):
+            return "You won with score \(finalScore)"
+        case .gameOver(let finalScore):
+            return "Game over with score \(finalScore)"
+        case .hidden:
+            return "Score \(board.score), highest tile \(board.highestTile())"
+        }
+    }
+}

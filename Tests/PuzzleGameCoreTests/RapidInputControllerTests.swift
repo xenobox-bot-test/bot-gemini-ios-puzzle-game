@@ -109,23 +109,24 @@ final class RapidInputControllerTests: XCTestCase {
 
     func testFinishAnimationSkipsNoOpQueuedMoveAndExecutesNextValidMove() {
         let board = GameBoard(cells: [
-            [2, 4, 8, 16],
-            [0, 0, 0, 0],
-            [0, 0, 0, 0],
-            [0, 0, 0, 0]
+            [8, 16, 16, 64],
+            [16, 32, 64, 128],
+            [32, 64, 128, 256],
+            [0, 128, 256, 512]
         ])
         var controller = RapidInputController(session: GameSession(board: board))
         var generator = SeededGenerator(seed: 505)
 
         _ = controller.submit(.down, generator: &generator)
-        XCTAssertEqual(controller.submit(.down, generator: &generator), .queued(depth: 1))
-        XCTAssertEqual(controller.submit(.up, generator: &generator), .queued(depth: 2))
+        XCTAssertEqual(controller.submit(.up, generator: &generator), .queued(depth: 1))
+        XCTAssertEqual(controller.submit(.left, generator: &generator), .queued(depth: 2))
 
         let advanced = controller.finishAnimationAndAdvance(generator: &generator)
         guard case .executed(let outcome, _) = advanced else {
-            return XCTFail("Expected valid queued upward move after skipping no-op downward move")
+            return XCTFail("Expected valid queued left move after skipping no-op upward move")
         }
         XCTAssertTrue(outcome.moved)
+        XCTAssertEqual(outcome.scoreGained, 32)
         XCTAssertTrue(controller.pendingDirections.isEmpty)
     }
 

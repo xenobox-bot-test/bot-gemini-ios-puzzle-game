@@ -9,13 +9,19 @@ public enum PuzzleGameAction: Equatable, Sendable {
     case startNewGame
     case startDailyChallenge(date: Date, size: BoardSizeOption?)
     case selectBoardSize(BoardSizeOption)
+    case dismissBanner(GameStatusBannerKey)
 }
 
 public final class PuzzleGameActionDispatcher {
     public let coordinator: PuzzleGameCoordinator
+    public private(set) var dismissedBannerKeys: Set<GameStatusBannerKey> = []
 
     public var currentRootState: PuzzleRootState {
         coordinator.currentRootState
+    }
+
+    public var activeBanner: GameStatusBanner? {
+        GameStatusBanner.resolve(from: coordinator, dismissedKeys: dismissedBannerKeys)
     }
 
     public init(coordinator: PuzzleGameCoordinator) {
@@ -27,21 +33,39 @@ public final class PuzzleGameActionDispatcher {
         switch action {
         case .move(let direction):
             _ = coordinator.submit(direction)
+            rearmSaveErrorIfRecovered()
         case .swipe(let vector):
             _ = coordinator.submitSwipe(vector)
+            rearmSaveErrorIfRecovered()
         case .finishAnimation:
             _ = coordinator.finishAnimationAndAdvance()
+            rearmSaveErrorIfRecovered()
         case .flushQueue:
             _ = coordinator.flushAll()
+            rearmSaveErrorIfRecovered()
         case .undo:
             _ = coordinator.undo()
+            rearmSaveErrorIfRecovered()
         case .startNewGame:
             coordinator.startNewGame()
+            dismissedBannerKeys.removeAll()
         case .startDailyChallenge(let date, let size):
             coordinator.startDailyChallenge(date: date, size: size)
+            dismissedBannerKeys.remove(.dailyChallenge)
+            rearmSaveErrorIfRecovered()
         case .selectBoardSize(let size):
             coordinator.changeBoardSize(size)
+            dismissedBannerKeys.remove(.dailyChallenge)
+            rearmSaveErrorIfRecovered()
+        case .dismissBanner(let key):
+            dismissedBannerKeys.insert(key)
         }
         return coordinator.currentRootState
+    }
+
+    private func rearmSaveErrorIfRecovered() {
+        if coordinator.lastSaveError == nil {
+            dismissedBannerKeys.remove(.saveError)
+        }
     }
 }

@@ -9,6 +9,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var activeDailyDateIdentifier: String?
     @Published public private(set) var lastRestoreError: GamePersistenceError?
     @Published public private(set) var lastSaveError: Error?
+    @Published public private(set) var activeBanner: GameStatusBanner?
 
     public let dispatcher: PuzzleGameActionDispatcher
 
@@ -18,6 +19,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.activeDailyDateIdentifier = coordinator.activeDailyDateIdentifier
         self.lastRestoreError = coordinator.lastRestoreError
         self.lastSaveError = coordinator.lastSaveError
+        self.activeBanner = dispatcher.activeBanner
     }
 
     public func send(_ action: PuzzleGameAction) {
@@ -25,6 +27,14 @@ public final class PuzzleGameViewModel: ObservableObject {
         activeDailyDateIdentifier = dispatcher.coordinator.activeDailyDateIdentifier
         lastRestoreError = dispatcher.coordinator.lastRestoreError
         lastSaveError = dispatcher.coordinator.lastSaveError
+        activeBanner = dispatcher.activeBanner
+    }
+
+    public func dismissActiveBanner() {
+        guard let banner = activeBanner else {
+            return
+        }
+        send(.dismissBanner(banner.kind.key))
     }
 
     public func handleDrag(dx: Double, dy: Double) {
@@ -41,21 +51,29 @@ public struct PuzzleGameScreen: View {
     }
 
     public var body: some View {
-        PuzzleRootView(
-            state: viewModel.rootState,
-            onUndo: { viewModel.send(.undo) },
-            onReset: { viewModel.send(.startNewGame) },
-            onSelectSize: { viewModel.send(.selectBoardSize($0)) }
-        )
-        .gesture(
-            DragGesture(minimumDistance: 12)
-                .onEnded { value in
-                    viewModel.handleDrag(
-                        dx: Double(value.translation.width),
-                        dy: Double(value.translation.height)
-                    )
-                }
-        )
+        VStack(spacing: 12) {
+            if let banner = viewModel.activeBanner {
+                GameStatusBannerView(
+                    banner: banner,
+                    onDismiss: { viewModel.dismissActiveBanner() }
+                )
+            }
+            PuzzleRootView(
+                state: viewModel.rootState,
+                onUndo: { viewModel.send(.undo) },
+                onReset: { viewModel.send(.startNewGame) },
+                onSelectSize: { viewModel.send(.selectBoardSize($0)) }
+            )
+            .gesture(
+                DragGesture(minimumDistance: 12)
+                    .onEnded { value in
+                        viewModel.handleDrag(
+                            dx: Double(value.translation.width),
+                            dy: Double(value.translation.height)
+                        )
+                    }
+            )
+        }
     }
 }
 #endif

@@ -37,6 +37,18 @@ public struct PuzzleRootView: View {
         return "\(summary.size) by \(summary.size) board, highest tile \(summary.highestTile), \(summary.occupiedCells) of \(summary.totalCells) occupied, \(summary.emptyCells) empty, \(mergeText)"
     }
 
+    public var suggestedMoveDirection: MoveDirection? {
+        state.suggestedMoveDirection
+    }
+
+    public func mergeScore(for direction: MoveDirection) -> Int {
+        state.mergeScore(for: direction)
+    }
+
+    public var moveHintAccessibilityLabel: String {
+        state.moveHintAccessibilityLabel
+    }
+
     public var body: some View {
         VStack(spacing: 16) {
             PuzzleHeaderView(
@@ -68,6 +80,7 @@ public struct PuzzleRootView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(rootAccessibilitySummary)
         .accessibilityValue(boardSummaryAccessibilityLabel)
+        .accessibilityHint(moveHintAccessibilityLabel)
     }
 }
 #endif

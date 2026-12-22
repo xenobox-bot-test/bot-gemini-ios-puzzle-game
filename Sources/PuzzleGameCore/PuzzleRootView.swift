@@ -31,6 +31,12 @@ public struct PuzzleRootView: View {
         "\(state.headerAccessibilityLabel), \(state.boardAccessibilityLabel), \(state.statusAnnouncement)"
     }
 
+    public var boardSummaryAccessibilityLabel: String {
+        let summary = state.boardSummary
+        let mergeText = summary.hasMergeableMove ? "merge available" : "no merges available"
+        return "\(summary.size) by \(summary.size) board, highest tile \(summary.highestTile), \(summary.occupiedCells) of \(summary.totalCells) occupied, \(summary.emptyCells) empty, \(mergeText)"
+    }
+
     public var body: some View {
         VStack(spacing: 16) {
             PuzzleHeaderView(
@@ -61,6 +67,7 @@ public struct PuzzleRootView: View {
         .padding()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(rootAccessibilitySummary)
+        .accessibilityValue(boardSummaryAccessibilityLabel)
     }
 }
 #endif

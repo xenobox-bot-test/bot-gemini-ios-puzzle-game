@@ -64,6 +64,14 @@ public struct PuzzleGameApp: App {
         return fileManager.temporaryDirectory.appendingPathComponent("PuzzleGame", isDirectory: true)
     }
 
+    public var currentBoardSummary: GameBoardSummary {
+        assembly.gameViewModel.currentBoardSummary
+    }
+
+    public var boardSummaryAccessibilityLabel: String {
+        currentBoardSummary.accessibilityDescription
+    }
+
     public func makeScene() -> PuzzleGameAppScene {
         PuzzleGameAppScene(
             assembly: assembly,

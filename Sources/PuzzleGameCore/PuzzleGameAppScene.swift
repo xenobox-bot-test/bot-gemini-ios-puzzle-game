@@ -1,0 +1,70 @@
+#if canImport(Combine) && canImport(SwiftUI)
+import Combine
+import Foundation
+import SwiftUI
+
+@available(macOS 11.0, iOS 14.0, *)
+public struct PuzzleGameAppScene: Scene {
+    public let assembly: PuzzleGameAppAssembly
+    public let dailyReferenceDate: Date
+
+    public init(
+        assembly: PuzzleGameAppAssembly,
+        dailyReferenceDate: Date = Date()
+    ) {
+        self.assembly = assembly
+        self.dailyReferenceDate = dailyReferenceDate
+    }
+
+    public func makeRootScreen() -> PuzzleGameScreen {
+        assembly.makeScreen(dailyReferenceDate: dailyReferenceDate)
+    }
+
+    public var body: some Scene {
+        WindowGroup {
+            makeRootScreen()
+        }
+    }
+}
+
+@available(macOS 11.0, iOS 14.0, *)
+public struct PuzzleGameApp: App {
+    public let assembly: PuzzleGameAppAssembly
+    public let dailyReferenceDate: Date
+
+    public init() {
+        let storageDirectory = Self.defaultStorageDirectoryURL()
+        self.assembly = PuzzleGameAppAssembly.makeFileBacked(
+            directoryURL: storageDirectory,
+            generator: SeededGenerator(seed: 1)
+        )
+        self.dailyReferenceDate = Date()
+    }
+
+    public init(
+        assembly: PuzzleGameAppAssembly,
+        dailyReferenceDate: Date = Date()
+    ) {
+        self.assembly = assembly
+        self.dailyReferenceDate = dailyReferenceDate
+    }
+
+    public static func defaultStorageDirectoryURL(fileManager: FileManager = .default) -> URL {
+        if let baseURL = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
+            return baseURL.appendingPathComponent("PuzzleGame", isDirectory: true)
+        }
+        return fileManager.temporaryDirectory.appendingPathComponent("PuzzleGame", isDirectory: true)
+    }
+
+    public func makeScene() -> PuzzleGameAppScene {
+        PuzzleGameAppScene(
+            assembly: assembly,
+            dailyReferenceDate: dailyReferenceDate
+        )
+    }
+
+    public var body: some Scene {
+        makeScene()
+    }
+}
+#endif

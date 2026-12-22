@@ -14,6 +14,10 @@ public struct DailyChallengeStatsCardContent: Equatable, Sendable {
         self.highestScoreText = "\(summary.highestDailyScore)"
         self.todayStatusText = summary.statusText
     }
+
+    public var accessibilityLabel: String {
+        "Daily Challenge Stats, \(todayStatusText), Streak \(activeStreakText), Longest \(longestStreakText), Done \(completedDaysText), Best Score \(highestScoreText)"
+    }
 }
 
 #if canImport(SwiftUI)
@@ -32,6 +36,10 @@ public struct DailyChallengeStatsCardView: View {
         self.summary = summary
         self.content = DailyChallengeStatsCardContent(summary: summary)
         self.palette = palette
+    }
+
+    public var accessibilityLabel: String {
+        content.accessibilityLabel
     }
 
     public var body: some View {
@@ -74,6 +82,8 @@ public struct DailyChallengeStatsCardView: View {
         .foregroundColor(Color(red: palette.primaryText.red, green: palette.primaryText.green, blue: palette.primaryText.blue))
         .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
         .cornerRadius(10)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityLabel)
     }
 }
 #endif

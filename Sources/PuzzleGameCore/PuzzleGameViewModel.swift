@@ -149,6 +149,22 @@ public struct PuzzleGameScreen: View {
         viewModel.isSettingsPresented ? "Close Settings" : "Open Settings"
     }
 
+    public var dailyChallengeButtonAccessibilityHint: String {
+        viewModel.isDailyChallengeActive
+            ? "Restarts today's daily puzzle with the same seed"
+            : "Switches to today's seeded daily puzzle"
+    }
+
+    public var settingsButtonAccessibilityHint: String {
+        viewModel.isSettingsPresented
+            ? "Dismisses the settings sheet"
+            : "Opens sound, haptics, theme, and daily stats settings"
+    }
+
+    public var boardGestureAccessibilityHint: String {
+        "Swipe up, down, left, or right to slide tiles"
+    }
+
     public var screenAccessibilitySummary: String {
         let mode = viewModel.isDailyChallengeActive ? "Daily" : "Standard"
         let theme = settingsViewModel.settings.theme.rawValue
@@ -186,10 +202,12 @@ public struct PuzzleGameScreen: View {
                     triggerDailyChallengeAction()
                 }
                 .accessibilityLabel(dailyChallengeButtonAccessibilityLabel)
+                .accessibilityHint(dailyChallengeButtonAccessibilityHint)
                 Button("Settings") {
                     viewModel.toggleSettings()
                 }
                 .accessibilityLabel(settingsButtonAccessibilityLabel)
+                .accessibilityHint(settingsButtonAccessibilityHint)
             }
             if let banner = viewModel.activeBanner {
                 GameStatusBannerView(
@@ -204,6 +222,7 @@ public struct PuzzleGameScreen: View {
                 onReset: { viewModel.send(.startNewGame) },
                 onSelectSize: { viewModel.send(.selectBoardSize($0)) }
             )
+            .accessibilityHint(boardGestureAccessibilityHint)
             .gesture(
                 DragGesture(minimumDistance: 12)
                     .onEnded { value in

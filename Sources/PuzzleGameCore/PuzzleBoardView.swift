@@ -5,8 +5,8 @@ import SwiftUI
 public struct TileCellView: View {
     public let style: TileStyle
 
-    public init(value: Int) {
-        self.style = TileStyle.forValue(value)
+    public init(value: Int, palette: PuzzleThemePalette = .forTheme(.classic)) {
+        self.style = palette.tileStyle(for: value)
     }
 
     public var body: some View {
@@ -82,10 +82,16 @@ public struct GameOverlayView: View {
 @available(macOS 11.0, iOS 14.0, *)
 public struct PuzzleBoardView: View {
     public let board: GameBoard
+    public let palette: PuzzleThemePalette
     public let onRestart: () -> Void
 
-    public init(board: GameBoard, onRestart: @escaping () -> Void) {
+    public init(
+        board: GameBoard,
+        palette: PuzzleThemePalette = .forTheme(.classic),
+        onRestart: @escaping () -> Void
+    ) {
         self.board = board
+        self.palette = palette
         self.onRestart = onRestart
     }
 
@@ -95,13 +101,19 @@ public struct PuzzleBoardView: View {
                 ForEach(0..<board.size, id: \.self) { row in
                     HStack(spacing: 8) {
                         ForEach(0..<board.size, id: \.self) { column in
-                            TileCellView(value: board.cells[row][column])
+                            TileCellView(value: board.cells[row][column], palette: palette)
                         }
                     }
                 }
             }
             .padding(8)
-            .background(Color(red: 0.73, green: 0.68, blue: 0.63))
+            .background(
+                Color(
+                    red: palette.boardBackground.red,
+                    green: palette.boardBackground.green,
+                    blue: palette.boardBackground.blue
+                )
+            )
             .cornerRadius(12)
 
             let overlayState = GameOverlayState.from(board: board)

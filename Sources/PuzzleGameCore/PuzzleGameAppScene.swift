@@ -84,6 +84,18 @@ public struct PuzzleGameApp: App {
         currentBoardSummary.accessibilityDescription
     }
 
+    public var suggestedMoveDirection: MoveDirection? {
+        assembly.gameViewModel.suggestedMoveDirection
+    }
+
+    public func mergeScore(for direction: MoveDirection) -> Int {
+        assembly.gameViewModel.mergeScore(for: direction)
+    }
+
+    public var moveHintAccessibilityLabel: String {
+        makeScene().moveHintAccessibilityLabel
+    }
+
     public func makeScene() -> PuzzleGameAppScene {
         PuzzleGameAppScene(
             assembly: assembly,

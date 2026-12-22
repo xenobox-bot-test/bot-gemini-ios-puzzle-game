@@ -13,6 +13,25 @@ public struct PuzzleRootState: Equatable, Sendable {
         GameBoardSummary.from(board: board)
     }
 
+    public var suggestedMoveDirection: MoveDirection? {
+        board.bestMoveDirection()
+    }
+
+    public func mergeScore(for direction: MoveDirection) -> Int {
+        board.mergeScore(for: direction)
+    }
+
+    public var moveHintAccessibilityLabel: String {
+        guard let direction = suggestedMoveDirection else {
+            return "No move available"
+        }
+        let score = mergeScore(for: direction)
+        if score > 0 {
+            return "Suggested move \(direction.rawValue), +\(score) merge score"
+        }
+        return "Suggested move \(direction.rawValue), slide only"
+    }
+
     public static func from(session: GameSession) -> PuzzleRootState {
         let board = session.board
         let overlay = GameOverlayState.from(board: board)

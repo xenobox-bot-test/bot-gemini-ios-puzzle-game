@@ -44,6 +44,40 @@ public final class PuzzleGameAppAssembly {
         )
     }
 
+    public static func makeFileBacked(
+        directoryURL: URL,
+        defaultSize: BoardSizeOption = .fourByFour,
+        generator: SeededGenerator,
+        fileManager: FileManager = .default,
+        gameStateFileName: String = "game-state.json",
+        settingsFileName: String = "settings.json",
+        dailyStatsFileName: String = "daily-stats.json",
+        onSound: ((PuzzleSoundEffect) -> Void)? = nil,
+        onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
+    ) -> PuzzleGameAppAssembly {
+        let gameStore = FileGameStateStore(
+            fileURL: directoryURL.appendingPathComponent(gameStateFileName),
+            fileManager: fileManager
+        )
+        let settingsStore = FilePuzzleSettingsStore(
+            fileURL: directoryURL.appendingPathComponent(settingsFileName),
+            fileManager: fileManager
+        )
+        let dailyStatsStore = FileDailyChallengeStatsStore(
+            fileURL: directoryURL.appendingPathComponent(dailyStatsFileName),
+            fileManager: fileManager
+        )
+        return PuzzleGameAppAssembly(
+            gameStore: gameStore,
+            settingsStore: settingsStore,
+            dailyStatsStore: dailyStatsStore,
+            defaultSize: defaultSize,
+            generator: generator,
+            onSound: onSound,
+            onHaptic: onHaptic
+        )
+    }
+
     public func makeScreen(dailyReferenceDate: Date = Date()) -> PuzzleGameScreen {
         PuzzleGameScreen(
             viewModel: gameViewModel,

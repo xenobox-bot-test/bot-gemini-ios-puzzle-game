@@ -69,6 +69,10 @@ public struct GameOverlayView: View {
         "Start new game"
     }
 
+    public var restartButtonAccessibilityHint: String {
+        "Dismisses the overlay and starts a fresh game"
+    }
+
     public var body: some View {
         switch state {
         case .hidden:
@@ -94,6 +98,7 @@ public struct GameOverlayView: View {
                 .foregroundColor(.white)
                 .cornerRadius(8)
                 .accessibilityLabel(restartButtonAccessibilityLabel)
+                .accessibilityHint(restartButtonAccessibilityHint)
         }
         .padding(24)
         .background(Color.white.opacity(0.92))

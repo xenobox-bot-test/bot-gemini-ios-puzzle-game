@@ -47,7 +47,7 @@ final class PuzzleGameAppAssemblyEdgeCasesTests: XCTestCase {
         XCTAssertEqual(assembly.settingsViewModel.settings.hapticsEnabled, false)
         XCTAssertEqual(assembly.settingsViewModel.settings.reducedMotion, true)
 
-        assembly.gameViewModel.refreshDailyBadgeSummary(asOf: referenceDate)
+        assembly.gameViewModel.refreshDailyBadgeSummary(asOf: seed)
         XCTAssertEqual(screen.resolvedDailyBadgeSummary?.activeStreak, 1)
         XCTAssertEqual(screen.resolvedDailyBadgeSummary?.isCompletedToday, true)
 
@@ -92,11 +92,11 @@ final class PuzzleGameAppAssemblyEdgeCasesTests: XCTestCase {
         XCTAssertEqual(secondScreen.activePalette, .forTheme(.dark))
 
         firstScreen.triggerDailyChallengeAction()
-        XCTAssertTrue(secondScreen.viewModel.isDailyChallengeActive)
+        XCTAssertTrue(assembly.gameViewModel.isDailyChallengeActive)
 
         let seed = DailyChallengeSeed(date: referenceDate)
         assembly.dailyStatsController.recordCompletion(for: seed, score: 512, highestTile: 128)
-        firstScreen.viewModel.refreshDailyBadgeSummary(asOf: referenceDate)
+        assembly.gameViewModel.refreshDailyBadgeSummary(asOf: seed)
         XCTAssertEqual(secondScreen.resolvedDailyBadgeSummary?.activeStreak, 1)
 
         secondScreen.triggerResetDailyStats()

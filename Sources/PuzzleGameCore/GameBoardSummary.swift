@@ -31,6 +31,16 @@ public struct GameBoardSummary: Equatable, Sendable {
         self.hasMergeableMove = hasMergeableMove
     }
 
+    public var fillPercentage: Int {
+        let clamped = min(max(fillRatio, 0), 1)
+        return Int((clamped * 100).rounded())
+    }
+
+    public var accessibilityDescription: String {
+        let mergeText = hasMergeableMove ? "merge available" : "no merges available"
+        return "\(size) by \(size) board, \(fillPercentage)% full, highest tile \(highestTile), score \(score), \(status.rawValue), \(mergeText)"
+    }
+
     public static func from(board: GameBoard) -> GameBoardSummary {
         let size = board.size
         var occupied = 0

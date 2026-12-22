@@ -68,6 +68,7 @@ final class PuzzleGameScreenAccessibilityEdgeCasesTests: XCTestCase {
         XCTAssertTrue(screen.screenAccessibilitySummary.contains("3d streak, Completed today"))
 
         screen.triggerResetDailyStats()
+        assembly.gameViewModel.refreshDailyBadgeSummary(asOf: seed3)
         XCTAssertTrue(screen.screenAccessibilitySummary.contains("No streak, Not completed today"))
     }
 

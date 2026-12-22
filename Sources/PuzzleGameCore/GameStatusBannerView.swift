@@ -11,6 +11,28 @@ public struct GameStatusBannerView: View {
         self.onDismiss = onDismiss
     }
 
+    public var accessibilityLabel: String {
+        switch banner.kind {
+        case .saveError:
+            return "Save error: \(banner.message)"
+        case .restoreFallback:
+            return "Restore notice: \(banner.message)"
+        case .dailyChallenge:
+            return "Daily challenge: \(banner.message)"
+        }
+    }
+
+    public var dismissButtonAccessibilityLabel: String {
+        switch banner.kind {
+        case .saveError:
+            return "Dismiss save error"
+        case .restoreFallback:
+            return "Dismiss restore notice"
+        case .dailyChallenge:
+            return "Dismiss daily challenge"
+        }
+    }
+
     public var body: some View {
         HStack(spacing: 12) {
             Text(banner.message)
@@ -21,12 +43,15 @@ public struct GameStatusBannerView: View {
             if banner.isDismissible {
                 Button("Dismiss", action: onDismiss)
                     .font(.caption)
+                    .accessibilityLabel(dismissButtonAccessibilityLabel)
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(backgroundColor)
         .cornerRadius(8)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilityLabel)
     }
 
     private var backgroundColor: Color {

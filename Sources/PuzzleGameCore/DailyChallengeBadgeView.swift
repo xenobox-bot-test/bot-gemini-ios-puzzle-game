@@ -33,6 +33,10 @@ public struct DailyChallengeBadgeSummary: Equatable, Sendable {
         isCompletedToday ? "Today cleared" : "Today open"
     }
 
+    public var accessibilityLabel: String {
+        "\(badgeText), \(statusText), \(detailText)"
+    }
+
     public static func from(stats: DailyChallengeStats, asOf seed: DailyChallengeSeed) -> DailyChallengeBadgeSummary {
         DailyChallengeBadgeSummary(
             activeStreak: stats.activeStreak(asOf: seed),
@@ -60,6 +64,10 @@ public struct DailyChallengeBadgeView: View {
         self.palette = palette
     }
 
+    public var accessibilityLabel: String {
+        summary.accessibilityLabel
+    }
+
     public var body: some View {
         HStack(spacing: 8) {
             Text(summary.badgeText)
@@ -72,6 +80,8 @@ public struct DailyChallengeBadgeView: View {
         .foregroundColor(Color(red: palette.primaryText.red, green: palette.primaryText.green, blue: palette.primaryText.blue))
         .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
         .cornerRadius(8)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityLabel)
     }
 }
 #endif

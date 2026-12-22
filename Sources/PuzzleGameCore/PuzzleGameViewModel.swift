@@ -196,6 +196,7 @@ public struct PuzzleGameScreen: View {
         .sheet(isPresented: $viewModel.isSettingsPresented) {
             PuzzleSettingsView(
                 viewModel: settingsViewModel,
+                dailyBadgeSummary: resolvedDailyBadgeSummary,
                 onResetDailyStats: viewModel.dailyStatsController == nil
                     ? nil
                     : { viewModel.resetDailyChallengeStats() }

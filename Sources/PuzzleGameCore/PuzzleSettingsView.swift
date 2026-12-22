@@ -28,18 +28,31 @@ public final class PuzzleSettingsViewModel: ObservableObject {
 @available(macOS 11.0, iOS 14.0, *)
 public struct PuzzleSettingsView: View {
     @ObservedObject private var viewModel: PuzzleSettingsViewModel
+    public let dailyBadgeSummary: DailyChallengeBadgeSummary?
     public let onResetDailyStats: (() -> Void)?
 
     public init(
         viewModel: PuzzleSettingsViewModel,
+        dailyBadgeSummary: DailyChallengeBadgeSummary? = nil,
         onResetDailyStats: (() -> Void)? = nil
     ) {
         self.viewModel = viewModel
+        self.dailyBadgeSummary = dailyBadgeSummary
         self.onResetDailyStats = onResetDailyStats
+    }
+
+    public var activePalette: PuzzleThemePalette {
+        PuzzleThemePalette.forTheme(viewModel.settings.theme)
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if let dailyBadgeSummary {
+                DailyChallengeStatsCardView(
+                    summary: dailyBadgeSummary,
+                    palette: activePalette
+                )
+            }
             Toggle(
                 "Sound",
                 isOn: Binding(

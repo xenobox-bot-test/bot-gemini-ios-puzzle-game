@@ -28,6 +28,14 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.boardSummary
     }
 
+    public var suggestedMoveDirection: MoveDirection? {
+        coordinator.suggestedMoveDirection
+    }
+
+    public func mergeScore(for direction: MoveDirection) -> Int {
+        coordinator.mergeScore(for: direction)
+    }
+
     public init(
         coordinator: PuzzleGameCoordinator,
         isSettingsPresented: Bool = false,

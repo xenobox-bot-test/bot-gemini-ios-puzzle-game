@@ -1,0 +1,85 @@
+import Foundation
+import XCTest
+@testable import PuzzleGameCore
+
+final class DailyChallengeBadgeTests: XCTestCase {
+    func testEmptyStatsProducesZeroStreakSummary() {
+        let seed = DailyChallengeSeed(date: Date(timeIntervalSince1970: 1_797_897_600))
+        let summary = DailyChallengeBadgeSummary.from(stats: DailyChallengeStats(), asOf: seed)
+        XCTAssertEqual(summary.activeStreak, 0)
+        XCTAssertEqual(summary.longestStreak, 0)
+        XCTAssertEqual(summary.totalCompletedDays, 0)
+        XCTAssertEqual(summary.highestDailyScore, 0)
+        XCTAssertFalse(summary.isCompletedToday)
+        XCTAssertEqual(summary.badgeText, "No streak")
+        XCTAssertEqual(summary.statusText, "Today open")
+        XCTAssertEqual(summary.detailText, "Best 0d · 0 done")
+    }
+
+    func testActiveStreakAndTodayCompletionAreMappedFromStats() {
+        let day1 = DailyChallengeSeed(date: Date(timeIntervalSince1970: 1_797_811_200))
+        let day2 = DailyChallengeSeed(date: Date(timeIntervalSince1970: 1_797_897_600))
+        let day3 = DailyChallengeSeed(date: Date(timeIntervalSince1970: 1_797_984_000))
+
+        var stats = DailyChallengeStats()
+        stats.recordCompletion(for: day1, score: 1200, highestTile: 128)
+        stats.recordCompletion(for: day2, score: 2400, highestTile: 256)
+
+        let summaryBeforeToday = DailyChallengeBadgeSummary.from(stats: stats, asOf: day3)
+        XCTAssertEqual(summaryBeforeToday.activeStreak, 2)
+        XCTAssertEqual(summaryBeforeToday.longestStreak, 2)
+        XCTAssertEqual(summaryBeforeToday.totalCompletedDays, 2)
+        XCTAssertEqual(summaryBeforeToday.highestDailyScore, 2400)
+        XCTAssertFalse(summaryBeforeToday.isCompletedToday)
+        XCTAssertEqual(summaryBeforeToday.badgeText, "2d streak")
+        XCTAssertEqual(summaryBeforeToday.statusText, "Today open")
+
+        stats.recordCompletion(for: day3, score: 3100, highestTile: 512)
+        let summaryAfterToday = DailyChallengeBadgeSummary.from(stats: stats, asOf: day3)
+        XCTAssertEqual(summaryAfterToday.activeStreak, 3)
+        XCTAssertTrue(summaryAfterToday.isCompletedToday)
+        XCTAssertEqual(summaryAfterToday.highestDailyScore, 3100)
+        XCTAssertEqual(summaryAfterToday.badgeText, "3d streak")
+        XCTAssertEqual(summaryAfterToday.statusText, "Today cleared")
+        XCTAssertEqual(summaryAfterToday.detailText, "Best 3d · 3 done")
+    }
+
+    func testNegativeValuesAreClampedInSummaryInitializer() {
+        let summary = DailyChallengeBadgeSummary(
+            activeStreak: -2,
+            longestStreak: -5,
+            totalCompletedDays: -1,
+            highestDailyScore: -100,
+            isCompletedToday: false
+        )
+        XCTAssertEqual(summary.activeStreak, 0)
+        XCTAssertEqual(summary.longestStreak, 0)
+        XCTAssertEqual(summary.totalCompletedDays, 0)
+        XCTAssertEqual(summary.highestDailyScore, 0)
+    }
+
+    #if canImport(Combine) && canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testPuzzleGameScreenAcceptsOptionalDailyBadgeSummary() {
+        let coordinator = PuzzleGameCoordinator(store: InMemoryGameStateStore(), generator: SeededGenerator(seed: 1601))
+        let viewModel = PuzzleGameViewModel(coordinator: coordinator)
+
+        let screenWithoutBadge = PuzzleGameScreen(viewModel: viewModel)
+        XCTAssertNil(screenWithoutBadge.dailyBadgeSummary)
+
+        let summary = DailyChallengeBadgeSummary(
+            activeStreak: 4,
+            longestStreak: 7,
+            totalCompletedDays: 12,
+            highestDailyScore: 4096,
+            isCompletedToday: true
+        )
+        let screenWithBadge = PuzzleGameScreen(viewModel: viewModel, dailyBadgeSummary: summary)
+        XCTAssertEqual(screenWithBadge.dailyBadgeSummary, summary)
+
+        let badgeView = DailyChallengeBadgeView(summary: summary, palette: .forTheme(.dark))
+        XCTAssertEqual(badgeView.summary, summary)
+        XCTAssertEqual(badgeView.palette, .forTheme(.dark))
+    }
+    #endif
+}

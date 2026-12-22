@@ -56,15 +56,18 @@ public final class PuzzleGameViewModel: ObservableObject {
 public struct PuzzleGameScreen: View {
     @ObservedObject private var viewModel: PuzzleGameViewModel
     @ObservedObject private var settingsViewModel: PuzzleSettingsViewModel
+    public let dailyBadgeSummary: DailyChallengeBadgeSummary?
 
     public init(
         viewModel: PuzzleGameViewModel,
         settingsViewModel: PuzzleSettingsViewModel = PuzzleSettingsViewModel(
             controller: PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
-        )
+        ),
+        dailyBadgeSummary: DailyChallengeBadgeSummary? = nil
     ) {
         self.viewModel = viewModel
         self.settingsViewModel = settingsViewModel
+        self.dailyBadgeSummary = dailyBadgeSummary
     }
 
     public var activePalette: PuzzleThemePalette {
@@ -74,6 +77,12 @@ public struct PuzzleGameScreen: View {
     public var body: some View {
         VStack(spacing: 12) {
             HStack {
+                if let dailyBadgeSummary {
+                    DailyChallengeBadgeView(
+                        summary: dailyBadgeSummary,
+                        palette: activePalette
+                    )
+                }
                 Spacer()
                 Button("Settings") {
                     viewModel.toggleSettings()

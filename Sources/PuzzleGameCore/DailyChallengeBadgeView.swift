@@ -1,0 +1,77 @@
+import Foundation
+
+public struct DailyChallengeBadgeSummary: Equatable, Sendable {
+    public let activeStreak: Int
+    public let longestStreak: Int
+    public let totalCompletedDays: Int
+    public let highestDailyScore: Int
+    public let isCompletedToday: Bool
+
+    public init(
+        activeStreak: Int,
+        longestStreak: Int,
+        totalCompletedDays: Int,
+        highestDailyScore: Int,
+        isCompletedToday: Bool
+    ) {
+        self.activeStreak = max(0, activeStreak)
+        self.longestStreak = max(0, longestStreak)
+        self.totalCompletedDays = max(0, totalCompletedDays)
+        self.highestDailyScore = max(0, highestDailyScore)
+        self.isCompletedToday = isCompletedToday
+    }
+
+    public var badgeText: String {
+        activeStreak > 0 ? "\(activeStreak)d streak" : "No streak"
+    }
+
+    public var detailText: String {
+        "Best \(longestStreak)d · \(totalCompletedDays) done"
+    }
+
+    public var statusText: String {
+        isCompletedToday ? "Today cleared" : "Today open"
+    }
+
+    public static func from(stats: DailyChallengeStats, asOf seed: DailyChallengeSeed) -> DailyChallengeBadgeSummary {
+        DailyChallengeBadgeSummary(
+            activeStreak: stats.activeStreak(asOf: seed),
+            longestStreak: stats.longestStreak,
+            totalCompletedDays: stats.totalCompletedDays,
+            highestDailyScore: stats.highestDailyScore,
+            isCompletedToday: stats.isCompleted(for: seed)
+        )
+    }
+}
+
+#if canImport(SwiftUI)
+import SwiftUI
+
+@available(macOS 11.0, iOS 14.0, *)
+public struct DailyChallengeBadgeView: View {
+    public let summary: DailyChallengeBadgeSummary
+    public let palette: PuzzleThemePalette
+
+    public init(
+        summary: DailyChallengeBadgeSummary,
+        palette: PuzzleThemePalette = .forTheme(.classic)
+    ) {
+        self.summary = summary
+        self.palette = palette
+    }
+
+    public var body: some View {
+        HStack(spacing: 8) {
+            Text(summary.badgeText)
+                .font(.caption.weight(.semibold))
+            Text(summary.statusText)
+                .font(.caption2)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .foregroundColor(Color(red: palette.primaryText.red, green: palette.primaryText.green, blue: palette.primaryText.blue))
+        .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
+        .cornerRadius(8)
+    }
+}
+#endif

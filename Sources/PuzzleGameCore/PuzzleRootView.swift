@@ -23,6 +23,14 @@ public struct PuzzleRootView: View {
         self.onSelectSize = onSelectSize
     }
 
+    public var statusAnnouncementAccessibilityLabel: String {
+        state.statusAnnouncement
+    }
+
+    public var rootAccessibilitySummary: String {
+        "\(state.headerAccessibilityLabel), \(state.boardAccessibilityLabel), \(state.statusAnnouncement)"
+    }
+
     public var body: some View {
         VStack(spacing: 16) {
             PuzzleHeaderView(
@@ -48,8 +56,11 @@ public struct PuzzleRootView: View {
             Text(state.statusAnnouncement)
                 .font(.footnote)
                 .foregroundColor(.secondary)
+                .accessibilityLabel(statusAnnouncementAccessibilityLabel)
         }
         .padding()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(rootAccessibilitySummary)
     }
 }
 #endif

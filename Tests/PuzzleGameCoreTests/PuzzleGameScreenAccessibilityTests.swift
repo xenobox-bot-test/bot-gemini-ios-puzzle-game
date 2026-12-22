@@ -30,6 +30,7 @@ final class PuzzleGameScreenAccessibilityTests: XCTestCase {
         let seed = DailyChallengeSeed(date: referenceDate)
         let screen = assembly.makeScreen(dailyReferenceDate: referenceDate)
 
+        assembly.gameViewModel.refreshDailyBadgeSummary(asOf: seed)
         let initialSummary = screen.screenAccessibilitySummary
         XCTAssertTrue(initialSummary.contains("Standard"))
         XCTAssertTrue(initialSummary.contains("Theme classic"))

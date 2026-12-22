@@ -157,6 +157,32 @@ public struct GameBoard: Equatable, Sendable, Codable {
         }
     }
 
+    public func mergeScore(for direction: MoveDirection) -> Int {
+        var copy = self
+        return copy.moveWithoutSpawn(direction).scoreGained
+    }
+
+    public func bestMoveDirection() -> MoveDirection? {
+        var bestDirection: MoveDirection?
+        var bestScore = -1
+        var bestMergedCount = -1
+
+        for direction in MoveDirection.allCases {
+            var copy = self
+            let outcome = copy.moveWithoutSpawn(direction)
+            guard outcome.moved else {
+                continue
+            }
+            if outcome.scoreGained > bestScore || (outcome.scoreGained == bestScore && outcome.mergedCount > bestMergedCount) {
+                bestDirection = direction
+                bestScore = outcome.scoreGained
+                bestMergedCount = outcome.mergedCount
+            }
+        }
+
+        return bestDirection
+    }
+
     private mutating func spawnRandomTile(using generator: inout SeededGenerator) -> (position: BoardPosition, value: Int)? {
         let empties = emptyPositions()
         guard !empties.isEmpty else {

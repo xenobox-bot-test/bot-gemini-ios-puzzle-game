@@ -67,8 +67,8 @@ final class PuzzleRootStateMoveHintTests: XCTestCase {
         XCTAssertEqual(before.mergeScore(for: .left), 8)
         XCTAssertEqual(before.moveHintAccessibilityLabel, "Suggested move left, +8 merge score")
 
-        _ = controller.submit(.left, using: &generator)
-        _ = controller.flushAll(using: &generator)
+        _ = controller.submit(.left, generator: &generator)
+        _ = controller.flushAll(generator: &generator)
         let after = PuzzleRootState.from(controller: controller)
         XCTAssertEqual(after.suggestedMoveDirection, after.board.bestMoveDirection())
 

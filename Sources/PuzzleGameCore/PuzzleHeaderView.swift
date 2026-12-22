@@ -11,6 +11,10 @@ public struct ScoreBadgeView: View {
         self.value = value
     }
 
+    public var accessibilityLabel: String {
+        "\(title): \(value)"
+    }
+
     public var body: some View {
         VStack(spacing: 2) {
             Text(title)
@@ -25,6 +29,8 @@ public struct ScoreBadgeView: View {
         .padding(.vertical, 8)
         .background(Color.secondary.opacity(0.12))
         .cornerRadius(8)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityLabel)
     }
 }
 
@@ -56,6 +62,22 @@ public struct PuzzleHeaderView: View {
         self.onSelectSize = onSelectSize
     }
 
+    public var undoButtonAccessibilityLabel: String {
+        canUndo ? "Undo last move" : "Undo unavailable"
+    }
+
+    public var resetButtonAccessibilityLabel: String {
+        "Start new game"
+    }
+
+    public var sizePickerAccessibilityLabel: String {
+        "Board size: \(selectedSize.label)"
+    }
+
+    public var headerAccessibilitySummary: String {
+        "Score: \(currentScore), Best: \(bestScore), Board size: \(selectedSize.label)"
+    }
+
     public var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
@@ -64,7 +86,9 @@ public struct PuzzleHeaderView: View {
                 Spacer()
                 Button("Undo", action: onUndo)
                     .disabled(!canUndo)
+                    .accessibilityLabel(undoButtonAccessibilityLabel)
                 Button("New Game", action: onReset)
+                    .accessibilityLabel(resetButtonAccessibilityLabel)
             }
 
             Picker(
@@ -79,8 +103,11 @@ public struct PuzzleHeaderView: View {
                 }
             }
             .pickerStyle(SegmentedPickerStyle())
+            .accessibilityLabel(sizePickerAccessibilityLabel)
         }
         .padding()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(headerAccessibilitySummary)
     }
 }
 #endif

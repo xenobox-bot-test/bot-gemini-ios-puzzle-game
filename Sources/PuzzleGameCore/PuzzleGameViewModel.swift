@@ -10,16 +10,18 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastRestoreError: GamePersistenceError?
     @Published public private(set) var lastSaveError: Error?
     @Published public private(set) var activeBanner: GameStatusBanner?
+    @Published public var isSettingsPresented: Bool
 
     public let dispatcher: PuzzleGameActionDispatcher
 
-    public init(coordinator: PuzzleGameCoordinator) {
+    public init(coordinator: PuzzleGameCoordinator, isSettingsPresented: Bool = false) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.rootState = coordinator.currentRootState
         self.activeDailyDateIdentifier = coordinator.activeDailyDateIdentifier
         self.lastRestoreError = coordinator.lastRestoreError
         self.lastSaveError = coordinator.lastSaveError
         self.activeBanner = dispatcher.activeBanner
+        self.isSettingsPresented = isSettingsPresented
     }
 
     public func send(_ action: PuzzleGameAction) {
@@ -37,6 +39,14 @@ public final class PuzzleGameViewModel: ObservableObject {
         send(.dismissBanner(banner.kind.key))
     }
 
+    public func toggleSettings() {
+        isSettingsPresented.toggle()
+    }
+
+    public func setSettingsPresented(_ presented: Bool) {
+        isSettingsPresented = presented
+    }
+
     public func handleDrag(dx: Double, dy: Double) {
         send(.swipe(SwipeVector(dx: dx, dy: dy)))
     }
@@ -45,13 +55,30 @@ public final class PuzzleGameViewModel: ObservableObject {
 @available(macOS 11.0, iOS 14.0, *)
 public struct PuzzleGameScreen: View {
     @ObservedObject private var viewModel: PuzzleGameViewModel
+    @ObservedObject private var settingsViewModel: PuzzleSettingsViewModel
 
-    public init(viewModel: PuzzleGameViewModel) {
+    public init(
+        viewModel: PuzzleGameViewModel,
+        settingsViewModel: PuzzleSettingsViewModel = PuzzleSettingsViewModel(
+            controller: PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
+        )
+    ) {
         self.viewModel = viewModel
+        self.settingsViewModel = settingsViewModel
+    }
+
+    public var activePalette: PuzzleThemePalette {
+        PuzzleThemePalette.forTheme(settingsViewModel.settings.theme)
     }
 
     public var body: some View {
         VStack(spacing: 12) {
+            HStack {
+                Spacer()
+                Button("Settings") {
+                    viewModel.toggleSettings()
+                }
+            }
             if let banner = viewModel.activeBanner {
                 GameStatusBannerView(
                     banner: banner,
@@ -60,6 +87,7 @@ public struct PuzzleGameScreen: View {
             }
             PuzzleRootView(
                 state: viewModel.rootState,
+                palette: activePalette,
                 onUndo: { viewModel.send(.undo) },
                 onReset: { viewModel.send(.startNewGame) },
                 onSelectSize: { viewModel.send(.selectBoardSize($0)) }
@@ -73,6 +101,9 @@ public struct PuzzleGameScreen: View {
                         )
                     }
             )
+        }
+        .sheet(isPresented: $viewModel.isSettingsPresented) {
+            PuzzleSettingsView(viewModel: settingsViewModel)
         }
     }
 }

@@ -15,8 +15,8 @@ final class PuzzleRootStateBoardSummaryEdgeCasesTests: XCTestCase {
             defaultSize: .fourByFour,
             generator: SeededGenerator(seed: 101)
         )
-        _ = firstCoordinator.submitMove(.left)
-        _ = firstCoordinator.submitMove(.up)
+        _ = firstCoordinator.submit(.left)
+        _ = firstCoordinator.submit(.up)
         XCTAssertNil(firstCoordinator.lastSaveError)
 
         let expectedSummary = PuzzleRootState.from(controller: firstCoordinator.controller).boardSummary
@@ -72,14 +72,14 @@ final class PuzzleRootStateBoardSummaryEdgeCasesTests: XCTestCase {
             generator: SeededGenerator(seed: 55)
         )
 
-        coordinator.changeBoardSize(.threeByThree)
-        let smallSummary = PuzzleRootState.from(controller: coordinator.controller).boardSummary
-        XCTAssertEqual(smallSummary.size, 3)
-        XCTAssertEqual(smallSummary.totalCells, 9)
-
         coordinator.changeBoardSize(.fiveByFive)
         let largeSummary = PuzzleRootState.from(controller: coordinator.controller).boardSummary
         XCTAssertEqual(largeSummary.size, 5)
         XCTAssertEqual(largeSummary.totalCells, 25)
+
+        coordinator.changeBoardSize(.fourByFour)
+        let standardSummary = PuzzleRootState.from(controller: coordinator.controller).boardSummary
+        XCTAssertEqual(standardSummary.size, 4)
+        XCTAssertEqual(standardSummary.totalCells, 16)
     }
 }

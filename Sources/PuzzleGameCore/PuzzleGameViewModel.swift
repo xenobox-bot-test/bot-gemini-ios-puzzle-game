@@ -24,6 +24,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         isDailyChallengeActive ? "Retry Daily" : "Daily Challenge"
     }
 
+    public var currentBoardSummary: GameBoardSummary {
+        rootState.boardSummary
+    }
+
     public init(
         coordinator: PuzzleGameCoordinator,
         isSettingsPresented: Bool = false,

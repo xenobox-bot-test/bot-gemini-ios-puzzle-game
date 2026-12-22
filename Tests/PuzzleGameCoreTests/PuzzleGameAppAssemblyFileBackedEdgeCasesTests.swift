@@ -64,7 +64,7 @@ final class PuzzleGameAppAssemblyFileBackedEdgeCasesTests: XCTestCase {
         XCTAssertNotNil(firstAssembly.dailyStatsController.lastRestoreError)
         XCTAssertEqual(firstScreen.activePalette, .forTheme(.classic))
         XCTAssertEqual(firstAssembly.gameViewModel.rootState.board.size, 4)
-        XCTAssertEqual(firstAssembly.dailyStatsController.stats.completedDates.count, 0)
+        XCTAssertEqual(firstAssembly.dailyStatsController.stats.totalCompletedDays, 0)
 
         firstAssembly.gameViewModel.send(.startNewGame)
         firstAssembly.settingsViewModel.send(.selectTheme(.highContrast))

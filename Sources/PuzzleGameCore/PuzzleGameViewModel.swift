@@ -169,6 +169,10 @@ public struct PuzzleGameScreen: View {
         "Swipe up, down, left, or right to slide tiles"
     }
 
+    public var boardSummaryAccessibilityLabel: String {
+        viewModel.currentBoardSummary.accessibilityDescription
+    }
+
     public var screenAccessibilitySummary: String {
         let mode = viewModel.isDailyChallengeActive ? "Daily" : "Standard"
         let theme = settingsViewModel.settings.theme.rawValue
@@ -237,6 +241,7 @@ public struct PuzzleGameScreen: View {
                     }
             )
         }
+        .accessibilityValue(boardSummaryAccessibilityLabel)
         .sheet(isPresented: $viewModel.isSettingsPresented) {
             PuzzleSettingsView(
                 viewModel: settingsViewModel,

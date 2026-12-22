@@ -181,6 +181,17 @@ public struct PuzzleGameScreen: View {
         viewModel.currentBoardSummary.accessibilityDescription
     }
 
+    public var moveHintAccessibilityLabel: String {
+        guard let direction = viewModel.suggestedMoveDirection else {
+            return "No move available"
+        }
+        let score = viewModel.mergeScore(for: direction)
+        if score > 0 {
+            return "Suggested move \(direction.rawValue), +\(score) merge score"
+        }
+        return "Suggested move \(direction.rawValue), slide only"
+    }
+
     public var screenAccessibilitySummary: String {
         let mode = viewModel.isDailyChallengeActive ? "Daily" : "Standard"
         let theme = settingsViewModel.settings.theme.rawValue

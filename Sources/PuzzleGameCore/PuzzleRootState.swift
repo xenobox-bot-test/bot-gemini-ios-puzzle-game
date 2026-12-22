@@ -9,6 +9,10 @@ public struct PuzzleRootState: Equatable, Sendable {
     public let headerAccessibilityLabel: String
     public let boardAccessibilityLabel: String
 
+    public var boardSummary: GameBoardSummary {
+        GameBoardSummary.from(board: board)
+    }
+
     public static func from(session: GameSession) -> PuzzleRootState {
         let board = session.board
         let overlay = GameOverlayState.from(board: board)

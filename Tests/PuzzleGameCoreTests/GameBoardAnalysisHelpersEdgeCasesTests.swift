@@ -20,8 +20,8 @@ final class GameBoardAnalysisHelpersEdgeCasesTests: XCTestCase {
         XCTAssertEqual(board5.availableMoveDirections(), [])
     }
 
-    func testAvailableMoveDirectionsForSingleDirectionOnly() {
-        let onlyLeft = GameBoard(
+    func testAvailableMoveDirectionsForCornerEmptyCells() {
+        let topLeftEmpty = GameBoard(
             cells: [
                 [0, 2, 4, 8],
                 [2, 4, 8, 16],
@@ -30,18 +30,18 @@ final class GameBoardAnalysisHelpersEdgeCasesTests: XCTestCase {
             ],
             score: 200
         )
-        XCTAssertEqual(onlyLeft.availableMoveDirections(), [.left])
+        XCTAssertEqual(topLeftEmpty.availableMoveDirections(), [.up, .left])
 
-        let onlyUp = GameBoard(
+        let bottomRightEmpty = GameBoard(
             cells: [
-                [0, 2, 4, 8],
+                [2, 4, 8, 16],
                 [4, 8, 16, 32],
                 [8, 16, 32, 64],
-                [16, 32, 64, 128]
+                [16, 32, 64, 0]
             ],
             score: 400
         )
-        XCTAssertEqual(onlyUp.availableMoveDirections(), [.up])
+        XCTAssertEqual(bottomRightEmpty.availableMoveDirections(), [.down, .right])
     }
 
     func testAvailableMoveDirectionsForMergeOnlyFullBoards() {

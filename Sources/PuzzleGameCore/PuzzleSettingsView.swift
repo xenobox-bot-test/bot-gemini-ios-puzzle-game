@@ -28,9 +28,14 @@ public final class PuzzleSettingsViewModel: ObservableObject {
 @available(macOS 11.0, iOS 14.0, *)
 public struct PuzzleSettingsView: View {
     @ObservedObject private var viewModel: PuzzleSettingsViewModel
+    public let onResetDailyStats: (() -> Void)?
 
-    public init(viewModel: PuzzleSettingsViewModel) {
+    public init(
+        viewModel: PuzzleSettingsViewModel,
+        onResetDailyStats: (() -> Void)? = nil
+    ) {
         self.viewModel = viewModel
+        self.onResetDailyStats = onResetDailyStats
     }
 
     public var body: some View {
@@ -81,6 +86,11 @@ public struct PuzzleSettingsView: View {
             }
             Button("Reset Defaults") {
                 viewModel.send(.resetDefaults)
+            }
+            if let onResetDailyStats {
+                Button("Reset Daily Stats") {
+                    onResetDailyStats()
+                }
             }
         }
         .padding()

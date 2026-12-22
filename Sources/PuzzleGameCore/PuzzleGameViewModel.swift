@@ -69,6 +69,11 @@ public final class PuzzleGameViewModel: ObservableObject {
         send(.startDailyChallenge(date: targetDate, size: rootState.selectedSize))
     }
 
+    public func resetDailyChallengeStats() {
+        dailyStatsController?.reset()
+        refreshDailyBadgeSummary()
+    }
+
     public func refreshDailyBadgeSummary(asOf seed: DailyChallengeSeed? = nil) {
         let targetSeed = seed ?? dispatcher.coordinator.activeDailySeed
         dailyBadgeSummary = Self.computeDailyBadgeSummary(
@@ -144,6 +149,10 @@ public struct PuzzleGameScreen: View {
         }
     }
 
+    public func triggerResetDailyStats() {
+        viewModel.resetDailyChallengeStats()
+    }
+
     public var body: some View {
         VStack(spacing: 12) {
             HStack {
@@ -185,7 +194,12 @@ public struct PuzzleGameScreen: View {
             )
         }
         .sheet(isPresented: $viewModel.isSettingsPresented) {
-            PuzzleSettingsView(viewModel: settingsViewModel)
+            PuzzleSettingsView(
+                viewModel: settingsViewModel,
+                onResetDailyStats: viewModel.dailyStatsController == nil
+                    ? nil
+                    : { viewModel.resetDailyChallengeStats() }
+            )
         }
     }
 }

@@ -9,6 +9,10 @@ public struct TileCellView: View {
         self.style = palette.tileStyle(for: value)
     }
 
+    public var accessibilityLabel: String {
+        style.isEmpty ? "Empty tile" : "Tile \(style.displayText)"
+    }
+
     public var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 8)
@@ -22,6 +26,8 @@ public struct TileCellView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
     }
 
     private var fontSize: CGFloat {
@@ -48,6 +54,21 @@ public struct GameOverlayView: View {
         self.onRestart = onRestart
     }
 
+    public var accessibilityLabel: String {
+        switch state {
+        case .hidden:
+            return ""
+        case .won(let finalScore):
+            return "You win, Score: \(finalScore)"
+        case .gameOver(let finalScore):
+            return "Game over, Score: \(finalScore)"
+        }
+    }
+
+    public var restartButtonAccessibilityLabel: String {
+        "Start new game"
+    }
+
     public var body: some View {
         switch state {
         case .hidden:
@@ -72,10 +93,13 @@ public struct GameOverlayView: View {
                 .background(Color.accentColor)
                 .foregroundColor(.white)
                 .cornerRadius(8)
+                .accessibilityLabel(restartButtonAccessibilityLabel)
         }
         .padding(24)
         .background(Color.white.opacity(0.92))
         .cornerRadius(12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilityLabel)
     }
 }
 
@@ -93,6 +117,10 @@ public struct PuzzleBoardView: View {
         self.board = board
         self.palette = palette
         self.onRestart = onRestart
+    }
+
+    public var accessibilityLabel: String {
+        "Game board, \(board.size) by \(board.size)"
     }
 
     public var body: some View {
@@ -115,6 +143,8 @@ public struct PuzzleBoardView: View {
                 )
             )
             .cornerRadius(12)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(accessibilityLabel)
 
             let overlayState = GameOverlayState.from(board: board)
             if overlayState != .hidden {

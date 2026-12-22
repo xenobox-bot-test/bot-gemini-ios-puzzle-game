@@ -69,7 +69,7 @@ final class GameStatusBannerAccessibilityEdgeCasesTests: XCTestCase {
             (.corruptedData, "Saved game was corrupted. Started a new game."),
             (.invalidScore(-1), "Saved game was invalid. Started a new game."),
             (.invalidBestScore(-1), "Saved game was invalid. Started a new game."),
-            (.invalidBoardSize(expected: 4, actual: 3), "Saved game was invalid. Started a new game.")
+            (.invalidBoardSize(3), "Saved game was invalid. Started a new game.")
         ]
 
         for (error, expectedMessage) in cases {

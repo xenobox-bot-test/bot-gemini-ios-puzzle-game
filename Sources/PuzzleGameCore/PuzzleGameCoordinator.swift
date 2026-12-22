@@ -6,7 +6,7 @@ public final class PuzzleGameCoordinator {
     private let swipeMapper: SwipeGestureMapper
     private let feedbackDispatcher: PuzzleFeedbackDispatcher?
     private let settingsProvider: () -> PuzzleSettings
-    private let dailyStatsController: DailyChallengeStatsController?
+    public let dailyStatsController: DailyChallengeStatsController?
     public private(set) var controller: RapidInputController
     public private(set) var lastRestoreError: GamePersistenceError?
     public private(set) var lastSaveError: Error?

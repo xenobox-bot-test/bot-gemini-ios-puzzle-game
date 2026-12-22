@@ -10,18 +10,29 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastRestoreError: GamePersistenceError?
     @Published public private(set) var lastSaveError: Error?
     @Published public private(set) var activeBanner: GameStatusBanner?
+    @Published public private(set) var dailyBadgeSummary: DailyChallengeBadgeSummary?
     @Published public var isSettingsPresented: Bool
 
     public let dispatcher: PuzzleGameActionDispatcher
+    public let dailyStatsController: DailyChallengeStatsController?
 
-    public init(coordinator: PuzzleGameCoordinator, isSettingsPresented: Bool = false) {
+    public init(
+        coordinator: PuzzleGameCoordinator,
+        isSettingsPresented: Bool = false,
+        dailyStatsController: DailyChallengeStatsController? = nil
+    ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
+        self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
         self.rootState = coordinator.currentRootState
         self.activeDailyDateIdentifier = coordinator.activeDailyDateIdentifier
         self.lastRestoreError = coordinator.lastRestoreError
         self.lastSaveError = coordinator.lastSaveError
         self.activeBanner = dispatcher.activeBanner
         self.isSettingsPresented = isSettingsPresented
+        self.dailyBadgeSummary = Self.computeDailyBadgeSummary(
+            controller: self.dailyStatsController,
+            seed: coordinator.activeDailySeed
+        )
     }
 
     public func send(_ action: PuzzleGameAction) {
@@ -30,6 +41,15 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastRestoreError = dispatcher.coordinator.lastRestoreError
         lastSaveError = dispatcher.coordinator.lastSaveError
         activeBanner = dispatcher.activeBanner
+        refreshDailyBadgeSummary()
+    }
+
+    public func refreshDailyBadgeSummary(asOf seed: DailyChallengeSeed? = nil) {
+        let targetSeed = seed ?? dispatcher.coordinator.activeDailySeed
+        dailyBadgeSummary = Self.computeDailyBadgeSummary(
+            controller: dailyStatsController,
+            seed: targetSeed
+        )
     }
 
     public func dismissActiveBanner() {
@@ -49,6 +69,16 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     public func handleDrag(dx: Double, dy: Double) {
         send(.swipe(SwipeVector(dx: dx, dy: dy)))
+    }
+
+    private static func computeDailyBadgeSummary(
+        controller: DailyChallengeStatsController?,
+        seed: DailyChallengeSeed?
+    ) -> DailyChallengeBadgeSummary? {
+        guard let controller, let seed else {
+            return nil
+        }
+        return controller.badgeSummary(asOf: seed)
     }
 }
 
@@ -74,12 +104,16 @@ public struct PuzzleGameScreen: View {
         PuzzleThemePalette.forTheme(settingsViewModel.settings.theme)
     }
 
+    public var resolvedDailyBadgeSummary: DailyChallengeBadgeSummary? {
+        dailyBadgeSummary ?? viewModel.dailyBadgeSummary
+    }
+
     public var body: some View {
         VStack(spacing: 12) {
             HStack {
-                if let dailyBadgeSummary {
+                if let badgeSummary = resolvedDailyBadgeSummary {
                     DailyChallengeBadgeView(
-                        summary: dailyBadgeSummary,
+                        summary: badgeSummary,
                         palette: activePalette
                     )
                 }

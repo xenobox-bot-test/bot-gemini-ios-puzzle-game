@@ -4,10 +4,13 @@ public final class PuzzleGameCoordinator {
     private let store: GameStateStore
     private var generator: SeededGenerator
     private let swipeMapper: SwipeGestureMapper
+    private let feedbackDispatcher: PuzzleFeedbackDispatcher?
+    private let settingsProvider: () -> PuzzleSettings
     public private(set) var controller: RapidInputController
     public private(set) var lastRestoreError: GamePersistenceError?
     public private(set) var lastSaveError: Error?
     public private(set) var activeDailyDateIdentifier: String?
+    public private(set) var lastFeedbackPlan: PuzzleFeedbackPlan?
 
     public var currentRootState: PuzzleRootState {
         PuzzleRootState.from(controller: controller)
@@ -22,11 +25,15 @@ public final class PuzzleGameCoordinator {
         defaultSize: BoardSizeOption = .fourByFour,
         maxQueueCapacity: Int = 4,
         swipeMapper: SwipeGestureMapper = SwipeGestureMapper(),
-        generator: SeededGenerator
+        generator: SeededGenerator,
+        feedbackDispatcher: PuzzleFeedbackDispatcher? = nil,
+        settingsProvider: @escaping () -> PuzzleSettings = { .defaultSettings }
     ) {
         self.store = store
         self.swipeMapper = swipeMapper
         self.generator = generator
+        self.feedbackDispatcher = feedbackDispatcher
+        self.settingsProvider = settingsProvider
 
         var restoreError: GamePersistenceError?
         let initialSession: GameSession
@@ -47,14 +54,18 @@ public final class PuzzleGameCoordinator {
         self.lastRestoreError = restoreError
         self.lastSaveError = nil
         self.activeDailyDateIdentifier = nil
+        self.lastFeedbackPlan = nil
         self.controller = RapidInputController(session: initialSession, maxQueueCapacity: maxQueueCapacity)
     }
 
     @discardableResult
     public func submit(_ direction: MoveDirection) -> InputSubmissionResult {
         let result = controller.submit(direction, generator: &generator)
-        if case .executed(let outcome, _) = result, outcome.moved {
-            persistCurrentSession()
+        if case .executed(let outcome, _) = result {
+            if outcome.moved {
+                persistCurrentSession()
+            }
+            emitFeedback(for: outcome)
         }
         return result
     }
@@ -70,8 +81,11 @@ public final class PuzzleGameCoordinator {
     @discardableResult
     public func finishAnimationAndAdvance() -> InputSubmissionResult? {
         let result = controller.finishAnimationAndAdvance(generator: &generator)
-        if case .executed(let outcome, _) = result, outcome.moved {
-            persistCurrentSession()
+        if case .executed(let outcome, _) = result {
+            if outcome.moved {
+                persistCurrentSession()
+            }
+            emitFeedback(for: outcome)
         }
         return result
     }
@@ -81,6 +95,11 @@ public final class PuzzleGameCoordinator {
         let results = controller.flushAll(generator: &generator)
         if !results.isEmpty {
             persistCurrentSession()
+            for result in results {
+                if case .executed(let outcome, _) = result {
+                    emitFeedback(for: outcome)
+                }
+            }
         }
         return results
     }
@@ -90,6 +109,7 @@ public final class PuzzleGameCoordinator {
         let didUndo = controller.undo()
         if didUndo {
             persistCurrentSession()
+            emitFeedback(.undo)
         }
         return didUndo
     }
@@ -98,12 +118,14 @@ public final class PuzzleGameCoordinator {
         activeDailyDateIdentifier = nil
         controller.reset(generator: &generator)
         persistCurrentSession()
+        emitFeedback(.newGame)
     }
 
     public func changeBoardSize(_ newSize: BoardSizeOption) {
         activeDailyDateIdentifier = nil
         controller.changeBoardSize(newSize, generator: &generator)
         persistCurrentSession()
+        emitFeedback(.newGame)
     }
 
     public func startDailyChallenge(date: Date, size: BoardSizeOption? = nil) {
@@ -120,6 +142,28 @@ public final class PuzzleGameCoordinator {
         )
         controller = RapidInputController(session: dailySession, maxQueueCapacity: controller.maxQueueCapacity)
         persistCurrentSession()
+        emitFeedback(.newGame)
+    }
+
+    private func emitFeedback(for outcome: MoveOutcome) {
+        guard outcome.moved else {
+            emitFeedback(.invalidMove)
+            return
+        }
+        if !controller.session.board.canMove() {
+            emitFeedback(.gameOver)
+        } else if outcome.mergedCount > 0 {
+            emitFeedback(.merge(highestValue: controller.session.board.highestTile()))
+        } else {
+            emitFeedback(.move)
+        }
+    }
+
+    private func emitFeedback(_ event: PuzzleFeedbackEvent) {
+        guard let feedbackDispatcher else {
+            return
+        }
+        lastFeedbackPlan = feedbackDispatcher.dispatch(event, settings: settingsProvider())
     }
 
     private func persistCurrentSession() {

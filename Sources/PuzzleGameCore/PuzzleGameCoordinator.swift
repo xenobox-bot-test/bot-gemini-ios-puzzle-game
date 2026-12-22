@@ -26,6 +26,14 @@ public final class PuzzleGameCoordinator {
         currentRootState.boardSummary
     }
 
+    public var suggestedMoveDirection: MoveDirection? {
+        controller.session.board.bestMoveDirection()
+    }
+
+    public func mergeScore(for direction: MoveDirection) -> Int {
+        controller.session.board.mergeScore(for: direction)
+    }
+
     public init(
         store: GameStateStore,
         defaultSize: BoardSizeOption = .fourByFour,

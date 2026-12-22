@@ -6,7 +6,7 @@ final class GameBoardMoveScoringEdgeCasesTests: XCTestCase {
         let board3 = GameBoard(
             cells: [
                 [2, 4, 8],
-                [4, 8, 16],
+                [4, 8, 32],
                 [8, 16, 16]
             ],
             score: 32

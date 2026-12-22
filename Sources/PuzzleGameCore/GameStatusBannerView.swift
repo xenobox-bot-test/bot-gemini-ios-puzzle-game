@@ -33,6 +33,17 @@ public struct GameStatusBannerView: View {
         }
     }
 
+    public var dismissButtonAccessibilityHint: String {
+        switch banner.kind {
+        case .saveError:
+            return "Hides the save error banner"
+        case .restoreFallback:
+            return "Hides the restore notice banner"
+        case .dailyChallenge:
+            return "Hides the daily challenge banner"
+        }
+    }
+
     public var body: some View {
         HStack(spacing: 12) {
             Text(banner.message)
@@ -44,6 +55,7 @@ public struct GameStatusBannerView: View {
                 Button("Dismiss", action: onDismiss)
                     .font(.caption)
                     .accessibilityLabel(dismissButtonAccessibilityLabel)
+                    .accessibilityHint(dismissButtonAccessibilityHint)
             }
         }
         .padding(.horizontal, 12)

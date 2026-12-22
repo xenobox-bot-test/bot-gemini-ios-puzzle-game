@@ -22,6 +22,10 @@ public final class PuzzleGameCoordinator {
         controller.session
     }
 
+    public var currentBoardSummary: GameBoardSummary {
+        currentRootState.boardSummary
+    }
+
     public init(
         store: GameStateStore,
         defaultSize: BoardSizeOption = .fourByFour,

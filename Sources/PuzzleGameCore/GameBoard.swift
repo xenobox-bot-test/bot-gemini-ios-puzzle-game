@@ -140,6 +140,23 @@ public struct GameBoard: Equatable, Sendable, Codable {
         Self.hasAvailableMove(in: cells)
     }
 
+    public func tileValueDistribution() -> [Int: Int] {
+        var counts: [Int: Int] = [:]
+        for row in cells {
+            for value in row where value > 0 {
+                counts[value, default: 0] += 1
+            }
+        }
+        return counts
+    }
+
+    public func availableMoveDirections() -> [MoveDirection] {
+        MoveDirection.allCases.filter { direction in
+            var copy = self
+            return copy.moveWithoutSpawn(direction).moved
+        }
+    }
+
     private mutating func spawnRandomTile(using generator: inout SeededGenerator) -> (position: BoardPosition, value: Int)? {
         let empties = emptyPositions()
         guard !empties.isEmpty else {

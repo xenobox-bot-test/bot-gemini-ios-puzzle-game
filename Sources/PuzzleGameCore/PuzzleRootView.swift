@@ -4,17 +4,20 @@ import SwiftUI
 @available(macOS 11.0, iOS 14.0, *)
 public struct PuzzleRootView: View {
     public let state: PuzzleRootState
+    public let palette: PuzzleThemePalette
     public let onUndo: () -> Void
     public let onReset: () -> Void
     public let onSelectSize: (BoardSizeOption) -> Void
 
     public init(
         state: PuzzleRootState,
+        palette: PuzzleThemePalette = .forTheme(.classic),
         onUndo: @escaping () -> Void,
         onReset: @escaping () -> Void,
         onSelectSize: @escaping (BoardSizeOption) -> Void
     ) {
         self.state = state
+        self.palette = palette
         self.onUndo = onUndo
         self.onReset = onReset
         self.onSelectSize = onSelectSize
@@ -36,6 +39,7 @@ public struct PuzzleRootView: View {
 
             PuzzleBoardView(
                 board: state.board,
+                palette: palette,
                 onRestart: onReset
             )
             .accessibilityElement(children: .contain)

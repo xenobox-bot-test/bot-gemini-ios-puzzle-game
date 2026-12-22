@@ -45,6 +45,34 @@ public struct PuzzleSettingsView: View {
         PuzzleThemePalette.forTheme(viewModel.settings.theme)
     }
 
+    public var soundToggleAccessibilityLabel: String {
+        viewModel.settings.soundEnabled ? "Sound enabled" : "Sound disabled"
+    }
+
+    public var hapticsToggleAccessibilityLabel: String {
+        viewModel.settings.hapticsEnabled ? "Haptics enabled" : "Haptics disabled"
+    }
+
+    public var reducedMotionToggleAccessibilityLabel: String {
+        viewModel.settings.reducedMotion ? "Reduced motion enabled" : "Reduced motion disabled"
+    }
+
+    public var themePickerAccessibilityLabel: String {
+        "Theme: \(viewModel.settings.theme.rawValue)"
+    }
+
+    public var resetDefaultsButtonAccessibilityLabel: String {
+        "Reset settings to defaults"
+    }
+
+    public var resetDailyStatsButtonAccessibilityLabel: String {
+        "Reset daily challenge stats"
+    }
+
+    public var settingsAccessibilitySummary: String {
+        "\(soundToggleAccessibilityLabel), \(hapticsToggleAccessibilityLabel), \(reducedMotionToggleAccessibilityLabel), \(themePickerAccessibilityLabel)"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let dailyBadgeSummary {
@@ -64,6 +92,7 @@ public struct PuzzleSettingsView: View {
                     }
                 )
             )
+            .accessibilityLabel(soundToggleAccessibilityLabel)
             Toggle(
                 "Haptics",
                 isOn: Binding(
@@ -75,6 +104,7 @@ public struct PuzzleSettingsView: View {
                     }
                 )
             )
+            .accessibilityLabel(hapticsToggleAccessibilityLabel)
             Toggle(
                 "Reduced Motion",
                 isOn: Binding(
@@ -86,6 +116,7 @@ public struct PuzzleSettingsView: View {
                     }
                 )
             )
+            .accessibilityLabel(reducedMotionToggleAccessibilityLabel)
             Picker(
                 "Theme",
                 selection: Binding(
@@ -97,16 +128,21 @@ public struct PuzzleSettingsView: View {
                     Text(theme.rawValue).tag(theme)
                 }
             }
+            .accessibilityLabel(themePickerAccessibilityLabel)
             Button("Reset Defaults") {
                 viewModel.send(.resetDefaults)
             }
+            .accessibilityLabel(resetDefaultsButtonAccessibilityLabel)
             if let onResetDailyStats {
                 Button("Reset Daily Stats") {
                     onResetDailyStats()
                 }
+                .accessibilityLabel(resetDailyStatsButtonAccessibilityLabel)
             }
         }
         .padding()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(settingsAccessibilitySummary)
     }
 }
 #endif

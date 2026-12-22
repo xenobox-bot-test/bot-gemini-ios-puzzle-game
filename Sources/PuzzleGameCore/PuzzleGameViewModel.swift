@@ -16,6 +16,14 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let dispatcher: PuzzleGameActionDispatcher
     public let dailyStatsController: DailyChallengeStatsController?
 
+    public var isDailyChallengeActive: Bool {
+        activeDailyDateIdentifier != nil
+    }
+
+    public var dailyChallengeButtonTitle: String {
+        isDailyChallengeActive ? "Retry Daily" : "Daily Challenge"
+    }
+
     public init(
         coordinator: PuzzleGameCoordinator,
         isSettingsPresented: Bool = false,
@@ -42,6 +50,23 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastSaveError = dispatcher.coordinator.lastSaveError
         activeBanner = dispatcher.activeBanner
         refreshDailyBadgeSummary()
+    }
+
+    public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
+        send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
+    }
+
+    public func retryCurrentDailyChallenge(fallbackDate: Date = Date()) {
+        let targetDate: Date
+        if let activeSeed = dispatcher.coordinator.activeDailySeed {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+            let components = DateComponents(year: activeSeed.year, month: activeSeed.month, day: activeSeed.day)
+            targetDate = calendar.date(from: components) ?? fallbackDate
+        } else {
+            targetDate = fallbackDate
+        }
+        send(.startDailyChallenge(date: targetDate, size: rootState.selectedSize))
     }
 
     public func refreshDailyBadgeSummary(asOf seed: DailyChallengeSeed? = nil) {
@@ -87,17 +112,20 @@ public struct PuzzleGameScreen: View {
     @ObservedObject private var viewModel: PuzzleGameViewModel
     @ObservedObject private var settingsViewModel: PuzzleSettingsViewModel
     public let dailyBadgeSummary: DailyChallengeBadgeSummary?
+    public let dailyReferenceDate: Date
 
     public init(
         viewModel: PuzzleGameViewModel,
         settingsViewModel: PuzzleSettingsViewModel = PuzzleSettingsViewModel(
             controller: PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
         ),
-        dailyBadgeSummary: DailyChallengeBadgeSummary? = nil
+        dailyBadgeSummary: DailyChallengeBadgeSummary? = nil,
+        dailyReferenceDate: Date = Date()
     ) {
         self.viewModel = viewModel
         self.settingsViewModel = settingsViewModel
         self.dailyBadgeSummary = dailyBadgeSummary
+        self.dailyReferenceDate = dailyReferenceDate
     }
 
     public var activePalette: PuzzleThemePalette {
@@ -106,6 +134,14 @@ public struct PuzzleGameScreen: View {
 
     public var resolvedDailyBadgeSummary: DailyChallengeBadgeSummary? {
         dailyBadgeSummary ?? viewModel.dailyBadgeSummary
+    }
+
+    public func triggerDailyChallengeAction() {
+        if viewModel.isDailyChallengeActive {
+            viewModel.retryCurrentDailyChallenge(fallbackDate: dailyReferenceDate)
+        } else {
+            viewModel.startDailyChallenge(date: dailyReferenceDate)
+        }
     }
 
     public var body: some View {
@@ -118,6 +154,9 @@ public struct PuzzleGameScreen: View {
                     )
                 }
                 Spacer()
+                Button(viewModel.dailyChallengeButtonTitle) {
+                    triggerDailyChallengeAction()
+                }
                 Button("Settings") {
                     viewModel.toggleSettings()
                 }

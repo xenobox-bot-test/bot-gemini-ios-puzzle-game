@@ -6,10 +6,12 @@ public final class PuzzleGameCoordinator {
     private let swipeMapper: SwipeGestureMapper
     private let feedbackDispatcher: PuzzleFeedbackDispatcher?
     private let settingsProvider: () -> PuzzleSettings
+    private let dailyStatsController: DailyChallengeStatsController?
     public private(set) var controller: RapidInputController
     public private(set) var lastRestoreError: GamePersistenceError?
     public private(set) var lastSaveError: Error?
     public private(set) var activeDailyDateIdentifier: String?
+    public private(set) var activeDailySeed: DailyChallengeSeed?
     public private(set) var lastFeedbackPlan: PuzzleFeedbackPlan?
 
     public var currentRootState: PuzzleRootState {
@@ -27,13 +29,15 @@ public final class PuzzleGameCoordinator {
         swipeMapper: SwipeGestureMapper = SwipeGestureMapper(),
         generator: SeededGenerator,
         feedbackDispatcher: PuzzleFeedbackDispatcher? = nil,
-        settingsProvider: @escaping () -> PuzzleSettings = { .defaultSettings }
+        settingsProvider: @escaping () -> PuzzleSettings = { .defaultSettings },
+        dailyStatsController: DailyChallengeStatsController? = nil
     ) {
         self.store = store
         self.swipeMapper = swipeMapper
         self.generator = generator
         self.feedbackDispatcher = feedbackDispatcher
         self.settingsProvider = settingsProvider
+        self.dailyStatsController = dailyStatsController
 
         var restoreError: GamePersistenceError?
         let initialSession: GameSession
@@ -54,6 +58,7 @@ public final class PuzzleGameCoordinator {
         self.lastRestoreError = restoreError
         self.lastSaveError = nil
         self.activeDailyDateIdentifier = nil
+        self.activeDailySeed = nil
         self.lastFeedbackPlan = nil
         self.controller = RapidInputController(session: initialSession, maxQueueCapacity: maxQueueCapacity)
     }
@@ -64,6 +69,7 @@ public final class PuzzleGameCoordinator {
         if case .executed(let outcome, _) = result {
             if outcome.moved {
                 persistCurrentSession()
+                recordDailyCompletionIfFinished()
             }
             emitFeedback(for: outcome)
         }
@@ -84,6 +90,7 @@ public final class PuzzleGameCoordinator {
         if case .executed(let outcome, _) = result {
             if outcome.moved {
                 persistCurrentSession()
+                recordDailyCompletionIfFinished()
             }
             emitFeedback(for: outcome)
         }
@@ -95,6 +102,7 @@ public final class PuzzleGameCoordinator {
         let results = controller.flushAll(generator: &generator)
         if !results.isEmpty {
             persistCurrentSession()
+            recordDailyCompletionIfFinished()
             for result in results {
                 if case .executed(let outcome, _) = result {
                     emitFeedback(for: outcome)
@@ -116,6 +124,7 @@ public final class PuzzleGameCoordinator {
 
     public func startNewGame() {
         activeDailyDateIdentifier = nil
+        activeDailySeed = nil
         controller.reset(generator: &generator)
         persistCurrentSession()
         emitFeedback(.newGame)
@@ -123,6 +132,7 @@ public final class PuzzleGameCoordinator {
 
     public func changeBoardSize(_ newSize: BoardSizeOption) {
         activeDailyDateIdentifier = nil
+        activeDailySeed = nil
         controller.changeBoardSize(newSize, generator: &generator)
         persistCurrentSession()
         emitFeedback(.newGame)
@@ -133,6 +143,7 @@ public final class PuzzleGameCoordinator {
         let targetSize = size ?? controller.session.selectedSize
         let preservedBest = controller.session.bestScore
         activeDailyDateIdentifier = dailySeed.dateIdentifier
+        activeDailySeed = dailySeed
         generator = dailySeed.makeGenerator()
         let dailySession = GameSession.startingDailyChallenge(
             date: date,
@@ -143,6 +154,22 @@ public final class PuzzleGameCoordinator {
         controller = RapidInputController(session: dailySession, maxQueueCapacity: controller.maxQueueCapacity)
         persistCurrentSession()
         emitFeedback(.newGame)
+    }
+
+    private func recordDailyCompletionIfFinished() {
+        guard let activeDailySeed, let dailyStatsController else {
+            return
+        }
+        let board = controller.session.board
+        let isFinished = board.highestTile() >= board.targetValue || !board.canMove()
+        guard isFinished else {
+            return
+        }
+        dailyStatsController.recordCompletion(
+            for: activeDailySeed,
+            score: controller.session.currentScore,
+            highestTile: board.highestTile()
+        )
     }
 
     private func emitFeedback(for outcome: MoveOutcome) {

@@ -16,6 +16,14 @@ public struct PuzzleGameAppScene: Scene {
         self.dailyReferenceDate = dailyReferenceDate
     }
 
+    public var currentBoardSummary: GameBoardSummary {
+        assembly.gameViewModel.currentBoardSummary
+    }
+
+    public var boardSummaryAccessibilityLabel: String {
+        currentBoardSummary.accessibilityDescription
+    }
+
     public func makeRootScreen() -> PuzzleGameScreen {
         assembly.makeScreen(dailyReferenceDate: dailyReferenceDate)
     }

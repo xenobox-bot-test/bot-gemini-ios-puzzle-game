@@ -141,6 +141,25 @@ public struct PuzzleGameScreen: View {
         dailyBadgeSummary ?? viewModel.dailyBadgeSummary
     }
 
+    public var dailyChallengeButtonAccessibilityLabel: String {
+        viewModel.isDailyChallengeActive ? "Retry Daily Challenge" : "Start Daily Challenge"
+    }
+
+    public var settingsButtonAccessibilityLabel: String {
+        viewModel.isSettingsPresented ? "Close Settings" : "Open Settings"
+    }
+
+    public var screenAccessibilitySummary: String {
+        let mode = viewModel.isDailyChallengeActive ? "Daily" : "Standard"
+        let theme = settingsViewModel.settings.theme.rawValue
+        var parts = [mode, viewModel.rootState.headerAccessibilityLabel, "Theme \(theme)"]
+        if let badge = resolvedDailyBadgeSummary {
+            let completion = badge.isCompletedToday ? "Completed today" : "Not completed today"
+            parts.append("\(badge.badgeText), \(completion)")
+        }
+        return parts.joined(separator: ", ")
+    }
+
     public func triggerDailyChallengeAction() {
         if viewModel.isDailyChallengeActive {
             viewModel.retryCurrentDailyChallenge(fallbackDate: dailyReferenceDate)
@@ -166,9 +185,11 @@ public struct PuzzleGameScreen: View {
                 Button(viewModel.dailyChallengeButtonTitle) {
                     triggerDailyChallengeAction()
                 }
+                .accessibilityLabel(dailyChallengeButtonAccessibilityLabel)
                 Button("Settings") {
                     viewModel.toggleSettings()
                 }
+                .accessibilityLabel(settingsButtonAccessibilityLabel)
             }
             if let banner = viewModel.activeBanner {
                 GameStatusBannerView(

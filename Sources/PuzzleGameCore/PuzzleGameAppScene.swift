@@ -24,6 +24,18 @@ public struct PuzzleGameAppScene: Scene {
         currentBoardSummary.accessibilityDescription
     }
 
+    public var suggestedMoveDirection: MoveDirection? {
+        assembly.gameViewModel.suggestedMoveDirection
+    }
+
+    public func mergeScore(for direction: MoveDirection) -> Int {
+        assembly.gameViewModel.mergeScore(for: direction)
+    }
+
+    public var moveHintAccessibilityLabel: String {
+        makeRootScreen().moveHintAccessibilityLabel
+    }
+
     public func makeRootScreen() -> PuzzleGameScreen {
         assembly.makeScreen(dailyReferenceDate: dailyReferenceDate)
     }

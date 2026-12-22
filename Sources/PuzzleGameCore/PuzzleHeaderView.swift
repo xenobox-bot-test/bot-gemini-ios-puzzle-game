@@ -74,6 +74,18 @@ public struct PuzzleHeaderView: View {
         "Board size: \(selectedSize.label)"
     }
 
+    public var undoButtonAccessibilityHint: String {
+        canUndo ? "Reverts the board to the previous move" : "Make a move to enable undo"
+    }
+
+    public var resetButtonAccessibilityHint: String {
+        "Starts a fresh game on the current board size"
+    }
+
+    public var sizePickerAccessibilityHint: String {
+        "Changes the board grid dimensions and starts a new game"
+    }
+
     public var headerAccessibilitySummary: String {
         "Score: \(currentScore), Best: \(bestScore), Board size: \(selectedSize.label)"
     }
@@ -87,8 +99,10 @@ public struct PuzzleHeaderView: View {
                 Button("Undo", action: onUndo)
                     .disabled(!canUndo)
                     .accessibilityLabel(undoButtonAccessibilityLabel)
+                    .accessibilityHint(undoButtonAccessibilityHint)
                 Button("New Game", action: onReset)
                     .accessibilityLabel(resetButtonAccessibilityLabel)
+                    .accessibilityHint(resetButtonAccessibilityHint)
             }
 
             Picker(
@@ -104,6 +118,7 @@ public struct PuzzleHeaderView: View {
             }
             .pickerStyle(SegmentedPickerStyle())
             .accessibilityLabel(sizePickerAccessibilityLabel)
+            .accessibilityHint(sizePickerAccessibilityHint)
         }
         .padding()
         .accessibilityElement(children: .contain)

@@ -238,6 +238,10 @@ public struct PuzzleGameScreen: View {
         viewModel.applySuggestedMove()
     }
 
+    public var isMoveHintVisible: Bool {
+        settingsViewModel.settings.showMoveHints
+    }
+
     public func makeRootView() -> PuzzleRootView {
         PuzzleRootView(
             state: viewModel.rootState,
@@ -245,7 +249,7 @@ public struct PuzzleGameScreen: View {
             onUndo: { viewModel.send(.undo) },
             onReset: { viewModel.send(.startNewGame) },
             onSelectSize: { viewModel.send(.selectBoardSize($0)) },
-            onHint: { viewModel.applySuggestedMove() }
+            onHint: isMoveHintVisible ? { viewModel.applySuggestedMove() } : nil
         )
     }
 
@@ -259,12 +263,14 @@ public struct PuzzleGameScreen: View {
                     )
                 }
                 Spacer()
-                Button("Hint") {
-                    triggerSuggestedMove()
+                if isMoveHintVisible {
+                    Button("Hint") {
+                        triggerSuggestedMove()
+                    }
+                    .disabled(viewModel.suggestedMoveDirection == nil)
+                    .accessibilityLabel(moveHintAccessibilityLabel)
+                    .accessibilityHint(moveHintButtonAccessibilityHint)
                 }
-                .disabled(viewModel.suggestedMoveDirection == nil)
-                .accessibilityLabel(moveHintAccessibilityLabel)
-                .accessibilityHint(moveHintButtonAccessibilityHint)
                 Button(viewModel.dailyChallengeButtonTitle) {
                     triggerDailyChallengeAction()
                 }

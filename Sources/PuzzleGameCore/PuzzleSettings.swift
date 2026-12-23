@@ -13,17 +13,37 @@ public struct PuzzleSettings: Codable, Equatable, Sendable {
     public var hapticsEnabled: Bool
     public var reducedMotion: Bool
     public var theme: PuzzleTheme
+    public var showMoveHints: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case soundEnabled
+        case hapticsEnabled
+        case reducedMotion
+        case theme
+        case showMoveHints
+    }
 
     public init(
         soundEnabled: Bool = true,
         hapticsEnabled: Bool = true,
         reducedMotion: Bool = false,
-        theme: PuzzleTheme = .classic
+        theme: PuzzleTheme = .classic,
+        showMoveHints: Bool = true
     ) {
         self.soundEnabled = soundEnabled
         self.hapticsEnabled = hapticsEnabled
         self.reducedMotion = reducedMotion
         self.theme = theme
+        self.showMoveHints = showMoveHints
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        soundEnabled = try container.decode(Bool.self, forKey: .soundEnabled)
+        hapticsEnabled = try container.decode(Bool.self, forKey: .hapticsEnabled)
+        reducedMotion = try container.decode(Bool.self, forKey: .reducedMotion)
+        theme = try container.decode(PuzzleTheme.self, forKey: .theme)
+        showMoveHints = try container.decodeIfPresent(Bool.self, forKey: .showMoveHints) ?? true
     }
 
     public mutating func toggleSound() {
@@ -40,6 +60,10 @@ public struct PuzzleSettings: Codable, Equatable, Sendable {
 
     public mutating func selectTheme(_ newTheme: PuzzleTheme) {
         theme = newTheme
+    }
+
+    public mutating func toggleMoveHints() {
+        showMoveHints.toggle()
     }
 }
 

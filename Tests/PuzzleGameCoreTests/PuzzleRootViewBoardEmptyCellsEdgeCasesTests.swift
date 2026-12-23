@@ -4,9 +4,8 @@ import XCTest
 #if canImport(SwiftUI)
 @available(macOS 11.0, iOS 14.0, *)
 final class PuzzleRootViewBoardEmptyCellsEdgeCasesTests: XCTestCase {
-    private func makeRootView(session: GameSession) -> PuzzleRootView {
-        let state = PuzzleRootState.from(session: session)
-        return PuzzleRootView(
+    private func makeRootView(state: PuzzleRootState) -> PuzzleRootView {
+        PuzzleRootView(
             state: state,
             onUndo: {},
             onReset: {},
@@ -15,7 +14,8 @@ final class PuzzleRootViewBoardEmptyCellsEdgeCasesTests: XCTestCase {
     }
 
     private func makeRootView(cells: [[Int]], score: Int = 0) -> PuzzleRootView {
-        makeRootView(session: GameSession(board: GameBoard(cells: cells, score: score), bestScore: score))
+        let state = PuzzleRootState.from(session: GameSession(board: GameBoard(cells: cells, score: score), bestScore: score))
+        return makeRootView(state: state)
     }
 
     func testAllBoardSizeOptionsEmptySingleTileAndFullBoards() {
@@ -68,19 +68,19 @@ final class PuzzleRootViewBoardEmptyCellsEdgeCasesTests: XCTestCase {
             generator: SeededGenerator(seed: 13)
         )
 
-        let initialView = makeRootView(session: coordinator.session)
+        let initialView = makeRootView(state: coordinator.currentRootState)
         XCTAssertEqual(initialView.boardEmptyCells, 0)
 
         coordinator.submit(.left)
-        let afterMoveView = makeRootView(session: coordinator.session)
+        let afterMoveView = makeRootView(state: coordinator.currentRootState)
         XCTAssertEqual(afterMoveView.boardEmptyCells, coordinator.currentRootState.boardEmptyCells)
 
         XCTAssertTrue(coordinator.undo())
-        let afterUndoView = makeRootView(session: coordinator.session)
+        let afterUndoView = makeRootView(state: coordinator.currentRootState)
         XCTAssertEqual(afterUndoView.boardEmptyCells, 0)
 
-        coordinator.startNewGame(size: .fourByFour)
-        let newGameView = makeRootView(session: coordinator.session)
+        coordinator.startNewGame()
+        let newGameView = makeRootView(state: coordinator.currentRootState)
         XCTAssertEqual(newGameView.boardEmptyCells, coordinator.currentRootState.boardEmptyCells)
     }
 }

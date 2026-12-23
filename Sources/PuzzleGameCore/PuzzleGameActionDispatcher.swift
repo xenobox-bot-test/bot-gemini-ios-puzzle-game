@@ -41,6 +41,10 @@ public final class PuzzleGameActionDispatcher {
         coordinator.boardEmptyCells
     }
 
+    public var boardTotalCells: Int {
+        coordinator.boardTotalCells
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         coordinator.suggestedMoveDirection
     }

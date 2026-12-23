@@ -1,24 +1,26 @@
 import XCTest
 @testable import PuzzleGameCore
 
+#if canImport(Combine) && canImport(SwiftUI)
+@available(macOS 11.0, iOS 14.0, *)
 final class PuzzleGameScreenMoveHintVisibilityTests: XCTestCase {
-    #if canImport(Combine) && canImport(SwiftUI)
-    @available(macOS 11.0, iOS 14.0, *)
     func testMoveHintVisibilityAndRootViewOnHintFollowShowMoveHintsSetting() {
         let board = GameBoard(
-            size: 4,
-            tiles: [
-                Tile(id: 1, value: 2, row: 0, col: 0),
-                Tile(id: 2, value: 2, row: 0, col: 1)
-            ]
+            cells: [
+                [2, 2, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0]
+            ],
+            score: 0
         )
-        let session = GameSession(board: board, score: 0, bestScore: 0, nextTileID: 3)
         let gameStore = InMemoryGameStateStore()
-        try? gameStore.save(session)
+        try? gameStore.save(GameSession(board: board, bestScore: 0))
         let viewModel = PuzzleGameViewModel(
-            dispatcher: PuzzleGameActionDispatcher(
+            coordinator: PuzzleGameCoordinator(
                 store: gameStore,
-                generator: FixedRandomNumberGenerator(values: [0])
+                defaultSize: .fourByFour,
+                generator: SeededGenerator(seed: 7)
             )
         )
         let settingsViewModel = PuzzleSettingsViewModel(
@@ -38,19 +40,20 @@ final class PuzzleGameScreenMoveHintVisibilityTests: XCTestCase {
         let disabledRootView = screen.makeRootView()
         XCTAssertNil(disabledRootView.onHint)
 
-        let movesBefore = viewModel.rootState.moves
+        let boardBefore = viewModel.rootState.board
         disabledRootView.triggerHint()
-        XCTAssertEqual(viewModel.rootState.moves, movesBefore)
+        XCTAssertEqual(viewModel.rootState.board, boardBefore)
+        XCTAssertFalse(viewModel.rootState.canUndo)
 
         settingsViewModel.toggleMoveHints()
         XCTAssertTrue(screen.isMoveHintVisible)
         let reEnabledRootView = screen.makeRootView()
         XCTAssertNotNil(reEnabledRootView.onHint)
         reEnabledRootView.triggerHint()
-        XCTAssertEqual(viewModel.rootState.moves, movesBefore + 1)
+        XCTAssertTrue(viewModel.rootState.canUndo)
+        XCTAssertNotEqual(viewModel.rootState.board, boardBefore)
     }
 
-    @available(macOS 11.0, iOS 14.0, *)
     func testResetDefaultsRestoresMoveHintVisibilityAndRootViewOnHint() {
         let settingsViewModel = PuzzleSettingsViewModel(
             controller: PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
@@ -58,9 +61,10 @@ final class PuzzleGameScreenMoveHintVisibilityTests: XCTestCase {
         settingsViewModel.toggleMoveHints()
 
         let viewModel = PuzzleGameViewModel(
-            dispatcher: PuzzleGameActionDispatcher(
+            coordinator: PuzzleGameCoordinator(
                 store: InMemoryGameStateStore(),
-                generator: FixedRandomNumberGenerator(values: [0])
+                defaultSize: .fourByFour,
+                generator: SeededGenerator(seed: 11)
             )
         )
         let screen = PuzzleGameScreen(
@@ -75,5 +79,5 @@ final class PuzzleGameScreenMoveHintVisibilityTests: XCTestCase {
         XCTAssertTrue(screen.isMoveHintVisible)
         XCTAssertNotNil(screen.makeRootView().onHint)
     }
-    #endif
 }
+#endif

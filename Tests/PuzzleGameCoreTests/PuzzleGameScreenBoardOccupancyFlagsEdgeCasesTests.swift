@@ -4,12 +4,12 @@ import XCTest
 #if canImport(Combine) && canImport(SwiftUI)
 @available(macOS 11.0, iOS 14.0, *)
 final class PuzzleGameScreenBoardOccupancyFlagsEdgeCasesTests: XCTestCase {
-    private func makeScreen(
+    private func makePair(
         cells: [[Int]],
         size: BoardSizeOption = .fourByFour,
         score: Int = 0,
         seed: UInt64 = 7
-    ) -> PuzzleGameScreen {
+    ) -> (PuzzleGameViewModel, PuzzleGameScreen) {
         let store = InMemoryGameStateStore()
         try? store.save(GameSession(board: GameBoard(cells: cells, score: score), bestScore: score))
         let viewModel = PuzzleGameViewModel(
@@ -19,25 +19,25 @@ final class PuzzleGameScreenBoardOccupancyFlagsEdgeCasesTests: XCTestCase {
                 generator: SeededGenerator(seed: seed)
             )
         )
-        return PuzzleGameScreen(viewModel: viewModel)
+        return (viewModel, PuzzleGameScreen(viewModel: viewModel))
     }
 
     func testAllBoardSizeOptionsEmptySingleTileAndFullBoards() {
         for size in BoardSizeOption.allCases {
             let n = size.rawValue
             let emptyCells = Array(repeating: Array(repeating: 0, count: n), count: n)
-            let emptyScreen = makeScreen(cells: emptyCells, size: size)
+            let (_, emptyScreen) = makePair(cells: emptyCells, size: size)
             XCTAssertTrue(emptyScreen.isBoardEmpty)
             XCTAssertFalse(emptyScreen.isBoardFull)
 
             var singleCells = emptyCells
             singleCells[0][0] = 2
-            let singleScreen = makeScreen(cells: singleCells, size: size)
+            let (_, singleScreen) = makePair(cells: singleCells, size: size)
             XCTAssertFalse(singleScreen.isBoardEmpty)
             XCTAssertFalse(singleScreen.isBoardFull)
 
             let fullCells = Array(repeating: Array(repeating: 2, count: n), count: n)
-            let fullScreen = makeScreen(cells: fullCells, size: size)
+            let (_, fullScreen) = makePair(cells: fullCells, size: size)
             XCTAssertFalse(fullScreen.isBoardEmpty)
             XCTAssertTrue(fullScreen.isBoardFull)
         }
@@ -50,7 +50,7 @@ final class PuzzleGameScreenBoardOccupancyFlagsEdgeCasesTests: XCTestCase {
             [2, 4, 2, 4],
             [4, 2, 4, 0]
         ]
-        let screen = makeScreen(cells: cells, score: 100)
+        let (_, screen) = makePair(cells: cells, score: 100)
 
         XCTAssertFalse(screen.isBoardEmpty)
         XCTAssertFalse(screen.isBoardFull)
@@ -63,21 +63,21 @@ final class PuzzleGameScreenBoardOccupancyFlagsEdgeCasesTests: XCTestCase {
             [8, 16, 32, 64],
             [16, 32, 64, 128]
         ]
-        let screen = makeScreen(cells: cells, seed: 13)
+        let (viewModel, screen) = makePair(cells: cells, seed: 13)
         XCTAssertTrue(screen.isBoardFull)
         XCTAssertFalse(screen.isBoardEmpty)
 
-        screen.viewModel.send(.move(.left))
-        XCTAssertEqual(screen.isBoardFull, screen.viewModel.rootState.isBoardFull)
-        XCTAssertEqual(screen.isBoardEmpty, screen.viewModel.rootState.isBoardEmpty)
+        viewModel.send(.move(.left))
+        XCTAssertEqual(screen.isBoardFull, viewModel.rootState.isBoardFull)
+        XCTAssertEqual(screen.isBoardEmpty, viewModel.rootState.isBoardEmpty)
 
-        screen.viewModel.send(.undo)
+        viewModel.send(.undo)
         XCTAssertTrue(screen.isBoardFull)
         XCTAssertFalse(screen.isBoardEmpty)
 
-        screen.viewModel.send(.startNewGame)
-        XCTAssertEqual(screen.isBoardFull, screen.viewModel.rootState.isBoardFull)
-        XCTAssertEqual(screen.isBoardEmpty, screen.viewModel.rootState.isBoardEmpty)
+        viewModel.send(.startNewGame)
+        XCTAssertEqual(screen.isBoardFull, viewModel.rootState.isBoardFull)
+        XCTAssertEqual(screen.isBoardEmpty, viewModel.rootState.isBoardEmpty)
     }
 }
 #endif

@@ -29,6 +29,10 @@ public final class PuzzleGameActionDispatcher {
         coordinator.isBoardFull
     }
 
+    public var boardFillRatio: Double {
+        coordinator.boardFillRatio
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         coordinator.suggestedMoveDirection
     }

@@ -44,7 +44,7 @@ final class PuzzleGameActionDispatcherMoveHintTests: XCTestCase {
             score: 500
         )
         let store = InMemoryGameStateStore()
-        try? store.save(GameSessionSnapshot(board: deadlockedBoard, bestScore: 500, size: .fourByFour))
+        try? store.save(GameSession(board: deadlockedBoard, bestScore: 500))
         let coordinator = PuzzleGameCoordinator(
             store: store,
             defaultSize: .fourByFour,

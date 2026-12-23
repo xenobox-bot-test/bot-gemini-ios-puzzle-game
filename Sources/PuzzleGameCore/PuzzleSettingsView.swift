@@ -117,6 +117,10 @@ public struct PuzzleSettingsView: View {
         "\(soundToggleAccessibilityLabel), \(hapticsToggleAccessibilityLabel), \(reducedMotionToggleAccessibilityLabel), \(themePickerAccessibilityLabel)"
     }
 
+    public var settingsAccessibilitySummaryIncludingMoveHints: String {
+        "\(settingsAccessibilitySummary), \(moveHintsToggleAccessibilityLabel)"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let dailyBadgeSummary {

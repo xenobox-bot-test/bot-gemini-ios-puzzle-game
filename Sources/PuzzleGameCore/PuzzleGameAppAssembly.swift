@@ -98,6 +98,14 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.suggestedMoveDirection
     }
 
+    public var suggestedMoveMergeScore: Int {
+        gameViewModel.suggestedMoveMergeScore
+    }
+
+    public var hasMergeableSuggestedMove: Bool {
+        gameViewModel.hasMergeableSuggestedMove
+    }
+
     public var moveHintAccessibilityLabel: String {
         makeScreen().moveHintAccessibilityLabel
     }

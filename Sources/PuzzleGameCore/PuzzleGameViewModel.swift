@@ -36,6 +36,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.isBoardFull
     }
 
+    public var boardFillRatio: Double {
+        rootState.boardFillRatio
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }

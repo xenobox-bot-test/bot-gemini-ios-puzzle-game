@@ -45,6 +45,10 @@ public final class PuzzleGameActionDispatcher {
         coordinator.boardTotalCells
     }
 
+    public var boardHighestTile: Int {
+        coordinator.boardHighestTile
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         coordinator.suggestedMoveDirection
     }

@@ -13,6 +13,14 @@ public struct PuzzleRootState: Equatable, Sendable {
         GameBoardSummary.from(board: board)
     }
 
+    public var isBoardEmpty: Bool {
+        boardSummary.isEmpty
+    }
+
+    public var isBoardFull: Bool {
+        boardSummary.isFull
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         board.bestMoveDirection()
     }

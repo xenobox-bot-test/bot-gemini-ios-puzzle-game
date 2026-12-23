@@ -5,19 +5,10 @@ import XCTest
 @available(macOS 11.0, iOS 14.0, *)
 final class PuzzleGameAppAndSceneMoveHintActionTests: XCTestCase {
     private func makeInMemoryAssembly(seed: UInt64) -> PuzzleGameAppAssembly {
-        let store = InMemoryGameStateStore()
-        let coordinator = PuzzleGameCoordinator(
-            store: store,
+        PuzzleGameAppAssembly(
+            gameStore: InMemoryGameStateStore(),
             defaultSize: .fourByFour,
             generator: SeededGenerator(seed: seed)
-        )
-        let gameViewModel = PuzzleGameViewModel(coordinator: coordinator)
-        let settingsViewModel = PuzzleSettingsViewModel(
-            controller: PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
-        )
-        return PuzzleGameAppAssembly(
-            gameViewModel: gameViewModel,
-            settingsViewModel: settingsViewModel
         )
     }
 

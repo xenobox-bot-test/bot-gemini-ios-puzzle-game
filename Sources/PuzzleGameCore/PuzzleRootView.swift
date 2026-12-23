@@ -48,6 +48,14 @@ public struct PuzzleRootView: View {
         state.mergeScore(for: direction)
     }
 
+    public var suggestedMoveMergeScore: Int {
+        state.suggestedMoveMergeScore
+    }
+
+    public var hasMergeableSuggestedMove: Bool {
+        state.hasMergeableSuggestedMove
+    }
+
     public var moveHintAccessibilityLabel: String {
         state.moveHintAccessibilityLabel
     }

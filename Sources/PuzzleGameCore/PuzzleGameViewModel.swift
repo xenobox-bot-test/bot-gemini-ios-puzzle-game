@@ -214,7 +214,12 @@ public struct PuzzleGameScreen: View {
     public var screenAccessibilitySummary: String {
         let mode = viewModel.isDailyChallengeActive ? "Daily" : "Standard"
         let theme = settingsViewModel.settings.theme.rawValue
-        var parts = [mode, viewModel.rootState.headerAccessibilityLabel, "Theme \(theme)"]
+        var parts = [
+            mode,
+            viewModel.rootState.headerAccessibilityLabel,
+            "Theme \(theme)",
+            isMoveHintVisible ? "Move hints enabled" : "Move hints disabled"
+        ]
         if let badge = resolvedDailyBadgeSummary {
             let completion = badge.isCompletedToday ? "Completed today" : "Not completed today"
             parts.append("\(badge.badgeText), \(completion)")

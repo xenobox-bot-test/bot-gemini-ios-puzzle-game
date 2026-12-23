@@ -26,6 +26,14 @@ public final class PuzzleGameCoordinator {
         currentRootState.boardSummary
     }
 
+    public var isBoardEmpty: Bool {
+        currentRootState.isBoardEmpty
+    }
+
+    public var isBoardFull: Bool {
+        currentRootState.isBoardFull
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         controller.session.board.bestMoveDirection()
     }

@@ -238,6 +238,17 @@ public struct PuzzleGameScreen: View {
         viewModel.applySuggestedMove()
     }
 
+    public func makeRootView() -> PuzzleRootView {
+        PuzzleRootView(
+            state: viewModel.rootState,
+            palette: activePalette,
+            onUndo: { viewModel.send(.undo) },
+            onReset: { viewModel.send(.startNewGame) },
+            onSelectSize: { viewModel.send(.selectBoardSize($0)) },
+            onHint: { viewModel.applySuggestedMove() }
+        )
+    }
+
     public var body: some View {
         VStack(spacing: 12) {
             HStack {
@@ -271,13 +282,7 @@ public struct PuzzleGameScreen: View {
                     onDismiss: { viewModel.dismissActiveBanner() }
                 )
             }
-            PuzzleRootView(
-                state: viewModel.rootState,
-                palette: activePalette,
-                onUndo: { viewModel.send(.undo) },
-                onReset: { viewModel.send(.startNewGame) },
-                onSelectSize: { viewModel.send(.selectBoardSize($0)) }
-            )
+            makeRootView()
             .accessibilityHint(boardGestureAccessibilityHint)
             .gesture(
                 DragGesture(minimumDistance: 12)

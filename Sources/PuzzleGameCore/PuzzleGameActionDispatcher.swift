@@ -2,6 +2,7 @@ import Foundation
 
 public enum PuzzleGameAction: Equatable, Sendable {
     case move(MoveDirection)
+    case applySuggestedMove
     case swipe(SwipeVector)
     case finishAnimation
     case flushQueue
@@ -20,6 +21,14 @@ public final class PuzzleGameActionDispatcher {
         coordinator.currentRootState
     }
 
+    public var suggestedMoveDirection: MoveDirection? {
+        coordinator.suggestedMoveDirection
+    }
+
+    public func mergeScore(for direction: MoveDirection) -> Int {
+        coordinator.mergeScore(for: direction)
+    }
+
     public var activeBanner: GameStatusBanner? {
         GameStatusBanner.resolve(from: coordinator, dismissedKeys: dismissedBannerKeys)
     }
@@ -34,6 +43,11 @@ public final class PuzzleGameActionDispatcher {
         case .move(let direction):
             _ = coordinator.submit(direction)
             rearmSaveErrorIfRecovered()
+        case .applySuggestedMove:
+            if let direction = coordinator.suggestedMoveDirection {
+                _ = coordinator.submit(direction)
+                rearmSaveErrorIfRecovered()
+            }
         case .swipe(let vector):
             _ = coordinator.submitSwipe(vector)
             rearmSaveErrorIfRecovered()

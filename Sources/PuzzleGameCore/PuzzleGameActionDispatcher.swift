@@ -21,6 +21,14 @@ public final class PuzzleGameActionDispatcher {
         coordinator.currentRootState
     }
 
+    public var isBoardEmpty: Bool {
+        coordinator.isBoardEmpty
+    }
+
+    public var isBoardFull: Bool {
+        coordinator.isBoardFull
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         coordinator.suggestedMoveDirection
     }

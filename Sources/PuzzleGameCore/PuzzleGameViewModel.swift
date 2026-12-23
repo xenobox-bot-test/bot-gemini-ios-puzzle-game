@@ -44,6 +44,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.boardOccupiedCells
     }
 
+    public var boardEmptyCells: Int {
+        rootState.boardEmptyCells
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }

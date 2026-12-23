@@ -1,7 +1,7 @@
 import XCTest
 @testable import PuzzleGameCore
 
-#if canImport(SwiftUI)
+#if canImport(Combine) && canImport(SwiftUI)
 @available(macOS 11.0, iOS 14.0, *)
 final class PuzzleRootViewBoardOccupancyFlagsEdgeCasesTests: XCTestCase {
     private func makeRootView(cells: [[Int]], score: Int = 0) -> PuzzleRootView {
@@ -66,30 +66,32 @@ final class PuzzleRootViewBoardOccupancyFlagsEdgeCasesTests: XCTestCase {
             [16, 32, 64, 128]
         ]
         try? store.save(GameSession(board: GameBoard(cells: cells, score: 0), bestScore: 0))
-        let coordinator = PuzzleGameCoordinator(
-            store: store,
-            defaultSize: .fourByFour,
-            generator: SeededGenerator(seed: 13)
+        let viewModel = PuzzleGameViewModel(
+            coordinator: PuzzleGameCoordinator(
+                store: store,
+                defaultSize: .fourByFour,
+                generator: SeededGenerator(seed: 13)
+            )
         )
 
-        let initialView = makeRootView(state: coordinator.state)
+        let initialView = makeRootView(state: viewModel.rootState)
         XCTAssertTrue(initialView.isBoardFull)
         XCTAssertFalse(initialView.isBoardEmpty)
 
-        coordinator.handle(.move(.left))
-        let movedView = makeRootView(state: coordinator.state)
-        XCTAssertEqual(movedView.isBoardFull, coordinator.state.isBoardFull)
-        XCTAssertEqual(movedView.isBoardEmpty, coordinator.state.isBoardEmpty)
+        viewModel.send(.move(.left))
+        let movedView = makeRootView(state: viewModel.rootState)
+        XCTAssertEqual(movedView.isBoardFull, viewModel.rootState.isBoardFull)
+        XCTAssertEqual(movedView.isBoardEmpty, viewModel.rootState.isBoardEmpty)
 
-        coordinator.handle(.undo)
-        let undoneView = makeRootView(state: coordinator.state)
+        viewModel.send(.undo)
+        let undoneView = makeRootView(state: viewModel.rootState)
         XCTAssertTrue(undoneView.isBoardFull)
         XCTAssertFalse(undoneView.isBoardEmpty)
 
-        coordinator.handle(.startNewGame)
-        let resetView = makeRootView(state: coordinator.state)
-        XCTAssertEqual(resetView.isBoardFull, coordinator.state.isBoardFull)
-        XCTAssertEqual(resetView.isBoardEmpty, coordinator.state.isBoardEmpty)
+        viewModel.send(.startNewGame)
+        let resetView = makeRootView(state: viewModel.rootState)
+        XCTAssertEqual(resetView.isBoardFull, viewModel.rootState.isBoardFull)
+        XCTAssertEqual(resetView.isBoardEmpty, viewModel.rootState.isBoardEmpty)
     }
 }
 #endif

@@ -98,6 +98,10 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.boardFillRatio
     }
 
+    public var boardOccupiedCells: Int {
+        gameViewModel.boardOccupiedCells
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }

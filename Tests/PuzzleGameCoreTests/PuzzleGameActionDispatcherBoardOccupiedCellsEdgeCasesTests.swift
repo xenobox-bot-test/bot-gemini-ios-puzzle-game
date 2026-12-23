@@ -1,0 +1,72 @@
+import XCTest
+@testable import PuzzleGameCore
+
+final class PuzzleGameActionDispatcherBoardOccupiedCellsEdgeCasesTests: XCTestCase {
+    private func makeDispatcher(
+        cells: [[Int]],
+        size: BoardSizeOption = .fourByFour,
+        score: Int = 0,
+        seed: UInt64 = 7
+    ) -> PuzzleGameActionDispatcher {
+        let store = InMemoryGameStateStore()
+        try? store.save(GameSession(board: GameBoard(cells: cells, score: score), bestScore: score))
+        let coordinator = PuzzleGameCoordinator(
+            store: store,
+            defaultSize: size,
+            generator: SeededGenerator(seed: seed)
+        )
+        return PuzzleGameActionDispatcher(coordinator: coordinator)
+    }
+
+    func testAllBoardSizeOptionsEmptySingleTileAndFullBoards() {
+        for size in BoardSizeOption.allCases {
+            let n = size.rawValue
+            let total = n * n
+            let emptyCells = Array(repeating: Array(repeating: 0, count: n), count: n)
+            let emptyDispatcher = makeDispatcher(cells: emptyCells, size: size)
+            XCTAssertEqual(emptyDispatcher.boardOccupiedCells, 0)
+
+            var singleCells = emptyCells
+            singleCells[0][0] = 2
+            let singleDispatcher = makeDispatcher(cells: singleCells, size: size)
+            XCTAssertEqual(singleDispatcher.boardOccupiedCells, 1)
+
+            let fullCells = Array(repeating: Array(repeating: 2, count: n), count: n)
+            let fullDispatcher = makeDispatcher(cells: fullCells, size: size)
+            XCTAssertEqual(fullDispatcher.boardOccupiedCells, total)
+        }
+    }
+
+    func testSingleEmptyCellRemainingReportsTotalMinusOne() {
+        let cells = [
+            [2, 4, 2, 4],
+            [4, 2, 4, 2],
+            [2, 4, 2, 4],
+            [4, 2, 4, 0]
+        ]
+        let dispatcher = makeDispatcher(cells: cells, score: 100)
+
+        XCTAssertEqual(dispatcher.boardOccupiedCells, 15)
+        XCTAssertEqual(dispatcher.boardOccupiedCells, dispatcher.currentRootState.boardOccupiedCells)
+    }
+
+    func testMoveUndoAndStartNewGameKeepBoardOccupiedCellsSynchronized() {
+        let cells = [
+            [2, 2, 4, 8],
+            [4, 8, 16, 32],
+            [8, 16, 32, 64],
+            [16, 32, 64, 128]
+        ]
+        let dispatcher = makeDispatcher(cells: cells, seed: 13)
+        XCTAssertEqual(dispatcher.boardOccupiedCells, 16)
+
+        dispatcher.dispatch(.move(.left))
+        XCTAssertEqual(dispatcher.boardOccupiedCells, dispatcher.currentRootState.boardOccupiedCells)
+
+        dispatcher.dispatch(.undo)
+        XCTAssertEqual(dispatcher.boardOccupiedCells, 16)
+
+        dispatcher.dispatch(.startNewGame)
+        XCTAssertEqual(dispatcher.boardOccupiedCells, dispatcher.currentRootState.boardOccupiedCells)
+    }
+}

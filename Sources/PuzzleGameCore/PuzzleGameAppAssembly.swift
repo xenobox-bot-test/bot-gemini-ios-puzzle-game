@@ -78,6 +78,14 @@ public final class PuzzleGameAppAssembly {
         )
     }
 
+    public var isMoveHintVisible: Bool {
+        settingsViewModel.settings.showMoveHints
+    }
+
+    public func toggleMoveHints() {
+        settingsViewModel.toggleMoveHints()
+    }
+
     public func makeScreen(dailyReferenceDate: Date = Date()) -> PuzzleGameScreen {
         PuzzleGameScreen(
             viewModel: gameViewModel,

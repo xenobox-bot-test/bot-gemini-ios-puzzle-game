@@ -82,6 +82,22 @@ public final class PuzzleGameAppAssembly {
         settingsViewModel.settings.showMoveHints
     }
 
+    public var suggestedMoveDirection: MoveDirection? {
+        gameViewModel.suggestedMoveDirection
+    }
+
+    public var moveHintAccessibilityLabel: String {
+        makeScreen().moveHintAccessibilityLabel
+    }
+
+    public var moveHintButtonAccessibilityHint: String {
+        makeScreen().moveHintButtonAccessibilityHint
+    }
+
+    public func triggerSuggestedMove() {
+        makeScreen().triggerSuggestedMove()
+    }
+
     public func toggleMoveHints() {
         settingsViewModel.toggleMoveHints()
     }

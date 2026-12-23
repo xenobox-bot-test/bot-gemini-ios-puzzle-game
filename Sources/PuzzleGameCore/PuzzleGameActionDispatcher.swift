@@ -29,6 +29,14 @@ public final class PuzzleGameActionDispatcher {
         coordinator.mergeScore(for: direction)
     }
 
+    public var suggestedMoveMergeScore: Int {
+        coordinator.suggestedMoveMergeScore
+    }
+
+    public var hasMergeableSuggestedMove: Bool {
+        coordinator.hasMergeableSuggestedMove
+    }
+
     public var activeBanner: GameStatusBanner? {
         GameStatusBanner.resolve(from: coordinator, dismissedKeys: dismissedBannerKeys)
     }

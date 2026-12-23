@@ -36,6 +36,14 @@ public final class PuzzleGameViewModel: ObservableObject {
         dispatcher.coordinator.mergeScore(for: direction)
     }
 
+    public var suggestedMoveMergeScore: Int {
+        rootState.suggestedMoveMergeScore
+    }
+
+    public var hasMergeableSuggestedMove: Bool {
+        rootState.hasMergeableSuggestedMove
+    }
+
     public var moveHintAccessibilityLabel: String {
         rootState.moveHintAccessibilityLabel
     }

@@ -20,6 +20,14 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.currentBoardSummary
     }
 
+    public var isBoardEmpty: Bool {
+        assembly.gameViewModel.isBoardEmpty
+    }
+
+    public var isBoardFull: Bool {
+        assembly.gameViewModel.isBoardFull
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }
@@ -98,6 +106,14 @@ public struct PuzzleGameApp: App {
 
     public var currentBoardSummary: GameBoardSummary {
         assembly.gameViewModel.currentBoardSummary
+    }
+
+    public var isBoardEmpty: Bool {
+        assembly.gameViewModel.isBoardEmpty
+    }
+
+    public var isBoardFull: Bool {
+        assembly.gameViewModel.isBoardFull
     }
 
     public var boardSummaryAccessibilityLabel: String {

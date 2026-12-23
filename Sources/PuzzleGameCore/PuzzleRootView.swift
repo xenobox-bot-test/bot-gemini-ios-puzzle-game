@@ -40,6 +40,14 @@ public struct PuzzleRootView: View {
         return "\(summary.size) by \(summary.size) board, highest tile \(summary.highestTile), \(summary.occupiedCells) of \(summary.totalCells) occupied, \(summary.emptyCells) empty, \(mergeText)"
     }
 
+    public var isBoardEmpty: Bool {
+        state.isBoardEmpty
+    }
+
+    public var isBoardFull: Bool {
+        state.isBoardFull
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }

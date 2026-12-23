@@ -4,6 +4,7 @@ public enum PuzzleSettingsAction: Equatable, Sendable {
     case toggleSound
     case toggleHaptics
     case toggleReducedMotion
+    case toggleMoveHints
     case selectTheme(PuzzleTheme)
     case resetDefaults
 }
@@ -38,6 +39,8 @@ public final class PuzzleSettingsController {
             settings.toggleHaptics()
         case .toggleReducedMotion:
             settings.toggleReducedMotion()
+        case .toggleMoveHints:
+            settings.toggleMoveHints()
         case .selectTheme(let theme):
             settings.selectTheme(theme)
         case .resetDefaults:

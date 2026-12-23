@@ -241,6 +241,10 @@ public struct PuzzleGameScreen: View {
         viewModel.boardEmptyCells
     }
 
+    public var boardTotalCells: Int {
+        viewModel.boardTotalCells
+    }
+
     public var suggestedMoveMergeScore: Int {
         viewModel.suggestedMoveMergeScore
     }

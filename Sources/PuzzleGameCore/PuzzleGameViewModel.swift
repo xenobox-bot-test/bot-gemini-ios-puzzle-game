@@ -249,6 +249,10 @@ public struct PuzzleGameScreen: View {
         viewModel.boardTotalCells
     }
 
+    public var boardHighestTile: Int {
+        viewModel.boardHighestTile
+    }
+
     public var suggestedMoveMergeScore: Int {
         viewModel.suggestedMoveMergeScore
     }

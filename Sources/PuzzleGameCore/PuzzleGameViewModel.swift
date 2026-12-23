@@ -205,6 +205,14 @@ public struct PuzzleGameScreen: View {
         viewModel.currentBoardSummary.accessibilityDescription
     }
 
+    public var isBoardEmpty: Bool {
+        viewModel.isBoardEmpty
+    }
+
+    public var isBoardFull: Bool {
+        viewModel.isBoardFull
+    }
+
     public var suggestedMoveMergeScore: Int {
         viewModel.suggestedMoveMergeScore
     }

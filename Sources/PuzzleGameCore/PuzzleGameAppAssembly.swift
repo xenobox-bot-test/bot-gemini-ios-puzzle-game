@@ -102,6 +102,10 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.boardOccupiedCells
     }
 
+    public var boardEmptyCells: Int {
+        gameViewModel.boardEmptyCells
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }

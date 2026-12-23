@@ -32,6 +32,10 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.mergeScore(for: direction)
     }
 
+    public var isMoveHintVisible: Bool {
+        makeRootScreen().isMoveHintVisible
+    }
+
     public var moveHintAccessibilityLabel: String {
         makeRootScreen().moveHintAccessibilityLabel
     }
@@ -98,6 +102,10 @@ public struct PuzzleGameApp: App {
 
     public func mergeScore(for direction: MoveDirection) -> Int {
         assembly.gameViewModel.mergeScore(for: direction)
+    }
+
+    public var isMoveHintVisible: Bool {
+        makeScene().isMoveHintVisible
     }
 
     public var moveHintAccessibilityLabel: String {

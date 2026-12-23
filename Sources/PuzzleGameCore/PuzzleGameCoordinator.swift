@@ -42,6 +42,10 @@ public final class PuzzleGameCoordinator {
         currentRootState.boardOccupiedCells
     }
 
+    public var boardEmptyCells: Int {
+        currentRootState.boardEmptyCells
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         controller.session.board.bestMoveDirection()
     }

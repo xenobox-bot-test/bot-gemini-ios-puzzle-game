@@ -52,6 +52,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.boardTotalCells
     }
 
+    public var boardHighestTile: Int {
+        rootState.boardHighestTile
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }

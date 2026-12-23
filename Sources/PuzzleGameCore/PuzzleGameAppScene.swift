@@ -32,6 +32,14 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.mergeScore(for: direction)
     }
 
+    public var suggestedMoveMergeScore: Int {
+        assembly.gameViewModel.suggestedMoveMergeScore
+    }
+
+    public var hasMergeableSuggestedMove: Bool {
+        assembly.gameViewModel.hasMergeableSuggestedMove
+    }
+
     public var isMoveHintVisible: Bool {
         makeRootScreen().isMoveHintVisible
     }
@@ -102,6 +110,14 @@ public struct PuzzleGameApp: App {
 
     public func mergeScore(for direction: MoveDirection) -> Int {
         assembly.gameViewModel.mergeScore(for: direction)
+    }
+
+    public var suggestedMoveMergeScore: Int {
+        assembly.gameViewModel.suggestedMoveMergeScore
+    }
+
+    public var hasMergeableSuggestedMove: Bool {
+        assembly.gameViewModel.hasMergeableSuggestedMove
     }
 
     public var isMoveHintVisible: Bool {

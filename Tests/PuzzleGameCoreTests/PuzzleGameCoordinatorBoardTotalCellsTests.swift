@@ -30,12 +30,14 @@ final class PuzzleGameCoordinatorBoardTotalCellsTests: XCTestCase {
 
     func testMatchesCurrentRootStateTotalCells() {
         let coordinator = makeCoordinator(cells: [
-            [2, 4, 8],
-            [0, 16, 0],
-            [0, 0, 32]
-        ], size: .threeByThree, score: 64)
+            [2, 4, 8, 0, 0],
+            [0, 16, 0, 0, 0],
+            [0, 0, 32, 0, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0]
+        ], size: .fiveByFive, score: 64)
 
-        XCTAssertEqual(coordinator.boardTotalCells, 9)
+        XCTAssertEqual(coordinator.boardTotalCells, 25)
         XCTAssertEqual(coordinator.boardTotalCells, coordinator.currentRootState.boardTotalCells)
     }
 

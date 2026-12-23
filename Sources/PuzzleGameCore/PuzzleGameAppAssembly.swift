@@ -94,6 +94,10 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.isBoardFull
     }
 
+    public var boardFillRatio: Double {
+        gameViewModel.boardFillRatio
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }

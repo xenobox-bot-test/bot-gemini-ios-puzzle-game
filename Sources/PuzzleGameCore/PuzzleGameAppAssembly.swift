@@ -86,6 +86,14 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.currentBoardSummary
     }
 
+    public var isBoardEmpty: Bool {
+        gameViewModel.isBoardEmpty
+    }
+
+    public var isBoardFull: Bool {
+        gameViewModel.isBoardFull
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }

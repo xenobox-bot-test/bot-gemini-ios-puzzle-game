@@ -21,6 +21,17 @@ public struct PuzzleRootState: Equatable, Sendable {
         board.mergeScore(for: direction)
     }
 
+    public var suggestedMoveMergeScore: Int {
+        guard let direction = suggestedMoveDirection else {
+            return 0
+        }
+        return mergeScore(for: direction)
+    }
+
+    public var hasMergeableSuggestedMove: Bool {
+        suggestedMoveMergeScore > 0
+    }
+
     public var moveHintAccessibilityLabel: String {
         guard let direction = suggestedMoveDirection else {
             return "No move available"

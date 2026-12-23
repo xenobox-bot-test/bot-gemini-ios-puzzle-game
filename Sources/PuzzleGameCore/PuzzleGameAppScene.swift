@@ -36,6 +36,14 @@ public struct PuzzleGameAppScene: Scene {
         makeRootScreen().moveHintAccessibilityLabel
     }
 
+    public var moveHintButtonAccessibilityHint: String {
+        makeRootScreen().moveHintButtonAccessibilityHint
+    }
+
+    public func triggerSuggestedMove() {
+        makeRootScreen().triggerSuggestedMove()
+    }
+
     public func makeRootScreen() -> PuzzleGameScreen {
         assembly.makeScreen(dailyReferenceDate: dailyReferenceDate)
     }
@@ -94,6 +102,14 @@ public struct PuzzleGameApp: App {
 
     public var moveHintAccessibilityLabel: String {
         makeScene().moveHintAccessibilityLabel
+    }
+
+    public var moveHintButtonAccessibilityHint: String {
+        makeScene().moveHintButtonAccessibilityHint
+    }
+
+    public func triggerSuggestedMove() {
+        makeScene().triggerSuggestedMove()
     }
 
     public func makeScene() -> PuzzleGameAppScene {

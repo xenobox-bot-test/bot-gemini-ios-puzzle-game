@@ -31,6 +31,14 @@ public struct GameBoardSummary: Equatable, Sendable {
         self.hasMergeableMove = hasMergeableMove
     }
 
+    public var isEmpty: Bool {
+        occupiedCells == 0
+    }
+
+    public var isFull: Bool {
+        emptyCells == 0
+    }
+
     public var fillPercentage: Int {
         let clamped = min(max(fillRatio, 0), 1)
         return Int((clamped * 100).rounded())

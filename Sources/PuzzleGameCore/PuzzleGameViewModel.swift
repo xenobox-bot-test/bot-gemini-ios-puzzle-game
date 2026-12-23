@@ -28,6 +28,14 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.boardSummary
     }
 
+    public var isBoardEmpty: Bool {
+        rootState.isBoardEmpty
+    }
+
+    public var isBoardFull: Bool {
+        rootState.isBoardFull
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }

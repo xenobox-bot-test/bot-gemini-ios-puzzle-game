@@ -82,6 +82,18 @@ public final class PuzzleGameAppAssembly {
         settingsViewModel.settings.showMoveHints
     }
 
+    public var currentBoardSummary: GameBoardSummary {
+        gameViewModel.currentBoardSummary
+    }
+
+    public var boardSummaryAccessibilityLabel: String {
+        currentBoardSummary.accessibilityDescription
+    }
+
+    public func mergeScore(for direction: MoveDirection) -> Int {
+        gameViewModel.mergeScore(for: direction)
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         gameViewModel.suggestedMoveDirection
     }

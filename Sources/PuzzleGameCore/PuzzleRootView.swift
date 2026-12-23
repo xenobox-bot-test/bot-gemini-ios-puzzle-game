@@ -8,19 +8,22 @@ public struct PuzzleRootView: View {
     public let onUndo: () -> Void
     public let onReset: () -> Void
     public let onSelectSize: (BoardSizeOption) -> Void
+    public let onHint: (() -> Void)?
 
     public init(
         state: PuzzleRootState,
         palette: PuzzleThemePalette = .forTheme(.classic),
         onUndo: @escaping () -> Void,
         onReset: @escaping () -> Void,
-        onSelectSize: @escaping (BoardSizeOption) -> Void
+        onSelectSize: @escaping (BoardSizeOption) -> Void,
+        onHint: (() -> Void)? = nil
     ) {
         self.state = state
         self.palette = palette
         self.onUndo = onUndo
         self.onReset = onReset
         self.onSelectSize = onSelectSize
+        self.onHint = onHint
     }
 
     public var statusAnnouncementAccessibilityLabel: String {
@@ -49,6 +52,24 @@ public struct PuzzleRootView: View {
         state.moveHintAccessibilityLabel
     }
 
+    public var moveHintButtonAccessibilityHint: String {
+        guard let direction = suggestedMoveDirection else {
+            return "No valid move is currently available"
+        }
+        let score = mergeScore(for: direction)
+        if score > 0 {
+            return "Applies the suggested \(direction.rawValue) move for +\(score) merge score"
+        }
+        return "Applies the suggested \(direction.rawValue) move"
+    }
+
+    public func triggerHint() {
+        guard suggestedMoveDirection != nil else {
+            return
+        }
+        onHint?()
+    }
+
     public var body: some View {
         VStack(spacing: 16) {
             PuzzleHeaderView(
@@ -71,10 +92,21 @@ public struct PuzzleRootView: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(state.boardAccessibilityLabel))
 
-            Text(state.statusAnnouncement)
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .accessibilityLabel(statusAnnouncementAccessibilityLabel)
+            HStack {
+                Text(state.statusAnnouncement)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .accessibilityLabel(statusAnnouncementAccessibilityLabel)
+                if onHint != nil {
+                    Spacer()
+                    Button("Hint") {
+                        triggerHint()
+                    }
+                    .disabled(suggestedMoveDirection == nil)
+                    .accessibilityLabel(moveHintAccessibilityLabel)
+                    .accessibilityHint(moveHintButtonAccessibilityHint)
+                }
+            }
         }
         .padding()
         .accessibilityElement(children: .contain)

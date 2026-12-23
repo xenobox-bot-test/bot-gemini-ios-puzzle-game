@@ -28,6 +28,10 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.isBoardFull
     }
 
+    public var boardFillRatio: Double {
+        assembly.gameViewModel.boardFillRatio
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }
@@ -114,6 +118,10 @@ public struct PuzzleGameApp: App {
 
     public var isBoardFull: Bool {
         assembly.gameViewModel.isBoardFull
+    }
+
+    public var boardFillRatio: Double {
+        assembly.gameViewModel.boardFillRatio
     }
 
     public var boardSummaryAccessibilityLabel: String {

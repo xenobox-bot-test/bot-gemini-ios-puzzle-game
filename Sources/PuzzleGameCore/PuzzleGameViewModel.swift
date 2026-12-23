@@ -200,6 +200,17 @@ public struct PuzzleGameScreen: View {
         return "Suggested move \(direction.rawValue), slide only"
     }
 
+    public var moveHintButtonAccessibilityHint: String {
+        guard let direction = viewModel.suggestedMoveDirection else {
+            return "No valid move is currently available"
+        }
+        let score = viewModel.mergeScore(for: direction)
+        if score > 0 {
+            return "Applies the suggested \(direction.rawValue) move for +\(score) merge score"
+        }
+        return "Applies the suggested \(direction.rawValue) move"
+    }
+
     public var screenAccessibilitySummary: String {
         let mode = viewModel.isDailyChallengeActive ? "Daily" : "Standard"
         let theme = settingsViewModel.settings.theme.rawValue
@@ -223,6 +234,10 @@ public struct PuzzleGameScreen: View {
         viewModel.resetDailyChallengeStats()
     }
 
+    public func triggerSuggestedMove() {
+        viewModel.applySuggestedMove()
+    }
+
     public var body: some View {
         VStack(spacing: 12) {
             HStack {
@@ -233,6 +248,12 @@ public struct PuzzleGameScreen: View {
                     )
                 }
                 Spacer()
+                Button("Hint") {
+                    triggerSuggestedMove()
+                }
+                .disabled(viewModel.suggestedMoveDirection == nil)
+                .accessibilityLabel(moveHintAccessibilityLabel)
+                .accessibilityHint(moveHintButtonAccessibilityHint)
                 Button(viewModel.dailyChallengeButtonTitle) {
                     triggerDailyChallengeAction()
                 }

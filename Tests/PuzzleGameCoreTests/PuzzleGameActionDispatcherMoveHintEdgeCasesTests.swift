@@ -52,7 +52,7 @@ final class PuzzleGameActionDispatcherMoveHintEdgeCasesTests: XCTestCase {
         )
         let dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
 
-        for size in [BoardSizeOption.threeByThree, BoardSizeOption.fiveByFive] {
+        for size in BoardSizeOption.allCases {
             let state = dispatcher.dispatch(.selectBoardSize(size))
             XCTAssertEqual(state.selectedSize, size)
             XCTAssertEqual(dispatcher.suggestedMoveDirection, coordinator.suggestedMoveDirection)

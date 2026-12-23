@@ -50,6 +50,10 @@ public final class PuzzleGameCoordinator {
         currentRootState.boardTotalCells
     }
 
+    public var boardHighestTile: Int {
+        currentRootState.boardHighestTile
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         controller.session.board.bestMoveDirection()
     }

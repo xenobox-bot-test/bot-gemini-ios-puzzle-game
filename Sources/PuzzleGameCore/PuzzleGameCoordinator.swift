@@ -34,6 +34,14 @@ public final class PuzzleGameCoordinator {
         controller.session.board.mergeScore(for: direction)
     }
 
+    public var suggestedMoveMergeScore: Int {
+        currentRootState.suggestedMoveMergeScore
+    }
+
+    public var hasMergeableSuggestedMove: Bool {
+        currentRootState.hasMergeableSuggestedMove
+    }
+
     public init(
         store: GameStateStore,
         defaultSize: BoardSizeOption = .fourByFour,

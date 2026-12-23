@@ -217,6 +217,10 @@ public struct PuzzleGameScreen: View {
         viewModel.isBoardFull
     }
 
+    public var boardFillRatio: Double {
+        viewModel.boardFillRatio
+    }
+
     public var suggestedMoveMergeScore: Int {
         viewModel.suggestedMoveMergeScore
     }

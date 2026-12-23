@@ -36,6 +36,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         dispatcher.coordinator.mergeScore(for: direction)
     }
 
+    public var moveHintAccessibilityLabel: String {
+        rootState.moveHintAccessibilityLabel
+    }
+
     public init(
         coordinator: PuzzleGameCoordinator,
         isSettingsPresented: Bool = false,
@@ -111,6 +115,10 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     public func handleDrag(dx: Double, dy: Double) {
         send(.swipe(SwipeVector(dx: dx, dy: dy)))
+    }
+
+    public func applySuggestedMove() {
+        send(.applySuggestedMove)
     }
 
     private static func computeDailyBadgeSummary(

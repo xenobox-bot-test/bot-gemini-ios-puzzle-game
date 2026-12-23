@@ -38,6 +38,10 @@ public final class PuzzleGameCoordinator {
         currentRootState.boardFillRatio
     }
 
+    public var boardOccupiedCells: Int {
+        currentRootState.boardOccupiedCells
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         controller.session.board.bestMoveDirection()
     }

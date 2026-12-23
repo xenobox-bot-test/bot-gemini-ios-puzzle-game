@@ -52,6 +52,10 @@ public struct PuzzleRootView: View {
         state.boardFillRatio
     }
 
+    public var boardOccupiedCells: Int {
+        state.boardOccupiedCells
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }

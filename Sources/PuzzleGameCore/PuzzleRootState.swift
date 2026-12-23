@@ -21,6 +21,10 @@ public struct PuzzleRootState: Equatable, Sendable {
         boardSummary.isFull
     }
 
+    public var boardFillRatio: Double {
+        boardSummary.fillRatio
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         board.bestMoveDirection()
     }

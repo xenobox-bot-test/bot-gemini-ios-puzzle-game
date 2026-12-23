@@ -40,9 +40,11 @@ final class PuzzleGameScreenMoveHintSummaryTests: XCTestCase {
             generator: SeededGenerator(seed: 89)
         )
         let badgeSummary = DailyChallengeBadgeSummary(
-            streakCount: 2,
-            isCompletedToday: true,
-            bestScore: 1024
+            activeStreak: 2,
+            longestStreak: 2,
+            totalCompletedDays: 2,
+            highestDailyScore: 1024,
+            isCompletedToday: true
         )
         assembly.settingsViewModel.send(.selectTheme(.dark))
         assembly.settingsViewModel.toggleMoveHints()

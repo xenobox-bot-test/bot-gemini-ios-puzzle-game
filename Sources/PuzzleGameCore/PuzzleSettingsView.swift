@@ -23,6 +23,10 @@ public final class PuzzleSettingsViewModel: ObservableObject {
         lastRestoreError = controller.lastRestoreError
         lastSaveError = controller.lastSaveError
     }
+
+    public func toggleMoveHints() {
+        send(.toggleMoveHints)
+    }
 }
 
 @available(macOS 11.0, iOS 14.0, *)
@@ -57,6 +61,10 @@ public struct PuzzleSettingsView: View {
         viewModel.settings.reducedMotion ? "Reduced motion enabled" : "Reduced motion disabled"
     }
 
+    public var moveHintsToggleAccessibilityLabel: String {
+        viewModel.settings.showMoveHints ? "Move hints enabled" : "Move hints disabled"
+    }
+
     public var themePickerAccessibilityLabel: String {
         "Theme: \(viewModel.settings.theme.rawValue)"
     }
@@ -85,6 +93,12 @@ public struct PuzzleSettingsView: View {
         viewModel.settings.reducedMotion
             ? "Restores animated tile transitions"
             : "Minimizes tile transition animations"
+    }
+
+    public var moveHintsToggleAccessibilityHint: String {
+        viewModel.settings.showMoveHints
+            ? "Hides suggested move direction hints"
+            : "Shows suggested move direction hints"
     }
 
     public var themePickerAccessibilityHint: String {
@@ -150,6 +164,19 @@ public struct PuzzleSettingsView: View {
             )
             .accessibilityLabel(reducedMotionToggleAccessibilityLabel)
             .accessibilityHint(reducedMotionToggleAccessibilityHint)
+            Toggle(
+                "Move Hints",
+                isOn: Binding(
+                    get: { viewModel.settings.showMoveHints },
+                    set: { newValue in
+                        if newValue != viewModel.settings.showMoveHints {
+                            viewModel.send(.toggleMoveHints)
+                        }
+                    }
+                )
+            )
+            .accessibilityLabel(moveHintsToggleAccessibilityLabel)
+            .accessibilityHint(moveHintsToggleAccessibilityHint)
             Picker(
                 "Theme",
                 selection: Binding(

@@ -197,6 +197,14 @@ public struct PuzzleGameScreen: View {
         viewModel.currentBoardSummary.accessibilityDescription
     }
 
+    public var suggestedMoveMergeScore: Int {
+        viewModel.suggestedMoveMergeScore
+    }
+
+    public var hasMergeableSuggestedMove: Bool {
+        viewModel.hasMergeableSuggestedMove
+    }
+
     public var moveHintAccessibilityLabel: String {
         guard let direction = viewModel.suggestedMoveDirection else {
             return "No move available"

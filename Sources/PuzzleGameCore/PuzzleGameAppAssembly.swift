@@ -237,11 +237,14 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetDailyChallengeStats()
     }
 
+    public var dailyBadgeSummary: DailyChallengeBadgeSummary? {
+        gameViewModel.dailyBadgeSummary
+    }
+
     public func makeScreen(dailyReferenceDate: Date = Date()) -> PuzzleGameScreen {
         PuzzleGameScreen(
             viewModel: gameViewModel,
             settingsViewModel: settingsViewModel,
-            dailyBadgeSummary: gameViewModel.dailyBadgeSummary,
             dailyReferenceDate: dailyReferenceDate
         )
     }

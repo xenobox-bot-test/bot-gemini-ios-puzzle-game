@@ -121,7 +121,7 @@ public struct PuzzleGameAppScene: Scene {
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {
-        makeRootScreen().dailyBadgeSummary
+        assembly.dailyBadgeSummary
     }
 
     public func resetAchievements() {

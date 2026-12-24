@@ -72,6 +72,10 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.boardStatus
     }
 
+    public var isBoardPlaying: Bool {
+        assembly.gameViewModel.isBoardPlaying
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }
@@ -202,6 +206,10 @@ public struct PuzzleGameApp: App {
 
     public var boardStatus: GameStatus {
         assembly.gameViewModel.boardStatus
+    }
+
+    public var isBoardPlaying: Bool {
+        assembly.gameViewModel.isBoardPlaying
     }
 
     public var boardSummaryAccessibilityLabel: String {

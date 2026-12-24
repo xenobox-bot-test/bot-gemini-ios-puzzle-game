@@ -57,6 +57,10 @@ public final class PuzzleGameActionDispatcher {
         coordinator.boardFillPercentage
     }
 
+    public var boardAccessibilityDescription: String {
+        coordinator.boardAccessibilityDescription
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         coordinator.suggestedMoveDirection
     }

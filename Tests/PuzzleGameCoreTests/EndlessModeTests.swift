@@ -82,4 +82,75 @@ final class EndlessModeTests: XCTestCase {
         XCTAssertTrue(restarted.isBoardPlaying)
         XCTAssertFalse(restarted.canContinueEndless)
     }
+
+    func testFailedContinuePlayingEndlessPreservesQueuedInputsAndAnimationState() {
+        let board = GameBoard(cells: [
+            [2, 2, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ])
+        var controller = RapidInputController(session: GameSession(board: board, bestScore: 0))
+        var generator = SeededGenerator(seed: 5)
+
+        _ = controller.submit(.left, generator: &generator)
+        XCTAssertTrue(controller.isAnimating)
+        _ = controller.submit(.right, generator: &generator)
+        XCTAssertEqual(controller.pendingDirections, [.right])
+
+        XCTAssertFalse(controller.continuePlayingEndless())
+        XCTAssertTrue(controller.isAnimating)
+        XCTAssertEqual(controller.pendingDirections, [.right])
+    }
+
+    func testNewGameSizeChangeAndDailyChallengeResetEndlessMode() {
+        let store = InMemoryGameStateStore()
+        let wonBoard = GameBoard(cells: [
+            [2048, 2, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ], score: 2048)
+        try? store.save(GameSession(board: wonBoard, bestScore: 2048))
+
+        let coordinator = PuzzleGameCoordinator(store: store, generator: SeededGenerator(seed: 21))
+        XCTAssertTrue(coordinator.continuePlayingEndless())
+        XCTAssertTrue(coordinator.currentSession.board.isEndlessMode)
+
+        coordinator.startNewGame()
+        XCTAssertFalse(coordinator.currentSession.board.isEndlessMode)
+
+        try? store.save(GameSession(board: wonBoard, bestScore: 2048))
+        let second = PuzzleGameCoordinator(store: store, generator: SeededGenerator(seed: 22))
+        XCTAssertTrue(second.continuePlayingEndless())
+        second.changeBoardSize(.fiveByFive)
+        XCTAssertFalse(second.currentSession.board.isEndlessMode)
+
+        try? store.save(GameSession(board: wonBoard, bestScore: 2048))
+        let third = PuzzleGameCoordinator(store: store, generator: SeededGenerator(seed: 23))
+        XCTAssertTrue(third.continuePlayingEndless())
+        third.startDailyChallenge(date: Date(timeIntervalSince1970: 1_700_000_000))
+        XCTAssertFalse(third.currentSession.board.isEndlessMode)
+    }
+
+    func testUndoAfterEnteringEndlessModeRestoresPreWinPlayingState() {
+        let store = InMemoryGameStateStore()
+        let preWinBoard = GameBoard(cells: [
+            [1024, 1024, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ])
+        try? store.save(GameSession(board: preWinBoard, bestScore: 0))
+
+        let coordinator = PuzzleGameCoordinator(store: store, generator: SeededGenerator(seed: 33))
+        _ = coordinator.submit(.left)
+        XCTAssertTrue(coordinator.isBoardWon)
+        XCTAssertTrue(coordinator.continuePlayingEndless())
+        XCTAssertTrue(coordinator.currentSession.board.isEndlessMode)
+
+        XCTAssertTrue(coordinator.undo())
+        XCTAssertFalse(coordinator.currentSession.board.isEndlessMode)
+        XCTAssertTrue(coordinator.isBoardPlaying)
+    }
 }

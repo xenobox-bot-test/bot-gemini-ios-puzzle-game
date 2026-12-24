@@ -92,6 +92,10 @@ public struct PuzzleRootView: View {
         state.boardStatus
     }
 
+    public var isBoardPlaying: Bool {
+        state.isBoardPlaying
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }

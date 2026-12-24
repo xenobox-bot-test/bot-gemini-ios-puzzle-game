@@ -73,7 +73,7 @@ final class PuzzleGameCoordinatorIsBoardPlayingEdgeCasesTests: XCTestCase {
         XCTAssertTrue(coordinator.isBoardPlaying)
         XCTAssertEqual(coordinator.isBoardPlaying, coordinator.currentRootState.isBoardPlaying)
 
-        coordinator.reset()
+        coordinator.startNewGame()
         XCTAssertTrue(coordinator.isBoardPlaying)
         XCTAssertEqual(coordinator.isBoardPlaying, coordinator.currentRootState.isBoardPlaying)
     }

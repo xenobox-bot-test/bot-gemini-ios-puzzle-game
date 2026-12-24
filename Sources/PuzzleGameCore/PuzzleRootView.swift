@@ -12,6 +12,7 @@ public struct PuzzleRootView: View {
     public let dailyDateIdentifier: String?
     public let onShareResult: ((String) -> Void)?
     public let onContinueEndless: (() -> Void)?
+    public let achievementSnapshot: PlayerAchievementSnapshot?
 
     public init(
         state: PuzzleRootState,
@@ -22,7 +23,8 @@ public struct PuzzleRootView: View {
         onHint: (() -> Void)? = nil,
         dailyDateIdentifier: String? = nil,
         onShareResult: ((String) -> Void)? = nil,
-        onContinueEndless: (() -> Void)? = nil
+        onContinueEndless: (() -> Void)? = nil,
+        achievementSnapshot: PlayerAchievementSnapshot? = nil
     ) {
         self.state = state
         self.palette = palette
@@ -33,6 +35,11 @@ public struct PuzzleRootView: View {
         self.dailyDateIdentifier = dailyDateIdentifier
         self.onShareResult = onShareResult
         self.onContinueEndless = onContinueEndless
+        self.achievementSnapshot = achievementSnapshot
+    }
+
+    public var shouldShowAchievementSummary: Bool {
+        achievementSnapshot != nil
     }
 
     public var statusAnnouncementAccessibilityLabel: String {
@@ -197,6 +204,10 @@ public struct PuzzleRootView: View {
             .accessibilityLabel(Text(state.headerAccessibilityLabel))
 
             MergeComboBadgeView(snapshot: state.comboSnapshot, palette: palette)
+
+            if let achievementSnapshot {
+                PlayerAchievementSummaryView(snapshot: achievementSnapshot)
+            }
 
             PuzzleBoardView(
                 board: state.board,

@@ -12,6 +12,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var activeBanner: GameStatusBanner?
     @Published public private(set) var dailyBadgeSummary: DailyChallengeBadgeSummary?
     @Published public private(set) var lastSharedResultText: String?
+    @Published public private(set) var achievementSnapshot: PlayerAchievementSnapshot
+    @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public var isSettingsPresented: Bool
 
     public let dispatcher: PuzzleGameActionDispatcher
@@ -141,6 +143,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.lastRestoreError = coordinator.lastRestoreError
         self.lastSaveError = coordinator.lastSaveError
         self.activeBanner = dispatcher.activeBanner
+        self.achievementSnapshot = coordinator.achievementSnapshot
+        self.recentlyUnlockedAchievements = coordinator.recentlyUnlockedAchievements
         self.isSettingsPresented = isSettingsPresented
         self.dailyBadgeSummary = Self.computeDailyBadgeSummary(
             controller: self.dailyStatsController,
@@ -154,6 +158,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastRestoreError = dispatcher.coordinator.lastRestoreError
         lastSaveError = dispatcher.coordinator.lastSaveError
         activeBanner = dispatcher.activeBanner
+        achievementSnapshot = dispatcher.coordinator.achievementSnapshot
+        recentlyUnlockedAchievements = dispatcher.coordinator.recentlyUnlockedAchievements
         switch action {
         case .startNewGame, .startDailyChallenge, .selectBoardSize:
             lastSharedResultText = nil
@@ -222,6 +228,14 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     public func continuePlayingEndless() {
         send(.continuePlayingEndless)
+    }
+
+    public var unlockedAchievementCount: Int {
+        achievementSnapshot.unlockedCount
+    }
+
+    public var achievementSummaryText: String {
+        "\(achievementSnapshot.unlockedCount)/\(achievementSnapshot.totalCount) Achievements Unlocked"
     }
 
     @discardableResult
@@ -449,7 +463,8 @@ public struct PuzzleGameScreen: View {
                 viewModel.shareCurrentResult()
                 onShareResult?(text)
             },
-            onContinueEndless: { viewModel.continuePlayingEndless() }
+            onContinueEndless: { viewModel.continuePlayingEndless() },
+            achievementSnapshot: viewModel.achievementSnapshot
         )
     }
 

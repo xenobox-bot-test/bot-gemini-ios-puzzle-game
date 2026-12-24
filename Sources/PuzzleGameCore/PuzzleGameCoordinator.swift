@@ -371,7 +371,7 @@ public final class PuzzleGameCoordinator {
         }
         let board = controller.session.board
         let didWin = board.highestTile() >= board.targetValue
-        let isFinished = didWin || !board.canMove()
+        let isFinished = board.isEndlessMode ? !board.canMove() : (didWin || !board.canMove())
         guard isFinished else {
             return
         }

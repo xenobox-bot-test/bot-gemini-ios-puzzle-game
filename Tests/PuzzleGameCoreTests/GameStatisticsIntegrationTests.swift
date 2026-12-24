@@ -69,5 +69,37 @@ final class GameStatisticsIntegrationTests: XCTestCase {
         XCTAssertEqual(viewModel.statisticsSnapshot.totalGamesPlayed, 0)
         XCTAssertEqual(statisticsStore.load().totalGamesPlayed, 0)
     }
+    func testRestoringPlayableEndlessBoardDoesNotDoubleCountStatistics() {
+        let stateStore = InMemoryGameStateStore()
+        let statisticsStore = InMemoryGameStatisticsStore()
+        let wonBoard = GameBoard(cells: [
+            [2048, 2, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ], score: 2048)
+        try? stateStore.save(GameSession(board: wonBoard, bestScore: 2048))
+
+        let firstCoordinator = PuzzleGameCoordinator(
+            store: stateStore,
+            generator: SeededGenerator(seed: 101),
+            statisticsStore: statisticsStore
+        )
+        XCTAssertEqual(firstCoordinator.statisticsSnapshot.totalGamesPlayed, 1)
+        XCTAssertEqual(firstCoordinator.statisticsSnapshot.totalWins, 1)
+
+        XCTAssertTrue(firstCoordinator.continuePlayingEndless())
+        XCTAssertTrue(firstCoordinator.currentSession.board.isEndlessMode)
+
+        let restoredCoordinator = PuzzleGameCoordinator(
+            store: stateStore,
+            generator: SeededGenerator(seed: 102),
+            statisticsStore: statisticsStore
+        )
+        XCTAssertTrue(restoredCoordinator.currentSession.board.isEndlessMode)
+        XCTAssertEqual(restoredCoordinator.statisticsSnapshot.totalGamesPlayed, 1)
+        XCTAssertEqual(restoredCoordinator.statisticsSnapshot.totalWins, 1)
+        XCTAssertEqual(statisticsStore.load().totalGamesPlayed, 1)
+    }
     #endif
 }

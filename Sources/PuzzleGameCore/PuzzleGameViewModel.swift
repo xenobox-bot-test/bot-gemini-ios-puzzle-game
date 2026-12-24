@@ -56,6 +56,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.boardHighestTile
     }
 
+    public var boardHasMergeableMove: Bool {
+        rootState.boardHasMergeableMove
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }

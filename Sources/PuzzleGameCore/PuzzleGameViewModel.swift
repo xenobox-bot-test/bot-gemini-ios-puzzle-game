@@ -11,6 +11,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastSaveError: Error?
     @Published public private(set) var activeBanner: GameStatusBanner?
     @Published public private(set) var dailyBadgeSummary: DailyChallengeBadgeSummary?
+    @Published public private(set) var lastSharedResultText: String?
     @Published public var isSettingsPresented: Bool
 
     public let dispatcher: PuzzleGameActionDispatcher
@@ -213,6 +214,13 @@ public final class PuzzleGameViewModel: ObservableObject {
         send(.continuePlayingEndless)
     }
 
+    @discardableResult
+    public func shareCurrentResult() -> String {
+        let text = currentResultSummary.shareText
+        lastSharedResultText = text
+        return text
+    }
+
     private static func computeDailyBadgeSummary(
         controller: DailyChallengeStatsController?,
         seed: DailyChallengeSeed?
@@ -230,6 +238,7 @@ public struct PuzzleGameScreen: View {
     @ObservedObject private var settingsViewModel: PuzzleSettingsViewModel
     public let dailyBadgeSummary: DailyChallengeBadgeSummary?
     public let dailyReferenceDate: Date
+    public let onShareResult: ((String) -> Void)?
 
     public init(
         viewModel: PuzzleGameViewModel,
@@ -237,12 +246,14 @@ public struct PuzzleGameScreen: View {
             controller: PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
         ),
         dailyBadgeSummary: DailyChallengeBadgeSummary? = nil,
-        dailyReferenceDate: Date = Date()
+        dailyReferenceDate: Date = Date(),
+        onShareResult: ((String) -> Void)? = nil
     ) {
         self.viewModel = viewModel
         self.settingsViewModel = settingsViewModel
         self.dailyBadgeSummary = dailyBadgeSummary
         self.dailyReferenceDate = dailyReferenceDate
+        self.onShareResult = onShareResult
     }
 
     public var activePalette: PuzzleThemePalette {
@@ -407,6 +418,10 @@ public struct PuzzleGameScreen: View {
         viewModel.applySuggestedMove()
     }
 
+    public func triggerContinueEndless() {
+        viewModel.continuePlayingEndless()
+    }
+
     public var isMoveHintVisible: Bool {
         settingsViewModel.settings.showMoveHints
     }
@@ -418,7 +433,13 @@ public struct PuzzleGameScreen: View {
             onUndo: { viewModel.send(.undo) },
             onReset: { viewModel.send(.startNewGame) },
             onSelectSize: { viewModel.send(.selectBoardSize($0)) },
-            onHint: isMoveHintVisible ? { viewModel.applySuggestedMove() } : nil
+            onHint: isMoveHintVisible ? { viewModel.applySuggestedMove() } : nil,
+            dailyDateIdentifier: viewModel.activeDailyDateIdentifier,
+            onShareResult: { text in
+                viewModel.shareCurrentResult()
+                onShareResult?(text)
+            },
+            onContinueEndless: { viewModel.continuePlayingEndless() }
         )
     }
 

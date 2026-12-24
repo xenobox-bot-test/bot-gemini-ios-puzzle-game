@@ -15,6 +15,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var achievementSnapshot: PlayerAchievementSnapshot
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
+    @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
     @Published public var isSettingsPresented: Bool
 
     public let dispatcher: PuzzleGameActionDispatcher
@@ -243,6 +244,14 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     public var recentGames: [GameHistoryEntry] {
         statisticsSnapshot.recentGames
+    }
+
+    public var filteredRecentGames: [GameHistoryEntry] {
+        statisticsSnapshot.recentGames.filter(selectedHistoryFilter.matches)
+    }
+
+    public func selectHistoryFilter(_ filter: GameHistoryFilter) {
+        selectedHistoryFilter = filter
     }
 
     public func resetGameStatistics() {
@@ -488,7 +497,9 @@ public struct PuzzleGameScreen: View {
             onContinueEndless: { viewModel.continuePlayingEndless() },
             achievementSnapshot: viewModel.achievementSnapshot,
             statisticsSnapshot: viewModel.statisticsSnapshot,
-            recentGames: viewModel.recentGames
+            recentGames: viewModel.recentGames,
+            selectedHistoryFilter: viewModel.selectedHistoryFilter,
+            onSelectHistoryFilter: { viewModel.selectHistoryFilter($0) }
         )
     }
 

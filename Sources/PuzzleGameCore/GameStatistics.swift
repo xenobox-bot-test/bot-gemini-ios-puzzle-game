@@ -17,6 +17,39 @@ public enum GameHistoryMode: String, Codable, Equatable, Sendable {
     }
 }
 
+public enum GameHistoryFilter: String, CaseIterable, Equatable, Sendable {
+    case all
+    case classic
+    case daily
+    case endless
+
+    public var displayName: String {
+        switch self {
+        case .all:
+            return "All"
+        case .classic:
+            return "Classic"
+        case .daily:
+            return "Daily"
+        case .endless:
+            return "Endless"
+        }
+    }
+
+    public func matches(_ entry: GameHistoryEntry) -> Bool {
+        switch self {
+        case .all:
+            return true
+        case .classic:
+            return entry.mode == .classic
+        case .daily:
+            return entry.mode == .daily
+        case .endless:
+            return entry.mode == .endless
+        }
+    }
+}
+
 public struct GameHistoryEntry: Equatable, Codable, Identifiable, Sendable {
     public let id: UUID
     public let score: Int
@@ -335,35 +368,73 @@ public struct GameStatisticsSummaryView: View {
 @available(macOS 11.0, iOS 14.0, *)
 public struct GameHistorySummaryView: View {
     public let entries: [GameHistoryEntry]
+    public let selectedFilter: GameHistoryFilter
+    public let onSelectFilter: ((GameHistoryFilter) -> Void)?
 
-    public init(entries: [GameHistoryEntry]) {
+    public init(
+        entries: [GameHistoryEntry],
+        selectedFilter: GameHistoryFilter = .all,
+        onSelectFilter: ((GameHistoryFilter) -> Void)? = nil
+    ) {
         self.entries = entries
+        self.selectedFilter = selectedFilter
+        self.onSelectFilter = onSelectFilter
+    }
+
+    public var filteredEntries: [GameHistoryEntry] {
+        entries.filter(selectedFilter.matches)
     }
 
     public var emptyStateText: String {
-        "No games played yet"
+        switch selectedFilter {
+        case .all:
+            return "No games played yet"
+        case .classic, .daily, .endless:
+            return "No \(selectedFilter.displayName) games yet"
+        }
     }
 
     public var displayedLines: [String] {
-        entries.map(\.summaryLine)
+        filteredEntries.map(\.summaryLine)
+    }
+
+    public var accessibilitySummary: String {
+        if filteredEntries.isEmpty {
+            return "Recent Games, \(selectedFilter.displayName), \(emptyStateText)"
+        }
+        let noun = filteredEntries.count == 1 ? "game" : "games"
+        return "Recent Games, \(selectedFilter.displayName), \(filteredEntries.count) \(noun)"
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Recent Games")
                 .font(.headline)
-            if entries.isEmpty {
+            if onSelectFilter != nil {
+                HStack(spacing: 6) {
+                    ForEach(GameHistoryFilter.allCases, id: \.self) { filter in
+                        Button(filter.displayName) {
+                            onSelectFilter?(filter)
+                        }
+                        .font(.caption)
+                        .accessibilityLabel(Text("\(filter.displayName) history filter"))
+                    }
+                }
+            }
+            if filteredEntries.isEmpty {
                 Text(emptyStateText)
                     .font(.caption)
                     .foregroundColor(.secondary)
             } else {
-                ForEach(entries) { entry in
+                ForEach(filteredEntries) { entry in
                     Text(entry.summaryLine)
                         .font(.caption)
                 }
             }
         }
         .padding()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(accessibilitySummary))
     }
 }
 #endif

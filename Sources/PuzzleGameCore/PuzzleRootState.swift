@@ -45,6 +45,10 @@ public struct PuzzleRootState: Equatable, Sendable {
         boardSummary.hasMergeableMove
     }
 
+    public var boardFillPercentage: Int {
+        boardSummary.fillPercentage
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         board.bestMoveDirection()
     }

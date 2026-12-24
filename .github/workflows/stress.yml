@@ -1,0 +1,43 @@
+name: Stress Test v3
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run swift test
+        run: swift test
+
+  cache-roundtrip:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Restore cache
+        id: cache-step
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/stress-test-v3
+          key: stress-cache-v3
+      - name: Write or verify cache file
+        run: |
+          echo "CACHE_HIT=${{ steps.cache-step.outputs.cache-hit }}"
+          mkdir -p ~/.cache/stress-test-v3
+          if [ "${{ steps.cache-step.outputs.cache-hit }}" = "true" ]; then
+            test -f ~/.cache/stress-test-v3/payload.txt
+            cat ~/.cache/stress-test-v3/payload.txt
+          else
+            echo "stress-cache-v3-payload" > ~/.cache/stress-test-v3/payload.txt
+            test -f ~/.cache/stress-test-v3/payload.txt
+          fi
+
+  intentional-failure:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Intentional failure
+        run: echo "intentional failure test v3" && exit 1

@@ -106,6 +106,14 @@ public struct PuzzleRootState: Equatable, Sendable {
         boardSummary.isFinished
     }
 
+    public var isEndlessMode: Bool {
+        board.isEndlessMode
+    }
+
+    public var canContinueEndless: Bool {
+        board.canContinueEndless
+    }
+
     public func resultSummary(dailyDateIdentifier: String? = nil) -> GameResultSummary {
         GameResultSummary.from(state: self, dailyDateIdentifier: dailyDateIdentifier)
     }

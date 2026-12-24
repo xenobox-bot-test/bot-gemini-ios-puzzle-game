@@ -11,6 +11,7 @@ public struct PuzzleRootView: View {
     public let onHint: (() -> Void)?
     public let dailyDateIdentifier: String?
     public let onShareResult: ((String) -> Void)?
+    public let onContinueEndless: (() -> Void)?
 
     public init(
         state: PuzzleRootState,
@@ -20,7 +21,8 @@ public struct PuzzleRootView: View {
         onSelectSize: @escaping (BoardSizeOption) -> Void,
         onHint: (() -> Void)? = nil,
         dailyDateIdentifier: String? = nil,
-        onShareResult: ((String) -> Void)? = nil
+        onShareResult: ((String) -> Void)? = nil,
+        onContinueEndless: (() -> Void)? = nil
     ) {
         self.state = state
         self.palette = palette
@@ -30,6 +32,7 @@ public struct PuzzleRootView: View {
         self.onHint = onHint
         self.dailyDateIdentifier = dailyDateIdentifier
         self.onShareResult = onShareResult
+        self.onContinueEndless = onContinueEndless
     }
 
     public var statusAnnouncementAccessibilityLabel: String {
@@ -122,8 +125,23 @@ public struct PuzzleRootView: View {
         state.isBoardFinished
     }
 
+    public var isEndlessMode: Bool {
+        state.isEndlessMode
+    }
+
+    public var canContinueEndless: Bool {
+        state.canContinueEndless
+    }
+
     public func triggerShareResult() {
         onShareResult?(resultSummary.shareText)
+    }
+
+    public func triggerContinueEndless() {
+        guard state.canContinueEndless else {
+            return
+        }
+        onContinueEndless?()
     }
 
     public var suggestedMoveDirection: MoveDirection? {
@@ -192,7 +210,8 @@ public struct PuzzleRootView: View {
                 GameResultSummaryCardView(
                     summary: resultSummary,
                     palette: palette,
-                    onShare: onShareResult != nil ? { triggerShareResult() } : nil
+                    onShare: onShareResult != nil ? { triggerShareResult() } : nil,
+                    onContinueEndless: (state.canContinueEndless && onContinueEndless != nil) ? { triggerContinueEndless() } : nil
                 )
             }
 

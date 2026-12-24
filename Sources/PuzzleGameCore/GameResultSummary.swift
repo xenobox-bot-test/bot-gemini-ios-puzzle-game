@@ -151,15 +151,18 @@ public struct GameResultSummaryCardView: View {
     public let summary: GameResultSummary
     public let palette: PuzzleThemePalette
     public let onShare: (() -> Void)?
+    public let onContinueEndless: (() -> Void)?
 
     public init(
         summary: GameResultSummary,
         palette: PuzzleThemePalette = .forTheme(.classic),
-        onShare: (() -> Void)? = nil
+        onShare: (() -> Void)? = nil,
+        onContinueEndless: (() -> Void)? = nil
     ) {
         self.summary = summary
         self.palette = palette
         self.onShare = onShare
+        self.onContinueEndless = onContinueEndless
     }
 
     public var body: some View {
@@ -195,11 +198,21 @@ public struct GameResultSummaryCardView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
 
-            if let onShare {
-                Button("Share Result") {
-                    onShare()
+            if onShare != nil || onContinueEndless != nil {
+                HStack(spacing: 8) {
+                    if let onContinueEndless {
+                        Button("Continue Playing") {
+                            onContinueEndless()
+                        }
+                        .accessibilityLabel("Continue playing in endless mode")
+                    }
+                    if let onShare {
+                        Button("Share Result") {
+                            onShare()
+                        }
+                        .accessibilityLabel("Share game result")
+                    }
                 }
-                .accessibilityLabel("Share game result")
             }
         }
         .padding(12)

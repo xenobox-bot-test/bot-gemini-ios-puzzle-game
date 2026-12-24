@@ -64,6 +64,10 @@ public struct PuzzleRootView: View {
         state.boardTotalCells
     }
 
+    public var boardHighestTile: Int {
+        state.boardHighestTile
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }

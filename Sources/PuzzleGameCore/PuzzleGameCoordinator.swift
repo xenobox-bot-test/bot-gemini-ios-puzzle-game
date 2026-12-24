@@ -360,6 +360,12 @@ public final class PuzzleGameCoordinator {
         recentlyUnlockedAchievements = []
     }
 
+    public func resetAchievements() {
+        achievementTracker.reset()
+        recentlyUnlockedAchievements = []
+        try? achievementStore?.save(achievementTracker.snapshot)
+    }
+
     public func resetGameStatistics() {
         statisticsTracker.reset()
         try? statisticsStore?.save(statisticsTracker.snapshot)

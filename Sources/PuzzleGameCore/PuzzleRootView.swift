@@ -210,8 +210,8 @@ public struct PuzzleRootView: View {
                 GameResultSummaryCardView(
                     summary: resultSummary,
                     palette: palette,
-                    onShare: onShareResult != nil ? { triggerShareResult() } : nil,
-                    onContinueEndless: (state.canContinueEndless && onContinueEndless != nil) ? { triggerContinueEndless() } : nil
+                    onContinueEndless: (state.canContinueEndless && onContinueEndless != nil) ? { triggerContinueEndless() } : nil,
+                    onShare: onShareResult != nil ? { triggerShareResult() } : nil
                 )
             }
 

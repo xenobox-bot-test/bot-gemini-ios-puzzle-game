@@ -41,6 +41,10 @@ public struct PuzzleRootState: Equatable, Sendable {
         boardSummary.highestTile
     }
 
+    public var boardHasMergeableMove: Bool {
+        boardSummary.hasMergeableMove
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         board.bestMoveDirection()
     }

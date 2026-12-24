@@ -55,14 +55,14 @@ final class GameHistoryIntegrationTests: XCTestCase {
         let viewModel = PuzzleGameViewModel(coordinator: coordinator)
         let screen = PuzzleGameScreen(viewModel: viewModel)
 
-        XCTAssertTrue(screen.rootView.shouldShowGameHistory)
-        XCTAssertEqual(screen.rootView.recentGames, viewModel.recentGames)
-        XCTAssertEqual(screen.rootView.recentGames?.count, 1)
-        XCTAssertEqual(screen.rootView.recentGames?.first?.score, 2560)
+        XCTAssertTrue(screen.makeRootView().shouldShowGameHistory)
+        XCTAssertEqual(screen.makeRootView().recentGames, viewModel.recentGames)
+        XCTAssertEqual(screen.makeRootView().recentGames?.count, 1)
+        XCTAssertEqual(screen.makeRootView().recentGames?.first?.score, 2560)
 
         viewModel.resetGameStatistics()
-        XCTAssertTrue(screen.rootView.shouldShowGameHistory)
-        XCTAssertEqual(screen.rootView.recentGames, [])
+        XCTAssertTrue(screen.makeRootView().shouldShowGameHistory)
+        XCTAssertEqual(screen.makeRootView().recentGames, [])
 
         let defaultRootView = PuzzleRootView(
             state: viewModel.rootState,

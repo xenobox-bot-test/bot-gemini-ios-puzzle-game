@@ -68,6 +68,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.boardAccessibilityDescription
     }
 
+    public var boardSize: Int {
+        rootState.boardSize
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }

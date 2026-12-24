@@ -16,7 +16,9 @@ public struct PuzzleRootView: View {
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
+    public let selectedHistorySortOrder: GameHistorySortOrder
     public let onSelectHistoryFilter: ((GameHistoryFilter) -> Void)?
+    public let onSelectHistorySortOrder: ((GameHistorySortOrder) -> Void)?
 
     public init(
         state: PuzzleRootState,
@@ -32,7 +34,9 @@ public struct PuzzleRootView: View {
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
-        onSelectHistoryFilter: ((GameHistoryFilter) -> Void)? = nil
+        selectedHistorySortOrder: GameHistorySortOrder = .newest,
+        onSelectHistoryFilter: ((GameHistoryFilter) -> Void)? = nil,
+        onSelectHistorySortOrder: ((GameHistorySortOrder) -> Void)? = nil
     ) {
         self.state = state
         self.palette = palette
@@ -47,7 +51,9 @@ public struct PuzzleRootView: View {
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
+        self.selectedHistorySortOrder = selectedHistorySortOrder
         self.onSelectHistoryFilter = onSelectHistoryFilter
+        self.onSelectHistorySortOrder = onSelectHistorySortOrder
     }
 
     public var shouldShowStatisticsSummary: Bool {
@@ -63,7 +69,7 @@ public struct PuzzleRootView: View {
     }
 
     public var filteredRecentGames: [GameHistoryEntry] {
-        (recentGames ?? []).filter(selectedHistoryFilter.matches)
+        selectedHistorySortOrder.sort((recentGames ?? []).filter(selectedHistoryFilter.matches))
     }
 
     public var statusAnnouncementAccessibilityLabel: String {
@@ -241,7 +247,9 @@ public struct PuzzleRootView: View {
                 GameHistorySummaryView(
                     entries: recentGames,
                     selectedFilter: selectedHistoryFilter,
-                    onSelectFilter: onSelectHistoryFilter
+                    selectedSortOrder: selectedHistorySortOrder,
+                    onSelectFilter: onSelectHistoryFilter,
+                    onSelectSortOrder: onSelectHistorySortOrder
                 )
             }
 

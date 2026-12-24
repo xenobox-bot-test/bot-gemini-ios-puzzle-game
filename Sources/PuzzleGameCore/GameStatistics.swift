@@ -50,6 +50,40 @@ public enum GameHistoryFilter: String, CaseIterable, Equatable, Sendable {
     }
 }
 
+public enum GameHistorySortOrder: String, CaseIterable, Equatable, Sendable {
+    case newest
+    case highestScore
+
+    public var displayName: String {
+        switch self {
+        case .newest:
+            return "Newest"
+        case .highestScore:
+            return "Top Score"
+        }
+    }
+
+    public func sort(_ entries: [GameHistoryEntry]) -> [GameHistoryEntry] {
+        entries.enumerated().sorted { lhs, rhs in
+            switch self {
+            case .newest:
+                if lhs.element.finishedAt != rhs.element.finishedAt {
+                    return lhs.element.finishedAt > rhs.element.finishedAt
+                }
+                return lhs.offset < rhs.offset
+            case .highestScore:
+                if lhs.element.score != rhs.element.score {
+                    return lhs.element.score > rhs.element.score
+                }
+                if lhs.element.finishedAt != rhs.element.finishedAt {
+                    return lhs.element.finishedAt > rhs.element.finishedAt
+                }
+                return lhs.offset < rhs.offset
+            }
+        }.map(\.element)
+    }
+}
+
 public struct GameHistoryEntry: Equatable, Codable, Identifiable, Sendable {
     public let id: UUID
     public let score: Int
@@ -369,20 +403,26 @@ public struct GameStatisticsSummaryView: View {
 public struct GameHistorySummaryView: View {
     public let entries: [GameHistoryEntry]
     public let selectedFilter: GameHistoryFilter
+    public let selectedSortOrder: GameHistorySortOrder
     public let onSelectFilter: ((GameHistoryFilter) -> Void)?
+    public let onSelectSortOrder: ((GameHistorySortOrder) -> Void)?
 
     public init(
         entries: [GameHistoryEntry],
         selectedFilter: GameHistoryFilter = .all,
-        onSelectFilter: ((GameHistoryFilter) -> Void)? = nil
+        selectedSortOrder: GameHistorySortOrder = .newest,
+        onSelectFilter: ((GameHistoryFilter) -> Void)? = nil,
+        onSelectSortOrder: ((GameHistorySortOrder) -> Void)? = nil
     ) {
         self.entries = entries
         self.selectedFilter = selectedFilter
+        self.selectedSortOrder = selectedSortOrder
         self.onSelectFilter = onSelectFilter
+        self.onSelectSortOrder = onSelectSortOrder
     }
 
     public var filteredEntries: [GameHistoryEntry] {
-        entries.filter(selectedFilter.matches)
+        selectedSortOrder.sort(entries.filter(selectedFilter.matches))
     }
 
     public var emptyStateText: String {
@@ -418,6 +458,17 @@ public struct GameHistorySummaryView: View {
                         }
                         .font(.caption)
                         .accessibilityLabel(Text("\(filter.displayName) history filter"))
+                    }
+                }
+            }
+            if onSelectSortOrder != nil {
+                HStack(spacing: 6) {
+                    ForEach(GameHistorySortOrder.allCases, id: \.self) { order in
+                        Button(order.displayName) {
+                            onSelectSortOrder?(order)
+                        }
+                        .font(.caption)
+                        .accessibilityLabel(Text("\(order.displayName) history sort"))
                     }
                 }
             }

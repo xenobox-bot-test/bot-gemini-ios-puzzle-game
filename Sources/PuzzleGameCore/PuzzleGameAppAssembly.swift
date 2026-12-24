@@ -146,6 +146,10 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.isBoardWon
     }
 
+    public var isBoardLost: Bool {
+        gameViewModel.isBoardLost
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }

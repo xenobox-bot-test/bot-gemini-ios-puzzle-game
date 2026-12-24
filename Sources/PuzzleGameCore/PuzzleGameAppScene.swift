@@ -48,6 +48,10 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.boardHighestTile
     }
 
+    public var boardHasMergeableMove: Bool {
+        assembly.gameViewModel.boardHasMergeableMove
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }
@@ -154,6 +158,10 @@ public struct PuzzleGameApp: App {
 
     public var boardHighestTile: Int {
         assembly.gameViewModel.boardHighestTile
+    }
+
+    public var boardHasMergeableMove: Bool {
+        assembly.gameViewModel.boardHasMergeableMove
     }
 
     public var boardSummaryAccessibilityLabel: String {

@@ -96,6 +96,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.comboSnapshot
     }
 
+    public var currentResultSummary: GameResultSummary {
+        rootState.resultSummary(dailyDateIdentifier: activeDailyDateIdentifier)
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }

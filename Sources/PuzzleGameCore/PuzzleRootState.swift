@@ -73,6 +73,10 @@ public struct PuzzleRootState: Equatable, Sendable {
         boardSummary.isWon
     }
 
+    public var isBoardLost: Bool {
+        boardSummary.isLost
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         board.bestMoveDirection()
     }

@@ -120,6 +120,22 @@ public struct PuzzleGameAppScene: Scene {
         makeRootScreen().triggerSuggestedMove()
     }
 
+    public var dailyBadgeSummary: DailyChallengeBadgeSummary? {
+        assembly.dailyBadgeSummary
+    }
+
+    public func resetAchievements() {
+        assembly.resetAchievements()
+    }
+
+    public func resetGameStatistics() {
+        assembly.resetGameStatistics()
+    }
+
+    public func resetAllPlayerProgress() {
+        assembly.resetAllPlayerProgress()
+    }
+
     public func makeRootScreen() -> PuzzleGameScreen {
         assembly.makeScreen(dailyReferenceDate: dailyReferenceDate)
     }

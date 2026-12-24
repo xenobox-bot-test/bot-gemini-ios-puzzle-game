@@ -246,6 +246,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         statisticsSnapshot = dispatcher.coordinator.statisticsSnapshot
     }
 
+    public func resetAchievements() {
+        dispatcher.coordinator.resetAchievements()
+        achievementSnapshot = dispatcher.coordinator.achievementSnapshot
+        recentlyUnlockedAchievements = dispatcher.coordinator.recentlyUnlockedAchievements
+    }
+
     public var achievementSummaryText: String {
         "\(achievementSnapshot.unlockedCount)/\(achievementSnapshot.totalCount) Achievements Unlocked"
     }

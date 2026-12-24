@@ -223,6 +223,24 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.statisticsSummaryText
     }
 
+    public func resetAchievements() {
+        gameViewModel.resetAchievements()
+    }
+
+    public func resetGameStatistics() {
+        gameViewModel.resetGameStatistics()
+    }
+
+    public func resetAllPlayerProgress() {
+        gameViewModel.resetAchievements()
+        gameViewModel.resetGameStatistics()
+        gameViewModel.resetDailyChallengeStats()
+    }
+
+    public var dailyBadgeSummary: DailyChallengeBadgeSummary? {
+        gameViewModel.dailyBadgeSummary
+    }
+
     public func makeScreen(dailyReferenceDate: Date = Date()) -> PuzzleGameScreen {
         PuzzleGameScreen(
             viewModel: gameViewModel,

@@ -76,6 +76,10 @@ public struct PuzzleRootView: View {
         state.boardFillPercentage
     }
 
+    public var boardAccessibilityDescription: String {
+        state.boardAccessibilityDescription
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }

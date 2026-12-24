@@ -84,6 +84,34 @@ public enum GameHistorySortOrder: String, CaseIterable, Equatable, Sendable {
     }
 }
 
+public enum GameHistoryBoardSizeFilter: String, CaseIterable, Equatable, Sendable {
+    case all
+    case fourByFour
+    case fiveByFive
+
+    public var displayName: String {
+        switch self {
+        case .all:
+            return "All Sizes"
+        case .fourByFour:
+            return "4×4"
+        case .fiveByFive:
+            return "5×5"
+        }
+    }
+
+    public func matches(_ entry: GameHistoryEntry) -> Bool {
+        switch self {
+        case .all:
+            return true
+        case .fourByFour:
+            return entry.boardSize == 4
+        case .fiveByFive:
+            return entry.boardSize == 5
+        }
+    }
+}
+
 public struct GameHistoryEntry: Equatable, Codable, Identifiable, Sendable {
     public let id: UUID
     public let score: Int
@@ -403,34 +431,48 @@ public struct GameStatisticsSummaryView: View {
 public struct GameHistorySummaryView: View {
     public let entries: [GameHistoryEntry]
     public let selectedFilter: GameHistoryFilter
+    public let selectedBoardSizeFilter: GameHistoryBoardSizeFilter
     public let selectedSortOrder: GameHistorySortOrder
     public let onSelectFilter: ((GameHistoryFilter) -> Void)?
+    public let onSelectBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)?
     public let onSelectSortOrder: ((GameHistorySortOrder) -> Void)?
 
     public init(
         entries: [GameHistoryEntry],
         selectedFilter: GameHistoryFilter = .all,
+        selectedBoardSizeFilter: GameHistoryBoardSizeFilter = .all,
         selectedSortOrder: GameHistorySortOrder = .newest,
         onSelectFilter: ((GameHistoryFilter) -> Void)? = nil,
+        onSelectBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)? = nil,
         onSelectSortOrder: ((GameHistorySortOrder) -> Void)? = nil
     ) {
         self.entries = entries
         self.selectedFilter = selectedFilter
+        self.selectedBoardSizeFilter = selectedBoardSizeFilter
         self.selectedSortOrder = selectedSortOrder
         self.onSelectFilter = onSelectFilter
+        self.onSelectBoardSizeFilter = onSelectBoardSizeFilter
         self.onSelectSortOrder = onSelectSortOrder
     }
 
     public var filteredEntries: [GameHistoryEntry] {
-        selectedSortOrder.sort(entries.filter(selectedFilter.matches))
+        selectedSortOrder.sort(
+            entries.filter { entry in
+                selectedFilter.matches(entry) && selectedBoardSizeFilter.matches(entry)
+            }
+        )
     }
 
     public var emptyStateText: String {
-        switch selectedFilter {
-        case .all:
+        switch (selectedFilter, selectedBoardSizeFilter) {
+        case (.all, .all):
             return "No games played yet"
-        case .classic, .daily, .endless:
+        case (.all, _):
+            return "No \(selectedBoardSizeFilter.displayName) games yet"
+        case (_, .all):
             return "No \(selectedFilter.displayName) games yet"
+        default:
+            return "No \(selectedFilter.displayName) \(selectedBoardSizeFilter.displayName) games yet"
         }
     }
 
@@ -443,11 +485,12 @@ public struct GameHistorySummaryView: View {
     }
 
     public var accessibilitySummary: String {
+        let sizeSuffix = selectedBoardSizeFilter == .all ? "" : ", \(selectedBoardSizeFilter.displayName)"
         if filteredEntries.isEmpty {
-            return "Recent Games, \(selectedFilter.displayName), \(emptyStateText)"
+            return "Recent Games, \(selectedFilter.displayName)\(sizeSuffix), \(emptyStateText)"
         }
         let noun = filteredEntries.count == 1 ? "game" : "games"
-        let base = "Recent Games, \(selectedFilter.displayName), \(filteredEntries.count) \(noun)"
+        let base = "Recent Games, \(selectedFilter.displayName)\(sizeSuffix), \(filteredEntries.count) \(noun)"
         if selectedSortOrder != .newest && filteredEntries.count > 1 {
             return "\(base), sorted by \(selectedSortOrder.displayName)"
         }
@@ -466,6 +509,17 @@ public struct GameHistorySummaryView: View {
                         }
                         .font(.caption)
                         .accessibilityLabel(Text("\(filter.displayName) history filter"))
+                    }
+                }
+            }
+            if onSelectBoardSizeFilter != nil {
+                HStack(spacing: 6) {
+                    ForEach(GameHistoryBoardSizeFilter.allCases, id: \.self) { sizeFilter in
+                        Button(sizeFilter.displayName) {
+                            onSelectBoardSizeFilter?(sizeFilter)
+                        }
+                        .font(.caption)
+                        .accessibilityLabel(Text("\(sizeFilter.displayName) history size filter"))
                     }
                 }
             }

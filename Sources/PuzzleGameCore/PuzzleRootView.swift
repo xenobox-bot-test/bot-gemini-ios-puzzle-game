@@ -16,8 +16,10 @@ public struct PuzzleRootView: View {
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
+    public let selectedHistoryBoardSizeFilter: GameHistoryBoardSizeFilter
     public let selectedHistorySortOrder: GameHistorySortOrder
     public let onSelectHistoryFilter: ((GameHistoryFilter) -> Void)?
+    public let onSelectHistoryBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)?
     public let onSelectHistorySortOrder: ((GameHistorySortOrder) -> Void)?
 
     public init(
@@ -34,8 +36,10 @@ public struct PuzzleRootView: View {
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
+        selectedHistoryBoardSizeFilter: GameHistoryBoardSizeFilter = .all,
         selectedHistorySortOrder: GameHistorySortOrder = .newest,
         onSelectHistoryFilter: ((GameHistoryFilter) -> Void)? = nil,
+        onSelectHistoryBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)? = nil,
         onSelectHistorySortOrder: ((GameHistorySortOrder) -> Void)? = nil
     ) {
         self.state = state
@@ -51,8 +55,10 @@ public struct PuzzleRootView: View {
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
+        self.selectedHistoryBoardSizeFilter = selectedHistoryBoardSizeFilter
         self.selectedHistorySortOrder = selectedHistorySortOrder
         self.onSelectHistoryFilter = onSelectHistoryFilter
+        self.onSelectHistoryBoardSizeFilter = onSelectHistoryBoardSizeFilter
         self.onSelectHistorySortOrder = onSelectHistorySortOrder
     }
 
@@ -69,7 +75,11 @@ public struct PuzzleRootView: View {
     }
 
     public var filteredRecentGames: [GameHistoryEntry] {
-        selectedHistorySortOrder.sort((recentGames ?? []).filter(selectedHistoryFilter.matches))
+        selectedHistorySortOrder.sort(
+            (recentGames ?? []).filter { entry in
+                selectedHistoryFilter.matches(entry) && selectedHistoryBoardSizeFilter.matches(entry)
+            }
+        )
     }
 
     public var statusAnnouncementAccessibilityLabel: String {
@@ -247,8 +257,10 @@ public struct PuzzleRootView: View {
                 GameHistorySummaryView(
                     entries: recentGames,
                     selectedFilter: selectedHistoryFilter,
+                    selectedBoardSizeFilter: selectedHistoryBoardSizeFilter,
                     selectedSortOrder: selectedHistorySortOrder,
                     onSelectFilter: onSelectHistoryFilter,
+                    onSelectBoardSizeFilter: onSelectHistoryBoardSizeFilter,
                     onSelectSortOrder: onSelectHistorySortOrder
                 )
             }

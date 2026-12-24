@@ -16,6 +16,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
+    @Published public private(set) var selectedHistoryBoardSizeFilter: GameHistoryBoardSizeFilter = .all
     @Published public private(set) var selectedHistorySortOrder: GameHistorySortOrder = .newest
     @Published public var isSettingsPresented: Bool
 
@@ -249,12 +250,18 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     public var filteredRecentGames: [GameHistoryEntry] {
         selectedHistorySortOrder.sort(
-            statisticsSnapshot.recentGames.filter(selectedHistoryFilter.matches)
+            statisticsSnapshot.recentGames.filter { entry in
+                selectedHistoryFilter.matches(entry) && selectedHistoryBoardSizeFilter.matches(entry)
+            }
         )
     }
 
     public func selectHistoryFilter(_ filter: GameHistoryFilter) {
         selectedHistoryFilter = filter
+    }
+
+    public func selectHistoryBoardSizeFilter(_ filter: GameHistoryBoardSizeFilter) {
+        selectedHistoryBoardSizeFilter = filter
     }
 
     public func selectHistorySortOrder(_ sortOrder: GameHistorySortOrder) {
@@ -265,6 +272,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         dispatcher.coordinator.resetGameStatistics()
         statisticsSnapshot = dispatcher.coordinator.statisticsSnapshot
         selectedHistoryFilter = .all
+        selectedHistoryBoardSizeFilter = .all
         selectedHistorySortOrder = .newest
     }
 
@@ -508,8 +516,10 @@ public struct PuzzleGameScreen: View {
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,
+            selectedHistoryBoardSizeFilter: viewModel.selectedHistoryBoardSizeFilter,
             selectedHistorySortOrder: viewModel.selectedHistorySortOrder,
             onSelectHistoryFilter: { viewModel.selectHistoryFilter($0) },
+            onSelectHistoryBoardSizeFilter: { viewModel.selectHistoryBoardSizeFilter($0) },
             onSelectHistorySortOrder: { viewModel.selectHistorySortOrder($0) }
         )
     }

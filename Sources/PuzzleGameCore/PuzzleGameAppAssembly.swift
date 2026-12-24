@@ -110,6 +110,10 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.boardTotalCells
     }
 
+    public var boardHighestTile: Int {
+        gameViewModel.boardHighestTile
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }

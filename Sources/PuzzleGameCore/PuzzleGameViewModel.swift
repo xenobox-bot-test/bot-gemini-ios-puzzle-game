@@ -100,6 +100,14 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.resultSummary(dailyDateIdentifier: activeDailyDateIdentifier)
     }
 
+    public var isEndlessMode: Bool {
+        rootState.isEndlessMode
+    }
+
+    public var canContinueEndless: Bool {
+        rootState.canContinueEndless
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }
@@ -199,6 +207,10 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     public func applySuggestedMove() {
         send(.applySuggestedMove)
+    }
+
+    public func continuePlayingEndless() {
+        send(.continuePlayingEndless)
     }
 
     private static func computeDailyBadgeSummary(

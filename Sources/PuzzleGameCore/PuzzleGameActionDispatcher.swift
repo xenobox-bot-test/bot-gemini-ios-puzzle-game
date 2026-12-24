@@ -7,6 +7,7 @@ public enum PuzzleGameAction: Equatable, Sendable {
     case finishAnimation
     case flushQueue
     case undo
+    case continuePlayingEndless
     case startNewGame
     case startDailyChallenge(date: Date, size: BoardSizeOption?)
     case selectBoardSize(BoardSizeOption)
@@ -131,6 +132,9 @@ public final class PuzzleGameActionDispatcher {
             rearmSaveErrorIfRecovered()
         case .undo:
             _ = coordinator.undo()
+            rearmSaveErrorIfRecovered()
+        case .continuePlayingEndless:
+            _ = coordinator.continuePlayingEndless()
             rearmSaveErrorIfRecovered()
         case .startNewGame:
             coordinator.startNewGame()

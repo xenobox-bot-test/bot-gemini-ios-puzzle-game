@@ -8,7 +8,10 @@ public final class PuzzleGameCoordinator {
     private let settingsProvider: () -> PuzzleSettings
     public let dailyStatsController: DailyChallengeStatsController?
     private let achievementStore: PlayerAchievementStore?
+    private let statisticsStore: GameStatisticsStore?
+    private var hasRecordedCurrentGameStatistics: Bool
     public private(set) var achievementTracker: PlayerAchievementTracker
+    public private(set) var statisticsTracker: GameStatisticsTracker
     public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     public private(set) var controller: RapidInputController
     public private(set) var comboTracker: MergeComboTracker
@@ -24,6 +27,10 @@ public final class PuzzleGameCoordinator {
 
     public var achievementSnapshot: PlayerAchievementSnapshot {
         achievementTracker.snapshot
+    }
+
+    public var statisticsSnapshot: GameStatisticsSnapshot {
+        statisticsTracker.snapshot
     }
 
     public var currentResultSummary: GameResultSummary {
@@ -132,7 +139,8 @@ public final class PuzzleGameCoordinator {
         settingsProvider: @escaping () -> PuzzleSettings = { .defaultSettings },
         dailyStatsController: DailyChallengeStatsController? = nil,
         achievementStore: PlayerAchievementStore? = nil,
-        comboMasterThreshold: Int = 5
+        comboMasterThreshold: Int = 5,
+        statisticsStore: GameStatisticsStore? = nil
     ) {
         self.store = store
         self.swipeMapper = swipeMapper
@@ -141,6 +149,11 @@ public final class PuzzleGameCoordinator {
         self.settingsProvider = settingsProvider
         self.dailyStatsController = dailyStatsController
         self.achievementStore = achievementStore
+        self.statisticsStore = statisticsStore
+        self.hasRecordedCurrentGameStatistics = false
+        self.statisticsTracker = GameStatisticsTracker(
+            snapshot: statisticsStore?.load() ?? GameStatisticsSnapshot()
+        )
         self.achievementTracker = PlayerAchievementTracker(
             snapshot: achievementStore?.load() ?? PlayerAchievementSnapshot(),
             comboMasterThreshold: comboMasterThreshold
@@ -175,6 +188,7 @@ public final class PuzzleGameCoordinator {
         self.lastFeedbackPlan = nil
         self.comboTracker = MergeComboTracker(snapshot: initialComboSnapshot)
         self.controller = RapidInputController(session: initialSession, maxQueueCapacity: maxQueueCapacity)
+        recordGameStatisticsIfFinished()
         evaluateAchievements()
     }
 
@@ -186,6 +200,7 @@ public final class PuzzleGameCoordinator {
                 comboTracker.record(outcome: outcome)
                 persistCurrentSession()
                 recordDailyCompletionIfFinished()
+                recordGameStatisticsIfFinished()
                 evaluateAchievements()
             }
             emitFeedback(for: outcome)
@@ -209,6 +224,7 @@ public final class PuzzleGameCoordinator {
                 comboTracker.record(outcome: outcome)
                 persistCurrentSession()
                 recordDailyCompletionIfFinished()
+                recordGameStatisticsIfFinished()
                 evaluateAchievements()
             }
             emitFeedback(for: outcome)
@@ -230,6 +246,7 @@ public final class PuzzleGameCoordinator {
             }
             persistCurrentSession()
             recordDailyCompletionIfFinished()
+            recordGameStatisticsIfFinished()
             evaluateAchievements()
         }
         return results
@@ -264,6 +281,7 @@ public final class PuzzleGameCoordinator {
         activeDailySeed = nil
         comboTracker.reset()
         clearRecentlyUnlockedAchievements()
+        hasRecordedCurrentGameStatistics = false
         controller.reset(generator: &generator)
         persistCurrentSession()
         emitFeedback(.newGame)
@@ -274,6 +292,7 @@ public final class PuzzleGameCoordinator {
         activeDailySeed = nil
         comboTracker.reset()
         clearRecentlyUnlockedAchievements()
+        hasRecordedCurrentGameStatistics = false
         controller.changeBoardSize(newSize, generator: &generator)
         persistCurrentSession()
         emitFeedback(.newGame)
@@ -294,6 +313,7 @@ public final class PuzzleGameCoordinator {
         )
         comboTracker.reset()
         clearRecentlyUnlockedAchievements()
+        hasRecordedCurrentGameStatistics = false
         controller = RapidInputController(session: dailySession, maxQueueCapacity: controller.maxQueueCapacity)
         persistCurrentSession()
         emitFeedback(.newGame)
@@ -338,6 +358,33 @@ public final class PuzzleGameCoordinator {
 
     public func clearRecentlyUnlockedAchievements() {
         recentlyUnlockedAchievements = []
+    }
+
+    public func resetGameStatistics() {
+        statisticsTracker.reset()
+        try? statisticsStore?.save(statisticsTracker.snapshot)
+    }
+
+    private func recordGameStatisticsIfFinished() {
+        guard !hasRecordedCurrentGameStatistics else {
+            return
+        }
+        let board = controller.session.board
+        let didWin = board.highestTile() >= board.targetValue
+        let isFinished = didWin || !board.canMove()
+        guard isFinished else {
+            return
+        }
+        hasRecordedCurrentGameStatistics = true
+        let input = GameStatisticsRecordInput(
+            score: controller.session.currentScore,
+            highestTile: board.highestTile(),
+            bestCombo: comboTracker.snapshot().bestCombo,
+            didWin: didWin,
+            isDailyChallenge: activeDailySeed != nil
+        )
+        statisticsTracker.recordGame(input)
+        try? statisticsStore?.save(statisticsTracker.snapshot)
     }
 
     private func evaluateAchievements() {

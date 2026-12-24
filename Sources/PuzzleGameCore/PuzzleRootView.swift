@@ -88,6 +88,10 @@ public struct PuzzleRootView: View {
         state.boardScore
     }
 
+    public var boardStatus: GameStatus {
+        state.boardStatus
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }

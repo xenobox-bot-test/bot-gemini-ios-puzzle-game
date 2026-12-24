@@ -114,6 +114,10 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.boardHighestTile
     }
 
+    public var boardHasMergeableMove: Bool {
+        gameViewModel.boardHasMergeableMove
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }

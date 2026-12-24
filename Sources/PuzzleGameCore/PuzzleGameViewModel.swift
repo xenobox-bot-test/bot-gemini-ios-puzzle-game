@@ -60,6 +60,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.boardHasMergeableMove
     }
 
+    public var boardFillPercentage: Int {
+        rootState.boardFillPercentage
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }

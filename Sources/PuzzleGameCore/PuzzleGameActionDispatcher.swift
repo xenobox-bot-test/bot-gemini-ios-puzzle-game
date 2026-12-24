@@ -49,6 +49,10 @@ public final class PuzzleGameActionDispatcher {
         coordinator.boardHighestTile
     }
 
+    public var boardHasMergeableMove: Bool {
+        coordinator.boardHasMergeableMove
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         coordinator.suggestedMoveDirection
     }

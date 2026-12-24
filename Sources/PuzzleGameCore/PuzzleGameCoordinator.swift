@@ -263,6 +263,7 @@ public final class PuzzleGameCoordinator {
         activeDailyDateIdentifier = nil
         activeDailySeed = nil
         comboTracker.reset()
+        clearRecentlyUnlockedAchievements()
         controller.reset(generator: &generator)
         persistCurrentSession()
         emitFeedback(.newGame)
@@ -272,6 +273,7 @@ public final class PuzzleGameCoordinator {
         activeDailyDateIdentifier = nil
         activeDailySeed = nil
         comboTracker.reset()
+        clearRecentlyUnlockedAchievements()
         controller.changeBoardSize(newSize, generator: &generator)
         persistCurrentSession()
         emitFeedback(.newGame)
@@ -291,6 +293,7 @@ public final class PuzzleGameCoordinator {
             bestScore: preservedBest
         )
         comboTracker.reset()
+        clearRecentlyUnlockedAchievements()
         controller = RapidInputController(session: dailySession, maxQueueCapacity: controller.maxQueueCapacity)
         persistCurrentSession()
         emitFeedback(.newGame)

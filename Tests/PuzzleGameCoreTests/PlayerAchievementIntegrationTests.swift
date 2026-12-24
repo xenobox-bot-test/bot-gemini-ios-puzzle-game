@@ -67,5 +67,47 @@ final class PlayerAchievementIntegrationTests: XCTestCase {
         let afterRoot = screen.makeRootView()
         XCTAssertEqual(afterRoot.achievementSnapshot?.unlockedCount, 4)
     }
+    @available(macOS 11.0, iOS 14.0, *)
+    func testRecentAchievementsClearOnResetSizeChangeAndDailyStartWhilePreservingSnapshot() {
+        let wonBoard = GameBoard(cells: [
+            [2048, 2, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ], score: 2048)
+
+        let makeViewModel: (UInt64) -> (PuzzleGameViewModel, InMemoryPlayerAchievementStore) = { seed in
+            let stateStore = InMemoryGameStateStore()
+            let achievementStore = InMemoryPlayerAchievementStore()
+            try? stateStore.save(GameSession(board: wonBoard, bestScore: 2048))
+            let coordinator = PuzzleGameCoordinator(
+                store: stateStore,
+                generator: SeededGenerator(seed: seed),
+                achievementStore: achievementStore
+            )
+            return (PuzzleGameViewModel(coordinator: coordinator), achievementStore)
+        }
+
+        let (newGameVM, newGameStore) = makeViewModel(81)
+        XCTAssertEqual(newGameVM.recentlyUnlockedAchievements, [.tile512, .tile1024, .tile2048])
+        newGameVM.send(.startNewGame)
+        XCTAssertTrue(newGameVM.recentlyUnlockedAchievements.isEmpty)
+        XCTAssertEqual(newGameVM.unlockedAchievementCount, 3)
+        XCTAssertEqual(newGameStore.load().unlockedCount, 3)
+
+        let (sizeVM, sizeStore) = makeViewModel(82)
+        XCTAssertEqual(sizeVM.recentlyUnlockedAchievements, [.tile512, .tile1024, .tile2048])
+        sizeVM.send(.selectBoardSize(.fiveByFive))
+        XCTAssertTrue(sizeVM.recentlyUnlockedAchievements.isEmpty)
+        XCTAssertEqual(sizeVM.unlockedAchievementCount, 3)
+        XCTAssertEqual(sizeStore.load().unlockedCount, 3)
+
+        let (dailyVM, dailyStore) = makeViewModel(83)
+        XCTAssertEqual(dailyVM.recentlyUnlockedAchievements, [.tile512, .tile1024, .tile2048])
+        dailyVM.startDailyChallenge(date: Date(timeIntervalSince1970: 1_700_000_000), size: .fourByFour)
+        XCTAssertTrue(dailyVM.recentlyUnlockedAchievements.isEmpty)
+        XCTAssertEqual(dailyVM.unlockedAchievementCount, 3)
+        XCTAssertEqual(dailyStore.load().unlockedCount, 3)
+    }
     #endif
 }

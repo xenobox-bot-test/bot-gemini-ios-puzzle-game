@@ -14,6 +14,7 @@ public struct PuzzleRootView: View {
     public let onContinueEndless: (() -> Void)?
     public let achievementSnapshot: PlayerAchievementSnapshot?
     public let statisticsSnapshot: GameStatisticsSnapshot?
+    public let recentGames: [GameHistoryEntry]?
 
     public init(
         state: PuzzleRootState,
@@ -26,7 +27,8 @@ public struct PuzzleRootView: View {
         onShareResult: ((String) -> Void)? = nil,
         onContinueEndless: (() -> Void)? = nil,
         achievementSnapshot: PlayerAchievementSnapshot? = nil,
-        statisticsSnapshot: GameStatisticsSnapshot? = nil
+        statisticsSnapshot: GameStatisticsSnapshot? = nil,
+        recentGames: [GameHistoryEntry]? = nil
     ) {
         self.state = state
         self.palette = palette
@@ -39,6 +41,7 @@ public struct PuzzleRootView: View {
         self.onContinueEndless = onContinueEndless
         self.achievementSnapshot = achievementSnapshot
         self.statisticsSnapshot = statisticsSnapshot
+        self.recentGames = recentGames
     }
 
     public var shouldShowStatisticsSummary: Bool {
@@ -47,6 +50,10 @@ public struct PuzzleRootView: View {
 
     public var shouldShowAchievementSummary: Bool {
         achievementSnapshot != nil
+    }
+
+    public var shouldShowGameHistory: Bool {
+        recentGames != nil
     }
 
     public var statusAnnouncementAccessibilityLabel: String {
@@ -218,6 +225,10 @@ public struct PuzzleRootView: View {
 
             if let statisticsSnapshot {
                 GameStatisticsSummaryView(snapshot: statisticsSnapshot)
+            }
+
+            if let recentGames {
+                GameHistorySummaryView(entries: recentGames)
             }
 
             PuzzleBoardView(

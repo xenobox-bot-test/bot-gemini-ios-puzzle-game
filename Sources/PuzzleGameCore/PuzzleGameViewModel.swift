@@ -241,6 +241,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         dispatcher.coordinator.statisticsTracker.summaryText
     }
 
+    public var recentGames: [GameHistoryEntry] {
+        statisticsSnapshot.recentGames
+    }
+
     public func resetGameStatistics() {
         dispatcher.coordinator.resetGameStatistics()
         statisticsSnapshot = dispatcher.coordinator.statisticsSnapshot
@@ -483,7 +487,8 @@ public struct PuzzleGameScreen: View {
             },
             onContinueEndless: { viewModel.continuePlayingEndless() },
             achievementSnapshot: viewModel.achievementSnapshot,
-            statisticsSnapshot: viewModel.statisticsSnapshot
+            statisticsSnapshot: viewModel.statisticsSnapshot,
+            recentGames: viewModel.recentGames
         )
     }
 

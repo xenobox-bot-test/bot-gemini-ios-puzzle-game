@@ -58,6 +58,10 @@ public final class PuzzleGameCoordinator {
         currentRootState.boardHasMergeableMove
     }
 
+    public var boardFillPercentage: Int {
+        currentRootState.boardFillPercentage
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         controller.session.board.bestMoveDirection()
     }

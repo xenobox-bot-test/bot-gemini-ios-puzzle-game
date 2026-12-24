@@ -14,6 +14,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastSharedResultText: String?
     @Published public private(set) var achievementSnapshot: PlayerAchievementSnapshot
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
+    @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public var isSettingsPresented: Bool
 
     public let dispatcher: PuzzleGameActionDispatcher
@@ -145,6 +146,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.activeBanner = dispatcher.activeBanner
         self.achievementSnapshot = coordinator.achievementSnapshot
         self.recentlyUnlockedAchievements = coordinator.recentlyUnlockedAchievements
+        self.statisticsSnapshot = coordinator.statisticsSnapshot
         self.isSettingsPresented = isSettingsPresented
         self.dailyBadgeSummary = Self.computeDailyBadgeSummary(
             controller: self.dailyStatsController,
@@ -160,6 +162,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         activeBanner = dispatcher.activeBanner
         achievementSnapshot = dispatcher.coordinator.achievementSnapshot
         recentlyUnlockedAchievements = dispatcher.coordinator.recentlyUnlockedAchievements
+        statisticsSnapshot = dispatcher.coordinator.statisticsSnapshot
         switch action {
         case .startNewGame, .startDailyChallenge, .selectBoardSize:
             lastSharedResultText = nil
@@ -232,6 +235,15 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     public var unlockedAchievementCount: Int {
         achievementSnapshot.unlockedCount
+    }
+
+    public var statisticsSummaryText: String {
+        dispatcher.coordinator.statisticsTracker.summaryText
+    }
+
+    public func resetGameStatistics() {
+        dispatcher.coordinator.resetGameStatistics()
+        statisticsSnapshot = dispatcher.coordinator.statisticsSnapshot
     }
 
     public var achievementSummaryText: String {
@@ -464,7 +476,8 @@ public struct PuzzleGameScreen: View {
                 onShareResult?(text)
             },
             onContinueEndless: { viewModel.continuePlayingEndless() },
-            achievementSnapshot: viewModel.achievementSnapshot
+            achievementSnapshot: viewModel.achievementSnapshot,
+            statisticsSnapshot: viewModel.statisticsSnapshot
         )
     }
 

@@ -313,6 +313,10 @@ public struct PuzzleGameScreen: View {
         viewModel.isBoardPlaying
     }
 
+    public var isBoardWon: Bool {
+        viewModel.isBoardWon
+    }
+
     public var suggestedMoveMergeScore: Int {
         viewModel.suggestedMoveMergeScore
     }

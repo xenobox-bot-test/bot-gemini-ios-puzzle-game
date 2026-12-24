@@ -100,6 +100,10 @@ public struct PuzzleRootView: View {
         state.isBoardWon
     }
 
+    public var isBoardLost: Bool {
+        state.isBoardLost
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }

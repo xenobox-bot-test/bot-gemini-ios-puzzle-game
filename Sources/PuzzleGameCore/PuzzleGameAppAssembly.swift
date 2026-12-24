@@ -7,6 +7,8 @@ import SwiftUI
 public final class PuzzleGameAppAssembly {
     public let settingsController: PuzzleSettingsController
     public let dailyStatsController: DailyChallengeStatsController
+    public let achievementStore: PlayerAchievementStore
+    public let statisticsStore: GameStatisticsStore
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -16,6 +18,8 @@ public final class PuzzleGameAppAssembly {
         gameStore: GameStateStore = InMemoryGameStateStore(),
         settingsStore: PuzzleSettingsStore = InMemoryPuzzleSettingsStore(),
         dailyStatsStore: DailyChallengeStatsStore = InMemoryDailyChallengeStatsStore(),
+        achievementStore: PlayerAchievementStore = InMemoryPlayerAchievementStore(),
+        statisticsStore: GameStatisticsStore = InMemoryGameStatisticsStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -30,11 +34,15 @@ public final class PuzzleGameAppAssembly {
             generator: generator,
             feedbackDispatcher: feedbackDispatcher,
             settingsProvider: { settingsController.settings },
-            dailyStatsController: dailyStatsController
+            dailyStatsController: dailyStatsController,
+            achievementStore: achievementStore,
+            statisticsStore: statisticsStore
         )
 
         self.settingsController = settingsController
         self.dailyStatsController = dailyStatsController
+        self.achievementStore = achievementStore
+        self.statisticsStore = statisticsStore
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -52,6 +60,9 @@ public final class PuzzleGameAppAssembly {
         gameStateFileName: String = "game-state.json",
         settingsFileName: String = "settings.json",
         dailyStatsFileName: String = "daily-stats.json",
+        userDefaults: UserDefaults = .standard,
+        achievementsKey: String = "puzzle_game.player_achievements.v1",
+        statisticsKey: String = "puzzle_game.statistics.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -67,10 +78,20 @@ public final class PuzzleGameAppAssembly {
             fileURL: directoryURL.appendingPathComponent(dailyStatsFileName),
             fileManager: fileManager
         )
+        let achievementStore = UserDefaultsPlayerAchievementStore(
+            userDefaults: userDefaults,
+            key: achievementsKey
+        )
+        let statisticsStore = UserDefaultsGameStatisticsStore(
+            userDefaults: userDefaults,
+            key: statisticsKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
             dailyStatsStore: dailyStatsStore,
+            achievementStore: achievementStore,
+            statisticsStore: statisticsStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -184,6 +205,22 @@ public final class PuzzleGameAppAssembly {
 
     public func toggleMoveHints() {
         settingsViewModel.toggleMoveHints()
+    }
+
+    public var achievementSnapshot: PlayerAchievementSnapshot {
+        gameViewModel.achievementSnapshot
+    }
+
+    public var statisticsSnapshot: GameStatisticsSnapshot {
+        gameViewModel.statisticsSnapshot
+    }
+
+    public var achievementSummaryText: String {
+        gameViewModel.achievementSummaryText
+    }
+
+    public var statisticsSummaryText: String {
+        gameViewModel.statisticsSummaryText
     }
 
     public func makeScreen(dailyReferenceDate: Date = Date()) -> PuzzleGameScreen {

@@ -126,6 +126,10 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.boardAccessibilityDescription
     }
 
+    public var boardSize: Int {
+        gameViewModel.boardSize
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }

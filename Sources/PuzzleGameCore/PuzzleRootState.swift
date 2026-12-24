@@ -49,6 +49,10 @@ public struct PuzzleRootState: Equatable, Sendable {
         boardSummary.fillPercentage
     }
 
+    public var boardAccessibilityDescription: String {
+        boardSummary.accessibilityDescription
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         board.bestMoveDirection()
     }

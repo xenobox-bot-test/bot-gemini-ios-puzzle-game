@@ -111,7 +111,6 @@ public struct GameSession: Equatable, Sendable {
         return outcome
     }
 
-    @discardableResult
     public var canContinueEndless: Bool {
         board.canContinueEndless
     }

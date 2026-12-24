@@ -216,7 +216,6 @@ public final class PuzzleGameCoordinator {
         return results
     }
 
-    @discardableResult
     public var canContinueEndless: Bool {
         controller.session.canContinueEndless
     }

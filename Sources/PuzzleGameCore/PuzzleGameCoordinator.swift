@@ -54,6 +54,10 @@ public final class PuzzleGameCoordinator {
         currentRootState.boardHighestTile
     }
 
+    public var boardHasMergeableMove: Bool {
+        currentRootState.boardHasMergeableMove
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         controller.session.board.bestMoveDirection()
     }

@@ -80,6 +80,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.boardStatus
     }
 
+    public var isBoardPlaying: Bool {
+        rootState.isBoardPlaying
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }

@@ -80,6 +80,10 @@ public struct PuzzleRootView: View {
         state.boardAccessibilityDescription
     }
 
+    public var boardSize: Int {
+        state.boardSize
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }

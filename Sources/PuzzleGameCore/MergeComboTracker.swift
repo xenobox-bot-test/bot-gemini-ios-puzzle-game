@@ -74,6 +74,22 @@ public struct MergeComboSnapshot: Equatable, Sendable, Codable {
         self.lastScoreGained = max(0, lastScoreGained)
     }
 
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let currentCombo = try container.decode(Int.self, forKey: .currentCombo)
+        let bestCombo = try container.decode(Int.self, forKey: .bestCombo)
+        let totalMoves = try container.decode(Int.self, forKey: .totalMoves)
+        let totalMerges = try container.decode(Int.self, forKey: .totalMerges)
+        let lastScoreGained = try container.decode(Int.self, forKey: .lastScoreGained)
+        self.init(
+            currentCombo: currentCombo,
+            bestCombo: bestCombo,
+            totalMoves: totalMoves,
+            totalMerges: totalMerges,
+            lastScoreGained: lastScoreGained
+        )
+    }
+
     public var tier: MergeComboTier {
         MergeComboTier.tier(for: currentCombo)
     }
@@ -84,7 +100,7 @@ public struct MergeComboSnapshot: Equatable, Sendable, Codable {
 
     public var badgeText: String {
         guard isComboActive else {
-            return totalMerges > 0 ? "1 merge" : "No combo"
+            return currentCombo == 1 ? "1 merge" : "No combo"
         }
         return "\(currentCombo)x \(tier.displayTitle)"
     }

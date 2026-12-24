@@ -62,6 +62,7 @@ final class MergeComboTrackerTests: XCTestCase {
         XCTAssertEqual(afterSlide.totalMoves, 4)
         XCTAssertEqual(afterSlide.totalMerges, 3)
         XCTAssertFalse(afterSlide.isComboActive)
+        XCTAssertEqual(afterSlide.badgeText, "No combo")
     }
 
     func testUndoRestoresPreviousComboStateAndResetClearsAll() {
@@ -96,6 +97,22 @@ final class MergeComboTrackerTests: XCTestCase {
         let decoded = try JSONDecoder().decode(MergeComboSnapshot.self, from: data)
         XCTAssertEqual(decoded, original)
         XCTAssertEqual(decoded.tier, .hot)
+    }
+
+    func testSnapshotDecodingClampsNegativeAndInconsistentValues() throws {
+        let json = #"{"currentCombo":-2,"bestCombo":-5,"totalMoves":-1,"totalMerges":-3,"lastScoreGained":-10}"#
+        let decoded = try JSONDecoder().decode(MergeComboSnapshot.self, from: Data(json.utf8))
+        XCTAssertEqual(decoded.currentCombo, 0)
+        XCTAssertEqual(decoded.bestCombo, 0)
+        XCTAssertEqual(decoded.totalMoves, 0)
+        XCTAssertEqual(decoded.totalMerges, 0)
+        XCTAssertEqual(decoded.lastScoreGained, 0)
+        XCTAssertEqual(decoded.badgeText, "No combo")
+
+        let inconsistentJson = #"{"currentCombo":5,"bestCombo":2,"totalMoves":5,"totalMerges":5,"lastScoreGained":16}"#
+        let inconsistent = try JSONDecoder().decode(MergeComboSnapshot.self, from: Data(inconsistentJson.utf8))
+        XCTAssertEqual(inconsistent.currentCombo, 5)
+        XCTAssertEqual(inconsistent.bestCombo, 5)
     }
 
     #if canImport(SwiftUI)

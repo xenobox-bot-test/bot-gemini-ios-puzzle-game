@@ -163,8 +163,19 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
             finishedAt: input.finishedAt
         )
         let cap = max(0, maxHistoryCount)
-        if cap > 0 {
+        if cap == 0 {
+            recentGames = []
+        } else {
             recentGames.insert(entry, at: 0)
+            recentGames = recentGames
+                .enumerated()
+                .sorted { lhs, rhs in
+                    if lhs.element.finishedAt != rhs.element.finishedAt {
+                        return lhs.element.finishedAt > rhs.element.finishedAt
+                    }
+                    return lhs.offset < rhs.offset
+                }
+                .map(\.element)
             if recentGames.count > cap {
                 recentGames = Array(recentGames.prefix(cap))
             }

@@ -8,14 +8,19 @@ public final class PuzzleGameCoordinator {
     private let settingsProvider: () -> PuzzleSettings
     public let dailyStatsController: DailyChallengeStatsController?
     public private(set) var controller: RapidInputController
+    public private(set) var comboTracker: MergeComboTracker
     public private(set) var lastRestoreError: GamePersistenceError?
     public private(set) var lastSaveError: Error?
     public private(set) var activeDailyDateIdentifier: String?
     public private(set) var activeDailySeed: DailyChallengeSeed?
     public private(set) var lastFeedbackPlan: PuzzleFeedbackPlan?
 
+    public var comboSnapshot: MergeComboSnapshot {
+        comboTracker.snapshot()
+    }
+
     public var currentRootState: PuzzleRootState {
-        PuzzleRootState.from(controller: controller)
+        PuzzleRootState.from(controller: controller, comboSnapshot: comboSnapshot)
     }
 
     public var currentSession: GameSession {
@@ -144,6 +149,7 @@ public final class PuzzleGameCoordinator {
         self.activeDailyDateIdentifier = nil
         self.activeDailySeed = nil
         self.lastFeedbackPlan = nil
+        self.comboTracker = MergeComboTracker()
         self.controller = RapidInputController(session: initialSession, maxQueueCapacity: maxQueueCapacity)
     }
 
@@ -152,6 +158,7 @@ public final class PuzzleGameCoordinator {
         let result = controller.submit(direction, generator: &generator)
         if case .executed(let outcome, _) = result {
             if outcome.moved {
+                comboTracker.record(outcome: outcome)
                 persistCurrentSession()
                 recordDailyCompletionIfFinished()
             }
@@ -173,6 +180,7 @@ public final class PuzzleGameCoordinator {
         let result = controller.finishAnimationAndAdvance(generator: &generator)
         if case .executed(let outcome, _) = result {
             if outcome.moved {
+                comboTracker.record(outcome: outcome)
                 persistCurrentSession()
                 recordDailyCompletionIfFinished()
             }
@@ -185,13 +193,16 @@ public final class PuzzleGameCoordinator {
     public func flushAll() -> [InputSubmissionResult] {
         let results = controller.flushAll(generator: &generator)
         if !results.isEmpty {
-            persistCurrentSession()
-            recordDailyCompletionIfFinished()
             for result in results {
                 if case .executed(let outcome, _) = result {
+                    if outcome.moved {
+                        comboTracker.record(outcome: outcome)
+                    }
                     emitFeedback(for: outcome)
                 }
             }
+            persistCurrentSession()
+            recordDailyCompletionIfFinished()
         }
         return results
     }
@@ -200,6 +211,7 @@ public final class PuzzleGameCoordinator {
     public func undo() -> Bool {
         let didUndo = controller.undo()
         if didUndo {
+            comboTracker.undo()
             persistCurrentSession()
             emitFeedback(.undo)
         }
@@ -209,6 +221,7 @@ public final class PuzzleGameCoordinator {
     public func startNewGame() {
         activeDailyDateIdentifier = nil
         activeDailySeed = nil
+        comboTracker.reset()
         controller.reset(generator: &generator)
         persistCurrentSession()
         emitFeedback(.newGame)
@@ -217,6 +230,7 @@ public final class PuzzleGameCoordinator {
     public func changeBoardSize(_ newSize: BoardSizeOption) {
         activeDailyDateIdentifier = nil
         activeDailySeed = nil
+        comboTracker.reset()
         controller.changeBoardSize(newSize, generator: &generator)
         persistCurrentSession()
         emitFeedback(.newGame)
@@ -235,6 +249,7 @@ public final class PuzzleGameCoordinator {
             targetValue: controller.session.board.targetValue,
             bestScore: preservedBest
         )
+        comboTracker.reset()
         controller = RapidInputController(session: dailySession, maxQueueCapacity: controller.maxQueueCapacity)
         persistCurrentSession()
         emitFeedback(.newGame)

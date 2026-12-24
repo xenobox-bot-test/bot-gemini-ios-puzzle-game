@@ -53,6 +53,10 @@ public struct PuzzleRootState: Equatable, Sendable {
         boardSummary.accessibilityDescription
     }
 
+    public var boardSize: Int {
+        boardSummary.size
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         board.bestMoveDirection()
     }

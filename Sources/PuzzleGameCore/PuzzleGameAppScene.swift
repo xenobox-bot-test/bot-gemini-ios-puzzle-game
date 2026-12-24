@@ -52,6 +52,10 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.boardHasMergeableMove
     }
 
+    public var boardFillPercentage: Int {
+        assembly.gameViewModel.boardFillPercentage
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }
@@ -162,6 +166,10 @@ public struct PuzzleGameApp: App {
 
     public var boardHasMergeableMove: Bool {
         assembly.gameViewModel.boardHasMergeableMove
+    }
+
+    public var boardFillPercentage: Int {
+        assembly.gameViewModel.boardFillPercentage
     }
 
     public var boardSummaryAccessibilityLabel: String {

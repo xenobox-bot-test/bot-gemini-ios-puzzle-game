@@ -257,6 +257,10 @@ public struct PuzzleGameScreen: View {
         viewModel.boardHighestTile
     }
 
+    public var boardHasMergeableMove: Bool {
+        viewModel.boardHasMergeableMove
+    }
+
     public var suggestedMoveMergeScore: Int {
         viewModel.suggestedMoveMergeScore
     }

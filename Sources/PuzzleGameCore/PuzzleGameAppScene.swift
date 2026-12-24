@@ -56,6 +56,10 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.boardFillPercentage
     }
 
+    public var boardAccessibilityDescription: String {
+        assembly.gameViewModel.boardAccessibilityDescription
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }
@@ -170,6 +174,10 @@ public struct PuzzleGameApp: App {
 
     public var boardFillPercentage: Int {
         assembly.gameViewModel.boardFillPercentage
+    }
+
+    public var boardAccessibilityDescription: String {
+        assembly.gameViewModel.boardAccessibilityDescription
     }
 
     public var boardSummaryAccessibilityLabel: String {

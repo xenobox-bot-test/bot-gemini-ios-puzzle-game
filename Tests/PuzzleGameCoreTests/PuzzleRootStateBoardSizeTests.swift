@@ -35,7 +35,9 @@ final class PuzzleRootStateBoardSizeTests: XCTestCase {
     }
 
     func testBoardSizeFromControllerMatchesSummary() {
-        let controller = RapidInputController(size: .fiveByFive, generator: SeededGenerator(seed: 7))
+        let cells = Array(repeating: Array(repeating: 0, count: 5), count: 5)
+        let session = GameSession(board: GameBoard(cells: cells, score: 0), bestScore: 0)
+        let controller = RapidInputController(session: session)
         let state = PuzzleRootState.from(controller: controller)
 
         XCTAssertEqual(state.boardSize, state.boardSummary.size)

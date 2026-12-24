@@ -72,6 +72,10 @@ public struct PuzzleRootView: View {
         state.boardHasMergeableMove
     }
 
+    public var boardFillPercentage: Int {
+        state.boardFillPercentage
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }

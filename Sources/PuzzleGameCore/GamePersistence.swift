@@ -16,28 +16,36 @@ public struct PersistedGameState: Codable, Equatable, Sendable {
     public let bestScore: Int
     public let previousSnapshot: GameSessionSnapshot?
     public let selectedSize: BoardSizeOption
+    public let comboSnapshot: MergeComboSnapshot?
 
     public init(
         schemaVersion: Int = PersistedGameState.currentSchemaVersion,
         board: GameBoard,
         bestScore: Int,
         previousSnapshot: GameSessionSnapshot?,
-        selectedSize: BoardSizeOption
+        selectedSize: BoardSizeOption,
+        comboSnapshot: MergeComboSnapshot? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.board = board
         self.bestScore = bestScore
         self.previousSnapshot = previousSnapshot
         self.selectedSize = selectedSize
+        self.comboSnapshot = comboSnapshot
     }
 
-    public init(session: GameSession, schemaVersion: Int = PersistedGameState.currentSchemaVersion) {
+    public init(
+        session: GameSession,
+        schemaVersion: Int = PersistedGameState.currentSchemaVersion,
+        comboSnapshot: MergeComboSnapshot? = nil
+    ) {
         self.init(
             schemaVersion: schemaVersion,
             board: session.board,
             bestScore: session.bestScore,
             previousSnapshot: session.previousSnapshot,
-            selectedSize: session.selectedSize
+            selectedSize: session.selectedSize,
+            comboSnapshot: comboSnapshot
         )
     }
 
@@ -82,6 +90,21 @@ public protocol GameStateStore {
     func save(_ session: GameSession) throws
     func load() throws -> GameSession?
     func clear() throws
+    func save(_ session: GameSession, comboSnapshot: MergeComboSnapshot?) throws
+    func loadPersistedState() throws -> PersistedGameState?
+}
+
+public extension GameStateStore {
+    func save(_ session: GameSession, comboSnapshot: MergeComboSnapshot?) throws {
+        try save(session)
+    }
+
+    func loadPersistedState() throws -> PersistedGameState? {
+        guard let session = try load() else {
+            return nil
+        }
+        return PersistedGameState(session: session, comboSnapshot: nil)
+    }
 }
 
 public final class InMemoryGameStateStore: GameStateStore {
@@ -96,12 +119,16 @@ public final class InMemoryGameStateStore: GameStateStore {
     }
 
     public func save(_ session: GameSession) throws {
-        let payload = PersistedGameState(session: session)
+        try save(session, comboSnapshot: nil)
+    }
+
+    public func save(_ session: GameSession, comboSnapshot: MergeComboSnapshot?) throws {
+        let payload = PersistedGameState(session: session, comboSnapshot: comboSnapshot)
         try payload.validate()
         storedData = try encoder.encode(payload)
     }
 
-    public func load() throws -> GameSession? {
+    public func loadPersistedState() throws -> PersistedGameState? {
         guard let data = storedData else {
             return nil
         }
@@ -111,7 +138,12 @@ public final class InMemoryGameStateStore: GameStateStore {
         } catch {
             throw GamePersistenceError.corruptedData
         }
-        return try payload.makeSession()
+        try payload.validate()
+        return payload
+    }
+
+    public func load() throws -> GameSession? {
+        try loadPersistedState()?.makeSession()
     }
 
     public func clear() throws {
@@ -131,7 +163,11 @@ public final class FileGameStateStore: GameStateStore {
     }
 
     public func save(_ session: GameSession) throws {
-        let payload = PersistedGameState(session: session)
+        try save(session, comboSnapshot: nil)
+    }
+
+    public func save(_ session: GameSession, comboSnapshot: MergeComboSnapshot?) throws {
+        let payload = PersistedGameState(session: session, comboSnapshot: comboSnapshot)
         try payload.validate()
         let data = try encoder.encode(payload)
         let directory = fileURL.deletingLastPathComponent()
@@ -139,7 +175,7 @@ public final class FileGameStateStore: GameStateStore {
         try data.write(to: fileURL, options: .atomic)
     }
 
-    public func load() throws -> GameSession? {
+    public func loadPersistedState() throws -> PersistedGameState? {
         guard fileManager.fileExists(atPath: fileURL.path) else {
             return nil
         }
@@ -150,7 +186,12 @@ public final class FileGameStateStore: GameStateStore {
         } catch {
             throw GamePersistenceError.corruptedData
         }
-        return try payload.makeSession()
+        try payload.validate()
+        return payload
+    }
+
+    public func load() throws -> GameSession? {
+        try loadPersistedState()?.makeSession()
     }
 
     public func clear() throws {

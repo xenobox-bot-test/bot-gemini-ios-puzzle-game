@@ -130,18 +130,23 @@ public final class PuzzleGameCoordinator {
 
         var restoreError: GamePersistenceError?
         let initialSession: GameSession
+        let initialComboSnapshot: MergeComboSnapshot
         do {
-            if let restored = try store.load() {
-                initialSession = restored
+            if let restored = try store.loadPersistedState() {
+                initialSession = try restored.makeSession()
+                initialComboSnapshot = restored.comboSnapshot ?? MergeComboSnapshot()
             } else {
                 initialSession = GameSession(size: defaultSize, generator: &self.generator)
+                initialComboSnapshot = MergeComboSnapshot()
             }
         } catch let error as GamePersistenceError {
             restoreError = error
             initialSession = GameSession(size: defaultSize, generator: &self.generator)
+            initialComboSnapshot = MergeComboSnapshot()
         } catch {
             restoreError = .corruptedData
             initialSession = GameSession(size: defaultSize, generator: &self.generator)
+            initialComboSnapshot = MergeComboSnapshot()
         }
 
         self.lastRestoreError = restoreError
@@ -149,7 +154,7 @@ public final class PuzzleGameCoordinator {
         self.activeDailyDateIdentifier = nil
         self.activeDailySeed = nil
         self.lastFeedbackPlan = nil
-        self.comboTracker = MergeComboTracker()
+        self.comboTracker = MergeComboTracker(snapshot: initialComboSnapshot)
         self.controller = RapidInputController(session: initialSession, maxQueueCapacity: maxQueueCapacity)
     }
 
@@ -294,7 +299,7 @@ public final class PuzzleGameCoordinator {
 
     private func persistCurrentSession() {
         do {
-            try store.save(controller.session)
+            try store.save(controller.session, comboSnapshot: comboTracker.snapshot())
             lastSaveError = nil
         } catch {
             lastSaveError = error

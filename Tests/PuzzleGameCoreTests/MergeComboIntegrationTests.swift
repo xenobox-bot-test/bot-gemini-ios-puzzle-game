@@ -3,8 +3,8 @@ import XCTest
 
 final class MergeComboIntegrationTests: XCTestCase {
     private func makeCoordinator(grid: [[Int]]) -> PuzzleGameCoordinator {
-        let board = GameBoard(grid: grid)
-        let session = GameSession(size: .fourByFour, board: board, bestScore: board.score)
+        let board = GameBoard(cells: grid)
+        let session = GameSession(board: board, bestScore: board.score)
         let store = InMemoryGameStateStore()
         try? store.save(session)
         return PuzzleGameCoordinator(

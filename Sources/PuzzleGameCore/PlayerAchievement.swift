@@ -1,0 +1,260 @@
+import Foundation
+
+public enum PlayerAchievementID: String, CaseIterable, Codable, Hashable, Sendable {
+    case tile512
+    case tile1024
+    case tile2048
+    case tile4096
+    case firstEndless
+    case comboMaster
+    case dailyComplete
+
+    public var title: String {
+        switch self {
+        case .tile512:
+            return "512 Builder"
+        case .tile1024:
+            return "1024 Strategist"
+        case .tile2048:
+            return "2048 Champion"
+        case .tile4096:
+            return "4096 Legend"
+        case .firstEndless:
+            return "Beyond the Goal"
+        case .comboMaster:
+            return "Combo Master"
+        case .dailyComplete:
+            return "Daily Finisher"
+        }
+    }
+
+    public var subtitle: String {
+        switch self {
+        case .tile512:
+            return "Reach the 512 tile in a game."
+        case .tile1024:
+            return "Reach the 1024 tile in a game."
+        case .tile2048:
+            return "Reach the 2048 tile and win a game."
+        case .tile4096:
+            return "Reach the 4096 tile."
+        case .firstEndless:
+            return "Continue playing in Endless Mode after winning."
+        case .comboMaster:
+            return "Chain merges to hit the combo threshold."
+        case .dailyComplete:
+            return "Complete a Daily Challenge."
+        }
+    }
+}
+
+public struct PlayerAchievementRecord: Equatable, Codable, Sendable {
+    public let id: PlayerAchievementID
+    public let unlockedAt: Date
+
+    public init(id: PlayerAchievementID, unlockedAt: Date) {
+        self.id = id
+        self.unlockedAt = unlockedAt
+    }
+}
+
+public struct PlayerAchievementSnapshot: Equatable, Codable, Sendable {
+    public private(set) var unlockedRecords: [PlayerAchievementID: PlayerAchievementRecord]
+
+    public init(unlockedRecords: [PlayerAchievementID: PlayerAchievementRecord] = [:]) {
+        self.unlockedRecords = unlockedRecords
+    }
+
+    public var totalCount: Int {
+        PlayerAchievementID.allCases.count
+    }
+
+    public var unlockedCount: Int {
+        unlockedRecords.count
+    }
+
+    public var progressRatio: Double {
+        guard totalCount > 0 else {
+            return 0
+        }
+        return Double(unlockedCount) / Double(totalCount)
+    }
+
+    public func isUnlocked(_ id: PlayerAchievementID) -> Bool {
+        unlockedRecords[id] != nil
+    }
+
+    public var unlockedIDs: [PlayerAchievementID] {
+        PlayerAchievementID.allCases.filter { isUnlocked($0) }
+    }
+
+    public var lockedIDs: [PlayerAchievementID] {
+        PlayerAchievementID.allCases.filter { !isUnlocked($0) }
+    }
+
+    @discardableResult
+    public mutating func unlock(_ id: PlayerAchievementID, at date: Date) -> Bool {
+        guard unlockedRecords[id] == nil else {
+            return false
+        }
+        unlockedRecords[id] = PlayerAchievementRecord(id: id, unlockedAt: date)
+        return true
+    }
+}
+
+public struct PlayerAchievementEvaluationInput: Equatable, Sendable {
+    public let highestTile: Int
+    public let isEndlessMode: Bool
+    public let bestCombo: Int
+    public let completedDailyChallenge: Bool
+
+    public init(
+        highestTile: Int = 0,
+        isEndlessMode: Bool = false,
+        bestCombo: Int = 0,
+        completedDailyChallenge: Bool = false
+    ) {
+        self.highestTile = highestTile
+        self.isEndlessMode = isEndlessMode
+        self.bestCombo = bestCombo
+        self.completedDailyChallenge = completedDailyChallenge
+    }
+}
+
+public struct PlayerAchievementTracker: Equatable, Sendable {
+    public private(set) var snapshot: PlayerAchievementSnapshot
+    public let comboMasterThreshold: Int
+
+    public init(
+        snapshot: PlayerAchievementSnapshot = PlayerAchievementSnapshot(),
+        comboMasterThreshold: Int = 5
+    ) {
+        self.snapshot = snapshot
+        self.comboMasterThreshold = max(1, comboMasterThreshold)
+    }
+
+    @discardableResult
+    public mutating func evaluate(
+        _ input: PlayerAchievementEvaluationInput,
+        now: Date = Date()
+    ) -> [PlayerAchievementID] {
+        var candidates: [PlayerAchievementID] = []
+        if input.highestTile >= 512 { candidates.append(.tile512) }
+        if input.highestTile >= 1024 { candidates.append(.tile1024) }
+        if input.highestTile >= 2048 { candidates.append(.tile2048) }
+        if input.highestTile >= 4096 { candidates.append(.tile4096) }
+        if input.isEndlessMode { candidates.append(.firstEndless) }
+        if input.bestCombo >= comboMasterThreshold { candidates.append(.comboMaster) }
+        if input.completedDailyChallenge { candidates.append(.dailyComplete) }
+
+        var newlyUnlocked: [PlayerAchievementID] = []
+        for id in candidates {
+            if snapshot.unlock(id, at: now) {
+                newlyUnlocked.append(id)
+            }
+        }
+        return newlyUnlocked
+    }
+
+    public mutating func reset() {
+        snapshot = PlayerAchievementSnapshot()
+    }
+
+    public var summaryText: String {
+        "\(snapshot.unlockedCount)/\(snapshot.totalCount) Achievements Unlocked"
+    }
+}
+
+public protocol PlayerAchievementStore {
+    func load() -> PlayerAchievementSnapshot
+    func save(_ snapshot: PlayerAchievementSnapshot) throws
+}
+
+public final class InMemoryPlayerAchievementStore: PlayerAchievementStore {
+    private var stored: PlayerAchievementSnapshot
+
+    public init(initial: PlayerAchievementSnapshot = PlayerAchievementSnapshot()) {
+        self.stored = initial
+    }
+
+    public func load() -> PlayerAchievementSnapshot {
+        stored
+    }
+
+    public func save(_ snapshot: PlayerAchievementSnapshot) throws {
+        stored = snapshot
+    }
+}
+
+public final class UserDefaultsPlayerAchievementStore: PlayerAchievementStore {
+    private let userDefaults: UserDefaults
+    private let key: String
+    private let encoder: JSONEncoder
+    private let decoder: JSONDecoder
+
+    public init(
+        userDefaults: UserDefaults = .standard,
+        key: String = "puzzle_game.player_achievements.v1"
+    ) {
+        self.userDefaults = userDefaults
+        self.key = key
+        self.encoder = JSONEncoder()
+        self.decoder = JSONDecoder()
+    }
+
+    public func load() -> PlayerAchievementSnapshot {
+        guard let data = userDefaults.data(forKey: key),
+              let decoded = try? decoder.decode(PlayerAchievementSnapshot.self, from: data) else {
+            return PlayerAchievementSnapshot()
+        }
+        return decoded
+    }
+
+    public func save(_ snapshot: PlayerAchievementSnapshot) throws {
+        let data = try encoder.encode(snapshot)
+        userDefaults.set(data, forKey: key)
+    }
+}
+
+#if canImport(SwiftUI)
+import SwiftUI
+
+@available(macOS 11.0, iOS 14.0, *)
+public struct PlayerAchievementSummaryView: View {
+    public let snapshot: PlayerAchievementSnapshot
+
+    public init(snapshot: PlayerAchievementSnapshot) {
+        self.snapshot = snapshot
+    }
+
+    public var headerText: String {
+        "\(snapshot.unlockedCount)/\(snapshot.totalCount) Unlocked"
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Achievements")
+                    .font(.headline)
+                Spacer()
+                Text(headerText)
+                    .font(.subheadline)
+            }
+            ForEach(PlayerAchievementID.allCases, id: \.self) { id in
+                HStack(spacing: 10) {
+                    Image(systemName: snapshot.isUnlocked(id) ? "checkmark.seal.fill" : "lock")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(id.title)
+                            .font(.subheadline)
+                        Text(id.subtitle)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                }
+            }
+        }
+        .padding()
+    }
+}
+#endif

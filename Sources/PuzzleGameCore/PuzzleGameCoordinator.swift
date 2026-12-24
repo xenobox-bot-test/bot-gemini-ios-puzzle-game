@@ -82,6 +82,10 @@ public final class PuzzleGameCoordinator {
         currentRootState.isBoardPlaying
     }
 
+    public var isBoardWon: Bool {
+        currentRootState.isBoardWon
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         controller.session.board.bestMoveDirection()
     }

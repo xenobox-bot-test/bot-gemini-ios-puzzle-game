@@ -65,6 +65,10 @@ public final class PuzzleGameActionDispatcher {
         coordinator.boardSize
     }
 
+    public var boardScore: Int {
+        coordinator.boardScore
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         coordinator.suggestedMoveDirection
     }

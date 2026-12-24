@@ -36,8 +36,9 @@ final class PuzzleRootViewBoardScoreEdgeCasesTests: XCTestCase {
             [0, 0, 0, 0],
             [0, 0, 0, 0]
         ]
+        var generator = SeededGenerator(seed: 13)
         let session = GameSession(board: GameBoard(cells: cells, score: 0), bestScore: 0)
-        let controller = RapidInputController(session: session)
+        var controller = RapidInputController(session: session)
 
         let initialView = PuzzleRootView(
             state: PuzzleRootState.from(controller: controller),
@@ -48,8 +49,7 @@ final class PuzzleRootViewBoardScoreEdgeCasesTests: XCTestCase {
         XCTAssertEqual(initialView.boardScore, 0)
         XCTAssertEqual(initialView.boardScore, initialView.state.boardScore)
 
-        controller.enqueue(.left)
-        _ = controller.drainAll()
+        _ = controller.submit(.left, generator: &generator)
         let mergedView = PuzzleRootView(
             state: PuzzleRootState.from(controller: controller),
             onUndo: {},
@@ -68,6 +68,16 @@ final class PuzzleRootViewBoardScoreEdgeCasesTests: XCTestCase {
         )
         XCTAssertEqual(undoneView.boardScore, 0)
         XCTAssertEqual(undoneView.boardScore, undoneView.state.boardScore)
+
+        controller.reset(generator: &generator)
+        let resetView = PuzzleRootView(
+            state: PuzzleRootState.from(controller: controller),
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in }
+        )
+        XCTAssertEqual(resetView.boardScore, 0)
+        XCTAssertEqual(resetView.boardScore, resetView.state.boardScore)
     }
 
     func testFiveByFiveControllerBoardScoreMatchesSummary() {

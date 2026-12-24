@@ -8,6 +8,31 @@ public struct PuzzleRootState: Equatable, Sendable {
     public let statusAnnouncement: String
     public let headerAccessibilityLabel: String
     public let boardAccessibilityLabel: String
+    public let comboSnapshot: MergeComboSnapshot
+
+    public init(
+        currentScore: Int,
+        bestScore: Int,
+        canUndo: Bool,
+        selectedSize: BoardSizeOption,
+        board: GameBoard,
+        overlayState: GameOverlayState,
+        statusAnnouncement: String,
+        headerAccessibilityLabel: String,
+        boardAccessibilityLabel: String,
+        comboSnapshot: MergeComboSnapshot = MergeComboSnapshot()
+    ) {
+        self.currentScore = currentScore
+        self.bestScore = bestScore
+        self.canUndo = canUndo
+        self.selectedSize = selectedSize
+        self.board = board
+        self.overlayState = overlayState
+        self.statusAnnouncement = statusAnnouncement
+        self.headerAccessibilityLabel = headerAccessibilityLabel
+        self.boardAccessibilityLabel = boardAccessibilityLabel
+        self.comboSnapshot = comboSnapshot
+    }
 
     public var boardSummary: GameBoardSummary {
         GameBoardSummary.from(board: board)
@@ -111,7 +136,10 @@ public struct PuzzleRootState: Equatable, Sendable {
         return "Suggested move \(direction.rawValue), slide only"
     }
 
-    public static func from(session: GameSession) -> PuzzleRootState {
+    public static func from(
+        session: GameSession,
+        comboSnapshot: MergeComboSnapshot = MergeComboSnapshot()
+    ) -> PuzzleRootState {
         let board = session.board
         let overlay = GameOverlayState.from(board: board)
         let announcement = makeStatusAnnouncement(board: board, overlay: overlay)
@@ -127,12 +155,16 @@ public struct PuzzleRootState: Equatable, Sendable {
             overlayState: overlay,
             statusAnnouncement: announcement,
             headerAccessibilityLabel: headerLabel,
-            boardAccessibilityLabel: boardLabel
+            boardAccessibilityLabel: boardLabel,
+            comboSnapshot: comboSnapshot
         )
     }
 
-    public static func from(controller: RapidInputController) -> PuzzleRootState {
-        from(session: controller.session)
+    public static func from(
+        controller: RapidInputController,
+        comboSnapshot: MergeComboSnapshot = MergeComboSnapshot()
+    ) -> PuzzleRootState {
+        from(session: controller.session, comboSnapshot: comboSnapshot)
     }
 
     private static func makeStatusAnnouncement(board: GameBoard, overlay: GameOverlayState) -> String {

@@ -104,6 +104,10 @@ public struct PuzzleRootView: View {
         state.isBoardLost
     }
 
+    public var comboSnapshot: MergeComboSnapshot {
+        state.comboSnapshot
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }
@@ -155,6 +159,8 @@ public struct PuzzleRootView: View {
             )
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(state.headerAccessibilityLabel))
+
+            MergeComboBadgeView(snapshot: state.comboSnapshot, palette: palette)
 
             PuzzleBoardView(
                 board: state.board,

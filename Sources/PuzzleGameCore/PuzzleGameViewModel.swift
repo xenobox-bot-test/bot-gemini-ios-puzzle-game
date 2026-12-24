@@ -92,6 +92,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         rootState.isBoardLost
     }
 
+    public var comboSnapshot: MergeComboSnapshot {
+        rootState.comboSnapshot
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         dispatcher.coordinator.suggestedMoveDirection
     }

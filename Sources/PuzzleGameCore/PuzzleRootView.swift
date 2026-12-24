@@ -68,6 +68,10 @@ public struct PuzzleRootView: View {
         state.boardHighestTile
     }
 
+    public var boardHasMergeableMove: Bool {
+        state.boardHasMergeableMove
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }

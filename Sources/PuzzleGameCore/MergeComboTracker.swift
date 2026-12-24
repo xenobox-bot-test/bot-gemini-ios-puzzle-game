@@ -1,0 +1,219 @@
+import Foundation
+
+public enum MergeComboTier: String, Equatable, Sendable, Codable, CaseIterable {
+    case none
+    case heating
+    case hot
+    case blazing
+    case unstoppable
+
+    public static func tier(for combo: Int) -> MergeComboTier {
+        switch combo {
+        case ..<2:
+            return .none
+        case 2...3:
+            return .heating
+        case 4...5:
+            return .hot
+        case 6...8:
+            return .blazing
+        default:
+            return .unstoppable
+        }
+    }
+
+    public var displayTitle: String {
+        switch self {
+        case .none:
+            return "Ready"
+        case .heating:
+            return "Combo"
+        case .hot:
+            return "Hot Streak"
+        case .blazing:
+            return "Blazing"
+        case .unstoppable:
+            return "Unstoppable"
+        }
+    }
+
+    public var bonusMultiplierText: String {
+        switch self {
+        case .none:
+            return "1x"
+        case .heating:
+            return "1.2x"
+        case .hot:
+            return "1.5x"
+        case .blazing:
+            return "2x"
+        case .unstoppable:
+            return "3x"
+        }
+    }
+}
+
+public struct MergeComboSnapshot: Equatable, Sendable, Codable {
+    public let currentCombo: Int
+    public let bestCombo: Int
+    public let totalMoves: Int
+    public let totalMerges: Int
+    public let lastScoreGained: Int
+
+    public init(
+        currentCombo: Int = 0,
+        bestCombo: Int = 0,
+        totalMoves: Int = 0,
+        totalMerges: Int = 0,
+        lastScoreGained: Int = 0
+    ) {
+        self.currentCombo = max(0, currentCombo)
+        self.bestCombo = max(self.currentCombo, bestCombo)
+        self.totalMoves = max(0, totalMoves)
+        self.totalMerges = max(0, totalMerges)
+        self.lastScoreGained = max(0, lastScoreGained)
+    }
+
+    public var tier: MergeComboTier {
+        MergeComboTier.tier(for: currentCombo)
+    }
+
+    public var isComboActive: Bool {
+        currentCombo >= 2
+    }
+
+    public var badgeText: String {
+        guard isComboActive else {
+            return totalMerges > 0 ? "1 merge" : "No combo"
+        }
+        return "\(currentCombo)x \(tier.displayTitle)"
+    }
+
+    public var summaryText: String {
+        "Best \(bestCombo)x · \(totalMoves) moves · \(totalMerges) merges"
+    }
+
+    public var accessibilityDescription: String {
+        if isComboActive {
+            return "\(currentCombo) consecutive merges, \(tier.displayTitle), multiplier \(tier.bonusMultiplierText), best \(bestCombo)"
+        }
+        return "No active combo, best \(bestCombo), \(totalMoves) moves, \(totalMerges) merges"
+    }
+}
+
+public struct MergeComboTracker: Equatable, Sendable {
+    public private(set) var currentCombo: Int
+    public private(set) var bestCombo: Int
+    public private(set) var totalMoves: Int
+    public private(set) var totalMerges: Int
+    public private(set) var lastScoreGained: Int
+    private var history: [MergeComboSnapshot]
+
+    public init(snapshot: MergeComboSnapshot = MergeComboSnapshot()) {
+        self.currentCombo = snapshot.currentCombo
+        self.bestCombo = snapshot.bestCombo
+        self.totalMoves = snapshot.totalMoves
+        self.totalMerges = snapshot.totalMerges
+        self.lastScoreGained = snapshot.lastScoreGained
+        self.history = []
+    }
+
+    public var canUndo: Bool {
+        !history.isEmpty
+    }
+
+    public func snapshot() -> MergeComboSnapshot {
+        MergeComboSnapshot(
+            currentCombo: currentCombo,
+            bestCombo: bestCombo,
+            totalMoves: totalMoves,
+            totalMerges: totalMerges,
+            lastScoreGained: lastScoreGained
+        )
+    }
+
+    @discardableResult
+    public mutating func record(outcome: MoveOutcome) -> MergeComboSnapshot {
+        guard outcome.moved else {
+            return snapshot()
+        }
+
+        history.append(snapshot())
+        totalMoves += 1
+        lastScoreGained = max(0, outcome.scoreGained)
+
+        if outcome.mergedCount > 0 {
+            totalMerges += outcome.mergedCount
+            currentCombo += 1
+            if currentCombo > bestCombo {
+                bestCombo = currentCombo
+            }
+        } else {
+            currentCombo = 0
+        }
+
+        return snapshot()
+    }
+
+    @discardableResult
+    public mutating func undo() -> Bool {
+        guard let previous = history.popLast() else {
+            return false
+        }
+        currentCombo = previous.currentCombo
+        bestCombo = previous.bestCombo
+        totalMoves = previous.totalMoves
+        totalMerges = previous.totalMerges
+        lastScoreGained = previous.lastScoreGained
+        return true
+    }
+
+    public mutating func reset() {
+        currentCombo = 0
+        bestCombo = 0
+        totalMoves = 0
+        totalMerges = 0
+        lastScoreGained = 0
+        history.removeAll()
+    }
+}
+
+#if canImport(SwiftUI)
+import SwiftUI
+
+@available(macOS 11.0, iOS 14.0, *)
+public struct MergeComboBadgeView: View {
+    public let snapshot: MergeComboSnapshot
+    public let palette: PuzzleThemePalette
+
+    public init(
+        snapshot: MergeComboSnapshot,
+        palette: PuzzleThemePalette = .forTheme(.classic)
+    ) {
+        self.snapshot = snapshot
+        self.palette = palette
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Text(snapshot.badgeText)
+                    .font(.caption.weight(.bold))
+                if snapshot.isComboActive {
+                    Text(snapshot.tier.bonusMultiplierText)
+                        .font(.caption2.weight(.semibold))
+                }
+            }
+            Text(snapshot.summaryText)
+                .font(.caption2)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .foregroundColor(Color(red: palette.primaryText.red, green: palette.primaryText.green, blue: palette.primaryText.blue))
+        .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
+        .cornerRadius(8)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(snapshot.accessibilityDescription)
+    }
+}
+#endif

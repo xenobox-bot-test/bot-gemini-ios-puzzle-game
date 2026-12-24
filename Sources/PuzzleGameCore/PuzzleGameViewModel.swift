@@ -289,6 +289,10 @@ public struct PuzzleGameScreen: View {
         viewModel.boardSize
     }
 
+    public var boardScore: Int {
+        viewModel.boardScore
+    }
+
     public var suggestedMoveMergeScore: Int {
         viewModel.suggestedMoveMergeScore
     }

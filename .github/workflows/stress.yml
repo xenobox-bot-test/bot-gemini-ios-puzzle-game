@@ -1,0 +1,43 @@
+name: Stress Test
+
+on:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run swift test
+        run: swift test
+
+  cache-roundtrip:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Restore or save cache
+        id: cache-step
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache
+          key: stress-cache-v1
+      - name: Verify or create cache file
+        run: |
+          echo "cache-hit=${{ steps.cache-step.outputs.cache-hit }}"
+          if [ -f .stress-cache/marker.txt ]; then
+            echo "Found cached marker:"
+            cat .stress-cache/marker.txt
+          else
+            mkdir -p .stress-cache
+            echo "created at $(date -u +%Y-%m-%dT%H:%M:%SZ)" > .stress-cache/marker.txt
+            echo "Created new marker file:"
+            cat .stress-cache/marker.txt
+          fi
+
+  intentional-failure:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trigger intentional failure
+        run: echo "intentional failure test" && exit 1

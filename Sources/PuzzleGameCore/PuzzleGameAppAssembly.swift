@@ -122,6 +122,10 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.boardFillPercentage
     }
 
+    public var boardAccessibilityDescription: String {
+        gameViewModel.boardAccessibilityDescription
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }

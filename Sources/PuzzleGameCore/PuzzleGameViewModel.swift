@@ -273,6 +273,10 @@ public struct PuzzleGameScreen: View {
         viewModel.boardFillPercentage
     }
 
+    public var boardAccessibilityDescription: String {
+        viewModel.boardAccessibilityDescription
+    }
+
     public var suggestedMoveMergeScore: Int {
         viewModel.suggestedMoveMergeScore
     }

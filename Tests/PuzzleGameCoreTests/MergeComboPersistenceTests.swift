@@ -139,4 +139,61 @@ final class MergeComboPersistenceTests: XCTestCase {
         let restored = try store.loadPersistedState()
         XCTAssertEqual(restored?.comboSnapshot, MergeComboSnapshot())
     }
+
+    func testCorruptedComboSnapshotTypePreservesGameSession() throws {
+        let board = GameBoard(cells: [
+            [8, 4, 0, 0],
+            [2, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ], score: 64)
+        let boardJSON = String(data: try JSONEncoder().encode(board), encoding: .utf8)!
+        let json = "{\"schemaVersion\":1,\"board\":\(boardJSON),\"bestScore\":128,\"selectedSize\":4,\"comboSnapshot\":\"corrupted\"}"
+        let store = InMemoryGameStateStore()
+        store.storeRawData(Data(json.utf8))
+
+        let persisted = try store.loadPersistedState()
+        XCTAssertNotNil(persisted)
+        XCTAssertNil(persisted?.comboSnapshot)
+
+        let coordinator = PuzzleGameCoordinator(store: store, generator: SeededGenerator(seed: 7))
+        XCTAssertNil(coordinator.lastRestoreError)
+        XCTAssertEqual(coordinator.currentSession.currentScore, 64)
+        XCTAssertEqual(coordinator.currentSession.bestScore, 128)
+        XCTAssertEqual(coordinator.comboSnapshot, MergeComboSnapshot())
+    }
+
+    func testIncompleteComboSnapshotPreservesFileStoredSession() throws {
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let fileURL = tempDir.appendingPathComponent("game-state.json")
+
+        let board = GameBoard(cells: [
+            [16, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ], score: 32)
+        let boardJSON = String(data: try JSONEncoder().encode(board), encoding: .utf8)!
+        let json = "{\"schemaVersion\":1,\"board\":\(boardJSON),\"bestScore\":96,\"selectedSize\":4,\"comboSnapshot\":{\"currentCombo\":2}}"
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        try Data(json.utf8).write(to: fileURL)
+
+        let store = FileGameStateStore(fileURL: fileURL)
+        let persisted = try store.loadPersistedState()
+        XCTAssertEqual(try persisted?.makeSession().currentScore, 32)
+        XCTAssertEqual(persisted?.bestScore, 96)
+        XCTAssertNil(persisted?.comboSnapshot)
+    }
+
+    func testCorruptedCoreFieldsStillThrowCorruptedData() {
+        let json = "{\"schemaVersion\":1,\"board\":\"invalid\",\"bestScore\":10,\"selectedSize\":4,\"comboSnapshot\":null}"
+        let store = InMemoryGameStateStore()
+        store.storeRawData(Data(json.utf8))
+
+        XCTAssertThrowsError(try store.loadPersistedState()) { error in
+            XCTAssertEqual(error as? GamePersistenceError, .corruptedData)
+        }
+    }
 }

@@ -49,6 +49,24 @@ public struct PersistedGameState: Codable, Equatable, Sendable {
         )
     }
 
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let schemaVersion = try container.decode(Int.self, forKey: .schemaVersion)
+        let board = try container.decode(GameBoard.self, forKey: .board)
+        let bestScore = try container.decode(Int.self, forKey: .bestScore)
+        let previousSnapshot = try container.decodeIfPresent(GameSessionSnapshot.self, forKey: .previousSnapshot)
+        let selectedSize = try container.decode(BoardSizeOption.self, forKey: .selectedSize)
+        let comboSnapshot = try? container.decodeIfPresent(MergeComboSnapshot.self, forKey: .comboSnapshot)
+        self.init(
+            schemaVersion: schemaVersion,
+            board: board,
+            bestScore: bestScore,
+            previousSnapshot: previousSnapshot,
+            selectedSize: selectedSize,
+            comboSnapshot: comboSnapshot
+        )
+    }
+
     public func validate() throws {
         guard schemaVersion == Self.currentSchemaVersion else {
             throw GamePersistenceError.unsupportedSchemaVersion(schemaVersion)

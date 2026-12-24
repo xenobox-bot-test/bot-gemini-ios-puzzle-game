@@ -62,6 +62,10 @@ public final class PuzzleGameCoordinator {
         currentRootState.boardFillPercentage
     }
 
+    public var boardAccessibilityDescription: String {
+        currentRootState.boardAccessibilityDescription
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         controller.session.board.bestMoveDirection()
     }

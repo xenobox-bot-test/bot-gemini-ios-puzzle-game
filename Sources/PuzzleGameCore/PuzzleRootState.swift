@@ -106,6 +106,10 @@ public struct PuzzleRootState: Equatable, Sendable {
         boardSummary.isFinished
     }
 
+    public func resultSummary(dailyDateIdentifier: String? = nil) -> GameResultSummary {
+        GameResultSummary.from(state: self, dailyDateIdentifier: dailyDateIdentifier)
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         board.bestMoveDirection()
     }

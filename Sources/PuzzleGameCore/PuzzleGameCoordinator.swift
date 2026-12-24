@@ -19,6 +19,10 @@ public final class PuzzleGameCoordinator {
         comboTracker.snapshot()
     }
 
+    public var currentResultSummary: GameResultSummary {
+        currentRootState.resultSummary(dailyDateIdentifier: activeDailyDateIdentifier)
+    }
+
     public var currentRootState: PuzzleRootState {
         PuzzleRootState.from(controller: controller, comboSnapshot: comboSnapshot)
     }

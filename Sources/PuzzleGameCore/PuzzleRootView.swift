@@ -9,6 +9,8 @@ public struct PuzzleRootView: View {
     public let onReset: () -> Void
     public let onSelectSize: (BoardSizeOption) -> Void
     public let onHint: (() -> Void)?
+    public let dailyDateIdentifier: String?
+    public let onShareResult: ((String) -> Void)?
 
     public init(
         state: PuzzleRootState,
@@ -16,7 +18,9 @@ public struct PuzzleRootView: View {
         onUndo: @escaping () -> Void,
         onReset: @escaping () -> Void,
         onSelectSize: @escaping (BoardSizeOption) -> Void,
-        onHint: (() -> Void)? = nil
+        onHint: (() -> Void)? = nil,
+        dailyDateIdentifier: String? = nil,
+        onShareResult: ((String) -> Void)? = nil
     ) {
         self.state = state
         self.palette = palette
@@ -24,6 +28,8 @@ public struct PuzzleRootView: View {
         self.onReset = onReset
         self.onSelectSize = onSelectSize
         self.onHint = onHint
+        self.dailyDateIdentifier = dailyDateIdentifier
+        self.onShareResult = onShareResult
     }
 
     public var statusAnnouncementAccessibilityLabel: String {
@@ -108,6 +114,18 @@ public struct PuzzleRootView: View {
         state.comboSnapshot
     }
 
+    public var resultSummary: GameResultSummary {
+        state.resultSummary(dailyDateIdentifier: dailyDateIdentifier)
+    }
+
+    public var shouldShowResultSummaryCard: Bool {
+        state.isBoardFinished
+    }
+
+    public func triggerShareResult() {
+        onShareResult?(resultSummary.shareText)
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         state.suggestedMoveDirection
     }
@@ -169,6 +187,14 @@ public struct PuzzleRootView: View {
             )
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(state.boardAccessibilityLabel))
+
+            if shouldShowResultSummaryCard {
+                GameResultSummaryCardView(
+                    summary: resultSummary,
+                    palette: palette,
+                    onShare: onShareResult != nil ? { triggerShareResult() } : nil
+                )
+            }
 
             HStack {
                 Text(state.statusAnnouncement)

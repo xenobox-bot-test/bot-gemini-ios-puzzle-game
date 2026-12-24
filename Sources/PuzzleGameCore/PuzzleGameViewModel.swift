@@ -281,6 +281,10 @@ public struct PuzzleGameScreen: View {
         viewModel.boardAccessibilityDescription
     }
 
+    public var boardSize: Int {
+        viewModel.boardSize
+    }
+
     public var suggestedMoveMergeScore: Int {
         viewModel.suggestedMoveMergeScore
     }

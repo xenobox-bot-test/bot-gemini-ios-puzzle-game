@@ -53,6 +53,10 @@ public final class PuzzleGameActionDispatcher {
         coordinator.boardHasMergeableMove
     }
 
+    public var boardFillPercentage: Int {
+        coordinator.boardFillPercentage
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         coordinator.suggestedMoveDirection
     }

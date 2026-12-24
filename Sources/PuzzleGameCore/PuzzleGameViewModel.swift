@@ -154,6 +154,16 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastRestoreError = dispatcher.coordinator.lastRestoreError
         lastSaveError = dispatcher.coordinator.lastSaveError
         activeBanner = dispatcher.activeBanner
+        switch action {
+        case .startNewGame, .startDailyChallenge, .selectBoardSize:
+            lastSharedResultText = nil
+        case .continuePlayingEndless, .undo:
+            if rootState.isBoardPlaying {
+                lastSharedResultText = nil
+            }
+        default:
+            break
+        }
         refreshDailyBadgeSummary()
     }
 

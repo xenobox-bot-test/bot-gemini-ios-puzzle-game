@@ -7,6 +7,9 @@ public final class PuzzleGameCoordinator {
     private let feedbackDispatcher: PuzzleFeedbackDispatcher?
     private let settingsProvider: () -> PuzzleSettings
     public let dailyStatsController: DailyChallengeStatsController?
+    private let achievementStore: PlayerAchievementStore?
+    public private(set) var achievementTracker: PlayerAchievementTracker
+    public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     public private(set) var controller: RapidInputController
     public private(set) var comboTracker: MergeComboTracker
     public private(set) var lastRestoreError: GamePersistenceError?
@@ -17,6 +20,10 @@ public final class PuzzleGameCoordinator {
 
     public var comboSnapshot: MergeComboSnapshot {
         comboTracker.snapshot()
+    }
+
+    public var achievementSnapshot: PlayerAchievementSnapshot {
+        achievementTracker.snapshot
     }
 
     public var currentResultSummary: GameResultSummary {
@@ -123,7 +130,9 @@ public final class PuzzleGameCoordinator {
         generator: SeededGenerator,
         feedbackDispatcher: PuzzleFeedbackDispatcher? = nil,
         settingsProvider: @escaping () -> PuzzleSettings = { .defaultSettings },
-        dailyStatsController: DailyChallengeStatsController? = nil
+        dailyStatsController: DailyChallengeStatsController? = nil,
+        achievementStore: PlayerAchievementStore? = nil,
+        comboMasterThreshold: Int = 5
     ) {
         self.store = store
         self.swipeMapper = swipeMapper
@@ -131,6 +140,12 @@ public final class PuzzleGameCoordinator {
         self.feedbackDispatcher = feedbackDispatcher
         self.settingsProvider = settingsProvider
         self.dailyStatsController = dailyStatsController
+        self.achievementStore = achievementStore
+        self.achievementTracker = PlayerAchievementTracker(
+            snapshot: achievementStore?.load() ?? PlayerAchievementSnapshot(),
+            comboMasterThreshold: comboMasterThreshold
+        )
+        self.recentlyUnlockedAchievements = []
 
         var restoreError: GamePersistenceError?
         let initialSession: GameSession
@@ -160,6 +175,7 @@ public final class PuzzleGameCoordinator {
         self.lastFeedbackPlan = nil
         self.comboTracker = MergeComboTracker(snapshot: initialComboSnapshot)
         self.controller = RapidInputController(session: initialSession, maxQueueCapacity: maxQueueCapacity)
+        evaluateAchievements()
     }
 
     @discardableResult
@@ -170,6 +186,7 @@ public final class PuzzleGameCoordinator {
                 comboTracker.record(outcome: outcome)
                 persistCurrentSession()
                 recordDailyCompletionIfFinished()
+                evaluateAchievements()
             }
             emitFeedback(for: outcome)
         }
@@ -192,6 +209,7 @@ public final class PuzzleGameCoordinator {
                 comboTracker.record(outcome: outcome)
                 persistCurrentSession()
                 recordDailyCompletionIfFinished()
+                evaluateAchievements()
             }
             emitFeedback(for: outcome)
         }
@@ -212,6 +230,7 @@ public final class PuzzleGameCoordinator {
             }
             persistCurrentSession()
             recordDailyCompletionIfFinished()
+            evaluateAchievements()
         }
         return results
     }
@@ -225,6 +244,7 @@ public final class PuzzleGameCoordinator {
         let didContinue = controller.continuePlayingEndless()
         if didContinue {
             persistCurrentSession()
+            evaluateAchievements()
         }
         return didContinue
     }
@@ -311,6 +331,26 @@ public final class PuzzleGameCoordinator {
             return
         }
         lastFeedbackPlan = feedbackDispatcher.dispatch(event, settings: settingsProvider())
+    }
+
+    public func clearRecentlyUnlockedAchievements() {
+        recentlyUnlockedAchievements = []
+    }
+
+    private func evaluateAchievements() {
+        let board = controller.session.board
+        let isDailyFinished = activeDailySeed != nil && (board.highestTile() >= board.targetValue || !board.canMove())
+        let input = PlayerAchievementEvaluationInput(
+            highestTile: board.highestTile(),
+            isEndlessMode: board.isEndlessMode,
+            bestCombo: comboTracker.snapshot().bestCombo,
+            completedDailyChallenge: isDailyFinished
+        )
+        let unlocked = achievementTracker.evaluate(input)
+        if !unlocked.isEmpty {
+            recentlyUnlockedAchievements.append(contentsOf: unlocked)
+            try? achievementStore?.save(achievementTracker.snapshot)
+        }
     }
 
     private func persistCurrentSession() {

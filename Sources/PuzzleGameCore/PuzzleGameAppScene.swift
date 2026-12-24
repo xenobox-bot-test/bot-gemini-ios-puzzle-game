@@ -80,6 +80,10 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.isBoardWon
     }
 
+    public var isBoardLost: Bool {
+        assembly.gameViewModel.isBoardLost
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }
@@ -218,6 +222,10 @@ public struct PuzzleGameApp: App {
 
     public var isBoardWon: Bool {
         assembly.gameViewModel.isBoardWon
+    }
+
+    public var isBoardLost: Bool {
+        assembly.gameViewModel.isBoardLost
     }
 
     public var boardSummaryAccessibilityLabel: String {

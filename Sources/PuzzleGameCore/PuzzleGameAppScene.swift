@@ -44,6 +44,10 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.boardTotalCells
     }
 
+    public var boardHighestTile: Int {
+        assembly.gameViewModel.boardHighestTile
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }
@@ -146,6 +150,10 @@ public struct PuzzleGameApp: App {
 
     public var boardTotalCells: Int {
         assembly.gameViewModel.boardTotalCells
+    }
+
+    public var boardHighestTile: Int {
+        assembly.gameViewModel.boardHighestTile
     }
 
     public var boardSummaryAccessibilityLabel: String {

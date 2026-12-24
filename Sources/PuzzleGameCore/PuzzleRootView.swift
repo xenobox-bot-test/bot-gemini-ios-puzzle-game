@@ -15,6 +15,8 @@ public struct PuzzleRootView: View {
     public let achievementSnapshot: PlayerAchievementSnapshot?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
+    public let selectedHistoryFilter: GameHistoryFilter
+    public let onSelectHistoryFilter: ((GameHistoryFilter) -> Void)?
 
     public init(
         state: PuzzleRootState,
@@ -28,7 +30,9 @@ public struct PuzzleRootView: View {
         onContinueEndless: (() -> Void)? = nil,
         achievementSnapshot: PlayerAchievementSnapshot? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
-        recentGames: [GameHistoryEntry]? = nil
+        recentGames: [GameHistoryEntry]? = nil,
+        selectedHistoryFilter: GameHistoryFilter = .all,
+        onSelectHistoryFilter: ((GameHistoryFilter) -> Void)? = nil
     ) {
         self.state = state
         self.palette = palette
@@ -42,6 +46,8 @@ public struct PuzzleRootView: View {
         self.achievementSnapshot = achievementSnapshot
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
+        self.selectedHistoryFilter = selectedHistoryFilter
+        self.onSelectHistoryFilter = onSelectHistoryFilter
     }
 
     public var shouldShowStatisticsSummary: Bool {
@@ -54,6 +60,10 @@ public struct PuzzleRootView: View {
 
     public var shouldShowGameHistory: Bool {
         recentGames != nil
+    }
+
+    public var filteredRecentGames: [GameHistoryEntry] {
+        (recentGames ?? []).filter(selectedHistoryFilter.matches)
     }
 
     public var statusAnnouncementAccessibilityLabel: String {
@@ -228,7 +238,11 @@ public struct PuzzleRootView: View {
             }
 
             if let recentGames {
-                GameHistorySummaryView(entries: recentGames)
+                GameHistorySummaryView(
+                    entries: recentGames,
+                    selectedFilter: selectedHistoryFilter,
+                    onSelectFilter: onSelectHistoryFilter
+                )
             }
 
             PuzzleBoardView(

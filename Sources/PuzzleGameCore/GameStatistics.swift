@@ -1,12 +1,81 @@
 import Foundation
 
+public enum GameHistoryMode: String, Codable, Equatable, Sendable {
+    case classic
+    case daily
+    case endless
+
+    public var displayName: String {
+        switch self {
+        case .classic:
+            return "Classic"
+        case .daily:
+            return "Daily"
+        case .endless:
+            return "Endless"
+        }
+    }
+}
+
+public struct GameHistoryEntry: Equatable, Codable, Identifiable, Sendable {
+    public let id: UUID
+    public let score: Int
+    public let highestTile: Int
+    public let boardSize: Int
+    public let mode: GameHistoryMode
+    public let didWin: Bool
+    public let bestCombo: Int
+    public let finishedAt: Date
+
+    public init(
+        id: UUID = UUID(),
+        score: Int,
+        highestTile: Int,
+        boardSize: Int = 4,
+        mode: GameHistoryMode = .classic,
+        didWin: Bool,
+        bestCombo: Int = 0,
+        finishedAt: Date = Date()
+    ) {
+        self.id = id
+        self.score = max(0, score)
+        self.highestTile = max(0, highestTile)
+        self.boardSize = max(2, boardSize)
+        self.mode = mode
+        self.didWin = didWin
+        self.bestCombo = max(0, bestCombo)
+        self.finishedAt = finishedAt
+    }
+
+    public var outcomeText: String {
+        didWin ? "Win" : "Loss"
+    }
+
+    public var summaryLine: String {
+        "\(mode.displayName) · \(boardSize)×\(boardSize) · \(outcomeText) · \(score) pts · Max \(highestTile) · Combo \(bestCombo)"
+    }
+}
+
 public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
+    public static let defaultMaxHistoryCount = 20
+
     public private(set) var totalGamesPlayed: Int
     public private(set) var totalWins: Int
     public private(set) var bestScore: Int
     public private(set) var highestTile: Int
     public private(set) var bestCombo: Int
     public private(set) var dailyCompletions: Int
+    public private(set) var recentGames: [GameHistoryEntry]
+
+    private enum CodingKeys: String, CodingKey {
+        case totalGamesPlayed
+        case totalWins
+        case bestScore
+        case highestTile
+        case bestCombo
+        case dailyCompletions
+        case recentGames
+    }
 
     public init(
         totalGamesPlayed: Int = 0,
@@ -14,7 +83,8 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
         bestScore: Int = 0,
         highestTile: Int = 0,
         bestCombo: Int = 0,
-        dailyCompletions: Int = 0
+        dailyCompletions: Int = 0,
+        recentGames: [GameHistoryEntry] = []
     ) {
         self.totalGamesPlayed = max(0, totalGamesPlayed)
         self.totalWins = max(0, min(totalWins, self.totalGamesPlayed))
@@ -22,6 +92,27 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
         self.highestTile = max(0, highestTile)
         self.bestCombo = max(0, bestCombo)
         self.dailyCompletions = max(0, dailyCompletions)
+        self.recentGames = recentGames
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let totalGamesPlayed = try container.decodeIfPresent(Int.self, forKey: .totalGamesPlayed) ?? 0
+        let totalWins = try container.decodeIfPresent(Int.self, forKey: .totalWins) ?? 0
+        let bestScore = try container.decodeIfPresent(Int.self, forKey: .bestScore) ?? 0
+        let highestTile = try container.decodeIfPresent(Int.self, forKey: .highestTile) ?? 0
+        let bestCombo = try container.decodeIfPresent(Int.self, forKey: .bestCombo) ?? 0
+        let dailyCompletions = try container.decodeIfPresent(Int.self, forKey: .dailyCompletions) ?? 0
+        let recentGames = try container.decodeIfPresent([GameHistoryEntry].self, forKey: .recentGames) ?? []
+        self.init(
+            totalGamesPlayed: totalGamesPlayed,
+            totalWins: totalWins,
+            bestScore: bestScore,
+            highestTile: highestTile,
+            bestCombo: bestCombo,
+            dailyCompletions: dailyCompletions,
+            recentGames: recentGames
+        )
     }
 
     public var hasPlayedGames: Bool {
@@ -39,7 +130,10 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
         Int((winRate * 100.0).rounded())
     }
 
-    public mutating func apply(_ input: GameStatisticsRecordInput) {
+    public mutating func apply(
+        _ input: GameStatisticsRecordInput,
+        maxHistoryCount: Int = GameStatisticsSnapshot.defaultMaxHistoryCount
+    ) {
         totalGamesPlayed += 1
         if input.didWin {
             totalWins += 1
@@ -50,6 +144,31 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
         if input.isDailyChallenge {
             dailyCompletions += 1
         }
+
+        let mode: GameHistoryMode
+        if input.isEndlessMode {
+            mode = .endless
+        } else if input.isDailyChallenge {
+            mode = .daily
+        } else {
+            mode = .classic
+        }
+        let entry = GameHistoryEntry(
+            score: input.score,
+            highestTile: input.highestTile,
+            boardSize: input.boardSize,
+            mode: mode,
+            didWin: input.didWin,
+            bestCombo: input.bestCombo,
+            finishedAt: input.finishedAt
+        )
+        let cap = max(0, maxHistoryCount)
+        if cap > 0 {
+            recentGames.insert(entry, at: 0)
+            if recentGames.count > cap {
+                recentGames = Array(recentGames.prefix(cap))
+            }
+        }
     }
 }
 
@@ -59,31 +178,45 @@ public struct GameStatisticsRecordInput: Equatable, Sendable {
     public let bestCombo: Int
     public let didWin: Bool
     public let isDailyChallenge: Bool
+    public let boardSize: Int
+    public let isEndlessMode: Bool
+    public let finishedAt: Date
 
     public init(
         score: Int,
         highestTile: Int,
         bestCombo: Int = 0,
         didWin: Bool,
-        isDailyChallenge: Bool = false
+        isDailyChallenge: Bool = false,
+        boardSize: Int = 4,
+        isEndlessMode: Bool = false,
+        finishedAt: Date = Date()
     ) {
         self.score = max(0, score)
         self.highestTile = max(0, highestTile)
         self.bestCombo = max(0, bestCombo)
         self.didWin = didWin
         self.isDailyChallenge = isDailyChallenge
+        self.boardSize = max(2, boardSize)
+        self.isEndlessMode = isEndlessMode
+        self.finishedAt = finishedAt
     }
 }
 
 public struct GameStatisticsTracker: Equatable, Sendable {
     public private(set) var snapshot: GameStatisticsSnapshot
+    public let maxHistoryCount: Int
 
-    public init(snapshot: GameStatisticsSnapshot = GameStatisticsSnapshot()) {
+    public init(
+        snapshot: GameStatisticsSnapshot = GameStatisticsSnapshot(),
+        maxHistoryCount: Int = GameStatisticsSnapshot.defaultMaxHistoryCount
+    ) {
         self.snapshot = snapshot
+        self.maxHistoryCount = max(0, maxHistoryCount)
     }
 
     public mutating func recordGame(_ input: GameStatisticsRecordInput) {
-        snapshot.apply(input)
+        snapshot.apply(input, maxHistoryCount: maxHistoryCount)
     }
 
     public mutating func reset() {
@@ -181,6 +314,41 @@ public struct GameStatisticsSummaryView: View {
                     Spacer()
                     Text(row.value)
                         .font(.subheadline)
+                }
+            }
+        }
+        .padding()
+    }
+}
+
+@available(macOS 11.0, iOS 14.0, *)
+public struct GameHistorySummaryView: View {
+    public let entries: [GameHistoryEntry]
+
+    public init(entries: [GameHistoryEntry]) {
+        self.entries = entries
+    }
+
+    public var emptyStateText: String {
+        "No games played yet"
+    }
+
+    public var displayedLines: [String] {
+        entries.map(\.summaryLine)
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Recent Games")
+                .font(.headline)
+            if entries.isEmpty {
+                Text(emptyStateText)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            } else {
+                ForEach(entries) { entry in
+                    Text(entry.summaryLine)
+                        .font(.caption)
                 }
             }
         }

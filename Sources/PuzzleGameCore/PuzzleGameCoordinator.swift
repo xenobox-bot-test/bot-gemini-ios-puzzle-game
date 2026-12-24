@@ -387,7 +387,9 @@ public final class PuzzleGameCoordinator {
             highestTile: board.highestTile(),
             bestCombo: comboTracker.snapshot().bestCombo,
             didWin: didWin,
-            isDailyChallenge: activeDailySeed != nil
+            isDailyChallenge: activeDailySeed != nil,
+            boardSize: board.size,
+            isEndlessMode: board.isEndlessMode
         )
         statisticsTracker.recordGame(input)
         try? statisticsStore?.save(statisticsTracker.snapshot)

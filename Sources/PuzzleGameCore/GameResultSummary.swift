@@ -156,13 +156,13 @@ public struct GameResultSummaryCardView: View {
     public init(
         summary: GameResultSummary,
         palette: PuzzleThemePalette = .forTheme(.classic),
-        onShare: (() -> Void)? = nil,
-        onContinueEndless: (() -> Void)? = nil
+        onContinueEndless: (() -> Void)? = nil,
+        onShare: (() -> Void)? = nil
     ) {
         self.summary = summary
         self.palette = palette
-        self.onShare = onShare
         self.onContinueEndless = onContinueEndless
+        self.onShare = onShare
     }
 
     public var body: some View {

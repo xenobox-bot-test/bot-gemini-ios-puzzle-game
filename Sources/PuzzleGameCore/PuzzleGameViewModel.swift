@@ -265,6 +265,10 @@ public struct PuzzleGameScreen: View {
         viewModel.boardHasMergeableMove
     }
 
+    public var boardFillPercentage: Int {
+        viewModel.boardFillPercentage
+    }
+
     public var suggestedMoveMergeScore: Int {
         viewModel.suggestedMoveMergeScore
     }

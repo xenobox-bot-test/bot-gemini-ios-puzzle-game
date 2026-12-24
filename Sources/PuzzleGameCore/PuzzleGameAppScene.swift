@@ -60,6 +60,10 @@ public struct PuzzleGameAppScene: Scene {
         assembly.gameViewModel.boardAccessibilityDescription
     }
 
+    public var boardSize: Int {
+        assembly.gameViewModel.boardSize
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }
@@ -178,6 +182,10 @@ public struct PuzzleGameApp: App {
 
     public var boardAccessibilityDescription: String {
         assembly.gameViewModel.boardAccessibilityDescription
+    }
+
+    public var boardSize: Int {
+        assembly.gameViewModel.boardSize
     }
 
     public var boardSummaryAccessibilityLabel: String {

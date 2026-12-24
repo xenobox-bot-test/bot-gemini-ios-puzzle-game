@@ -118,6 +118,10 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.boardHasMergeableMove
     }
 
+    public var boardFillPercentage: Int {
+        gameViewModel.boardFillPercentage
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         currentBoardSummary.accessibilityDescription
     }

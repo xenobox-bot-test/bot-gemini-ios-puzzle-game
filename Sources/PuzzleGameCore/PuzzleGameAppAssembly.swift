@@ -232,6 +232,7 @@ public final class PuzzleGameAppAssembly {
     }
 
     public func resetAllPlayerProgress() {
+        gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
         gameViewModel.resetGameStatistics()
         gameViewModel.resetDailyChallengeStats()

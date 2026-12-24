@@ -47,7 +47,7 @@ final class PuzzleGameAppEntryResetAndBadgeTests: XCTestCase {
             generator: SeededGenerator(seed: 122),
             userDefaults: defaults
         )
-        restarted.gameViewModel.send(.startNewGame)
+        XCTAssertTrue(restarted.isBoardPlaying)
         XCTAssertEqual(restarted.achievementSnapshot.unlockedCount, 0)
         XCTAssertEqual(restarted.statisticsSnapshot, GameStatisticsSnapshot())
     }

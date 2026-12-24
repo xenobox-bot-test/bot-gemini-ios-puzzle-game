@@ -74,6 +74,10 @@ public final class PuzzleGameCoordinator {
         currentRootState.boardScore
     }
 
+    public var boardStatus: GameStatus {
+        currentRootState.boardStatus
+    }
+
     public var suggestedMoveDirection: MoveDirection? {
         controller.session.board.bestMoveDirection()
     }

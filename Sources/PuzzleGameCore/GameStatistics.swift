@@ -438,12 +438,20 @@ public struct GameHistorySummaryView: View {
         filteredEntries.map(\.summaryLine)
     }
 
+    public var shouldShowSortControls: Bool {
+        onSelectSortOrder != nil && filteredEntries.count > 1
+    }
+
     public var accessibilitySummary: String {
         if filteredEntries.isEmpty {
             return "Recent Games, \(selectedFilter.displayName), \(emptyStateText)"
         }
         let noun = filteredEntries.count == 1 ? "game" : "games"
-        return "Recent Games, \(selectedFilter.displayName), \(filteredEntries.count) \(noun)"
+        let base = "Recent Games, \(selectedFilter.displayName), \(filteredEntries.count) \(noun)"
+        if selectedSortOrder != .newest && filteredEntries.count > 1 {
+            return "\(base), sorted by \(selectedSortOrder.displayName)"
+        }
+        return base
     }
 
     public var body: some View {
@@ -461,7 +469,7 @@ public struct GameHistorySummaryView: View {
                     }
                 }
             }
-            if onSelectSortOrder != nil {
+            if shouldShowSortControls {
                 HStack(spacing: 6) {
                     ForEach(GameHistorySortOrder.allCases, id: \.self) { order in
                         Button(order.displayName) {

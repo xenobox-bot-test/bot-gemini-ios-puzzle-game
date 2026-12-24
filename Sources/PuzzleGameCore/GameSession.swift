@@ -111,7 +111,15 @@ public struct GameSession: Equatable, Sendable {
         return outcome
     }
 
+    public var canContinueEndless: Bool {
+        board.canContinueEndless
+    }
+
     @discardableResult
+    public mutating func continuePlayingEndless() -> Bool {
+        board.continuePlayingEndless()
+    }
+
     public mutating func undo() -> Bool {
         guard let snapshot = previousSnapshot else {
             return false

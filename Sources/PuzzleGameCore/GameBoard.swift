@@ -42,8 +42,9 @@ public struct GameBoard: Equatable, Sendable, Codable {
     public private(set) var cells: [[Int]]
     public private(set) var score: Int
     public private(set) var status: GameStatus
+    public private(set) var isEndlessMode: Bool
 
-    public init(cells: [[Int]], targetValue: Int = 2048, score: Int = 0) {
+    public init(cells: [[Int]], targetValue: Int = 2048, score: Int = 0, isEndlessMode: Bool = false) {
         precondition(cells.count >= 2)
         let dimension = cells.count
         precondition(cells.allSatisfy { $0.count == dimension })
@@ -51,13 +52,44 @@ public struct GameBoard: Equatable, Sendable, Codable {
         self.targetValue = targetValue
         self.cells = cells
         self.score = score
-        self.status = Self.evaluateStatus(cells: cells, targetValue: targetValue)
+        self.isEndlessMode = isEndlessMode
+        self.status = Self.evaluateStatus(cells: cells, targetValue: targetValue, isEndlessMode: isEndlessMode)
     }
 
     public init(size: Int = 4, targetValue: Int = 2048) {
         precondition(size >= 2)
         let empty = Array(repeating: Array(repeating: 0, count: size), count: size)
-        self.init(cells: empty, targetValue: targetValue, score: 0)
+        self.init(cells: empty, targetValue: targetValue, score: 0, isEndlessMode: false)
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let size = try container.decode(Int.self, forKey: .size)
+        let targetValue = try container.decode(Int.self, forKey: .targetValue)
+        let cells = try container.decode([[Int]].self, forKey: .cells)
+        let score = try container.decode(Int.self, forKey: .score)
+        let status = try container.decode(GameStatus.self, forKey: .status)
+        let isEndlessMode = try container.decodeIfPresent(Bool.self, forKey: .isEndlessMode) ?? false
+        self.size = size
+        self.targetValue = targetValue
+        self.cells = cells
+        self.score = score
+        self.status = status
+        self.isEndlessMode = isEndlessMode
+    }
+
+    public var canContinueEndless: Bool {
+        status == .won && !isEndlessMode && canMove()
+    }
+
+    @discardableResult
+    public mutating func continuePlayingEndless() -> Bool {
+        guard canContinueEndless else {
+            return false
+        }
+        isEndlessMode = true
+        status = Self.evaluateStatus(cells: cells, targetValue: targetValue, isEndlessMode: true)
+        return true
     }
 
     public static func startingNewGame(
@@ -78,7 +110,7 @@ public struct GameBoard: Equatable, Sendable, Codable {
             return baseOutcome
         }
         let spawned = spawnRandomTile(using: &generator)
-        status = Self.evaluateStatus(cells: cells, targetValue: targetValue)
+        status = Self.evaluateStatus(cells: cells, targetValue: targetValue, isEndlessMode: isEndlessMode)
         return MoveOutcome(
             moved: true,
             scoreGained: baseOutcome.scoreGained,
@@ -108,7 +140,7 @@ public struct GameBoard: Equatable, Sendable, Codable {
 
         cells = updated
         score += totalScoreGained
-        status = Self.evaluateStatus(cells: cells, targetValue: targetValue)
+        status = Self.evaluateStatus(cells: cells, targetValue: targetValue, isEndlessMode: isEndlessMode)
         return MoveOutcome(
             moved: true,
             scoreGained: totalScoreGained,
@@ -255,10 +287,12 @@ public struct GameBoard: Equatable, Sendable, Codable {
         return (merged, scoreGained, mergedCount)
     }
 
-    private static func evaluateStatus(cells: [[Int]], targetValue: Int) -> GameStatus {
-        for row in cells {
-            if row.contains(where: { $0 >= targetValue }) {
-                return .won
+    private static func evaluateStatus(cells: [[Int]], targetValue: Int, isEndlessMode: Bool = false) -> GameStatus {
+        if !isEndlessMode {
+            for row in cells {
+                if row.contains(where: { $0 >= targetValue }) {
+                    return .won
+                }
             }
         }
         return hasAvailableMove(in: cells) ? .playing : .lost

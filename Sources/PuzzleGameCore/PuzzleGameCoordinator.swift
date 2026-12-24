@@ -216,7 +216,19 @@ public final class PuzzleGameCoordinator {
         return results
     }
 
+    public var canContinueEndless: Bool {
+        controller.session.canContinueEndless
+    }
+
     @discardableResult
+    public func continuePlayingEndless() -> Bool {
+        let didContinue = controller.continuePlayingEndless()
+        if didContinue {
+            persistCurrentSession()
+        }
+        return didContinue
+    }
+
     public func undo() -> Bool {
         let didUndo = controller.undo()
         if didUndo {

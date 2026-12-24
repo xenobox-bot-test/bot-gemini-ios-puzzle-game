@@ -68,6 +68,11 @@ public struct RapidInputController: Equatable, Sendable {
     }
 
     @discardableResult
+    public mutating func continuePlayingEndless() -> Bool {
+        clearQueue()
+        return session.continuePlayingEndless()
+    }
+
     public mutating func undo() -> Bool {
         clearQueue()
         return session.undo()

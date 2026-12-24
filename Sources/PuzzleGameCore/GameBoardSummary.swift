@@ -43,6 +43,10 @@ public struct GameBoardSummary: Equatable, Sendable {
         status == .playing
     }
 
+    public var isWon: Bool {
+        status == .won
+    }
+
     public var fillPercentage: Int {
         let clamped = min(max(fillRatio, 0), 1)
         return Int((clamped * 100).rounded())

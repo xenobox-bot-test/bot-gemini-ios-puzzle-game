@@ -1,0 +1,45 @@
+name: Stress Test
+
+on:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Swift tests
+        run: swift test
+
+  cache-check:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore or save stress cache v8
+        id: stress-cache
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache-v8
+          key: stress-cache-v8
+      - name: Populate or verify cache payload
+        run: |
+          echo "cache-hit=${{ steps.stress-cache.outputs.cache-hit }}"
+          if [ ! -f .stress-cache-v8/payload.txt ]; then
+            mkdir -p .stress-cache-v8
+            echo "stress-cache-v8 created at $(date -u +%Y-%m-%dT%H:%M:%SZ)" > .stress-cache-v8/payload.txt
+            echo "Created new cache payload."
+          else
+            echo "Restored cache payload:"
+            cat .stress-cache-v8/payload.txt
+          fi
+
+  intentional-fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trigger intentional failure
+        run: |
+          echo "INTENTIONAL_STRESS_FAILURE: v8 expected failure for rerun check"
+          exit 1

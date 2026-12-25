@@ -1,0 +1,55 @@
+name: Stress Test
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+      - name: Run swift test
+        run: |
+          set -euo pipefail
+          swift test
+
+  cache-stress:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore cache
+        id: cache-restore
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache
+          key: stress-cache-v27
+      - name: Verify or populate cache payload
+        run: |
+          mkdir -p .stress-cache
+          if [ -f .stress-cache/payload.txt ]; then
+            echo "CACHE_PAYLOAD_FOUND=true"
+            cat .stress-cache/payload.txt
+          else
+            echo "CACHE_PAYLOAD_FOUND=false"
+            echo "stress-cache-v27 $(date -u +%Y-%m-%dT%H:%M:%SZ)" > .stress-cache/payload.txt
+            echo "Created payload:"
+            cat .stress-cache/payload.txt
+          fi
+
+  intentional-fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Intentional failure check
+        run: |
+          echo "INTENTIONAL_FAIL_MARKER=stress-test-27"
+          exit 1

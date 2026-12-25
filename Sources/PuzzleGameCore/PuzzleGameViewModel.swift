@@ -283,6 +283,12 @@ public final class PuzzleGameViewModel: ObservableObject {
     }
 
     public func send(_ action: PuzzleGameAction) {
+        if quickPauseController?.snapshot.isPaused == true {
+            if case .move = action {
+                return
+            }
+        }
+        let previousBoard = rootState.board
         let previousScore = rootState.currentScore
         let previousMerges = rootState.comboSnapshot.totalMerges
         let previousWasFinished = rootState.isBoardFinished
@@ -409,6 +415,33 @@ public final class PuzzleGameViewModel: ObservableObject {
             }
             comboStreakSnapshot = comboStreakController.snapshot
             lastComboStreakError = comboStreakController.lastError
+        }
+        if let tutorialOnboardingController, !tutorialOnboardingController.snapshot.isSkipped {
+            var updatedTutorial = false
+            switch action {
+            case .move:
+                if rootState.board != previousBoard,
+                   !tutorialOnboardingController.snapshot.completedSteps.contains(.swipeBasics) {
+                    _ = tutorialOnboardingController.completeStep(.swipeBasics)
+                    updatedTutorial = true
+                }
+                if rootState.comboSnapshot.totalMerges > previousMerges,
+                   !tutorialOnboardingController.snapshot.completedSteps.contains(.mergeMatchingTiles) {
+                    _ = tutorialOnboardingController.completeStep(.mergeMatchingTiles)
+                    updatedTutorial = true
+                }
+            case .undo:
+                if !tutorialOnboardingController.snapshot.completedSteps.contains(.useUndoOnce) {
+                    _ = tutorialOnboardingController.completeStep(.useUndoOnce)
+                    updatedTutorial = true
+                }
+            default:
+                break
+            }
+            if updatedTutorial {
+                tutorialOnboardingSnapshot = tutorialOnboardingController.snapshot
+                lastTutorialOnboardingError = tutorialOnboardingController.lastError
+            }
         }
         refreshDailyBadgeSummary()
     }
@@ -541,6 +574,13 @@ public final class PuzzleGameViewModel: ObservableObject {
                 hintQuotaController.grantBonusHints(tier.bonusHintCount, at: date)
                 hintQuotaSnapshot = hintQuotaController.snapshot
                 lastHintQuotaError = hintQuotaController.lastError
+            }
+            if let tutorialOnboardingController,
+               !tutorialOnboardingController.snapshot.isSkipped,
+               !tutorialOnboardingController.snapshot.completedSteps.contains(.claimDailyReward) {
+                _ = tutorialOnboardingController.completeStep(.claimDailyReward)
+                tutorialOnboardingSnapshot = tutorialOnboardingController.snapshot
+                lastTutorialOnboardingError = tutorialOnboardingController.lastError
             }
         }
         loginStreakSnapshot = loginStreakController.snapshot

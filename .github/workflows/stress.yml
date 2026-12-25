@@ -1,0 +1,44 @@
+name: Stress Test 13
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test project
+        run: swift test
+
+  cache-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and save cache
+        id: cache-step
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache-v13
+          key: stress-cache-v13
+      - name: Write cache payload
+        run: |
+          mkdir -p .stress-cache-v13
+          if [ -f .stress-cache-v13/marker.txt ]; then
+            echo "CACHE_MARKER_EXISTS=$(cat .stress-cache-v13/marker.txt)"
+          else
+            echo "CACHE_MARKER_MISSING"
+            echo "stress-13-$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .stress-cache-v13/marker.txt
+          fi
+
+  intentional-fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Intentional failure step
+        run: |
+          echo "Intentional failure for stress test 13"
+          exit 1

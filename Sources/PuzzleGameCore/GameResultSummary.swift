@@ -177,6 +177,13 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct GameResultSummaryCardView: View {
+    public enum VisualState: Equatable {
+        case victory
+        case newBest
+        case gameOver
+        case inProgress
+    }
+
     public let summary: GameResultSummary
     public let palette: PuzzleThemePalette
     public let onShare: (() -> Void)?
@@ -233,6 +240,42 @@ public struct GameResultSummaryCardView: View {
 
     public var cardBorderColor: Color {
         summary.isNewBestScore ? Color.orange.opacity(0.6) : outcomeAccentColor.opacity(0.25)
+    }
+
+    public var visualState: VisualState {
+        if summary.isNewBestScore {
+            return .newBest
+        }
+        switch summary.outcome {
+        case .won:
+            return .victory
+        case .gameOver:
+            return .gameOver
+        case .inProgress:
+            return .inProgress
+        }
+    }
+
+    public var accessibilityHint: String {
+        if onContinueEndless != nil && onShare != nil {
+            return "Use Continue Playing for endless mode or Share Result to copy your summary"
+        }
+        if onContinueEndless != nil {
+            return "Use Continue Playing to keep playing in endless mode"
+        }
+        if onShare != nil {
+            return "Use Share Result to copy your game summary"
+        }
+        switch visualState {
+        case .newBest:
+            return "New best score achieved"
+        case .victory:
+            return "You reached the target tile"
+        case .gameOver:
+            return "Start a new game to try again"
+        case .inProgress:
+            return "Game currently in progress"
+        }
     }
 
     public var cardBorderWidth: CGFloat {
@@ -349,6 +392,7 @@ public struct GameResultSummaryCardView: View {
         .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(summary.accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

@@ -203,6 +203,11 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct TilePaletteAccessibilityCardView: View {
+    public enum VisualState: Equatable {
+        case standard
+        case enhanced
+    }
+
     public let snapshot: TilePaletteAccessibilitySnapshot
     public let onSelectMode: ((TilePaletteMode) -> Void)?
     public let onToggleBoldLabels: (() -> Void)?
@@ -220,6 +225,10 @@ public struct TilePaletteAccessibilityCardView: View {
         self.onToggleReducedMotion = onToggleReducedMotion
     }
 
+    public var visualState: VisualState {
+        snapshot.isDefault ? .standard : .enhanced
+    }
+
     public var summaryText: String {
         var flags: [String] = [snapshot.paletteMode.displayName]
         if snapshot.usesBoldLabels {
@@ -229,6 +238,16 @@ public struct TilePaletteAccessibilityCardView: View {
             flags.append("Reduced Motion")
         }
         return flags.joined(separator: " · ")
+    }
+
+    public var accessibilitySummary: String {
+        "Display and accessibility: \(summaryText)"
+    }
+
+    public var accessibilityHint: String {
+        visualState == .enhanced
+            ? "Enhanced display options active. Choose a palette mode or toggle bold labels and reduced motion"
+            : "Choose a palette mode or toggle bold labels and reduced motion"
     }
 
     public var body: some View {
@@ -285,8 +304,18 @@ public struct TilePaletteAccessibilityCardView: View {
             }
         }
         .padding(12)
-        .background(Color.secondary.opacity(0.08))
+        .background(visualState == .enhanced ? Color.accentColor.opacity(0.08) : Color.secondary.opacity(0.08))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(
+                    visualState == .enhanced ? Color.accentColor.opacity(0.35) : Color.clear,
+                    lineWidth: 1
+                )
+        )
         .cornerRadius(12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(accessibilitySummary))
+        .accessibilityHint(Text(accessibilityHint))
     }
 }
 
@@ -298,6 +327,14 @@ public struct TilePaletteAccessibilityErrorBannerView: View {
     public init(error: TilePaletteAccessibilityError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Display and accessibility error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore display and accessibility settings"
     }
 
     public var body: some View {
@@ -334,6 +371,9 @@ public struct TilePaletteAccessibilityErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(accessibilitySummary))
+        .accessibilityHint(Text(accessibilityHint))
     }
 }
 #endif

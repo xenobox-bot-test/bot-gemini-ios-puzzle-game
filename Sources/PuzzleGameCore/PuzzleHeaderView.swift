@@ -19,6 +19,8 @@ public struct ScoreBadgeView: View {
         formatter.numberStyle = .decimal
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.groupingSeparator = ","
+        formatter.usesGroupingSeparator = true
+        formatter.groupingSize = 3
         return formatter.string(from: NSNumber(value: clamped)) ?? "\(clamped)"
     }
 

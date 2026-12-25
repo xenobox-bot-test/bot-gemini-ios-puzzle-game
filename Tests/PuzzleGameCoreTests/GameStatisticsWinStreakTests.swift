@@ -244,7 +244,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         )
         XCTAssertEqual(
             pastStreakView.accessibilitySummary,
-            "Statistics, 4 games, 3 wins, 75% win rate, best score 3072, highest tile 1024, best combo 5, 0 daily completions, best recent win streak, 3 wins"
+            "Statistics, 4 games, 3 wins, 75% win rate, best score 3072, highest tile 1024, best combo 5, best recent win streak, 3 wins"
         )
         XCTAssertEqual(
             pastStreakView.shareSummaryText,
@@ -265,7 +265,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         let view = GameStatisticsSummaryView(snapshot: decoded)
         XCTAssertEqual(
             view.accessibilitySummary,
-            "Statistics, 2 games, 0 wins, 0% win rate, best score 1024, highest tile 0, best combo 0, 0 daily completions"
+            "Statistics, 2 games, 0 wins, 0% win rate, best score 1024, highest tile 0, best combo 0"
         )
         XCTAssertEqual(
             view.shareSummaryText,

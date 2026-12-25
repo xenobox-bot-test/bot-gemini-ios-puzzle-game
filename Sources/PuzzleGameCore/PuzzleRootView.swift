@@ -47,6 +47,10 @@ public struct PuzzleRootView: View {
     public let weeklyLeaderboardSnapshot: WeeklyLeaderboardSnapshot?
     public let weeklyLeaderboardStoreError: WeeklyLeaderboardStoreError?
     public let onResetWeeklyLeaderboard: (() -> Void)?
+    public let loginStreakSnapshot: LoginStreakRewardSnapshot?
+    public let loginStreakError: LoginStreakRewardError?
+    public let onClaimLoginStreak: (() -> Void)?
+    public let onResetLoginStreak: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -93,6 +97,10 @@ public struct PuzzleRootView: View {
         weeklyLeaderboardSnapshot: WeeklyLeaderboardSnapshot? = nil,
         weeklyLeaderboardStoreError: WeeklyLeaderboardStoreError? = nil,
         onResetWeeklyLeaderboard: (() -> Void)? = nil,
+        loginStreakSnapshot: LoginStreakRewardSnapshot? = nil,
+        loginStreakError: LoginStreakRewardError? = nil,
+        onClaimLoginStreak: (() -> Void)? = nil,
+        onResetLoginStreak: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -137,6 +145,10 @@ public struct PuzzleRootView: View {
         self.weeklyLeaderboardSnapshot = weeklyLeaderboardSnapshot
         self.weeklyLeaderboardStoreError = weeklyLeaderboardStoreError
         self.onResetWeeklyLeaderboard = onResetWeeklyLeaderboard
+        self.loginStreakSnapshot = loginStreakSnapshot
+        self.loginStreakError = loginStreakError
+        self.onClaimLoginStreak = onClaimLoginStreak
+        self.onResetLoginStreak = onResetLoginStreak
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -208,6 +220,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowWeeklyLeaderboardError: Bool {
         weeklyLeaderboardStoreError != nil
+    }
+
+    public var shouldShowLoginStreakCard: Bool {
+        loginStreakSnapshot != nil
+    }
+
+    public var shouldShowLoginStreakError: Bool {
+        loginStreakError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -570,6 +590,20 @@ public struct PuzzleRootView: View {
 
             if let weeklyLeaderboardSnapshot {
                 WeeklyLeaderboardCardView(snapshot: weeklyLeaderboardSnapshot)
+            }
+
+            if let loginStreakError {
+                LoginStreakErrorBannerView(
+                    error: loginStreakError,
+                    onReset: onResetLoginStreak
+                )
+            }
+
+            if let loginStreakSnapshot {
+                LoginStreakCardView(
+                    snapshot: loginStreakSnapshot,
+                    onClaim: onClaimLoginStreak
+                )
             }
 
             if let statisticsSnapshot {

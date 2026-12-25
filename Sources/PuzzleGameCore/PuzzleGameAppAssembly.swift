@@ -21,6 +21,8 @@ public final class PuzzleGameAppAssembly {
     public let powerUpController: BoardPowerUpController
     public let weeklyLeaderboardStore: WeeklyLeaderboardStore
     public let weeklyLeaderboardController: WeeklyLeaderboardController
+    public let loginStreakStore: LoginStreakRewardStore
+    public let loginStreakController: LoginStreakRewardController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -38,6 +40,7 @@ public final class PuzzleGameAppAssembly {
         hintQuotaStore: HintQuotaStore = InMemoryHintQuotaStore(),
         powerUpStore: BoardPowerUpStore = InMemoryBoardPowerUpStore(),
         weeklyLeaderboardStore: WeeklyLeaderboardStore = InMemoryWeeklyLeaderboardStore(),
+        loginStreakStore: LoginStreakRewardStore = InMemoryLoginStreakRewardStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -51,6 +54,7 @@ public final class PuzzleGameAppAssembly {
         let hintQuotaController = HintQuotaController(store: hintQuotaStore)
         let powerUpController = BoardPowerUpController(store: powerUpStore)
         let weeklyLeaderboardController = WeeklyLeaderboardController(store: weeklyLeaderboardStore)
+        let loginStreakController = LoginStreakRewardController(store: loginStreakStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -79,6 +83,8 @@ public final class PuzzleGameAppAssembly {
         self.powerUpController = powerUpController
         self.weeklyLeaderboardStore = weeklyLeaderboardStore
         self.weeklyLeaderboardController = weeklyLeaderboardController
+        self.loginStreakStore = loginStreakStore
+        self.loginStreakController = loginStreakController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -90,7 +96,8 @@ public final class PuzzleGameAppAssembly {
             coinWalletController: coinWalletController,
             hintQuotaController: hintQuotaController,
             powerUpController: powerUpController,
-            weeklyLeaderboardController: weeklyLeaderboardController
+            weeklyLeaderboardController: weeklyLeaderboardController,
+            loginStreakController: loginStreakController
         )
     }
 
@@ -111,6 +118,7 @@ public final class PuzzleGameAppAssembly {
         hintQuotaKey: String = "puzzle_game.hint_quota.v1",
         powerUpsKey: String = "puzzle_game.power_ups.v1",
         weeklyLeaderboardKey: String = "puzzle_game.weekly_leaderboard.v1",
+        loginStreakKey: String = "puzzle_game.login_streak.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -158,6 +166,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: weeklyLeaderboardKey
         )
+        let loginStreakStore = UserDefaultsLoginStreakRewardStore(
+            userDefaults: userDefaults,
+            key: loginStreakKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -170,6 +182,7 @@ public final class PuzzleGameAppAssembly {
             hintQuotaStore: hintQuotaStore,
             powerUpStore: powerUpStore,
             weeklyLeaderboardStore: weeklyLeaderboardStore,
+            loginStreakStore: loginStreakStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -409,6 +422,23 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetWeeklyLeaderboard()
     }
 
+    public var loginStreakSnapshot: LoginStreakRewardSnapshot? {
+        gameViewModel.loginStreakSnapshot
+    }
+
+    public var lastLoginStreakError: LoginStreakRewardError? {
+        gameViewModel.lastLoginStreakError
+    }
+
+    @discardableResult
+    public func claimLoginStreakReward(on date: Date = Date()) -> LoginStreakRewardTier? {
+        gameViewModel.claimLoginStreakReward(on: date)
+    }
+
+    public func resetLoginStreak() {
+        gameViewModel.resetLoginStreak()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -420,6 +450,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetHintQuota()
         gameViewModel.resetPowerUps()
         gameViewModel.resetWeeklyLeaderboard()
+        gameViewModel.resetLoginStreak()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

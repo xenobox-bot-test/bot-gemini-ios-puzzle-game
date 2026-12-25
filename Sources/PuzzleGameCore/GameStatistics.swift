@@ -627,11 +627,14 @@ public struct GameHistorySummaryView: View {
             return "Recent Games, \(selectedFilter.displayName)\(sizeSuffix), \(emptyStateText)"
         }
         let noun = filteredEntries.count == 1 ? "game" : "games"
-        let base = "Recent Games, \(selectedFilter.displayName)\(sizeSuffix), \(filteredEntries.count) \(noun)"
+        var summary = "Recent Games, \(selectedFilter.displayName)\(sizeSuffix), \(filteredEntries.count) \(noun)"
         if selectedSortOrder != .newest && filteredEntries.count > 1 {
-            return "\(base), sorted by \(selectedSortOrder.displayName)"
+            summary += ", sorted by \(selectedSortOrder.displayName)"
         }
-        return base
+        if isCurrentSummaryCopied {
+            summary += ", summary copied"
+        }
+        return summary
     }
 
     public var body: some View {

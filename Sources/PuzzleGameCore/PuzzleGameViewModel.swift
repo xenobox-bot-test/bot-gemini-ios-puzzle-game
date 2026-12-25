@@ -166,7 +166,11 @@ public final class PuzzleGameViewModel: ObservableObject {
         activeBanner = dispatcher.activeBanner
         achievementSnapshot = dispatcher.coordinator.achievementSnapshot
         recentlyUnlockedAchievements = dispatcher.coordinator.recentlyUnlockedAchievements
+        let previousRecentGames = statisticsSnapshot.recentGames
         statisticsSnapshot = dispatcher.coordinator.statisticsSnapshot
+        if statisticsSnapshot.recentGames != previousRecentGames {
+            lastSharedHistorySummaryText = nil
+        }
         switch action {
         case .startNewGame, .startDailyChallenge, .selectBoardSize:
             lastSharedResultText = nil

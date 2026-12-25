@@ -34,6 +34,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastWeeklyQuestError: WeeklyQuestError?
     @Published public private(set) var boardSkinSnapshot: BoardSkinUnlockSnapshot?
     @Published public private(set) var lastBoardSkinError: BoardSkinUnlockError?
+    @Published public private(set) var soundHapticsProfileSnapshot: SoundAndHapticsProfileSnapshot?
+    @Published public private(set) var lastSoundHapticsProfileError: SoundAndHapticsProfileError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -52,6 +54,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let loginStreakController: LoginStreakRewardController?
     public let weeklyQuestController: WeeklyQuestController?
     public let boardSkinController: BoardSkinUnlockController?
+    public let soundHapticsProfileController: SoundAndHapticsProfileController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -181,7 +184,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         weeklyLeaderboardController: WeeklyLeaderboardController? = nil,
         loginStreakController: LoginStreakRewardController? = nil,
         weeklyQuestController: WeeklyQuestController? = nil,
-        boardSkinController: BoardSkinUnlockController? = nil
+        boardSkinController: BoardSkinUnlockController? = nil,
+        soundHapticsProfileController: SoundAndHapticsProfileController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -215,6 +219,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardSkinController = boardSkinController
         self.boardSkinSnapshot = boardSkinController?.snapshot
         self.lastBoardSkinError = boardSkinController?.lastError
+        self.soundHapticsProfileController = soundHapticsProfileController
+        self.soundHapticsProfileSnapshot = soundHapticsProfileController?.snapshot
+        self.lastSoundHapticsProfileError = soundHapticsProfileController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -550,6 +557,38 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardSkinController?.reset()
         boardSkinSnapshot = boardSkinController?.snapshot
         lastBoardSkinError = boardSkinController?.lastError
+    }
+
+    public func selectFeedbackPreset(_ preset: FeedbackProfilePreset) {
+        soundHapticsProfileController?.selectPreset(preset)
+        soundHapticsProfileSnapshot = soundHapticsProfileController?.snapshot
+        lastSoundHapticsProfileError = soundHapticsProfileController?.lastError
+    }
+
+    public func toggleFeedbackMute() {
+        guard let soundHapticsProfileController else {
+            return
+        }
+        soundHapticsProfileController.setMasterMuted(!soundHapticsProfileController.snapshot.masterMuted)
+        soundHapticsProfileSnapshot = soundHapticsProfileController.snapshot
+        lastSoundHapticsProfileError = soundHapticsProfileController.lastError
+    }
+
+    @discardableResult
+    public func updateFeedbackSfxVolume(_ volume: Double) -> Bool {
+        guard let soundHapticsProfileController else {
+            return false
+        }
+        let updated = soundHapticsProfileController.updateSfxVolume(volume)
+        soundHapticsProfileSnapshot = soundHapticsProfileController.snapshot
+        lastSoundHapticsProfileError = soundHapticsProfileController.lastError
+        return updated
+    }
+
+    public func resetSoundAndHapticsProfile(to preset: FeedbackProfilePreset = .classic) {
+        soundHapticsProfileController?.reset(to: preset)
+        soundHapticsProfileSnapshot = soundHapticsProfileController?.snapshot
+        lastSoundHapticsProfileError = soundHapticsProfileController?.lastError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -955,6 +994,11 @@ public struct PuzzleGameScreen: View {
             boardSkinError: viewModel.lastBoardSkinError,
             onSelectBoardSkin: { _ = viewModel.selectBoardSkin($0) },
             onResetBoardSkins: { viewModel.resetBoardSkins() },
+            soundHapticsProfileSnapshot: viewModel.soundHapticsProfileSnapshot,
+            soundHapticsProfileError: viewModel.lastSoundHapticsProfileError,
+            onSelectFeedbackPreset: { viewModel.selectFeedbackPreset($0) },
+            onToggleFeedbackMute: { viewModel.toggleFeedbackMute() },
+            onResetSoundHapticsProfile: { viewModel.resetSoundAndHapticsProfile() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -59,6 +59,11 @@ public struct PuzzleRootView: View {
     public let boardSkinError: BoardSkinUnlockError?
     public let onSelectBoardSkin: ((BoardSkinID) -> Void)?
     public let onResetBoardSkins: (() -> Void)?
+    public let soundHapticsProfileSnapshot: SoundAndHapticsProfileSnapshot?
+    public let soundHapticsProfileError: SoundAndHapticsProfileError?
+    public let onSelectFeedbackPreset: ((FeedbackProfilePreset) -> Void)?
+    public let onToggleFeedbackMute: (() -> Void)?
+    public let onResetSoundHapticsProfile: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -117,6 +122,11 @@ public struct PuzzleRootView: View {
         boardSkinError: BoardSkinUnlockError? = nil,
         onSelectBoardSkin: ((BoardSkinID) -> Void)? = nil,
         onResetBoardSkins: (() -> Void)? = nil,
+        soundHapticsProfileSnapshot: SoundAndHapticsProfileSnapshot? = nil,
+        soundHapticsProfileError: SoundAndHapticsProfileError? = nil,
+        onSelectFeedbackPreset: ((FeedbackProfilePreset) -> Void)? = nil,
+        onToggleFeedbackMute: (() -> Void)? = nil,
+        onResetSoundHapticsProfile: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -173,6 +183,11 @@ public struct PuzzleRootView: View {
         self.boardSkinError = boardSkinError
         self.onSelectBoardSkin = onSelectBoardSkin
         self.onResetBoardSkins = onResetBoardSkins
+        self.soundHapticsProfileSnapshot = soundHapticsProfileSnapshot
+        self.soundHapticsProfileError = soundHapticsProfileError
+        self.onSelectFeedbackPreset = onSelectFeedbackPreset
+        self.onToggleFeedbackMute = onToggleFeedbackMute
+        self.onResetSoundHapticsProfile = onResetSoundHapticsProfile
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -268,6 +283,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowBoardSkinError: Bool {
         boardSkinError != nil
+    }
+
+    public var shouldShowSoundHapticsProfileCard: Bool {
+        soundHapticsProfileSnapshot != nil
+    }
+
+    public var shouldShowSoundHapticsProfileError: Bool {
+        soundHapticsProfileError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -671,6 +694,21 @@ public struct PuzzleRootView: View {
                 BoardSkinGalleryCardView(
                     snapshot: boardSkinSnapshot,
                     onSelect: onSelectBoardSkin
+                )
+            }
+
+            if let soundHapticsProfileError {
+                SoundAndHapticsProfileErrorBannerView(
+                    error: soundHapticsProfileError,
+                    onReset: onResetSoundHapticsProfile
+                )
+            }
+
+            if let soundHapticsProfileSnapshot {
+                SoundAndHapticsProfileCardView(
+                    snapshot: soundHapticsProfileSnapshot,
+                    onSelectPreset: onSelectFeedbackPreset,
+                    onToggleMute: onToggleFeedbackMute
                 )
             }
 

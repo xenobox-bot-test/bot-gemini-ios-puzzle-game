@@ -27,6 +27,8 @@ public final class PuzzleGameAppAssembly {
     public let weeklyQuestController: WeeklyQuestController
     public let boardSkinStore: BoardSkinUnlockStore
     public let boardSkinController: BoardSkinUnlockController
+    public let soundHapticsProfileStore: SoundAndHapticsProfileStore
+    public let soundHapticsProfileController: SoundAndHapticsProfileController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -47,6 +49,7 @@ public final class PuzzleGameAppAssembly {
         loginStreakStore: LoginStreakRewardStore = InMemoryLoginStreakRewardStore(),
         weeklyQuestStore: WeeklyQuestStore = InMemoryWeeklyQuestStore(),
         boardSkinStore: BoardSkinUnlockStore = InMemoryBoardSkinUnlockStore(),
+        soundHapticsProfileStore: SoundAndHapticsProfileStore = InMemorySoundAndHapticsProfileStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -63,6 +66,7 @@ public final class PuzzleGameAppAssembly {
         let loginStreakController = LoginStreakRewardController(store: loginStreakStore)
         let weeklyQuestController = WeeklyQuestController(store: weeklyQuestStore)
         let boardSkinController = BoardSkinUnlockController(store: boardSkinStore)
+        let soundHapticsProfileController = SoundAndHapticsProfileController(store: soundHapticsProfileStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -97,6 +101,8 @@ public final class PuzzleGameAppAssembly {
         self.weeklyQuestController = weeklyQuestController
         self.boardSkinStore = boardSkinStore
         self.boardSkinController = boardSkinController
+        self.soundHapticsProfileStore = soundHapticsProfileStore
+        self.soundHapticsProfileController = soundHapticsProfileController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -111,7 +117,8 @@ public final class PuzzleGameAppAssembly {
             weeklyLeaderboardController: weeklyLeaderboardController,
             loginStreakController: loginStreakController,
             weeklyQuestController: weeklyQuestController,
-            boardSkinController: boardSkinController
+            boardSkinController: boardSkinController,
+            soundHapticsProfileController: soundHapticsProfileController
         )
     }
 
@@ -135,6 +142,7 @@ public final class PuzzleGameAppAssembly {
         loginStreakKey: String = "puzzle_game.login_streak.v1",
         weeklyQuestKey: String = "puzzle_game.weekly_quests.v1",
         boardSkinKey: String = "puzzle_game.board_skins.v1",
+        soundHapticsProfileKey: String = "puzzle_game.sound_haptics_profile.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -194,6 +202,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardSkinKey
         )
+        let soundHapticsProfileStore = UserDefaultsSoundAndHapticsProfileStore(
+            userDefaults: userDefaults,
+            key: soundHapticsProfileKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -209,6 +221,7 @@ public final class PuzzleGameAppAssembly {
             loginStreakStore: loginStreakStore,
             weeklyQuestStore: weeklyQuestStore,
             boardSkinStore: boardSkinStore,
+            soundHapticsProfileStore: soundHapticsProfileStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -504,6 +517,26 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardSkins()
     }
 
+    public var soundHapticsProfileSnapshot: SoundAndHapticsProfileSnapshot? {
+        gameViewModel.soundHapticsProfileSnapshot
+    }
+
+    public var lastSoundHapticsProfileError: SoundAndHapticsProfileError? {
+        gameViewModel.lastSoundHapticsProfileError
+    }
+
+    public func selectFeedbackPreset(_ preset: FeedbackProfilePreset) {
+        gameViewModel.selectFeedbackPreset(preset)
+    }
+
+    public func toggleFeedbackMute() {
+        gameViewModel.toggleFeedbackMute()
+    }
+
+    public func resetSoundAndHapticsProfile(to preset: FeedbackProfilePreset = .classic) {
+        gameViewModel.resetSoundAndHapticsProfile(to: preset)
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -518,6 +551,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetLoginStreak()
         gameViewModel.resetWeeklyQuests()
         gameViewModel.resetBoardSkins()
+        gameViewModel.resetSoundAndHapticsProfile()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

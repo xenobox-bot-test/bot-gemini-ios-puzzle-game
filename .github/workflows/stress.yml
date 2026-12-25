@@ -1,0 +1,45 @@
+name: Stress Test
+
+on:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run swift test
+        run: swift test
+
+  cache-save-restore:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore or save stress cache
+        id: cache-stress
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache-dir
+          key: stress-cache-v23
+      - name: Verify cache state
+        run: |
+          echo "cache-hit=${{ steps.cache-stress.outputs.cache-hit }}"
+          mkdir -p .stress-cache-dir
+          if [ ! -f .stress-cache-dir/payload.txt ]; then
+            date -u > .stress-cache-dir/payload.txt
+            echo "created payload"
+          else
+            cat .stress-cache-dir/payload.txt
+          fi
+
+  intentional-fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Intentional failure
+        run: |
+          sleep 15
+          echo "INTENTIONAL_FAIL_STRESS_23"
+          exit 1

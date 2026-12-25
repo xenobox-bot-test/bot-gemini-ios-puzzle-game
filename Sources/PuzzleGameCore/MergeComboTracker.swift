@@ -210,14 +210,56 @@ public struct MergeComboBadgeView: View {
         self.palette = palette
     }
 
+    public var statusSystemImage: String {
+        switch snapshot.tier {
+        case .none:
+            return "circle.dashed"
+        case .heating:
+            return "bolt.fill"
+        case .hot:
+            return "flame"
+        case .blazing:
+            return "flame.fill"
+        case .unstoppable:
+            return "crown.fill"
+        }
+    }
+
+    public var tierAccentColor: Color {
+        switch snapshot.tier {
+        case .none:
+            return .secondary
+        case .heating:
+            return .blue
+        case .hot:
+            return .orange
+        case .blazing:
+            return .red
+        case .unstoppable:
+            return .purple
+        }
+    }
+
+    public var borderWidth: CGFloat {
+        snapshot.isComboActive ? 1.5 : 0
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
+                Image(systemName: statusSystemImage)
+                    .font(.caption.weight(.bold))
+                    .foregroundColor(tierAccentColor)
                 Text(snapshot.badgeText)
                     .font(.caption.weight(.bold))
                 if snapshot.isComboActive {
                     Text(snapshot.tier.bonusMultiplierText)
                         .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(tierAccentColor.opacity(0.18))
+                        .foregroundColor(tierAccentColor)
+                        .clipShape(Capsule())
                 }
             }
             Text(snapshot.summaryText)
@@ -227,6 +269,10 @@ public struct MergeComboBadgeView: View {
         .padding(.vertical, 6)
         .foregroundColor(Color(red: palette.primaryText.red, green: palette.primaryText.green, blue: palette.primaryText.blue))
         .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .strokeBorder(snapshot.isComboActive ? tierAccentColor.opacity(0.7) : Color.clear, lineWidth: borderWidth)
+        )
         .cornerRadius(8)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(snapshot.accessibilityDescription)

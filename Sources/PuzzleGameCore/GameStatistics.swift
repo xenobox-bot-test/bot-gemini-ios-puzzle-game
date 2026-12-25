@@ -506,11 +506,19 @@ public struct GameHistorySummaryView: View {
         filteredEntries.map(\.bestCombo).max() ?? 0
     }
 
+    public var filteredAverageScore: Int {
+        guard !filteredEntries.isEmpty else {
+            return 0
+        }
+        let total = filteredEntries.reduce(0) { $0 + $1.score }
+        return Int((Double(total) / Double(filteredEntries.count)).rounded())
+    }
+
     public var filteredSummaryText: String? {
         guard !filteredEntries.isEmpty else {
             return nil
         }
-        return "Best \(filteredBestScore) pts · \(filteredWinPercentage)% Win Rate · Max \(filteredHighestTile) · Combo \(filteredBestCombo)"
+        return "Best \(filteredBestScore) pts · Avg \(filteredAverageScore) pts · \(filteredWinPercentage)% Win Rate · Max \(filteredHighestTile) · Combo \(filteredBestCombo)"
     }
 
     public var hiddenEntryCountText: String? {

@@ -93,6 +93,10 @@ public struct PuzzleRootView: View {
     public let gameOverInsightSnapshot: GameOverInsightSnapshot?
     public let gameOverInsightError: GameOverInsightError?
     public let onResetGameOverInsights: (() -> Void)?
+    public let swipeSensitivitySnapshot: SwipeSensitivitySnapshot?
+    public let swipeSensitivityError: SwipeSensitivityError?
+    public let onSelectSwipeSensitivityPreset: ((SwipeSensitivityPreset) -> Void)?
+    public let onResetSwipeSensitivity: (() -> Void)?
     public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
     public let onToggleBoldTileLabels: (() -> Void)?
     public let onToggleReducedMotion: (() -> Void)?
@@ -197,6 +201,10 @@ public struct PuzzleRootView: View {
         gameOverInsightSnapshot: GameOverInsightSnapshot? = nil,
         gameOverInsightError: GameOverInsightError? = nil,
         onResetGameOverInsights: (() -> Void)? = nil,
+        swipeSensitivitySnapshot: SwipeSensitivitySnapshot? = nil,
+        swipeSensitivityError: SwipeSensitivityError? = nil,
+        onSelectSwipeSensitivityPreset: ((SwipeSensitivityPreset) -> Void)? = nil,
+        onResetSwipeSensitivity: (() -> Void)? = nil,
         onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
         onToggleBoldTileLabels: (() -> Void)? = nil,
         onToggleReducedTileMotion: (() -> Void)? = nil,
@@ -299,6 +307,10 @@ public struct PuzzleRootView: View {
         self.gameOverInsightSnapshot = gameOverInsightSnapshot
         self.gameOverInsightError = gameOverInsightError
         self.onResetGameOverInsights = onResetGameOverInsights
+        self.swipeSensitivitySnapshot = swipeSensitivitySnapshot
+        self.swipeSensitivityError = swipeSensitivityError
+        self.onSelectSwipeSensitivityPreset = onSelectSwipeSensitivityPreset
+        self.onResetSwipeSensitivity = onResetSwipeSensitivity
         self.onSelectTilePaletteMode = onSelectTilePaletteMode
         self.onToggleBoldTileLabels = onToggleBoldTileLabels
         self.onToggleReducedMotion = onToggleReducedTileMotion
@@ -466,6 +478,10 @@ public struct PuzzleRootView: View {
 
     public var shouldShowGameOverInsightCard: Bool {
         gameOverInsightSnapshot != nil || gameOverInsightError != nil
+    }
+
+    public var shouldShowSwipeSensitivityCard: Bool {
+        swipeSensitivitySnapshot != nil || swipeSensitivityError != nil
     }
 
     public var shouldShowQuickPauseCard: Bool {
@@ -992,6 +1008,15 @@ public struct PuzzleRootView: View {
                     snapshot: gameOverInsightSnapshot,
                     error: gameOverInsightError,
                     onReset: onResetGameOverInsights
+                )
+            }
+
+            if let swipeSensitivitySnapshot {
+                SwipeSensitivityCardView(
+                    snapshot: swipeSensitivitySnapshot,
+                    error: swipeSensitivityError,
+                    onSelectPreset: onSelectSwipeSensitivityPreset,
+                    onReset: onResetSwipeSensitivity
                 )
             }
 

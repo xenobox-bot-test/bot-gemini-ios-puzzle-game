@@ -46,4 +46,16 @@ public struct SwipeGestureMapper: Equatable, Sendable {
         let effectiveDy = invertedVerticalAxis ? -vector.dy : vector.dy
         return effectiveDy > 0 ? .up : .down
     }
+
+    public func direction(for vector: SwipeVector, sensitivity: SwipeSensitivitySnapshot) -> MoveDirection? {
+        guard sensitivity.acceptsTranslation(dx: vector.dx, dy: vector.dy) else {
+            return nil
+        }
+        let effectiveMapper = SwipeGestureMapper(
+            minimumDistance: sensitivity.minimumDistance,
+            axisDominanceRatio: axisDominanceRatio,
+            invertedVerticalAxis: invertedVerticalAxis
+        )
+        return effectiveMapper.direction(for: vector)
+    }
 }

@@ -54,6 +54,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMoveReplayTimelineError: MoveReplayTimelineError?
     @Published public private(set) var gameOverInsightSnapshot: GameOverInsightSnapshot?
     @Published public private(set) var lastGameOverInsightError: GameOverInsightError?
+    @Published public private(set) var swipeSensitivitySnapshot: SwipeSensitivitySnapshot?
+    @Published public private(set) var lastSwipeSensitivityError: SwipeSensitivityError?
     @Published public private(set) var quickPauseSnapshot: QuickPauseResumeSnapshot?
     @Published public private(set) var lastQuickPauseError: QuickPauseResumeError?
     @Published public private(set) var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
@@ -86,6 +88,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let dailyStreakShieldController: DailyStreakShieldController?
     public let moveReplayTimelineController: MoveReplayTimelineController?
     public let gameOverInsightController: GameOverInsightController?
+    public let swipeSensitivityController: SwipeSensitivityController?
     public let quickPauseController: QuickPauseResumeController?
     public let tutorialOnboardingController: TutorialOnboardingController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
@@ -228,6 +231,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         dailyStreakShieldController: DailyStreakShieldController? = nil,
         moveReplayTimelineController: MoveReplayTimelineController? = nil,
         gameOverInsightController: GameOverInsightController? = nil,
+        swipeSensitivityController: SwipeSensitivityController? = nil,
         quickPauseController: QuickPauseResumeController? = nil,
         tutorialOnboardingController: TutorialOnboardingController? = nil
     ) {
@@ -293,6 +297,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.gameOverInsightController = gameOverInsightController
         self.gameOverInsightSnapshot = gameOverInsightController?.snapshot
         self.lastGameOverInsightError = gameOverInsightController?.lastError
+        self.swipeSensitivityController = swipeSensitivityController
+        self.swipeSensitivitySnapshot = swipeSensitivityController?.snapshot
+        self.lastSwipeSensitivityError = swipeSensitivityController?.lastError
         self.quickPauseController = quickPauseController
         self.quickPauseSnapshot = quickPauseController?.snapshot
         self.lastQuickPauseError = quickPauseController?.lastError
@@ -975,6 +982,30 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastGameOverInsightError = gameOverInsightController?.lastError
     }
 
+    public func selectSwipeSensitivityPreset(_ preset: SwipeSensitivityPreset) {
+        swipeSensitivityController?.selectPreset(preset)
+        swipeSensitivitySnapshot = swipeSensitivityController?.snapshot
+        lastSwipeSensitivityError = swipeSensitivityController?.lastError
+    }
+
+    public func setSwipeMinimumDistance(_ distance: Double) {
+        swipeSensitivityController?.setMinimumDistance(distance)
+        swipeSensitivitySnapshot = swipeSensitivityController?.snapshot
+        lastSwipeSensitivityError = swipeSensitivityController?.lastError
+    }
+
+    public func toggleSwipeDiagonalTolerance() {
+        swipeSensitivityController?.toggleDiagonalTolerance()
+        swipeSensitivitySnapshot = swipeSensitivityController?.snapshot
+        lastSwipeSensitivityError = swipeSensitivityController?.lastError
+    }
+
+    public func resetSwipeSensitivity() {
+        swipeSensitivityController?.reset()
+        swipeSensitivitySnapshot = swipeSensitivityController?.snapshot
+        lastSwipeSensitivityError = swipeSensitivityController?.lastError
+    }
+
     @discardableResult
     public func pauseGame(reason: GamePauseReason = .userRequested, at date: Date = Date()) -> Bool {
         guard let quickPauseController else {
@@ -1072,6 +1103,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     }
 
     public func handleDrag(dx: Double, dy: Double) {
+        if let sensitivity = swipeSensitivitySnapshot,
+           !sensitivity.acceptsTranslation(dx: dx, dy: dy) {
+            return
+        }
         send(.swipe(SwipeVector(dx: dx, dy: dy)))
     }
 
@@ -1470,6 +1505,10 @@ public struct PuzzleGameScreen: View {
             gameOverInsightSnapshot: viewModel.gameOverInsightSnapshot,
             gameOverInsightError: viewModel.lastGameOverInsightError,
             onResetGameOverInsights: { viewModel.resetGameOverInsights() },
+            swipeSensitivitySnapshot: viewModel.swipeSensitivitySnapshot,
+            swipeSensitivityError: viewModel.lastSwipeSensitivityError,
+            onSelectSwipeSensitivityPreset: { viewModel.selectSwipeSensitivityPreset($0) },
+            onResetSwipeSensitivity: { viewModel.resetSwipeSensitivity() },
             onSelectTilePaletteMode: { viewModel.selectTilePaletteMode($0) },
             onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },
             onToggleReducedTileMotion: { viewModel.toggleReducedTileMotion() },
@@ -1554,6 +1593,10 @@ public struct PuzzleGameScreen: View {
                 accessibilityMode: viewModel.tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard,
                 contrastPreference: viewModel.tileLabelContrastPreference,
                 contrastError: viewModel.lastTileLabelContrastError,
+                swipeSensitivitySnapshot: viewModel.swipeSensitivitySnapshot,
+                swipeSensitivityError: viewModel.lastSwipeSensitivityError,
+                onSelectSwipeSensitivityPreset: { viewModel.selectSwipeSensitivityPreset($0) },
+                onResetSwipeSensitivity: { viewModel.resetSwipeSensitivity() },
                 onResetDailyStats: viewModel.dailyStatsController == nil
                     ? nil
                     : { viewModel.resetDailyChallengeStats() }

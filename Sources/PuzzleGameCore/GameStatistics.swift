@@ -182,12 +182,21 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
         recentGames: [GameHistoryEntry] = []
     ) {
         self.totalGamesPlayed = max(0, totalGamesPlayed)
-        self.totalWins = max(0, min(totalWins, self.totalGamesPlayed))
-        self.bestScore = max(0, bestScore)
-        self.highestTile = max(0, highestTile)
-        self.bestCombo = max(0, bestCombo)
-        self.dailyCompletions = max(0, min(dailyCompletions, self.totalGamesPlayed))
-        self.recentGames = recentGames
+        if self.totalGamesPlayed == 0 {
+            self.totalWins = 0
+            self.bestScore = 0
+            self.highestTile = 0
+            self.bestCombo = 0
+            self.dailyCompletions = 0
+            self.recentGames = []
+        } else {
+            self.totalWins = max(0, min(totalWins, self.totalGamesPlayed))
+            self.bestScore = max(0, bestScore)
+            self.highestTile = max(0, highestTile)
+            self.bestCombo = max(0, bestCombo)
+            self.dailyCompletions = max(0, min(dailyCompletions, self.totalGamesPlayed))
+            self.recentGames = recentGames
+        }
     }
 
     public init(from decoder: Decoder) throws {

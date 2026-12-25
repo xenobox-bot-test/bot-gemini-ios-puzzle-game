@@ -112,5 +112,37 @@ final class GameStatisticsTests: XCTestCase {
         XCTAssertEqual(view.metricRows[3].value, "5120")
         XCTAssertEqual(view.metricRows[6].value, "2")
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testZeroGamesSnapshotNormalizesDerivedMetricsAndHistory() throws {
+        let staleEntry = GameHistoryEntry(
+            score: 1024,
+            highestTile: 256,
+            boardSize: 4,
+            mode: .daily,
+            didWin: true,
+            bestCombo: 4,
+            finishedAt: Date(timeIntervalSince1970: 1_700_000_000)
+        )
+        let snapshot = GameStatisticsSnapshot(
+            totalGamesPlayed: 0,
+            totalWins: 2,
+            bestScore: 5120,
+            highestTile: 2048,
+            bestCombo: 7,
+            dailyCompletions: 1,
+            recentGames: [staleEntry]
+        )
+        XCTAssertEqual(snapshot, GameStatisticsSnapshot())
+        XCTAssertEqual(GameStatisticsSummaryView(snapshot: snapshot).metricRows.map(\.value), ["0", "0", "0%", "0", "0", "0", "0"])
+        XCTAssertEqual(GameStatisticsTracker(snapshot: snapshot).summaryText, "No games played yet")
+        XCTAssertEqual(GameStatisticsSummaryView(snapshot: snapshot).shareSummaryText, "No games played yet")
+
+        let malformedJSON = """
+        {"totalGamesPlayed":0,"totalWins":1,"bestScore":999,"highestTile":512,"bestCombo":5,"dailyCompletions":1}
+        """
+        let decoded = try JSONDecoder().decode(GameStatisticsSnapshot.self, from: Data(malformedJSON.utf8))
+        XCTAssertEqual(decoded, GameStatisticsSnapshot())
+    }
     #endif
 }

@@ -957,7 +957,7 @@ public struct GameHistorySummaryView: View {
         selectedFilter != .all
             || selectedBoardSizeFilter != .all
             || selectedSortOrder != .newest
-            || (onSelectHighestTileBreakdownSort != nil && highestTileBreakdownSort != .tileValueDescending)
+            || (shouldShowHighestTileBreakdownSortControls && highestTileBreakdownSort != .tileValueDescending)
     }
 
     public var shouldShowResetFiltersButton: Bool {

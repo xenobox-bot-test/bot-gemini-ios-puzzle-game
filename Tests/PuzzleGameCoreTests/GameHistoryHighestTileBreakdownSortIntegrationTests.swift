@@ -119,5 +119,39 @@ final class GameHistoryHighestTileBreakdownSortIntegrationTests: XCTestCase {
         XCTAssertTrue(editableView.hasActiveFilters)
         XCTAssertTrue(editableView.shouldShowResetFiltersButton)
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testTiedBucketCountsHideResetButtonWhenNoOtherFilterActiveButStillResetWithFilter() {
+        let tiedEntries = [
+            GameHistoryEntry(score: 400, highestTile: 512, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 900, highestTile: 1024, boardSize: 4, mode: .classic, didWin: false)
+        ]
+        var resetCount = 0
+        var sortUpdates: [GameHistoryHighestTileBreakdownSort] = []
+
+        let tiedNoFilter = GameHistorySummaryView(
+            entries: tiedEntries,
+            onResetFilters: { resetCount += 1 },
+            highestTileBreakdownSort: .frequencyDescending,
+            onSelectHighestTileBreakdownSort: { sortUpdates.append($0) }
+        )
+        XCTAssertFalse(tiedNoFilter.shouldShowHighestTileBreakdownSortControls)
+        XCTAssertFalse(tiedNoFilter.hasActiveFilters)
+        XCTAssertFalse(tiedNoFilter.shouldShowResetFiltersButton)
+
+        let tiedWithFilter = GameHistorySummaryView(
+            entries: tiedEntries,
+            selectedFilter: .classic,
+            onResetFilters: { resetCount += 1 },
+            highestTileBreakdownSort: .frequencyDescending,
+            onSelectHighestTileBreakdownSort: { sortUpdates.append($0) }
+        )
+        XCTAssertTrue(tiedWithFilter.hasActiveFilters)
+        XCTAssertTrue(tiedWithFilter.shouldShowResetFiltersButton)
+
+        tiedWithFilter.resetFilters()
+        XCTAssertEqual(resetCount, 1)
+        XCTAssertEqual(sortUpdates, [.tileValueDescending])
+    }
     #endif
 }

@@ -92,5 +92,32 @@ final class GameHistoryHighestTileBreakdownSortIntegrationTests: XCTestCase {
         noResetHandler.resetFilters()
         XCTAssertTrue(noResetSortUpdates.isEmpty)
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testReadOnlyBreakdownSortDoesNotTriggerActiveFilterOrResetButton() {
+        var resetCount = 0
+        let readOnlyView = GameHistorySummaryView(
+            entries: sampleEntries(),
+            onResetFilters: { resetCount += 1 },
+            highestTileBreakdownSort: .frequencyDescending,
+            onSelectHighestTileBreakdownSort: nil
+        )
+
+        XCTAssertFalse(readOnlyView.hasActiveFilters)
+        XCTAssertFalse(readOnlyView.shouldShowResetFiltersButton)
+
+        readOnlyView.resetFilters()
+        XCTAssertEqual(resetCount, 1)
+
+        let editableView = GameHistorySummaryView(
+            entries: sampleEntries(),
+            onResetFilters: { resetCount += 1 },
+            highestTileBreakdownSort: .frequencyDescending,
+            onSelectHighestTileBreakdownSort: { _ in }
+        )
+
+        XCTAssertTrue(editableView.hasActiveFilters)
+        XCTAssertTrue(editableView.shouldShowResetFiltersButton)
+    }
     #endif
 }

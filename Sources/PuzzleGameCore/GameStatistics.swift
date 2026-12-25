@@ -437,6 +437,7 @@ public struct GameHistorySummaryView: View {
     public let onSelectBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)?
     public let onSelectSortOrder: ((GameHistorySortOrder) -> Void)?
     public let onResetFilters: (() -> Void)?
+    public let lastSharedSummaryText: String?
     public let onShareSummary: ((String) -> Void)?
 
     public init(
@@ -448,6 +449,7 @@ public struct GameHistorySummaryView: View {
         onSelectBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)? = nil,
         onSelectSortOrder: ((GameHistorySortOrder) -> Void)? = nil,
         onResetFilters: (() -> Void)? = nil,
+        lastSharedSummaryText: String? = nil,
         onShareSummary: ((String) -> Void)? = nil
     ) {
         self.entries = entries
@@ -458,6 +460,7 @@ public struct GameHistorySummaryView: View {
         self.onSelectBoardSizeFilter = onSelectBoardSizeFilter
         self.onSelectSortOrder = onSelectSortOrder
         self.onResetFilters = onResetFilters
+        self.lastSharedSummaryText = lastSharedSummaryText
         self.onShareSummary = onShareSummary
     }
 
@@ -592,6 +595,21 @@ public struct GameHistorySummaryView: View {
         onShareSummary != nil && shareFilteredSummaryText != nil
     }
 
+    public var isCurrentSummaryCopied: Bool {
+        guard let shareFilteredSummaryText, let lastSharedSummaryText else {
+            return false
+        }
+        return lastSharedSummaryText == shareFilteredSummaryText
+    }
+
+    public var shareButtonTitle: String {
+        isCurrentSummaryCopied ? "Copied" : "Share Summary"
+    }
+
+    public var shareButtonAccessibilityLabel: String {
+        isCurrentSummaryCopied ? "Filtered history summary copied" : "Share filtered history summary"
+    }
+
     public func triggerShareSummary() {
         guard let text = shareFilteredSummaryText else {
             return
@@ -683,11 +701,11 @@ public struct GameHistorySummaryView: View {
                         .accessibilityLabel(Text("Filtered record, \(filteredRecordAccessibilityText)"))
                 }
                 if shouldShowShareSummaryButton {
-                    Button("Share Summary") {
+                    Button(shareButtonTitle) {
                         triggerShareSummary()
                     }
                     .font(.caption)
-                    .accessibilityLabel(Text("Share filtered history summary"))
+                    .accessibilityLabel(Text(shareButtonAccessibilityLabel))
                 }
                 ForEach(filteredEntries) { entry in
                     Text(entry.summaryLine)

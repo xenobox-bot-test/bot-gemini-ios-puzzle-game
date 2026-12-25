@@ -553,6 +553,7 @@ public struct PuzzleGameScreen: View {
             onSelectHistoryBoardSizeFilter: { viewModel.selectHistoryBoardSizeFilter($0) },
             onSelectHistorySortOrder: { viewModel.selectHistorySortOrder($0) },
             onResetHistoryFilters: { viewModel.resetHistoryFilters() },
+            lastSharedHistorySummaryText: viewModel.lastSharedHistorySummaryText,
             onShareHistorySummary: { text in
                 viewModel.recordSharedHistorySummary(text)
                 onShareHistorySummary?(text)

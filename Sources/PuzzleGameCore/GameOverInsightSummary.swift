@@ -224,11 +224,19 @@ public struct GameOverInsightSummaryCardView: View {
         self.onReset = onReset
     }
 
+    public var hasPreviousRecord: Bool {
+        snapshot.entries.count > 1
+    }
+
+    private func comparisonText(for latest: GameOverInsightEntry) -> String {
+        hasPreviousRecord ? latest.improvementText : "First run"
+    }
+
     public var headlineText: String {
         guard let latest = snapshot.latest else {
             return "No game insights yet"
         }
-        return "Max \(latest.highestTile) · \(latest.improvementText)"
+        return "Max \(latest.highestTile) · \(comparisonText(for: latest))"
     }
 
     public var goalProgressText: String? {
@@ -247,7 +255,7 @@ public struct GameOverInsightSummaryCardView: View {
             return "No game insights yet"
         }
         let percent = Int((latest.goalProgress(targetTile: 2048) * 100.0).rounded())
-        return "Max \(latest.highestTile), \(latest.improvementText), \(percent)% of 2048 goal"
+        return "Max \(latest.highestTile), \(comparisonText(for: latest)), \(percent)% of 2048 goal"
     }
 
     public var accessibilityHint: String {

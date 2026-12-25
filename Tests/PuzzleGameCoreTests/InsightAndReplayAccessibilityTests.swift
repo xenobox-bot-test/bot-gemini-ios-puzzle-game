@@ -10,15 +10,29 @@ final class InsightAndReplayAccessibilityTests: XCTestCase {
         XCTAssertEqual(emptyCard.accessibilitySummary, "No game insights yet")
         XCTAssertEqual(emptyCard.accessibilityHint, "Finish a game to record insights")
 
-        let entry = GameOverInsightEntry(
+        let firstEntry = GameOverInsightEntry(
+            score: 900,
+            highestTile: 512,
+            totalMerges: 30,
+            scoreDeltaFromPrevious: 900
+        )
+        let firstRunCard = GameOverInsightSummaryCardView(
+            snapshot: GameOverInsightSnapshot(entries: [firstEntry])
+        )
+        XCTAssertFalse(firstRunCard.hasPreviousRecord)
+        XCTAssertEqual(firstRunCard.headlineText, "Max 512 · First run")
+        XCTAssertEqual(firstRunCard.accessibilitySummary, "Max 512, First run, 25% of 2048 goal")
+
+        let latestEntry = GameOverInsightEntry(
             score: 1200,
             highestTile: 1024,
             totalMerges: 40,
             scoreDeltaFromPrevious: 300
         )
         let populatedCard = GameOverInsightSummaryCardView(
-            snapshot: GameOverInsightSnapshot(entries: [entry])
+            snapshot: GameOverInsightSnapshot(entries: [latestEntry, firstEntry])
         )
+        XCTAssertTrue(populatedCard.hasPreviousRecord)
         XCTAssertEqual(populatedCard.goalProgressText, "Goal 50%")
         XCTAssertEqual(populatedCard.accessibilitySummary, "Max 1024, +300 vs prev, 50% of 2048 goal")
         XCTAssertEqual(populatedCard.accessibilityHint, "Shows your latest score delta and progress toward 2048")

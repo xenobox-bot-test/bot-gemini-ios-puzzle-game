@@ -267,6 +267,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct MoveReplayTimelineCardView: View {
+    public enum VisualState: Equatable, Sendable {
+        case normal
+        case warning
+        case error
+    }
+
     public let snapshot: MoveReplayTimelineSnapshot
     public let error: MoveReplayTimelineError?
     public let onStepBackward: (() -> Void)?
@@ -290,7 +296,34 @@ public struct MoveReplayTimelineCardView: View {
         self.onReset = onReset
     }
 
+    public var isAtCapacity: Bool {
+        snapshot.steps.count >= snapshot.maxSteps
+    }
+
+    public var visualState: VisualState {
+        if error != nil {
+            return .error
+        }
+        if isAtCapacity {
+            return .warning
+        }
+        return .normal
+    }
+
+    public var errorDetailText: String? {
+        guard let error else { return nil }
+        switch error {
+        case .corruptedData:
+            return "Replay timeline could not be loaded."
+        case .saveFailed:
+            return "Replay timeline changes could not be saved."
+        }
+    }
+
     public var progressLabel: String {
+        if error != nil {
+            return "Replay: Error"
+        }
         if snapshot.steps.isEmpty {
             return "Replay: 0 steps"
         }
@@ -308,13 +341,17 @@ public struct MoveReplayTimelineCardView: View {
     }
 
     public var accessibilitySummary: String {
-        if error != nil {
-            return "Replay timeline could not be loaded"
+        if let errorDetailText {
+            return "\(progressLabel), \(errorDetailText)"
         }
         guard let step = snapshot.currentStep else {
             return "Replay: 0 steps, Empty"
         }
-        return "\(progressLabel), \(playbackStatusText), Score \(step.scoreAfter), Max \(step.highestTile)"
+        var summary = "\(progressLabel), \(playbackStatusText), Score \(step.scoreAfter), Max \(step.highestTile)"
+        if isAtCapacity {
+            summary += ", history limit reached"
+        }
+        return summary
     }
 
     public var accessibilityHint: String {
@@ -324,13 +361,25 @@ public struct MoveReplayTimelineCardView: View {
         if snapshot.steps.isEmpty {
             return "Make a move to record replay history"
         }
+        if isAtCapacity {
+            return "Oldest replay steps will be replaced or Clear to reset"
+        }
         return snapshot.isPlaying
             ? "Use Pause or step controls to inspect moves"
             : "Use Play, Prev, or Next to inspect recorded moves"
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let backgroundColor: Color
+        switch visualState {
+        case .error:
+            backgroundColor = Color.red.opacity(0.12)
+        case .warning:
+            backgroundColor = Color.orange.opacity(0.14)
+        case .normal:
+            backgroundColor = Color.secondary.opacity(0.08)
+        }
+        return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(progressLabel)
                     .font(.caption.weight(.semibold))
@@ -338,13 +387,19 @@ public struct MoveReplayTimelineCardView: View {
                 if let onReset, (!snapshot.steps.isEmpty || error != nil) {
                     Button("Clear", action: onReset)
                         .font(.caption2.weight(.semibold))
+                        .accessibilityLabel("Clear replay timeline")
                 }
             }
-            if error != nil {
-                Text("Replay timeline could not be loaded.")
+            if let errorDetailText {
+                Text(errorDetailText)
                     .font(.caption2)
                     .foregroundColor(.red)
             } else if let step = snapshot.currentStep {
+                if isAtCapacity {
+                    Text("Replay limit reached (\(snapshot.maxSteps) steps)")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(.orange)
+                }
                 Text("Score \(step.scoreAfter) (+\(step.scoreDelta)) · Max \(step.highestTile)")
                     .font(.caption2)
                     .foregroundColor(.secondary)
@@ -366,7 +421,7 @@ public struct MoveReplayTimelineCardView: View {
             }
         }
         .padding(10)
-        .background(Color.secondary.opacity(0.08))
+        .background(backgroundColor)
         .cornerRadius(10)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilitySummary)

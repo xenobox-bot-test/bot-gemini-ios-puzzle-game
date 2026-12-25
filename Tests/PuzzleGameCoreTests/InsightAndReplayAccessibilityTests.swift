@@ -73,13 +73,31 @@ final class InsightAndReplayAccessibilityTests: XCTestCase {
         XCTAssertEqual(playingCard.accessibilitySummary, "Replay: 1/1, Playing, Score 16, Max 8")
         XCTAssertEqual(playingCard.accessibilityHint, "Use Pause or step controls to inspect moves")
 
+        let fullCard = MoveReplayTimelineCardView(
+            snapshot: MoveReplayTimelineSnapshot(steps: [step], maxSteps: 1, currentIndex: 0, isPlaying: false)
+        )
+        XCTAssertTrue(fullCard.isAtCapacity)
+        XCTAssertEqual(fullCard.visualState, .warning)
+        XCTAssertEqual(fullCard.accessibilitySummary, "Replay: 1/1, Paused, Score 16, Max 8, history limit reached")
+        XCTAssertEqual(fullCard.accessibilityHint, "Oldest replay steps will be replaced or Clear to reset")
+
         let errorCard = MoveReplayTimelineCardView(
-            snapshot: MoveReplayTimelineSnapshot(),
+            snapshot: MoveReplayTimelineSnapshot(steps: [step]),
             error: .corruptedData
         )
+        XCTAssertEqual(errorCard.visualState, .error)
+        XCTAssertEqual(errorCard.progressLabel, "Replay: Error")
         XCTAssertEqual(errorCard.playbackStatusText, "Error")
-        XCTAssertEqual(errorCard.accessibilitySummary, "Replay timeline could not be loaded")
+        XCTAssertEqual(errorCard.errorDetailText, "Replay timeline could not be loaded.")
+        XCTAssertEqual(errorCard.accessibilitySummary, "Replay: Error, Replay timeline could not be loaded.")
         XCTAssertEqual(errorCard.accessibilityHint, "Clear to reset replay timeline")
+
+        let saveErrorCard = MoveReplayTimelineCardView(
+            snapshot: MoveReplayTimelineSnapshot(steps: [step]),
+            error: .saveFailed
+        )
+        XCTAssertEqual(saveErrorCard.visualState, .error)
+        XCTAssertEqual(saveErrorCard.errorDetailText, "Replay timeline changes could not be saved.")
     }
 
     func testContrastBadgeVisualStateTransitions() {

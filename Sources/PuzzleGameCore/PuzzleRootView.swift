@@ -235,6 +235,35 @@ public struct PuzzleRootView: View {
         return "Applies the suggested \(direction.rawValue) move"
     }
 
+    public var isBoardSpaceLow: Bool {
+        boardEmptyCells <= 2
+    }
+
+    public var emptyCellsBadgeText: String {
+        let count = max(0, boardEmptyCells)
+        return count == 0 ? "Board full" : "\(count) empty"
+    }
+
+    public var statusSystemImage: String {
+        if isBoardWon {
+            return "trophy.fill"
+        }
+        if isBoardLost {
+            return "xmark.octagon.fill"
+        }
+        if isBoardSpaceLow {
+            return "exclamationmark.triangle.fill"
+        }
+        return "info.circle"
+    }
+
+    public var hintButtonTitle: String {
+        if suggestedMoveDirection != nil && suggestedMoveMergeScore > 0 {
+            return "Hint (+\(suggestedMoveMergeScore))"
+        }
+        return "Hint"
+    }
+
     public func triggerHint() {
         guard suggestedMoveDirection != nil else {
             return
@@ -298,16 +327,38 @@ public struct PuzzleRootView: View {
                 )
             }
 
-            HStack {
+            HStack(spacing: 8) {
+                Image(systemName: statusSystemImage)
+                    .font(.footnote)
+                    .foregroundColor(isBoardWon ? .orange : (isBoardLost ? .red : (isBoardSpaceLow ? .orange : .secondary)))
+                    .accessibilityHidden(true)
                 Text(state.statusAnnouncement)
                     .font(.footnote)
                     .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .accessibilityLabel(statusAnnouncementAccessibilityLabel)
+                Text(emptyCellsBadgeText)
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background((isBoardSpaceLow ? Color.orange : Color.secondary).opacity(0.15))
+                    .foregroundColor(isBoardSpaceLow ? .orange : .secondary)
+                    .clipShape(Capsule())
+                    .accessibilityHidden(true)
                 if onHint != nil {
                     Spacer()
-                    Button("Hint") {
-                        triggerHint()
+                    Button(action: { triggerHint() }) {
+                        Label(hintButtonTitle, systemImage: suggestedMoveDirection != nil ? "lightbulb.fill" : "lightbulb")
+                            .font(.caption.weight(.semibold))
                     }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background((suggestedMoveDirection != nil ? Color.accentColor : Color.secondary).opacity(suggestedMoveDirection != nil ? 0.16 : 0.1))
+                    .foregroundColor(suggestedMoveDirection != nil ? .accentColor : .secondary)
+                    .clipShape(Capsule())
                     .disabled(suggestedMoveDirection == nil)
                     .accessibilityLabel(moveHintAccessibilityLabel)
                     .accessibilityHint(moveHintButtonAccessibilityHint)

@@ -165,4 +165,45 @@ final class GameResultSummaryTests: XCTestCase {
         )
         XCTAssertEqual(capped.mergeRatePercentage, 100)
     }
+
+    func testAccessibilitySummaryIncludesEfficiencyMetricsWhenMovesExist() {
+        let zeroMoves = GameResultSummary(
+            outcome: .inProgress,
+            score: 0,
+            bestScore: 0,
+            highestTile: 2,
+            boardSizeLabel: "4x4",
+            bestCombo: 0,
+            totalMoves: 0,
+            totalMerges: 0
+        )
+        XCTAssertFalse(zeroMoves.accessibilitySummary.contains("merge rate"))
+        XCTAssertFalse(zeroMoves.accessibilitySummary.contains("per move"))
+
+        let singular = GameResultSummary(
+            outcome: .inProgress,
+            score: 2,
+            bestScore: 2,
+            highestTile: 4,
+            boardSizeLabel: "4x4",
+            bestCombo: 1,
+            totalMoves: 2,
+            totalMerges: 1
+        )
+        XCTAssertTrue(singular.accessibilitySummary.contains("merge rate 50%"))
+        XCTAssertTrue(singular.accessibilitySummary.contains("1 point per move"))
+
+        let plural = GameResultSummary(
+            outcome: .won,
+            score: 2048,
+            bestScore: 2048,
+            highestTile: 2048,
+            boardSizeLabel: "4x4",
+            bestCombo: 5,
+            totalMoves: 80,
+            totalMerges: 40
+        )
+        XCTAssertTrue(plural.accessibilitySummary.contains("merge rate 50%"))
+        XCTAssertTrue(plural.accessibilitySummary.contains("26 points per move"))
+    }
 }

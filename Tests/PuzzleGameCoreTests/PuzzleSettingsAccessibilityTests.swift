@@ -100,5 +100,32 @@ final class PuzzleSettingsAccessibilityTests: XCTestCase {
         XCTAssertEqual(view.themePreviewAccessibilityLabel, "Theme preview: classic")
         _ = view.body
     }
+    @available(macOS 11.0, iOS 14.0, *)
+    func testCanResetDefaultsAndAccessibilityValueReactToEverySetting() {
+        let store = InMemoryPuzzleSettingsStore()
+        let controller = PuzzleSettingsController(store: store)
+        let viewModel = PuzzleSettingsViewModel(controller: controller)
+        let view = PuzzleSettingsView(viewModel: viewModel)
+
+        XCTAssertFalse(view.canResetDefaults)
+        XCTAssertEqual(view.resetDefaultsButtonAccessibilityValue, "Already at defaults")
+
+        let actions: [PuzzleSettingsAction] = [
+            .toggleSound,
+            .toggleHaptics,
+            .toggleReducedMotion,
+            .toggleMoveHints,
+            .selectTheme(.highContrast),
+        ]
+
+        for action in actions {
+            viewModel.send(action)
+            XCTAssertTrue(view.canResetDefaults)
+            XCTAssertEqual(view.resetDefaultsButtonAccessibilityValue, "Custom settings active")
+            viewModel.send(.resetDefaults)
+            XCTAssertFalse(view.canResetDefaults)
+            XCTAssertEqual(view.resetDefaultsButtonAccessibilityValue, "Already at defaults")
+        }
+    }
     #endif
 }

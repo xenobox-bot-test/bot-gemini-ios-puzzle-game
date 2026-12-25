@@ -133,6 +133,10 @@ public struct PuzzleSettingsView: View {
         "Theme preview: \(viewModel.settings.theme.rawValue)"
     }
 
+    public var resetDefaultsButtonAccessibilityValue: String {
+        canResetDefaults ? "Custom settings active" : "Already at defaults"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let dailyBadgeSummary {
@@ -211,7 +215,7 @@ public struct PuzzleSettingsView: View {
                     let style = activePalette.tileStyle(for: value)
                     RoundedRectangle(cornerRadius: 6)
                         .fill(Color(red: style.background.red, green: style.background.green, blue: style.background.blue))
-                        .frame(width: 28, height: 28)
+                        .frame(width: 36, height: 32)
                         .overlay(
                             Text(style.displayText)
                                 .font(.caption2.weight(.bold))
@@ -229,6 +233,7 @@ public struct PuzzleSettingsView: View {
             .disabled(!canResetDefaults)
             .accessibilityLabel(resetDefaultsButtonAccessibilityLabel)
             .accessibilityHint(resetDefaultsButtonAccessibilityHint)
+            .accessibilityValue(resetDefaultsButtonAccessibilityValue)
             if let onResetDailyStats {
                 Button("Reset Daily Stats") {
                     onResetDailyStats()

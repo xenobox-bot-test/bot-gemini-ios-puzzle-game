@@ -39,7 +39,11 @@ final class GameHistoryShareButtonTests: XCTestCase {
 
     @available(macOS 11.0, iOS 14.0, *)
     func testViewModelAndScreenWireShareHistorySummary() {
-        let viewModel = PuzzleGameViewModel()
+        let coordinator = PuzzleGameCoordinator(
+            store: InMemoryGameStateStore(),
+            generator: SeededGenerator(seed: 439)
+        )
+        let viewModel = PuzzleGameViewModel(coordinator: coordinator)
         var externalSharedText: String?
         let screen = PuzzleGameScreen(
             viewModel: viewModel,

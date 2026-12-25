@@ -273,6 +273,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct TileLabelContrastBadgeView: View {
+    public enum BadgeVisualState: Equatable, Sendable {
+        case normal
+        case warning
+        case error
+    }
+
     public let preference: TileLabelContrastPreference
     public let error: TileLabelContrastError?
     public let measuredMinRatio: Double?
@@ -293,8 +299,18 @@ public struct TileLabelContrastBadgeView: View {
         self.failingTileValues = failingTileValues
     }
 
-    public var badgeText: String {
+    public var visualState: BadgeVisualState {
         if error != nil {
+            return .error
+        }
+        if isBelowThreshold {
+            return .warning
+        }
+        return .normal
+    }
+
+    public var badgeText: String {
+        if visualState == .error {
             return "Contrast Error"
         }
         var base = preference.autoBoostLowContrast
@@ -303,19 +319,19 @@ public struct TileLabelContrastBadgeView: View {
         if let measuredMinRatio {
             base += " · \(String(format: "%.1f", measuredMinRatio)):1"
         }
-        if isBelowThreshold {
+        if visualState == .warning {
             base += " · Low contrast"
         }
         return base
     }
 
     public var accessibilityHint: String {
-        if error != nil {
+        if visualState == .error {
             return "Tile label contrast preference could not be loaded"
         }
         let modeText = preference.autoBoostLowContrast ? "automatically boosted" : "not automatically boosted"
         var hint = "Low-contrast tile labels are \(modeText) for \(preference.standard.displayName)"
-        if isBelowThreshold {
+        if visualState == .warning {
             if failingTileValues.isEmpty {
                 hint += ". Some tiles are below the target contrast ratio"
             } else {
@@ -328,11 +344,12 @@ public struct TileLabelContrastBadgeView: View {
 
     public var body: some View {
         let backgroundColor: Color
-        if error != nil {
+        switch visualState {
+        case .error:
             backgroundColor = Color.red.opacity(0.16)
-        } else if isBelowThreshold {
+        case .warning:
             backgroundColor = Color.orange.opacity(0.18)
-        } else {
+        case .normal:
             backgroundColor = Color.accentColor.opacity(0.14)
         }
         return Text(badgeText)
@@ -340,7 +357,7 @@ public struct TileLabelContrastBadgeView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(backgroundColor)
-            .foregroundColor(error != nil ? .red : .primary)
+            .foregroundColor(visualState == .error ? .red : .primary)
             .clipShape(Capsule())
             .accessibilityLabel(badgeText)
             .accessibilityHint(accessibilityHint)

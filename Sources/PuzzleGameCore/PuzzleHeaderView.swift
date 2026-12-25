@@ -5,10 +5,21 @@ import SwiftUI
 public struct ScoreBadgeView: View {
     public let title: String
     public let value: Int
+    public let isHighlighted: Bool
 
-    public init(title: String, value: Int) {
+    public init(title: String, value: Int, isHighlighted: Bool = false) {
         self.title = title
         self.value = value
+        self.isHighlighted = isHighlighted
+    }
+
+    public var displayValue: String {
+        let clamped = max(0, value)
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.groupingSeparator = ","
+        return formatter.string(from: NSNumber(value: clamped)) ?? "\(clamped)"
     }
 
     public var accessibilityLabel: String {
@@ -21,13 +32,13 @@ public struct ScoreBadgeView: View {
                 .font(.caption)
                 .fontWeight(.semibold)
                 .foregroundColor(.secondary)
-            Text("\(value)")
+            Text(displayValue)
                 .font(.title3)
                 .fontWeight(.bold)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color.secondary.opacity(0.12))
+        .background(isHighlighted ? Color.orange.opacity(0.22) : Color.secondary.opacity(0.12))
         .cornerRadius(8)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
@@ -86,6 +97,10 @@ public struct PuzzleHeaderView: View {
         "Changes the board grid dimensions and starts a new game"
     }
 
+    public var isNewBestScore: Bool {
+        currentScore > 0 && bestScore > 0 && currentScore >= bestScore
+    }
+
     public var headerAccessibilitySummary: String {
         "Score: \(currentScore), Best: \(bestScore), Board size: \(selectedSize.label)"
     }
@@ -94,7 +109,7 @@ public struct PuzzleHeaderView: View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
                 ScoreBadgeView(title: "SCORE", value: currentScore)
-                ScoreBadgeView(title: "BEST", value: bestScore)
+                ScoreBadgeView(title: "BEST", value: bestScore, isHighlighted: isNewBestScore)
                 Spacer()
                 Button("Undo", action: onUndo)
                     .disabled(!canUndo)

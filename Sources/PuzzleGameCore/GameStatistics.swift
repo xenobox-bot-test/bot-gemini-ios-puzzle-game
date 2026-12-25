@@ -490,11 +490,11 @@ public struct GameHistorySummaryView: View {
     }
 
     public var filteredBestScore: Int {
-        filteredEntries.map(\.score).max() ?? 0
+        filteredEntries.map { max(0, $0.score) }.max() ?? 0
     }
 
     public var filteredLowestScore: Int {
-        filteredEntries.map(\.score).min() ?? 0
+        filteredEntries.map { max(0, $0.score) }.min() ?? 0
     }
 
     public var filteredScoreRangeText: String? {

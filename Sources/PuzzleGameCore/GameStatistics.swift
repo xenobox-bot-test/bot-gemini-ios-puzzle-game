@@ -600,7 +600,10 @@ public struct GameHistorySummaryView: View {
         guard let shareFilteredSummaryText, let lastSharedSummaryText else {
             return false
         }
-        return lastSharedSummaryText == shareFilteredSummaryText
+        let normalizedShared = lastSharedSummaryText
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return normalizedShared == shareFilteredSummaryText
     }
 
     public var shareButtonTitle: String {

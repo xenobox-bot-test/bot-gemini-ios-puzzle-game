@@ -80,5 +80,25 @@ final class PuzzleSettingsAccessibilityTests: XCTestCase {
             _ = view.body
         }
     }
+    @available(macOS 11.0, iOS 14.0, *)
+    func testThemePreviewSwatchesAndCanResetDefaultsTrackSettingsState() {
+        let store = InMemoryPuzzleSettingsStore()
+        let controller = PuzzleSettingsController(store: store)
+        let viewModel = PuzzleSettingsViewModel(controller: controller)
+        let view = PuzzleSettingsView(viewModel: viewModel)
+
+        XCTAssertFalse(view.canResetDefaults)
+        XCTAssertEqual(view.themePreviewValues, [2, 4, 8, 16, 2048])
+        XCTAssertEqual(view.themePreviewAccessibilityLabel, "Theme preview: classic")
+
+        viewModel.send(.selectTheme(.dark))
+        XCTAssertTrue(view.canResetDefaults)
+        XCTAssertEqual(view.themePreviewAccessibilityLabel, "Theme preview: dark")
+
+        viewModel.send(.resetDefaults)
+        XCTAssertFalse(view.canResetDefaults)
+        XCTAssertEqual(view.themePreviewAccessibilityLabel, "Theme preview: classic")
+        _ = view.body
+    }
     #endif
 }

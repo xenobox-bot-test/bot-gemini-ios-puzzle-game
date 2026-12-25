@@ -70,6 +70,9 @@ public struct PuzzleRootView: View {
     public let comboStreakSnapshot: ComboStreakSnapshot?
     public let comboStreakError: ComboStreakError?
     public let onResetComboStreak: (() -> Void)?
+    public let playtimeSessionSnapshot: PlaytimeSessionSnapshot?
+    public let playtimeSessionError: PlaytimeSessionError?
+    public let onResetPlaytimeSession: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -139,6 +142,9 @@ public struct PuzzleRootView: View {
         comboStreakSnapshot: ComboStreakSnapshot? = nil,
         comboStreakError: ComboStreakError? = nil,
         onResetComboStreak: (() -> Void)? = nil,
+        playtimeSessionSnapshot: PlaytimeSessionSnapshot? = nil,
+        playtimeSessionError: PlaytimeSessionError? = nil,
+        onResetPlaytimeSession: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -206,6 +212,9 @@ public struct PuzzleRootView: View {
         self.comboStreakSnapshot = comboStreakSnapshot
         self.comboStreakError = comboStreakError
         self.onResetComboStreak = onResetComboStreak
+        self.playtimeSessionSnapshot = playtimeSessionSnapshot
+        self.playtimeSessionError = playtimeSessionError
+        self.onResetPlaytimeSession = onResetPlaytimeSession
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -325,6 +334,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowComboStreakError: Bool {
         comboStreakError != nil
+    }
+
+    public var shouldShowPlaytimeSummaryCard: Bool {
+        playtimeSessionSnapshot != nil
+    }
+
+    public var shouldShowPlaytimeSessionError: Bool {
+        playtimeSessionError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -766,6 +783,17 @@ public struct PuzzleRootView: View {
 
             if let comboStreakSnapshot {
                 ComboStreakBadgeView(snapshot: comboStreakSnapshot)
+            }
+
+            if let playtimeSessionError {
+                PlaytimeErrorBannerView(
+                    error: playtimeSessionError,
+                    onReset: onResetPlaytimeSession
+                )
+            }
+
+            if let playtimeSessionSnapshot {
+                PlaytimeSummaryCardView(snapshot: playtimeSessionSnapshot)
             }
 
             if let statisticsSnapshot {

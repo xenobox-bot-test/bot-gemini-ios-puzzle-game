@@ -40,6 +40,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMoveUndoQuotaError: MoveUndoQuotaError?
     @Published public private(set) var comboStreakSnapshot: ComboStreakSnapshot?
     @Published public private(set) var lastComboStreakError: ComboStreakError?
+    @Published public private(set) var playtimeSessionSnapshot: PlaytimeSessionSnapshot?
+    @Published public private(set) var lastPlaytimeSessionError: PlaytimeSessionError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -61,6 +63,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let soundHapticsProfileController: SoundAndHapticsProfileController?
     public let moveUndoQuotaController: MoveUndoQuotaController?
     public let comboStreakController: ComboStreakController?
+    public let playtimeSessionController: PlaytimeSessionController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -193,7 +196,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardSkinController: BoardSkinUnlockController? = nil,
         soundHapticsProfileController: SoundAndHapticsProfileController? = nil,
         moveUndoQuotaController: MoveUndoQuotaController? = nil,
-        comboStreakController: ComboStreakController? = nil
+        comboStreakController: ComboStreakController? = nil,
+        playtimeSessionController: PlaytimeSessionController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -236,6 +240,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.comboStreakController = comboStreakController
         self.comboStreakSnapshot = comboStreakController?.snapshot
         self.lastComboStreakError = comboStreakController?.lastError
+        self.playtimeSessionController = playtimeSessionController
+        self.playtimeSessionSnapshot = playtimeSessionController?.snapshot
+        self.lastPlaytimeSessionError = playtimeSessionController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -661,6 +668,29 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastComboStreakError = comboStreakController?.lastError
     }
 
+    public func startPlaytimeSession(at date: Date = Date()) {
+        playtimeSessionController?.startSession(at: date)
+        playtimeSessionSnapshot = playtimeSessionController?.snapshot
+        lastPlaytimeSessionError = playtimeSessionController?.lastError
+    }
+
+    @discardableResult
+    public func endPlaytimeSession(at date: Date = Date()) -> Int? {
+        guard let playtimeSessionController else {
+            return nil
+        }
+        let elapsed = playtimeSessionController.endSession(at: date)
+        playtimeSessionSnapshot = playtimeSessionController.snapshot
+        lastPlaytimeSessionError = playtimeSessionController.lastError
+        return elapsed
+    }
+
+    public func resetPlaytimeSession(referenceDate: Date = Date()) {
+        playtimeSessionController?.reset(referenceDate: referenceDate)
+        playtimeSessionSnapshot = playtimeSessionController?.snapshot
+        lastPlaytimeSessionError = playtimeSessionController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1075,6 +1105,9 @@ public struct PuzzleGameScreen: View {
             comboStreakSnapshot: viewModel.comboStreakSnapshot,
             comboStreakError: viewModel.lastComboStreakError,
             onResetComboStreak: { viewModel.resetComboStreak() },
+            playtimeSessionSnapshot: viewModel.playtimeSessionSnapshot,
+            playtimeSessionError: viewModel.lastPlaytimeSessionError,
+            onResetPlaytimeSession: { viewModel.resetPlaytimeSession() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -33,6 +33,8 @@ public final class PuzzleGameAppAssembly {
     public let moveUndoQuotaController: MoveUndoQuotaController
     public let comboStreakStore: ComboStreakStore
     public let comboStreakController: ComboStreakController
+    public let playtimeSessionStore: PlaytimeSessionStore
+    public let playtimeSessionController: PlaytimeSessionController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -56,6 +58,7 @@ public final class PuzzleGameAppAssembly {
         soundHapticsProfileStore: SoundAndHapticsProfileStore = InMemorySoundAndHapticsProfileStore(),
         moveUndoQuotaStore: MoveUndoQuotaStore = InMemoryMoveUndoQuotaStore(),
         comboStreakStore: ComboStreakStore = InMemoryComboStreakStore(),
+        playtimeSessionStore: PlaytimeSessionStore = InMemoryPlaytimeSessionStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -75,6 +78,7 @@ public final class PuzzleGameAppAssembly {
         let soundHapticsProfileController = SoundAndHapticsProfileController(store: soundHapticsProfileStore)
         let moveUndoQuotaController = MoveUndoQuotaController(store: moveUndoQuotaStore)
         let comboStreakController = ComboStreakController(store: comboStreakStore)
+        let playtimeSessionController = PlaytimeSessionController(store: playtimeSessionStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -115,6 +119,8 @@ public final class PuzzleGameAppAssembly {
         self.moveUndoQuotaController = moveUndoQuotaController
         self.comboStreakStore = comboStreakStore
         self.comboStreakController = comboStreakController
+        self.playtimeSessionStore = playtimeSessionStore
+        self.playtimeSessionController = playtimeSessionController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -132,7 +138,8 @@ public final class PuzzleGameAppAssembly {
             boardSkinController: boardSkinController,
             soundHapticsProfileController: soundHapticsProfileController,
             moveUndoQuotaController: moveUndoQuotaController,
-            comboStreakController: comboStreakController
+            comboStreakController: comboStreakController,
+            playtimeSessionController: playtimeSessionController
         )
     }
 
@@ -159,6 +166,7 @@ public final class PuzzleGameAppAssembly {
         soundHapticsProfileKey: String = "puzzle_game.sound_haptics_profile.v1",
         moveUndoQuotaKey: String = "puzzle_game.undo_quota.v1",
         comboStreakKey: String = "puzzle_game.combo_streak.v1",
+        playtimeSessionKey: String = "puzzle_game.playtime_session.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -230,6 +238,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: comboStreakKey
         )
+        let playtimeSessionStore = UserDefaultsPlaytimeSessionStore(
+            userDefaults: userDefaults,
+            key: playtimeSessionKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -248,6 +260,7 @@ public final class PuzzleGameAppAssembly {
             soundHapticsProfileStore: soundHapticsProfileStore,
             moveUndoQuotaStore: moveUndoQuotaStore,
             comboStreakStore: comboStreakStore,
+            playtimeSessionStore: playtimeSessionStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -601,6 +614,27 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetComboStreak()
     }
 
+    public var playtimeSessionSnapshot: PlaytimeSessionSnapshot? {
+        gameViewModel.playtimeSessionSnapshot
+    }
+
+    public var lastPlaytimeSessionError: PlaytimeSessionError? {
+        gameViewModel.lastPlaytimeSessionError
+    }
+
+    public func startPlaytimeSession(at date: Date = Date()) {
+        gameViewModel.startPlaytimeSession(at: date)
+    }
+
+    @discardableResult
+    public func endPlaytimeSession(at date: Date = Date()) -> Int? {
+        gameViewModel.endPlaytimeSession(at: date)
+    }
+
+    public func resetPlaytimeSession(referenceDate: Date = Date()) {
+        gameViewModel.resetPlaytimeSession(referenceDate: referenceDate)
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -618,6 +652,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetSoundAndHapticsProfile()
         gameViewModel.resetMoveUndoQuota()
         gameViewModel.resetComboStreak()
+        gameViewModel.resetPlaytimeSession()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

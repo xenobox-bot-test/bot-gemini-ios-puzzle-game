@@ -30,6 +30,9 @@ public struct PuzzleRootView: View {
     public let onDismissMilestoneNotice: (() -> Void)?
     public let milestoneStoreError: TileMilestoneStoreError?
     public let onResetMilestones: (() -> Void)?
+    public let dailyPlayGoalSnapshot: DailyPlayGoalSnapshot?
+    public let dailyPlayGoalStoreError: DailyPlayGoalStoreError?
+    public let onResetDailyPlayGoal: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -59,6 +62,9 @@ public struct PuzzleRootView: View {
         onDismissMilestoneNotice: (() -> Void)? = nil,
         milestoneStoreError: TileMilestoneStoreError? = nil,
         onResetMilestones: (() -> Void)? = nil,
+        dailyPlayGoalSnapshot: DailyPlayGoalSnapshot? = nil,
+        dailyPlayGoalStoreError: DailyPlayGoalStoreError? = nil,
+        onResetDailyPlayGoal: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -86,6 +92,9 @@ public struct PuzzleRootView: View {
         self.onDismissMilestoneNotice = onDismissMilestoneNotice
         self.milestoneStoreError = milestoneStoreError
         self.onResetMilestones = onResetMilestones
+        self.dailyPlayGoalSnapshot = dailyPlayGoalSnapshot
+        self.dailyPlayGoalStoreError = dailyPlayGoalStoreError
+        self.onResetDailyPlayGoal = onResetDailyPlayGoal
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -117,6 +126,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowMilestoneStoreError: Bool {
         milestoneStoreError != nil
+    }
+
+    public var shouldShowDailyPlayGoal: Bool {
+        dailyPlayGoalSnapshot != nil
+    }
+
+    public var shouldShowDailyPlayGoalStoreError: Bool {
+        dailyPlayGoalStoreError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -420,6 +437,17 @@ public struct PuzzleRootView: View {
 
             if let milestoneSnapshot {
                 TileMilestoneSummaryView(snapshot: milestoneSnapshot)
+            }
+
+            if let dailyPlayGoalStoreError {
+                DailyPlayGoalStoreErrorBannerView(
+                    error: dailyPlayGoalStoreError,
+                    onReset: onResetDailyPlayGoal
+                )
+            }
+
+            if let dailyPlayGoalSnapshot {
+                DailyPlayGoalCardView(snapshot: dailyPlayGoalSnapshot)
             }
 
             if let statisticsSnapshot {

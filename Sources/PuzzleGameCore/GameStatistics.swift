@@ -588,7 +588,8 @@ public struct GameHistorySummaryView: View {
         let sortSuffix = (selectedSortOrder != .newest && filteredEntries.count > 1) ? " · Sorted by \(selectedSortOrder.displayName)" : ""
         let header = "Puzzle History — \(selectedFilter.displayName)\(sizeSuffix)\(sortSuffix)"
         let stats = "Record: \(record) (\(filteredWinPercentage)% Win Rate)"
-        let scores = "Best: \(filteredBestScore) pts · Avg: \(filteredAverageScore) pts"
+        let rangeSuffix = filteredScoreRangeText.map { " · \($0)" } ?? ""
+        let scores = "Best: \(filteredBestScore) pts · Avg: \(filteredAverageScore) pts\(rangeSuffix)"
         let peaks = "Max Tile: \(filteredHighestTile) · Best Combo: \(filteredBestCombo)"
         return [header, stats, scores, peaks].joined(separator: "\n")
     }

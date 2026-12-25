@@ -292,7 +292,7 @@ public final class PuzzleGameViewModel: ObservableObject {
                     hasRecordedCurrentGameInLeaderboard = true
                     _ = weeklyLeaderboardController.recordGame(
                         score: rootState.currentScore,
-                        highestTile: rootState.board.highestTile,
+                        highestTile: rootState.board.highestTile(),
                         boardSize: rootState.selectedSize
                     )
                 }

@@ -1,6 +1,11 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
+public enum StatusBarLayoutMode: String, Equatable, Sendable {
+    case compactTwoRow
+    case regularSingleRow
+}
+
 @available(macOS 11.0, iOS 14.0, *)
 public struct PuzzleRootView: View {
     public let state: PuzzleRootState
@@ -264,6 +269,30 @@ public struct PuzzleRootView: View {
         "Next \(nextTargetTile)"
     }
 
+    public func statusBarLayoutMode(forWidth availableWidth: CGFloat) -> StatusBarLayoutMode {
+        availableWidth >= 420 ? .regularSingleRow : .compactTwoRow
+    }
+
+    public var statusAnnouncementColor: Color {
+        if isBoardWon {
+            return .orange
+        }
+        if isBoardLost {
+            return .red
+        }
+        if isBoardSpaceLow {
+            return .orange
+        }
+        return .secondary
+    }
+
+    public var mergePairsBadgeColor: Color {
+        if boardDangerLevel == .critical {
+            return .red
+        }
+        return mergeablePairCount > 0 ? .green : .orange
+    }
+
     public var mergePairsBadgeAccessibilityLabel: String {
         let dangerText: String
         switch boardDangerLevel {
@@ -360,61 +389,69 @@ public struct PuzzleRootView: View {
                 )
             }
 
-            HStack(spacing: 8) {
-                Image(systemName: statusSystemImage)
-                    .font(.footnote)
-                    .foregroundColor(isBoardWon ? .orange : (isBoardLost ? .red : (isBoardSpaceLow ? .orange : .secondary)))
-                    .accessibilityHidden(true)
-                Text(state.statusAnnouncement)
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .accessibilityLabel(statusAnnouncementAccessibilityLabel)
-                Text(emptyCellsBadgeText)
-                    .font(.caption2.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background((isBoardSpaceLow ? Color.orange : Color.secondary).opacity(0.15))
-                    .foregroundColor(isBoardSpaceLow ? .orange : .secondary)
-                    .clipShape(Capsule())
-                    .accessibilityHidden(true)
-                Text(mergeablePairsBadgeText)
-                    .font(.caption2.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background((boardDangerLevel == .critical ? Color.red : (mergeablePairCount > 0 ? Color.green : Color.orange)).opacity(0.15))
-                    .foregroundColor(boardDangerLevel == .critical ? .red : (mergeablePairCount > 0 ? .green : .orange))
-                    .clipShape(Capsule())
-                    .accessibilityLabel(mergePairsBadgeAccessibilityLabel)
-                Text(nextTargetBadgeText)
-                    .font(.caption2.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color.blue.opacity(0.14))
-                    .foregroundColor(.blue)
-                    .clipShape(Capsule())
-                    .accessibilityHidden(true)
-                if onHint != nil {
-                    Spacer()
-                    Button(action: { triggerHint() }) {
-                        Label(hintButtonTitle, systemImage: suggestedMoveDirection != nil ? "lightbulb.fill" : "lightbulb")
-                            .font(.caption.weight(.semibold))
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    Image(systemName: statusSystemImage)
+                        .font(.footnote)
+                        .foregroundColor(statusAnnouncementColor)
+                        .accessibilityHidden(true)
+                    Text(state.statusAnnouncement)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .accessibilityLabel(statusAnnouncementAccessibilityLabel)
+                    if onHint != nil {
+                        Spacer(minLength: 8)
+                        Button(action: { triggerHint() }) {
+                            Label(hintButtonTitle, systemImage: suggestedMoveDirection != nil ? "lightbulb.fill" : "lightbulb")
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background((suggestedMoveDirection != nil ? Color.accentColor : Color.secondary).opacity(suggestedMoveDirection != nil ? 0.16 : 0.1))
+                        .foregroundColor(suggestedMoveDirection != nil ? .accentColor : .secondary)
+                        .clipShape(Capsule())
+                        .disabled(suggestedMoveDirection == nil)
+                        .accessibilityLabel(moveHintAccessibilityLabel)
+                        .accessibilityHint(moveHintButtonAccessibilityHint)
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background((suggestedMoveDirection != nil ? Color.accentColor : Color.secondary).opacity(suggestedMoveDirection != nil ? 0.16 : 0.1))
-                    .foregroundColor(suggestedMoveDirection != nil ? .accentColor : .secondary)
-                    .clipShape(Capsule())
-                    .disabled(suggestedMoveDirection == nil)
-                    .accessibilityLabel(moveHintAccessibilityLabel)
-                    .accessibilityHint(moveHintButtonAccessibilityHint)
+                }
+                HStack(spacing: 6) {
+                    Text(emptyCellsBadgeText)
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background((isBoardSpaceLow ? Color.orange : Color.secondary).opacity(0.15))
+                        .foregroundColor(isBoardSpaceLow ? .orange : .secondary)
+                        .clipShape(Capsule())
+                        .accessibilityHidden(true)
+                    Text(mergeablePairsBadgeText)
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(mergePairsBadgeColor.opacity(0.15))
+                        .foregroundColor(mergePairsBadgeColor)
+                        .clipShape(Capsule())
+                        .accessibilityLabel(mergePairsBadgeAccessibilityLabel)
+                    Text(nextTargetBadgeText)
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.blue.opacity(0.14))
+                        .foregroundColor(.blue)
+                        .clipShape(Capsule())
+                        .accessibilityHidden(true)
+                    Spacer(minLength: 0)
                 }
             }
         }

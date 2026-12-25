@@ -19,6 +19,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMilestoneStoreError: TileMilestoneStoreError?
     @Published public private(set) var dailyPlayGoalSnapshot: DailyPlayGoalSnapshot?
     @Published public private(set) var lastDailyPlayGoalStoreError: DailyPlayGoalStoreError?
+    @Published public private(set) var coinWalletSnapshot: CoinWalletSnapshot?
+    @Published public private(set) var lastCoinWalletError: CoinWalletError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -30,7 +32,9 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let dailyStatsController: DailyChallengeStatsController?
     public let tileMilestoneController: TileMilestoneController?
     public let dailyPlayGoalController: DailyPlayGoalController?
+    public let coinWalletController: CoinWalletController?
     private var hasCountedCurrentGameInDailyGoal: Bool = false
+    private var hasRewardedCurrentGameCoins: Bool = false
 
     public var isDailyChallengeActive: Bool {
         activeDailyDateIdentifier != nil
@@ -149,7 +153,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         isSettingsPresented: Bool = false,
         dailyStatsController: DailyChallengeStatsController? = nil,
         tileMilestoneController: TileMilestoneController? = nil,
-        dailyPlayGoalController: DailyPlayGoalController? = nil
+        dailyPlayGoalController: DailyPlayGoalController? = nil,
+        coinWalletController: CoinWalletController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -160,7 +165,11 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.dailyPlayGoalController = dailyPlayGoalController
         self.dailyPlayGoalSnapshot = dailyPlayGoalController?.snapshot
         self.lastDailyPlayGoalStoreError = dailyPlayGoalController?.lastStoreError
+        self.coinWalletController = coinWalletController
+        self.coinWalletSnapshot = coinWalletController?.snapshot
+        self.lastCoinWalletError = coinWalletController?.lastError
         self.hasCountedCurrentGameInDailyGoal = coordinator.currentRootState.isBoardFinished
+        self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.rootState = coordinator.currentRootState
         self.activeDailyDateIdentifier = coordinator.activeDailyDateIdentifier
         self.lastRestoreError = coordinator.lastRestoreError
@@ -197,6 +206,7 @@ public final class PuzzleGameViewModel: ObservableObject {
             lastSharedResultText = nil
             tileMilestoneController?.dismissUnlockNotice()
             hasCountedCurrentGameInDailyGoal = false
+            hasRewardedCurrentGameCoins = false
         case .continuePlayingEndless, .undo:
             if rootState.isBoardPlaying {
                 lastSharedResultText = nil
@@ -233,6 +243,22 @@ public final class PuzzleGameViewModel: ObservableObject {
             dailyPlayGoalSnapshot = dailyPlayGoalController.snapshot
             lastDailyPlayGoalStoreError = dailyPlayGoalController.lastStoreError
         }
+        if let coinWalletController {
+            if case .move = action {
+                let scoreDelta = max(0, rootState.currentScore - previousScore)
+                if scoreDelta > 0 {
+                    let earned = max(1, scoreDelta / 10)
+                    _ = coinWalletController.earn(earned, kind: .gameReward)
+                }
+                let shouldRewardFinish = !previousWasFinished && rootState.isBoardFinished && !hasRewardedCurrentGameCoins
+                if shouldRewardFinish {
+                    hasRewardedCurrentGameCoins = true
+                    _ = coinWalletController.earn(25, kind: .milestoneBonus)
+                }
+            }
+            coinWalletSnapshot = coinWalletController.snapshot
+            lastCoinWalletError = coinWalletController.lastError
+        }
         refreshDailyBadgeSummary()
     }
 
@@ -253,6 +279,13 @@ public final class PuzzleGameViewModel: ObservableObject {
         hasCountedCurrentGameInDailyGoal = rootState.isBoardFinished
         dailyPlayGoalSnapshot = dailyPlayGoalController?.snapshot
         lastDailyPlayGoalStoreError = dailyPlayGoalController?.lastStoreError
+    }
+
+    public func resetCoinWallet() {
+        coinWalletController?.reset()
+        hasRewardedCurrentGameCoins = rootState.isBoardFinished
+        coinWalletSnapshot = coinWalletController?.snapshot
+        lastCoinWalletError = coinWalletController?.lastError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -632,6 +665,9 @@ public struct PuzzleGameScreen: View {
             dailyPlayGoalSnapshot: viewModel.dailyPlayGoalSnapshot,
             dailyPlayGoalStoreError: viewModel.lastDailyPlayGoalStoreError,
             onResetDailyPlayGoal: { viewModel.resetDailyPlayGoal() },
+            coinWalletSnapshot: viewModel.coinWalletSnapshot,
+            coinWalletError: viewModel.lastCoinWalletError,
+            onResetCoinWallet: { viewModel.resetCoinWallet() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

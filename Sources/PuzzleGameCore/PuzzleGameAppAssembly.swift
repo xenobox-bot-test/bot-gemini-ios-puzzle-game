@@ -13,6 +13,8 @@ public final class PuzzleGameAppAssembly {
     public let tileMilestoneController: TileMilestoneController
     public let dailyPlayGoalStore: DailyPlayGoalStore
     public let dailyPlayGoalController: DailyPlayGoalController
+    public let coinWalletStore: CoinWalletStore
+    public let coinWalletController: CoinWalletController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -26,6 +28,7 @@ public final class PuzzleGameAppAssembly {
         statisticsStore: GameStatisticsStore = InMemoryGameStatisticsStore(),
         tileMilestoneStore: TileMilestoneStore = InMemoryTileMilestoneStore(),
         dailyPlayGoalStore: DailyPlayGoalStore = InMemoryDailyPlayGoalStore(),
+        coinWalletStore: CoinWalletStore = InMemoryCoinWalletStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -35,6 +38,7 @@ public final class PuzzleGameAppAssembly {
         let dailyStatsController = DailyChallengeStatsController(store: dailyStatsStore)
         let tileMilestoneController = TileMilestoneController(store: tileMilestoneStore)
         let dailyPlayGoalController = DailyPlayGoalController(store: dailyPlayGoalStore)
+        let coinWalletController = CoinWalletController(store: coinWalletStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -55,6 +59,8 @@ public final class PuzzleGameAppAssembly {
         self.tileMilestoneController = tileMilestoneController
         self.dailyPlayGoalStore = dailyPlayGoalStore
         self.dailyPlayGoalController = dailyPlayGoalController
+        self.coinWalletStore = coinWalletStore
+        self.coinWalletController = coinWalletController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -62,7 +68,8 @@ public final class PuzzleGameAppAssembly {
             coordinator: coordinator,
             dailyStatsController: dailyStatsController,
             tileMilestoneController: tileMilestoneController,
-            dailyPlayGoalController: dailyPlayGoalController
+            dailyPlayGoalController: dailyPlayGoalController,
+            coinWalletController: coinWalletController
         )
     }
 
@@ -79,6 +86,7 @@ public final class PuzzleGameAppAssembly {
         statisticsKey: String = "puzzle_game.statistics.v1",
         tileMilestonesKey: String = "puzzle_game.tile_milestones.v1",
         dailyPlayGoalKey: String = "puzzle_game.daily_play_goal.v1",
+        coinWalletKey: String = "puzzle_game.coin_wallet.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -110,6 +118,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: dailyPlayGoalKey
         )
+        let coinWalletStore = UserDefaultsCoinWalletStore(
+            userDefaults: userDefaults,
+            key: coinWalletKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -118,6 +130,7 @@ public final class PuzzleGameAppAssembly {
             statisticsStore: statisticsStore,
             tileMilestoneStore: tileMilestoneStore,
             dailyPlayGoalStore: dailyPlayGoalStore,
+            coinWalletStore: coinWalletStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -305,6 +318,18 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetDailyPlayGoal()
     }
 
+    public var coinWalletSnapshot: CoinWalletSnapshot? {
+        gameViewModel.coinWalletSnapshot
+    }
+
+    public var lastCoinWalletError: CoinWalletError? {
+        gameViewModel.lastCoinWalletError
+    }
+
+    public func resetCoinWallet() {
+        gameViewModel.resetCoinWallet()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -312,6 +337,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetDailyChallengeStats()
         gameViewModel.resetTileMilestones()
         gameViewModel.resetDailyPlayGoal()
+        gameViewModel.resetCoinWallet()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

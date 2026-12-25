@@ -102,5 +102,32 @@ final class DailyChallengeBadgeTests: XCTestCase {
         )
         XCTAssertEqual(DailyChallengeBadgeView(summary: open).statusSystemImageName, "circle")
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testDailyChallengeBadgeSummaryNormalizesImpossibleInvariants() {
+        let inconsistent = DailyChallengeBadgeSummary(
+            activeStreak: 5,
+            longestStreak: 2,
+            totalCompletedDays: 1,
+            highestDailyScore: 1500,
+            isCompletedToday: true
+        )
+        XCTAssertEqual(inconsistent.activeStreak, 5)
+        XCTAssertEqual(inconsistent.longestStreak, 5)
+        XCTAssertEqual(inconsistent.totalCompletedDays, 5)
+        XCTAssertTrue(inconsistent.isCompletedToday)
+        XCTAssertEqual(DailyChallengeBadgeView(summary: inconsistent).statusSystemImageName, "checkmark.circle.fill")
+
+        let zeroDays = DailyChallengeBadgeSummary(
+            activeStreak: 0,
+            longestStreak: 0,
+            totalCompletedDays: 0,
+            highestDailyScore: 900,
+            isCompletedToday: true
+        )
+        XCTAssertEqual(zeroDays.highestDailyScore, 0)
+        XCTAssertFalse(zeroDays.isCompletedToday)
+        XCTAssertEqual(DailyChallengeBadgeView(summary: zeroDays).statusSystemImageName, "circle")
+    }
     #endif
 }

@@ -396,6 +396,9 @@ public struct GameStatisticsTracker: Equatable, Sendable {
     }
 
     public var summaryText: String {
+        guard snapshot.hasPlayedGames else {
+            return "No games played yet"
+        }
         let gamesLabel = snapshot.totalGamesPlayed == 1 ? "Game" : "Games"
         var parts = ["\(snapshot.totalGamesPlayed) \(gamesLabel)"]
         if snapshot.totalWins > 0 {

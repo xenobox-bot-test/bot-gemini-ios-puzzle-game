@@ -67,6 +67,24 @@ final class TilePaletteAccessibilityIntegrationTests: XCTestCase {
         XCTAssertEqual(boardView.accessibilityMode, .protanopia)
     }
 
+    func testHighContrastAccessibilityModeUpdatesEmptyTileAndBoardPalette() {
+        let classic = PuzzleThemePalette.forTheme(.classic)
+        let highContrast = PuzzleThemePalette.forTheme(.highContrast)
+
+        let emptyClassic = classic.tileStyle(for: 0, accessibilityMode: .standard)
+        let emptyHighContrast = classic.tileStyle(for: 0, accessibilityMode: .highContrast)
+        XCTAssertTrue(emptyHighContrast.isEmpty)
+        XCTAssertEqual(emptyHighContrast, highContrast.tileStyle(for: 0))
+        XCTAssertNotEqual(emptyHighContrast.background, emptyClassic.background)
+
+        let emptyCell = TileCellView(value: 0, palette: classic, accessibilityMode: .highContrast)
+        XCTAssertEqual(emptyCell.style.background, highContrast.emptyTileBackground)
+
+        XCTAssertEqual(classic.resolvedPalette(for: .highContrast), highContrast)
+        XCTAssertEqual(classic.resolvedPalette(for: .standard), classic)
+        XCTAssertEqual(classic.resolvedPalette(for: .deuteranopia), classic)
+    }
+
     func testFileBackedAssemblyPersistsPaletteAndRecoversFromCorruptedStore() {
         let suiteName = "TilePaletteAccessibilityIntegrationTests.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suiteName) else {

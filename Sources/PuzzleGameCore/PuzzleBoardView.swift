@@ -311,9 +311,9 @@ public struct PuzzleBoardView: View {
             .padding(8)
             .background(
                 Color(
-                    red: palette.boardBackground.red,
-                    green: palette.boardBackground.green,
-                    blue: palette.boardBackground.blue
+                    red: palette.resolvedPalette(for: accessibilityMode).boardBackground.red,
+                    green: palette.resolvedPalette(for: accessibilityMode).boardBackground.green,
+                    blue: palette.resolvedPalette(for: accessibilityMode).boardBackground.blue
                 )
             )
             .cornerRadius(12)

@@ -15,6 +15,8 @@ public final class PuzzleGameAppAssembly {
     public let dailyPlayGoalController: DailyPlayGoalController
     public let coinWalletStore: CoinWalletStore
     public let coinWalletController: CoinWalletController
+    public let hintQuotaStore: HintQuotaStore
+    public let hintQuotaController: HintQuotaController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -29,6 +31,7 @@ public final class PuzzleGameAppAssembly {
         tileMilestoneStore: TileMilestoneStore = InMemoryTileMilestoneStore(),
         dailyPlayGoalStore: DailyPlayGoalStore = InMemoryDailyPlayGoalStore(),
         coinWalletStore: CoinWalletStore = InMemoryCoinWalletStore(),
+        hintQuotaStore: HintQuotaStore = InMemoryHintQuotaStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -39,6 +42,7 @@ public final class PuzzleGameAppAssembly {
         let tileMilestoneController = TileMilestoneController(store: tileMilestoneStore)
         let dailyPlayGoalController = DailyPlayGoalController(store: dailyPlayGoalStore)
         let coinWalletController = CoinWalletController(store: coinWalletStore)
+        let hintQuotaController = HintQuotaController(store: hintQuotaStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -61,6 +65,8 @@ public final class PuzzleGameAppAssembly {
         self.dailyPlayGoalController = dailyPlayGoalController
         self.coinWalletStore = coinWalletStore
         self.coinWalletController = coinWalletController
+        self.hintQuotaStore = hintQuotaStore
+        self.hintQuotaController = hintQuotaController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -69,7 +75,8 @@ public final class PuzzleGameAppAssembly {
             dailyStatsController: dailyStatsController,
             tileMilestoneController: tileMilestoneController,
             dailyPlayGoalController: dailyPlayGoalController,
-            coinWalletController: coinWalletController
+            coinWalletController: coinWalletController,
+            hintQuotaController: hintQuotaController
         )
     }
 
@@ -87,6 +94,7 @@ public final class PuzzleGameAppAssembly {
         tileMilestonesKey: String = "puzzle_game.tile_milestones.v1",
         dailyPlayGoalKey: String = "puzzle_game.daily_play_goal.v1",
         coinWalletKey: String = "puzzle_game.coin_wallet.v1",
+        hintQuotaKey: String = "puzzle_game.hint_quota.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -122,6 +130,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: coinWalletKey
         )
+        let hintQuotaStore = UserDefaultsHintQuotaStore(
+            userDefaults: userDefaults,
+            key: hintQuotaKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -131,6 +143,7 @@ public final class PuzzleGameAppAssembly {
             tileMilestoneStore: tileMilestoneStore,
             dailyPlayGoalStore: dailyPlayGoalStore,
             coinWalletStore: coinWalletStore,
+            hintQuotaStore: hintQuotaStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -330,6 +343,18 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetCoinWallet()
     }
 
+    public var hintQuotaSnapshot: HintQuotaSnapshot? {
+        gameViewModel.hintQuotaSnapshot
+    }
+
+    public var lastHintQuotaError: HintQuotaError? {
+        gameViewModel.lastHintQuotaError
+    }
+
+    public func resetHintQuota() {
+        gameViewModel.resetHintQuota()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -338,6 +363,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileMilestones()
         gameViewModel.resetDailyPlayGoal()
         gameViewModel.resetCoinWallet()
+        gameViewModel.resetHintQuota()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

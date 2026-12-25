@@ -80,4 +80,27 @@ final class GameStatusBannerTests: XCTestCase {
         let dailyBanner = GameStatusBanner.resolve(from: coordinator, dismissedKeys: [.restoreFallback])
         XCTAssertEqual(dailyBanner?.kind, .dailyChallenge(dateIdentifier: expectedId))
     }
+
+    #if canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testBannerViewExposesSemanticSystemImageForEachKind() {
+        let saveError = GameStatusBanner(kind: .saveError, message: "Could not save your progress.")
+        XCTAssertEqual(
+            GameStatusBannerView(banner: saveError, onDismiss: {}).systemImageName,
+            "exclamationmark.triangle.fill"
+        )
+
+        let restore = GameStatusBanner(kind: .restoreFallback, message: "Started a new game.")
+        XCTAssertEqual(
+            GameStatusBannerView(banner: restore, onDismiss: {}).systemImageName,
+            "arrow.counterclockwise.circle.fill"
+        )
+
+        let daily = GameStatusBanner(kind: .dailyChallenge(dateIdentifier: "2026-12-25"), message: "Daily Challenge 2026-12-25")
+        XCTAssertEqual(
+            GameStatusBannerView(banner: daily, onDismiss: {}).systemImageName,
+            "calendar.badge.clock"
+        )
+    }
+    #endif
 }

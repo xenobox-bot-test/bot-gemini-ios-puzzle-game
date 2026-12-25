@@ -44,8 +44,22 @@ public struct GameStatusBannerView: View {
         }
     }
 
+    public var systemImageName: String {
+        switch banner.kind {
+        case .saveError:
+            return "exclamationmark.triangle.fill"
+        case .restoreFallback:
+            return "arrow.counterclockwise.circle.fill"
+        case .dailyChallenge:
+            return "calendar.badge.clock"
+        }
+    }
+
     public var body: some View {
         HStack(spacing: 12) {
+            Image(systemName: systemImageName)
+                .foregroundColor(foregroundColor)
+                .accessibilityHidden(true)
             Text(banner.message)
                 .font(.footnote)
                 .fontWeight(.medium)

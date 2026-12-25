@@ -1,3 +1,9 @@
+public enum BoardDangerLevel: String, Equatable, Sendable {
+    case safe
+    case caution
+    case critical
+}
+
 public struct GameBoardSummary: Equatable, Sendable {
     public let size: Int
     public let totalCells: Int
@@ -8,6 +14,7 @@ public struct GameBoardSummary: Equatable, Sendable {
     public let score: Int
     public let status: GameStatus
     public let hasMergeableMove: Bool
+    public let mergeablePairCount: Int
 
     public init(
         size: Int,
@@ -18,7 +25,8 @@ public struct GameBoardSummary: Equatable, Sendable {
         highestTile: Int,
         score: Int,
         status: GameStatus,
-        hasMergeableMove: Bool
+        hasMergeableMove: Bool,
+        mergeablePairCount: Int? = nil
     ) {
         self.size = size
         self.totalCells = totalCells
@@ -29,6 +37,8 @@ public struct GameBoardSummary: Equatable, Sendable {
         self.score = score
         self.status = status
         self.hasMergeableMove = hasMergeableMove
+        let fallbackPairs = hasMergeableMove ? 1 : 0
+        self.mergeablePairCount = max(0, mergeablePairCount ?? fallbackPairs)
     }
 
     public var isEmpty: Bool {
@@ -60,6 +70,43 @@ public struct GameBoardSummary: Equatable, Sendable {
         return Int((clamped * 100).rounded())
     }
 
+    public var nextTargetTile: Int {
+        var target = 2048
+        while target <= highestTile && target < (Int.max / 2) {
+            target *= 2
+        }
+        return target
+    }
+
+    public var progressToNextTarget: Double {
+        let target = nextTargetTile
+        guard target > 0, highestTile > 0 else {
+            return 0
+        }
+        return min(1.0, max(0.0, Double(highestTile) / Double(target)))
+    }
+
+    public var mergeablePairsBadgeText: String {
+        switch mergeablePairCount {
+        case 0:
+            return "No merges"
+        case 1:
+            return "1 merge"
+        default:
+            return "\(mergeablePairCount) merges"
+        }
+    }
+
+    public var boardDangerLevel: BoardDangerLevel {
+        if status == .lost || (emptyCells == 0 && !hasMergeableMove) {
+            return .critical
+        }
+        if emptyCells <= 2 || (emptyCells <= 3 && !hasMergeableMove) {
+            return .caution
+        }
+        return .safe
+    }
+
     public var accessibilityDescription: String {
         let mergeText = hasMergeableMove ? "merge available" : "no merges available"
         return "\(size) by \(size) board, \(fillPercentage)% full, highest tile \(highestTile), score \(score), \(status.rawValue), \(mergeText)"
@@ -69,7 +116,7 @@ public struct GameBoardSummary: Equatable, Sendable {
         let size = board.size
         var occupied = 0
         var highest = 0
-        var mergeable = false
+        var pairCount = 0
 
         for row in 0..<size {
             for column in 0..<size {
@@ -80,10 +127,10 @@ public struct GameBoardSummary: Equatable, Sendable {
                         highest = value
                     }
                     if column + 1 < size && board.cells[row][column + 1] == value {
-                        mergeable = true
+                        pairCount += 1
                     }
                     if row + 1 < size && board.cells[row + 1][column] == value {
-                        mergeable = true
+                        pairCount += 1
                     }
                 }
             }
@@ -102,7 +149,8 @@ public struct GameBoardSummary: Equatable, Sendable {
             highestTile: highest,
             score: board.score,
             status: board.status,
-            hasMergeableMove: mergeable
+            hasMergeableMove: pairCount > 0,
+            mergeablePairCount: pairCount
         )
     }
 }

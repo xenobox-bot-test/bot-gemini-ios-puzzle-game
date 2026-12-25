@@ -38,6 +38,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastSoundHapticsProfileError: SoundAndHapticsProfileError?
     @Published public private(set) var moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot?
     @Published public private(set) var lastMoveUndoQuotaError: MoveUndoQuotaError?
+    @Published public private(set) var comboStreakSnapshot: ComboStreakSnapshot?
+    @Published public private(set) var lastComboStreakError: ComboStreakError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -58,6 +60,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardSkinController: BoardSkinUnlockController?
     public let soundHapticsProfileController: SoundAndHapticsProfileController?
     public let moveUndoQuotaController: MoveUndoQuotaController?
+    public let comboStreakController: ComboStreakController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -189,7 +192,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         weeklyQuestController: WeeklyQuestController? = nil,
         boardSkinController: BoardSkinUnlockController? = nil,
         soundHapticsProfileController: SoundAndHapticsProfileController? = nil,
-        moveUndoQuotaController: MoveUndoQuotaController? = nil
+        moveUndoQuotaController: MoveUndoQuotaController? = nil,
+        comboStreakController: ComboStreakController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -229,6 +233,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.moveUndoQuotaController = moveUndoQuotaController
         self.moveUndoQuotaSnapshot = moveUndoQuotaController?.snapshot
         self.lastMoveUndoQuotaError = moveUndoQuotaController?.lastError
+        self.comboStreakController = comboStreakController
+        self.comboStreakSnapshot = comboStreakController?.snapshot
+        self.lastComboStreakError = comboStreakController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -274,6 +281,9 @@ public final class PuzzleGameViewModel: ObservableObject {
             moveUndoQuotaController?.refillForNewGame()
             moveUndoQuotaSnapshot = moveUndoQuotaController?.snapshot
             lastMoveUndoQuotaError = moveUndoQuotaController?.lastError
+            comboStreakController?.clearCurrentCombo()
+            comboStreakSnapshot = comboStreakController?.snapshot
+            lastComboStreakError = comboStreakController?.lastError
         case .continuePlayingEndless, .undo:
             if rootState.isBoardPlaying {
                 lastSharedResultText = nil
@@ -359,6 +369,13 @@ public final class PuzzleGameViewModel: ObservableObject {
             }
             weeklyQuestSnapshot = weeklyQuestController.snapshot
             lastWeeklyQuestError = weeklyQuestController.lastError
+        }
+        if let comboStreakController {
+            if case .move = action {
+                _ = comboStreakController.recordCombo(rootState.comboSnapshot.currentCombo)
+            }
+            comboStreakSnapshot = comboStreakController.snapshot
+            lastComboStreakError = comboStreakController.lastError
         }
         refreshDailyBadgeSummary()
     }
@@ -625,6 +642,23 @@ public final class PuzzleGameViewModel: ObservableObject {
         moveUndoQuotaController?.reset()
         moveUndoQuotaSnapshot = moveUndoQuotaController?.snapshot
         lastMoveUndoQuotaError = moveUndoQuotaController?.lastError
+    }
+
+    @discardableResult
+    public func recordComboStreak(_ comboCount: Int) -> Bool {
+        guard let comboStreakController else {
+            return false
+        }
+        let recorded = comboStreakController.recordCombo(comboCount)
+        comboStreakSnapshot = comboStreakController.snapshot
+        lastComboStreakError = comboStreakController.lastError
+        return recorded
+    }
+
+    public func resetComboStreak() {
+        comboStreakController?.reset()
+        comboStreakSnapshot = comboStreakController?.snapshot
+        lastComboStreakError = comboStreakController?.lastError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -1038,6 +1072,9 @@ public struct PuzzleGameScreen: View {
             moveUndoQuotaSnapshot: viewModel.moveUndoQuotaSnapshot,
             moveUndoQuotaError: viewModel.lastMoveUndoQuotaError,
             onResetMoveUndoQuota: { viewModel.resetMoveUndoQuota() },
+            comboStreakSnapshot: viewModel.comboStreakSnapshot,
+            comboStreakError: viewModel.lastComboStreakError,
+            onResetComboStreak: { viewModel.resetComboStreak() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

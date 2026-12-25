@@ -67,6 +67,9 @@ public struct PuzzleRootView: View {
     public let moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot?
     public let moveUndoQuotaError: MoveUndoQuotaError?
     public let onResetMoveUndoQuota: (() -> Void)?
+    public let comboStreakSnapshot: ComboStreakSnapshot?
+    public let comboStreakError: ComboStreakError?
+    public let onResetComboStreak: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -133,6 +136,9 @@ public struct PuzzleRootView: View {
         moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot? = nil,
         moveUndoQuotaError: MoveUndoQuotaError? = nil,
         onResetMoveUndoQuota: (() -> Void)? = nil,
+        comboStreakSnapshot: ComboStreakSnapshot? = nil,
+        comboStreakError: ComboStreakError? = nil,
+        onResetComboStreak: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -197,6 +203,9 @@ public struct PuzzleRootView: View {
         self.moveUndoQuotaSnapshot = moveUndoQuotaSnapshot
         self.moveUndoQuotaError = moveUndoQuotaError
         self.onResetMoveUndoQuota = onResetMoveUndoQuota
+        self.comboStreakSnapshot = comboStreakSnapshot
+        self.comboStreakError = comboStreakError
+        self.onResetComboStreak = onResetComboStreak
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -308,6 +317,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowMoveUndoQuotaError: Bool {
         moveUndoQuotaError != nil
+    }
+
+    public var shouldShowComboStreakBadge: Bool {
+        comboStreakSnapshot != nil
+    }
+
+    public var shouldShowComboStreakError: Bool {
+        comboStreakError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -738,6 +755,17 @@ public struct PuzzleRootView: View {
 
             if let moveUndoQuotaSnapshot {
                 MoveUndoQuotaBadgeView(snapshot: moveUndoQuotaSnapshot)
+            }
+
+            if let comboStreakError {
+                ComboStreakErrorBannerView(
+                    error: comboStreakError,
+                    onReset: onResetComboStreak
+                )
+            }
+
+            if let comboStreakSnapshot {
+                ComboStreakBadgeView(snapshot: comboStreakSnapshot)
             }
 
             if let statisticsSnapshot {

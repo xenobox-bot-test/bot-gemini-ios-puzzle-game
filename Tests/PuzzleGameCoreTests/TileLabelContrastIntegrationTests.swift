@@ -125,5 +125,83 @@ final class TileLabelContrastIntegrationTests: XCTestCase {
         )
         XCTAssertEqual(boardView.contrastPreference, preference)
     }
+
+    func testContrastBadgeAndVoiceOverSummariesUpdateImmediately() {
+        let classic = PuzzleThemePalette.forTheme(.classic)
+        let board = GameBoard(cells: [
+            [2, 4, 8, 16],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ])
+
+        let aaBoostOn = TileLabelContrastPreference(standard: .aa, autoBoostLowContrast: true)
+        let aaaBoostOff = TileLabelContrastPreference(standard: .aaa, autoBoostLowContrast: false)
+        let swipeLow = SwipeSensitivitySnapshot(preset: .low, allowDiagonalTolerance: false)
+        let swipeHigh = SwipeSensitivitySnapshot(preset: .high, allowDiagonalTolerance: true)
+
+        let boardViewOn = PuzzleBoardView(
+            board: board,
+            palette: classic,
+            accessibilityMode: .deuteranopia,
+            contrastPreference: aaBoostOn,
+            swipeSensitivitySnapshot: swipeLow,
+            onRestart: {}
+        )
+        let boardViewOff = PuzzleBoardView(
+            board: board,
+            palette: classic,
+            accessibilityMode: .deuteranopia,
+            contrastPreference: aaaBoostOff,
+            swipeSensitivitySnapshot: swipeHigh,
+            onRestart: {}
+        )
+
+        guard let ratioOn = boardViewOn.measuredMinimumContrastRatio,
+              let ratioOff = boardViewOff.measuredMinimumContrastRatio else {
+            XCTFail("Expected non-nil measured minimum contrast ratio")
+            return
+        }
+        XCTAssertGreaterThanOrEqual(ratioOn, TileContrastStandard.aa.minimumRatio)
+        XCTAssertNotEqual(boardViewOn.accessibilityHint, boardViewOff.accessibilityHint)
+        XCTAssertTrue(boardViewOn.accessibilityHint.contains("boost on"))
+        XCTAssertTrue(boardViewOn.accessibilityHint.contains(String(format: "%.1f:1", ratioOn)))
+        XCTAssertTrue(boardViewOn.accessibilityHint.contains("Gentle"))
+        XCTAssertTrue(boardViewOn.accessibilityHint.contains("diagonal off"))
+        XCTAssertTrue(boardViewOff.accessibilityHint.contains("boost off"))
+        XCTAssertTrue(boardViewOff.accessibilityHint.contains(String(format: "%.1f:1", ratioOff)))
+        XCTAssertTrue(boardViewOff.accessibilityHint.contains("Responsive"))
+        XCTAssertTrue(boardViewOff.accessibilityHint.contains("diagonal on"))
+
+        let badgeOn = TileLabelContrastBadgeView(preference: aaBoostOn, measuredMinRatio: ratioOn)
+        let badgeOff = TileLabelContrastBadgeView(preference: aaaBoostOff, measuredMinRatio: ratioOff)
+        XCTAssertTrue(badgeOn.badgeText.contains("Boost On · \(String(format: "%.1f", ratioOn)):1"))
+        XCTAssertTrue(badgeOff.badgeText.contains("Boost Off · \(String(format: "%.1f", ratioOff)):1"))
+        XCTAssertTrue(badgeOn.accessibilityHint.contains("automatically boosted"))
+        XCTAssertTrue(badgeOff.accessibilityHint.contains("not automatically boosted"))
+
+        let controller = PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
+        let settingsViewModel = PuzzleSettingsViewModel(controller: controller)
+        let settingsOn = PuzzleSettingsView(
+            viewModel: settingsViewModel,
+            accessibilityMode: .deuteranopia,
+            contrastPreference: aaBoostOn,
+            swipeSensitivitySnapshot: swipeLow
+        )
+        let settingsOff = PuzzleSettingsView(
+            viewModel: settingsViewModel,
+            accessibilityMode: .deuteranopia,
+            contrastPreference: aaaBoostOff,
+            swipeSensitivitySnapshot: swipeHigh
+        )
+
+        guard let previewRatioOn = settingsOn.previewMinimumContrastRatio else {
+            XCTFail("Expected non-nil preview minimum contrast ratio")
+            return
+        }
+        XCTAssertTrue(settingsOn.themePreviewAccessibilityLabel.contains("min contrast \(String(format: "%.1f", previewRatioOn)):1"))
+        XCTAssertEqual(settingsOn.swipeSensitivityAccessibilitySummary, "Swipe: Gentle, 36pt, diagonal off")
+        XCTAssertEqual(settingsOff.swipeSensitivityAccessibilitySummary, "Swipe: Responsive, 14pt, diagonal on")
+    }
 }
 #endif

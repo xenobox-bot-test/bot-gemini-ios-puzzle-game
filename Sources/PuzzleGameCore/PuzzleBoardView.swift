@@ -277,6 +277,7 @@ public struct PuzzleBoardView: View {
     public let palette: PuzzleThemePalette
     public let accessibilityMode: TilePaletteMode
     public let contrastPreference: TileLabelContrastPreference?
+    public let swipeSensitivitySnapshot: SwipeSensitivitySnapshot?
     public let onRestart: () -> Void
 
     public init(
@@ -284,12 +285,14 @@ public struct PuzzleBoardView: View {
         palette: PuzzleThemePalette = .forTheme(.classic),
         accessibilityMode: TilePaletteMode = .standard,
         contrastPreference: TileLabelContrastPreference? = nil,
+        swipeSensitivitySnapshot: SwipeSensitivitySnapshot? = nil,
         onRestart: @escaping () -> Void
     ) {
         self.board = board
         self.palette = palette
         self.accessibilityMode = accessibilityMode
         self.contrastPreference = contrastPreference
+        self.swipeSensitivitySnapshot = swipeSensitivitySnapshot
         self.onRestart = onRestart
     }
 
@@ -309,8 +312,53 @@ public struct PuzzleBoardView: View {
         return highest > 0 && value == highest
     }
 
+    public var measuredMinimumContrastRatio: Double? {
+        var minimum: Double?
+        for row in board.cells {
+            for value in row where value > 0 {
+                let baseStyle = palette.tileStyle(for: value, accessibilityMode: accessibilityMode)
+                let foreground: TileColorRGB
+                if let contrastPreference {
+                    foreground = TileLabelContrastAdvisor.resolvedForeground(
+                        for: baseStyle,
+                        preference: contrastPreference
+                    )
+                } else {
+                    foreground = baseStyle.foreground
+                }
+                let ratio = TileLabelContrastAdvisor.contrastRatio(
+                    foreground: foreground,
+                    background: baseStyle.background
+                )
+                if let current = minimum {
+                    minimum = min(current, ratio)
+                } else {
+                    minimum = ratio
+                }
+            }
+        }
+        return minimum
+    }
+
     public var accessibilityLabel: String {
         "Game board, \(board.size) by \(board.size)"
+    }
+
+    public var accessibilityHint: String {
+        var parts: [String] = []
+        if let contrastPreference {
+            let boostText = contrastPreference.autoBoostLowContrast ? "boost on" : "boost off"
+            if let measured = measuredMinimumContrastRatio {
+                parts.append("Contrast \(contrastPreference.standard.displayName), \(boostText), min \(String(format: "%.1f", measured)):1")
+            } else {
+                parts.append("Contrast \(contrastPreference.standard.displayName), \(boostText)")
+            }
+        }
+        if let swipeSensitivitySnapshot {
+            let diagonalText = swipeSensitivitySnapshot.allowDiagonalTolerance ? "diagonal on" : "diagonal off"
+            parts.append("Swipe \(swipeSensitivitySnapshot.preset.displayName), \(Int(swipeSensitivitySnapshot.minimumDistance))pt, \(diagonalText)")
+        }
+        return parts.joined(separator: ". ")
     }
 
     public var body: some View {
@@ -345,6 +393,7 @@ public struct PuzzleBoardView: View {
             )
             .accessibilityElement(children: .contain)
             .accessibilityLabel(accessibilityLabel)
+            .accessibilityHint(accessibilityHint)
 
             let overlayState = GameOverlayState.from(board: board)
             if overlayState != .hidden {

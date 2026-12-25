@@ -189,16 +189,35 @@ public struct PuzzleSettingsView: View {
         return contrastPreference.autoBoostLowContrast ? "Auto contrast boost enabled" : "Auto contrast boost disabled"
     }
 
+    public var previewMinimumContrastRatio: Double? {
+        themePreviewValues.map { value -> Double in
+            let style = previewTileStyle(for: value)
+            return TileLabelContrastAdvisor.contrastRatio(
+                foreground: style.foreground,
+                background: style.background
+            )
+        }.min()
+    }
+
     public var swipeDiagonalToleranceAccessibilityLabel: String? {
         guard let swipeSensitivitySnapshot else { return nil }
         return swipeSensitivitySnapshot.allowDiagonalTolerance ? "Diagonal swipe tolerance enabled" : "Diagonal swipe tolerance disabled"
     }
 
+    public var swipeSensitivityAccessibilitySummary: String? {
+        guard let swipeSensitivitySnapshot else { return nil }
+        let diagonalText = swipeSensitivitySnapshot.allowDiagonalTolerance ? "diagonal on" : "diagonal off"
+        return "Swipe: \(swipeSensitivitySnapshot.preset.displayName), \(Int(swipeSensitivitySnapshot.minimumDistance))pt, \(diagonalText)"
+    }
+
     public var themePreviewAccessibilityLabel: String {
-        if accessibilityMode == .standard {
-            return "Theme preview: \(viewModel.settings.theme.rawValue)"
+        var base = accessibilityMode == .standard
+            ? "Theme preview: \(viewModel.settings.theme.rawValue)"
+            : "Theme preview: \(viewModel.settings.theme.rawValue), \(accessibilityMode.rawValue)"
+        if contrastPreference != nil, let ratio = previewMinimumContrastRatio {
+            base += ", min contrast \(String(format: "%.1f", ratio)):1"
         }
-        return "Theme preview: \(viewModel.settings.theme.rawValue), \(accessibilityMode.rawValue)"
+        return base
     }
 
     public var resetDefaultsButtonAccessibilityValue: String {
@@ -391,7 +410,11 @@ public struct PuzzleSettingsView: View {
             .accessibilityLabel(themePreviewAccessibilityLabel)
             if let contrastPreference {
                 VStack(alignment: .leading, spacing: 6) {
-                    TileLabelContrastBadgeView(preference: contrastPreference, error: contrastError)
+                    TileLabelContrastBadgeView(
+                        preference: contrastPreference,
+                        error: contrastError,
+                        measuredMinRatio: previewMinimumContrastRatio
+                    )
                     HStack(spacing: 8) {
                         ForEach(TileContrastStandard.allCases, id: \.self) { standard in
                             Button(standard.displayName) {
@@ -424,6 +447,7 @@ public struct PuzzleSettingsView: View {
                         onSelectPreset: onSelectSwipeSensitivityPreset,
                         onReset: onResetSwipeSensitivity
                     )
+                    .accessibilityValue(swipeSensitivityAccessibilitySummary ?? "")
                     Toggle(
                         "Allow Diagonal Swipes",
                         isOn: Binding(

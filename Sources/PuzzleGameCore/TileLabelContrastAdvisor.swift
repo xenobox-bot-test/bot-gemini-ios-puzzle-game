@@ -218,19 +218,37 @@ import SwiftUI
 public struct TileLabelContrastBadgeView: View {
     public let preference: TileLabelContrastPreference
     public let error: TileLabelContrastError?
+    public let measuredMinRatio: Double?
 
-    public init(preference: TileLabelContrastPreference, error: TileLabelContrastError? = nil) {
+    public init(
+        preference: TileLabelContrastPreference,
+        error: TileLabelContrastError? = nil,
+        measuredMinRatio: Double? = nil
+    ) {
         self.preference = preference
         self.error = error
+        self.measuredMinRatio = measuredMinRatio
     }
 
     public var badgeText: String {
         if error != nil {
             return "Contrast Error"
         }
-        return preference.autoBoostLowContrast
+        let base = preference.autoBoostLowContrast
             ? "\(preference.standard.displayName) · Boost On"
             : "\(preference.standard.displayName) · Boost Off"
+        if let measuredMinRatio {
+            return "\(base) · \(String(format: "%.1f", measuredMinRatio)):1"
+        }
+        return base
+    }
+
+    public var accessibilityHint: String {
+        if error != nil {
+            return "Tile label contrast preference could not be loaded"
+        }
+        let modeText = preference.autoBoostLowContrast ? "automatically boosted" : "not automatically boosted"
+        return "Low-contrast tile labels are \(modeText) for \(preference.standard.displayName)"
     }
 
     public var body: some View {
@@ -242,6 +260,7 @@ public struct TileLabelContrastBadgeView: View {
             .foregroundColor(error != nil ? .red : .primary)
             .clipShape(Capsule())
             .accessibilityLabel(badgeText)
+            .accessibilityHint(accessibilityHint)
     }
 }
 #endif

@@ -278,6 +278,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct WeeklyLeaderboardCardView: View {
+    public enum VisualState: Equatable {
+        case empty
+        case populated
+        case full
+    }
+
     public let snapshot: WeeklyLeaderboardSnapshot
 
     public init(snapshot: WeeklyLeaderboardSnapshot) {
@@ -310,11 +316,33 @@ public struct WeeklyLeaderboardCardView: View {
         }
     }
 
+    public var visualState: VisualState {
+        if snapshot.isEmpty {
+            return .empty
+        }
+        if snapshot.entries.count >= snapshot.maxEntries {
+            return .full
+        }
+        return .populated
+    }
+
     public var accessibilitySummary: String {
         if snapshot.isEmpty {
             return "Weekly leaderboard, \(snapshot.weekIdentifier), no scores recorded yet"
         }
-        return "Weekly leaderboard, \(snapshot.weekIdentifier), \(snapshot.entries.count) entries, best score \(snapshot.personalBestScore)"
+        let capacitySuffix = visualState == .full ? ", leaderboard full" : ""
+        return "Weekly leaderboard, \(snapshot.weekIdentifier), \(snapshot.entries.count) entries, best score \(snapshot.personalBestScore)\(capacitySuffix)"
+    }
+
+    public var accessibilityHint: String {
+        switch visualState {
+        case .empty:
+            return "Finish a game to record your first score on this week's leaderboard"
+        case .populated:
+            return "Beat your weekly scores to climb the ranking"
+        case .full:
+            return "Only your top \(snapshot.maxEntries) weekly scores are kept"
+        }
     }
 
     public var body: some View {
@@ -376,11 +404,15 @@ public struct WeeklyLeaderboardCardView: View {
         .background(Color.secondary.opacity(0.08))
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Color.secondary.opacity(0.2), lineWidth: 1)
+                .strokeBorder(
+                    visualState == .full ? Color.orange.opacity(0.45) : Color.secondary.opacity(0.2),
+                    lineWidth: 1
+                )
         )
         .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilitySummary))
+        .accessibilityHint(Text(accessibilityHint))
     }
 }
 
@@ -392,6 +424,14 @@ public struct WeeklyLeaderboardErrorBannerView: View {
     public init(error: WeeklyLeaderboardStoreError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Weekly leaderboard error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore weekly leaderboard"
     }
 
     public var body: some View {
@@ -428,6 +468,9 @@ public struct WeeklyLeaderboardErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(accessibilitySummary))
+        .accessibilityHint(Text(accessibilityHint))
     }
 }
 #endif

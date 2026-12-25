@@ -44,6 +44,9 @@ public struct PuzzleRootView: View {
     public let powerUpErrorMessage: String?
     public let onSelectPowerUp: ((BoardPowerUpType) -> Void)?
     public let onResetPowerUps: (() -> Void)?
+    public let weeklyLeaderboardSnapshot: WeeklyLeaderboardSnapshot?
+    public let weeklyLeaderboardStoreError: WeeklyLeaderboardStoreError?
+    public let onResetWeeklyLeaderboard: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -87,6 +90,9 @@ public struct PuzzleRootView: View {
         powerUpErrorMessage: String? = nil,
         onSelectPowerUp: ((BoardPowerUpType) -> Void)? = nil,
         onResetPowerUps: (() -> Void)? = nil,
+        weeklyLeaderboardSnapshot: WeeklyLeaderboardSnapshot? = nil,
+        weeklyLeaderboardStoreError: WeeklyLeaderboardStoreError? = nil,
+        onResetWeeklyLeaderboard: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -128,6 +134,9 @@ public struct PuzzleRootView: View {
         self.powerUpErrorMessage = powerUpErrorMessage
         self.onSelectPowerUp = onSelectPowerUp
         self.onResetPowerUps = onResetPowerUps
+        self.weeklyLeaderboardSnapshot = weeklyLeaderboardSnapshot
+        self.weeklyLeaderboardStoreError = weeklyLeaderboardStoreError
+        self.onResetWeeklyLeaderboard = onResetWeeklyLeaderboard
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -191,6 +200,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowPowerUpError: Bool {
         powerUpErrorMessage != nil
+    }
+
+    public var shouldShowWeeklyLeaderboard: Bool {
+        weeklyLeaderboardSnapshot != nil
+    }
+
+    public var shouldShowWeeklyLeaderboardError: Bool {
+        weeklyLeaderboardStoreError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -542,6 +559,17 @@ public struct PuzzleRootView: View {
                     isBoardFinished: state.isBoardFinished,
                     onSelectPowerUp: { onSelectPowerUp?($0) }
                 )
+            }
+
+            if let weeklyLeaderboardStoreError {
+                WeeklyLeaderboardErrorBannerView(
+                    error: weeklyLeaderboardStoreError,
+                    onReset: onResetWeeklyLeaderboard
+                )
+            }
+
+            if let weeklyLeaderboardSnapshot {
+                WeeklyLeaderboardCardView(snapshot: weeklyLeaderboardSnapshot)
             }
 
             if let statisticsSnapshot {

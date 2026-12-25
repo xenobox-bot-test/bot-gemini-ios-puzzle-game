@@ -26,6 +26,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var powerUpSnapshot: BoardPowerUpInventorySnapshot?
     @Published public private(set) var lastPowerUpStoreError: BoardPowerUpStoreError?
     @Published public private(set) var lastPowerUpUsageError: BoardPowerUpUsageError?
+    @Published public private(set) var weeklyLeaderboardSnapshot: WeeklyLeaderboardSnapshot?
+    @Published public private(set) var lastWeeklyLeaderboardStoreError: WeeklyLeaderboardStoreError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -40,6 +42,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let coinWalletController: CoinWalletController?
     public let hintQuotaController: HintQuotaController?
     public let powerUpController: BoardPowerUpController?
+    public let weeklyLeaderboardController: WeeklyLeaderboardController?
+    private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
     private var hasRewardedCurrentGameCoins: Bool = false
 
@@ -163,7 +167,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         dailyPlayGoalController: DailyPlayGoalController? = nil,
         coinWalletController: CoinWalletController? = nil,
         hintQuotaController: HintQuotaController? = nil,
-        powerUpController: BoardPowerUpController? = nil
+        powerUpController: BoardPowerUpController? = nil,
+        weeklyLeaderboardController: WeeklyLeaderboardController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -185,7 +190,11 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.lastPowerUpStoreError = powerUpController?.lastStoreError
         self.lastPowerUpUsageError = powerUpController?.lastUsageError
         self.hasCountedCurrentGameInDailyGoal = coordinator.currentRootState.isBoardFinished
+        self.weeklyLeaderboardController = weeklyLeaderboardController
+        self.weeklyLeaderboardSnapshot = weeklyLeaderboardController?.snapshot
+        self.lastWeeklyLeaderboardStoreError = weeklyLeaderboardController?.lastStoreError
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
+        self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
         self.rootState = coordinator.currentRootState
         self.activeDailyDateIdentifier = coordinator.activeDailyDateIdentifier
         self.lastRestoreError = coordinator.lastRestoreError
@@ -223,6 +232,7 @@ public final class PuzzleGameViewModel: ObservableObject {
             tileMilestoneController?.dismissUnlockNotice()
             hasCountedCurrentGameInDailyGoal = false
             hasRewardedCurrentGameCoins = false
+            hasRecordedCurrentGameInLeaderboard = false
         case .continuePlayingEndless, .undo:
             if rootState.isBoardPlaying {
                 lastSharedResultText = nil
@@ -274,6 +284,21 @@ public final class PuzzleGameViewModel: ObservableObject {
             }
             coinWalletSnapshot = coinWalletController.snapshot
             lastCoinWalletError = coinWalletController.lastError
+        }
+        if let weeklyLeaderboardController {
+            if case .move = action {
+                let shouldRecord = !previousWasFinished && rootState.isBoardFinished && !hasRecordedCurrentGameInLeaderboard
+                if shouldRecord {
+                    hasRecordedCurrentGameInLeaderboard = true
+                    _ = weeklyLeaderboardController.recordGame(
+                        score: rootState.currentScore,
+                        highestTile: rootState.board.highestTile,
+                        boardSize: rootState.selectedSize
+                    )
+                }
+            }
+            weeklyLeaderboardSnapshot = weeklyLeaderboardController.snapshot
+            lastWeeklyLeaderboardStoreError = weeklyLeaderboardController.lastStoreError
         }
         refreshDailyBadgeSummary()
     }
@@ -381,6 +406,13 @@ public final class PuzzleGameViewModel: ObservableObject {
         powerUpSnapshot = powerUpController?.snapshot
         lastPowerUpStoreError = powerUpController?.lastStoreError
         lastPowerUpUsageError = powerUpController?.lastUsageError
+    }
+
+    public func resetWeeklyLeaderboard(referenceDate: Date = Date()) {
+        weeklyLeaderboardController?.resetAll(referenceDate: referenceDate)
+        hasRecordedCurrentGameInLeaderboard = rootState.isBoardFinished
+        weeklyLeaderboardSnapshot = weeklyLeaderboardController?.snapshot
+        lastWeeklyLeaderboardStoreError = weeklyLeaderboardController?.lastStoreError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -771,6 +803,9 @@ public struct PuzzleGameScreen: View {
             powerUpErrorMessage: viewModel.lastPowerUpStoreError?.userFacingMessage ?? viewModel.lastPowerUpUsageError?.userFacingMessage,
             onSelectPowerUp: { viewModel.usePowerUp($0) },
             onResetPowerUps: { viewModel.resetPowerUps() },
+            weeklyLeaderboardSnapshot: viewModel.weeklyLeaderboardSnapshot,
+            weeklyLeaderboardStoreError: viewModel.lastWeeklyLeaderboardStoreError,
+            onResetWeeklyLeaderboard: { viewModel.resetWeeklyLeaderboard() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

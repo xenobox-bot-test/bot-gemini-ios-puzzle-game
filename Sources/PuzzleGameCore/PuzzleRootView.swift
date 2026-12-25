@@ -22,6 +22,7 @@ public struct PuzzleRootView: View {
     public let onSelectHistoryBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)?
     public let onSelectHistorySortOrder: ((GameHistorySortOrder) -> Void)?
     public let onResetHistoryFilters: (() -> Void)?
+    public let onShareHistorySummary: ((String) -> Void)?
 
     public init(
         state: PuzzleRootState,
@@ -42,7 +43,8 @@ public struct PuzzleRootView: View {
         onSelectHistoryFilter: ((GameHistoryFilter) -> Void)? = nil,
         onSelectHistoryBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)? = nil,
         onSelectHistorySortOrder: ((GameHistorySortOrder) -> Void)? = nil,
-        onResetHistoryFilters: (() -> Void)? = nil
+        onResetHistoryFilters: (() -> Void)? = nil,
+        onShareHistorySummary: ((String) -> Void)? = nil
     ) {
         self.state = state
         self.palette = palette
@@ -63,6 +65,7 @@ public struct PuzzleRootView: View {
         self.onSelectHistoryBoardSizeFilter = onSelectHistoryBoardSizeFilter
         self.onSelectHistorySortOrder = onSelectHistorySortOrder
         self.onResetHistoryFilters = onResetHistoryFilters
+        self.onShareHistorySummary = onShareHistorySummary
     }
 
     public var shouldShowStatisticsSummary: Bool {
@@ -269,7 +272,8 @@ public struct PuzzleRootView: View {
                     onSelectFilter: onSelectHistoryFilter,
                     onSelectBoardSizeFilter: onSelectHistoryBoardSizeFilter,
                     onSelectSortOrder: onSelectHistorySortOrder,
-                    onResetFilters: onResetHistoryFilters
+                    onResetFilters: onResetHistoryFilters,
+                    onShareSummary: onShareHistorySummary
                 )
             }
 

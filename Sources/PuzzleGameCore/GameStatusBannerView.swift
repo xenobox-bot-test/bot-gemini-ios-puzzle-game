@@ -70,6 +70,14 @@ public struct GameStatusBannerView: View {
         foregroundColor.opacity(0.35)
     }
 
+    public var trimmedMessage: String {
+        banner.message.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    public var hasMessage: Bool {
+        !trimmedMessage.isEmpty
+    }
+
     public var body: some View {
         HStack(spacing: 12) {
             Image(systemName: systemImageName)
@@ -80,10 +88,14 @@ public struct GameStatusBannerView: View {
                     .font(.caption2)
                     .fontWeight(.bold)
                     .foregroundColor(foregroundColor)
-                Text(banner.message)
-                    .font(.footnote)
-                    .fontWeight(.medium)
-                    .foregroundColor(foregroundColor)
+                if hasMessage {
+                    Text(trimmedMessage)
+                        .font(.footnote)
+                        .fontWeight(.medium)
+                        .foregroundColor(foregroundColor)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer()
             if banner.isDismissible {

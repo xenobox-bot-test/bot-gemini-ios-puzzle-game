@@ -69,7 +69,7 @@ final class ResultCardAndBannerVisualTests: XCTestCase {
         XCTAssertEqual(restoreBanner.dismissButtonBackgroundColor, Color.orange.opacity(0.14))
 
         let dailyBanner = GameStatusBannerView(
-            banner: GameStatusBanner(kind: .dailyChallenge, message: "New puzzle ready"),
+            banner: GameStatusBanner(kind: .dailyChallenge(dateIdentifier: "2026-12-25"), message: "New puzzle ready"),
             onDismiss: {}
         )
         XCTAssertEqual(dailyBanner.iconChipBackgroundColor, Color.blue.opacity(0.14))

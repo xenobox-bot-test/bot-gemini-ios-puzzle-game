@@ -211,15 +211,17 @@ public final class PuzzleGameViewModel: ObservableObject {
             lastMilestoneStoreError = tileMilestoneController.lastStoreError
         }
         if let dailyPlayGoalController {
-            let scoreDelta = max(0, rootState.currentScore - previousScore)
-            let mergesDelta = max(0, rootState.comboSnapshot.totalMerges - previousMerges)
-            let gamesDelta = (!previousWasFinished && rootState.isBoardFinished) ? 1 : 0
-            if scoreDelta > 0 || mergesDelta > 0 || gamesDelta > 0 {
-                _ = dailyPlayGoalController.recordProgress(
-                    gamesDelta: gamesDelta,
-                    scoreDelta: scoreDelta,
-                    mergesDelta: mergesDelta
-                )
+            if case .move = action {
+                let scoreDelta = max(0, rootState.currentScore - previousScore)
+                let mergesDelta = max(0, rootState.comboSnapshot.totalMerges - previousMerges)
+                let gamesDelta = (!previousWasFinished && rootState.isBoardFinished) ? 1 : 0
+                if scoreDelta > 0 || mergesDelta > 0 || gamesDelta > 0 {
+                    _ = dailyPlayGoalController.recordProgress(
+                        gamesDelta: gamesDelta,
+                        scoreDelta: scoreDelta,
+                        mergesDelta: mergesDelta
+                    )
+                }
             }
             dailyPlayGoalSnapshot = dailyPlayGoalController.snapshot
             lastDailyPlayGoalStoreError = dailyPlayGoalController.lastStoreError

@@ -101,5 +101,23 @@ final class DailyPlayGoalIntegrationTests: XCTestCase {
         XCTAssertNil(corruptedAssembly.lastDailyPlayGoalStoreError)
         XCTAssertEqual(corruptedAssembly.dailyPlayGoalSnapshot?.currentDay.gamesPlayed, 0)
     }
+
+    func testNonMoveActionsDoNotCreditDailyGoalProgress() {
+        let gameStore = InMemoryGameStateStore()
+        let goalStore = InMemoryDailyPlayGoalStore()
+        let goalController = DailyPlayGoalController(store: goalStore)
+        let coordinator = PuzzleGameCoordinator(store: gameStore, generator: SeededGenerator(seed: 95))
+        let viewModel = PuzzleGameViewModel(
+            coordinator: coordinator,
+            dailyPlayGoalController: goalController
+        )
+
+        viewModel.send(.startNewGame)
+        viewModel.send(.selectBoardSize(.fiveByFive))
+        viewModel.send(.undo)
+        XCTAssertEqual(viewModel.dailyPlayGoalSnapshot?.currentDay.gamesPlayed, 0)
+        XCTAssertEqual(viewModel.dailyPlayGoalSnapshot?.currentDay.scoreEarned, 0)
+        XCTAssertEqual(viewModel.dailyPlayGoalSnapshot?.currentDay.mergesMade, 0)
+    }
 }
 #endif

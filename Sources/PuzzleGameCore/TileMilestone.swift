@@ -242,7 +242,7 @@ public final class UserDefaultsTileMilestoneStore: TileMilestoneStore {
 
     public init(
         userDefaults: UserDefaults = .standard,
-        key: String = "puzzle_game_tile_milestones_v1"
+        key: String = "puzzle_game.tile_milestones.v1"
     ) {
         self.userDefaults = userDefaults
         self.key = key

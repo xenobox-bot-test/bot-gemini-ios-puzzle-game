@@ -23,6 +23,9 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastCoinWalletError: CoinWalletError?
     @Published public private(set) var hintQuotaSnapshot: HintQuotaSnapshot?
     @Published public private(set) var lastHintQuotaError: HintQuotaError?
+    @Published public private(set) var powerUpSnapshot: BoardPowerUpInventorySnapshot?
+    @Published public private(set) var lastPowerUpStoreError: BoardPowerUpStoreError?
+    @Published public private(set) var lastPowerUpUsageError: BoardPowerUpUsageError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -36,6 +39,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let dailyPlayGoalController: DailyPlayGoalController?
     public let coinWalletController: CoinWalletController?
     public let hintQuotaController: HintQuotaController?
+    public let powerUpController: BoardPowerUpController?
     private var hasCountedCurrentGameInDailyGoal: Bool = false
     private var hasRewardedCurrentGameCoins: Bool = false
 
@@ -158,7 +162,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileMilestoneController: TileMilestoneController? = nil,
         dailyPlayGoalController: DailyPlayGoalController? = nil,
         coinWalletController: CoinWalletController? = nil,
-        hintQuotaController: HintQuotaController? = nil
+        hintQuotaController: HintQuotaController? = nil,
+        powerUpController: BoardPowerUpController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -175,6 +180,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.hintQuotaController = hintQuotaController
         self.hintQuotaSnapshot = hintQuotaController?.snapshot
         self.lastHintQuotaError = hintQuotaController?.lastError
+        self.powerUpController = powerUpController
+        self.powerUpSnapshot = powerUpController?.snapshot
+        self.lastPowerUpStoreError = powerUpController?.lastStoreError
+        self.lastPowerUpUsageError = powerUpController?.lastUsageError
         self.hasCountedCurrentGameInDailyGoal = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.rootState = coordinator.currentRootState
@@ -338,6 +347,40 @@ public final class PuzzleGameViewModel: ObservableObject {
         hintQuotaController?.reset(at: date)
         hintQuotaSnapshot = hintQuotaController?.snapshot
         lastHintQuotaError = hintQuotaController?.lastError
+    }
+
+    @discardableResult
+    public func usePowerUp(_ type: BoardPowerUpType) -> Bool {
+        guard let powerUpController else {
+            return false
+        }
+        let used = powerUpController.consume(type, isBoardFinished: rootState.isBoardFinished)
+        powerUpSnapshot = powerUpController.snapshot
+        lastPowerUpStoreError = powerUpController.lastStoreError
+        lastPowerUpUsageError = powerUpController.lastUsageError
+        return used
+    }
+
+    public func grantPowerUp(_ type: BoardPowerUpType, amount: Int = 1) {
+        guard let powerUpController else {
+            return
+        }
+        powerUpController.grant(type, amount: amount)
+        powerUpSnapshot = powerUpController.snapshot
+        lastPowerUpStoreError = powerUpController.lastStoreError
+        lastPowerUpUsageError = powerUpController.lastUsageError
+    }
+
+    public func dismissPowerUpUsageError() {
+        powerUpController?.dismissUsageError()
+        lastPowerUpUsageError = powerUpController?.lastUsageError
+    }
+
+    public func resetPowerUps() {
+        powerUpController?.reset()
+        powerUpSnapshot = powerUpController?.snapshot
+        lastPowerUpStoreError = powerUpController?.lastStoreError
+        lastPowerUpUsageError = powerUpController?.lastUsageError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -724,6 +767,10 @@ public struct PuzzleGameScreen: View {
             hintQuotaCountdownSeconds: viewModel.hintQuotaCountdownSeconds(),
             hintQuotaError: viewModel.lastHintQuotaError,
             onResetHintQuota: { viewModel.resetHintQuota() },
+            powerUpSnapshot: viewModel.powerUpSnapshot,
+            powerUpErrorMessage: viewModel.lastPowerUpStoreError?.userFacingMessage ?? viewModel.lastPowerUpUsageError?.userFacingMessage,
+            onSelectPowerUp: { viewModel.usePowerUp($0) },
+            onResetPowerUps: { viewModel.resetPowerUps() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

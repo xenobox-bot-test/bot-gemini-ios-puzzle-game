@@ -40,6 +40,10 @@ public struct PuzzleRootView: View {
     public let hintQuotaCountdownSeconds: Int
     public let hintQuotaError: HintQuotaError?
     public let onResetHintQuota: (() -> Void)?
+    public let powerUpSnapshot: BoardPowerUpInventorySnapshot?
+    public let powerUpErrorMessage: String?
+    public let onSelectPowerUp: ((BoardPowerUpType) -> Void)?
+    public let onResetPowerUps: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -79,6 +83,10 @@ public struct PuzzleRootView: View {
         hintQuotaCountdownSeconds: Int = 0,
         hintQuotaError: HintQuotaError? = nil,
         onResetHintQuota: (() -> Void)? = nil,
+        powerUpSnapshot: BoardPowerUpInventorySnapshot? = nil,
+        powerUpErrorMessage: String? = nil,
+        onSelectPowerUp: ((BoardPowerUpType) -> Void)? = nil,
+        onResetPowerUps: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -116,6 +124,10 @@ public struct PuzzleRootView: View {
         self.hintQuotaCountdownSeconds = max(0, hintQuotaCountdownSeconds)
         self.hintQuotaError = hintQuotaError
         self.onResetHintQuota = onResetHintQuota
+        self.powerUpSnapshot = powerUpSnapshot
+        self.powerUpErrorMessage = powerUpErrorMessage
+        self.onSelectPowerUp = onSelectPowerUp
+        self.onResetPowerUps = onResetPowerUps
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -171,6 +183,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowHintQuotaError: Bool {
         hintQuotaError != nil
+    }
+
+    public var shouldShowPowerUps: Bool {
+        powerUpSnapshot != nil
+    }
+
+    public var shouldShowPowerUpError: Bool {
+        powerUpErrorMessage != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -507,6 +527,21 @@ public struct PuzzleRootView: View {
 
             if let hintQuotaSnapshot {
                 HintQuotaBadgeView(snapshot: hintQuotaSnapshot, countdownSeconds: hintQuotaCountdownSeconds)
+            }
+
+            if let powerUpErrorMessage {
+                BoardPowerUpErrorBannerView(
+                    message: powerUpErrorMessage,
+                    onReset: onResetPowerUps
+                )
+            }
+
+            if let powerUpSnapshot {
+                BoardPowerUpBarView(
+                    snapshot: powerUpSnapshot,
+                    isBoardFinished: state.isBoardFinished,
+                    onSelectPowerUp: { onSelectPowerUp?($0) }
+                )
             }
 
             if let statisticsSnapshot {

@@ -244,6 +244,14 @@ public struct MergeComboBadgeView: View {
         snapshot.isComboActive ? 1.5 : 0
     }
 
+    public var renderedBorderWidth: CGFloat {
+        snapshot.isComboActive ? borderWidth : 1
+    }
+
+    public var renderedBorderColor: Color {
+        snapshot.isComboActive ? tierAccentColor.opacity(0.7) : Color.secondary.opacity(0.2)
+    }
+
     public var showsMultiplierPill: Bool {
         snapshot.isComboActive && !snapshot.tier.bonusMultiplierText.isEmpty
     }
@@ -301,7 +309,7 @@ public struct MergeComboBadgeView: View {
         .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
         .overlay(
             RoundedRectangle(cornerRadius: badgeCornerRadius)
-                .strokeBorder(snapshot.isComboActive ? tierAccentColor.opacity(0.7) : Color.secondary.opacity(0.2), lineWidth: snapshot.isComboActive ? borderWidth : 1)
+                .strokeBorder(renderedBorderColor, lineWidth: renderedBorderWidth)
         )
         .cornerRadius(badgeCornerRadius)
         .accessibilityElement(children: .combine)

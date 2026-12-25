@@ -36,5 +36,34 @@ final class ComboAndAchievementPolishTests: XCTestCase {
         XCTAssertEqual(view.rowAccessibilityHint(for: first), "Achievement unlocked")
         XCTAssertEqual(view.rowAccessibilityHint(for: second), "Keep playing to unlock this achievement")
     }
+
+    func testComboBadgeRenderedBorderWidthAndColorMatchState() {
+        let inactive = MergeComboBadgeView(snapshot: MergeComboSnapshot(currentCombo: 0, bestCombo: 0))
+        XCTAssertEqual(inactive.borderWidth, 0)
+        XCTAssertEqual(inactive.renderedBorderWidth, 1)
+        XCTAssertEqual(inactive.renderedBorderColor, Color.secondary.opacity(0.2))
+
+        let active = MergeComboBadgeView(snapshot: MergeComboSnapshot(currentCombo: 3, bestCombo: 3))
+        XCTAssertEqual(active.borderWidth, 1.5)
+        XCTAssertEqual(active.renderedBorderWidth, 1.5)
+        XCTAssertEqual(active.renderedBorderColor, active.tierAccentColor.opacity(0.7))
+    }
+
+    func testAchievementCardBorderMatchesAllUnlockedState() {
+        let empty = PlayerAchievementSummaryView(snapshot: PlayerAchievementSnapshot())
+        XCTAssertEqual(empty.cardBorderWidth, 1)
+        XCTAssertEqual(empty.cardBorderColor, Color.secondary.opacity(0.2))
+
+        var allRecords: [PlayerAchievementID: PlayerAchievementRecord] = [:]
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        for id in PlayerAchievementID.allCases {
+            allRecords[id] = PlayerAchievementRecord(id: id, unlockedAt: now)
+        }
+        let complete = PlayerAchievementSummaryView(snapshot: PlayerAchievementSnapshot(unlockedRecords: allRecords))
+        XCTAssertTrue(complete.isAllUnlocked)
+        XCTAssertEqual(complete.cardBorderWidth, 1.5)
+        XCTAssertEqual(complete.cardBorderColor, Color.green.opacity(0.55))
+        XCTAssertEqual(complete.accessibilitySummary, "Achievements, all \(PlayerAchievementID.allCases.count) unlocked")
+    }
 }
 #endif

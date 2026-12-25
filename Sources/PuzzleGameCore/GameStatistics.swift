@@ -942,6 +942,9 @@ public struct GameHistorySummaryView: View {
         if isCurrentSummaryCopied {
             summary += ", summary copied"
         }
+        if canToggleHighestTileBreakdownExpansion {
+            summary += isHighestTileBreakdownExpanded ? ", tile breakdown expanded" : ", tile breakdown collapsed"
+        }
         return summary
     }
 

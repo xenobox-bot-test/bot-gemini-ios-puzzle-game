@@ -225,6 +225,44 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
         Int((winRate * 100.0).rounded())
     }
 
+    private var orderedRecentGamesNewestFirst: [GameHistoryEntry] {
+        recentGames
+            .enumerated()
+            .sorted { lhs, rhs in
+                if lhs.element.finishedAt != rhs.element.finishedAt {
+                    return lhs.element.finishedAt > rhs.element.finishedAt
+                }
+                return lhs.offset < rhs.offset
+            }
+            .map(\.element)
+    }
+
+    public var currentWinStreak: Int {
+        var streak = 0
+        for entry in orderedRecentGamesNewestFirst {
+            if entry.didWin {
+                streak += 1
+            } else {
+                break
+            }
+        }
+        return streak
+    }
+
+    public var longestRecentWinStreak: Int {
+        var longest = 0
+        var current = 0
+        for entry in orderedRecentGamesNewestFirst {
+            if entry.didWin {
+                current += 1
+                longest = max(longest, current)
+            } else {
+                current = 0
+            }
+        }
+        return longest
+    }
+
     public mutating func apply(
         _ input: GameStatisticsRecordInput,
         maxHistoryCount: Int = GameStatisticsSnapshot.defaultMaxHistoryCount
@@ -408,10 +446,37 @@ public struct GameStatisticsSummaryView: View {
         ]
     }
 
+    public var winStreakBadgeText: String? {
+        if snapshot.currentWinStreak > 0 {
+            return "Win Streak: \(snapshot.currentWinStreak)"
+        }
+        if snapshot.longestRecentWinStreak > 1 {
+            return "Best Recent Streak: \(snapshot.longestRecentWinStreak)"
+        }
+        return nil
+    }
+
+    public var winStreakAccessibilityLabel: String? {
+        if snapshot.currentWinStreak > 0 {
+            let noun = snapshot.currentWinStreak == 1 ? "win" : "wins"
+            return "Current win streak, \(snapshot.currentWinStreak) \(noun)"
+        }
+        if snapshot.longestRecentWinStreak > 1 {
+            return "Best recent win streak, \(snapshot.longestRecentWinStreak) wins"
+        }
+        return nil
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Statistics")
                 .font(.headline)
+            if let winStreakBadgeText, let winStreakAccessibilityLabel {
+                Text(winStreakBadgeText)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .accessibilityLabel(Text(winStreakAccessibilityLabel))
+            }
             ForEach(Array(metricRows.enumerated()), id: \.offset) { _, row in
                 HStack {
                     Text(row.label)

@@ -493,6 +493,30 @@ public struct GameHistorySummaryView: View {
         filteredEntries.map(\.score).max() ?? 0
     }
 
+    public var filteredLowestScore: Int {
+        filteredEntries.map(\.score).min() ?? 0
+    }
+
+    public var filteredScoreRangeText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        if filteredLowestScore == filteredBestScore {
+            return "Range \(filteredBestScore) pts"
+        }
+        return "Range \(filteredLowestScore)–\(filteredBestScore) pts"
+    }
+
+    public var filteredScoreRangeAccessibilityText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        if filteredLowestScore == filteredBestScore {
+            return "Filtered score range, \(filteredBestScore) points"
+        }
+        return "Filtered score range, \(filteredLowestScore) to \(filteredBestScore) points"
+    }
+
     public var filteredWinCount: Int {
         filteredEntries.filter(\.didWin).count
     }
@@ -706,6 +730,12 @@ public struct GameHistorySummaryView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .accessibilityLabel(Text("Filtered record, \(filteredRecordAccessibilityText)"))
+                }
+                if let filteredScoreRangeText, let filteredScoreRangeAccessibilityText {
+                    Text(filteredScoreRangeText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .accessibilityLabel(Text(filteredScoreRangeAccessibilityText))
                 }
                 if shouldShowShareSummaryButton {
                     Button(shareButtonTitle) {

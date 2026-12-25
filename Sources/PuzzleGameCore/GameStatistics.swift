@@ -747,6 +747,10 @@ public struct GameHistorySummaryView: View {
         collapseHighestTileBreakdownIfNeeded()
     }
 
+    private var showsFrequencyTileBreakdownSortLabel: Bool {
+        highestTileBreakdownSort == .frequencyDescending && filteredHighestTileCounts.count > 1
+    }
+
     private var fullFilteredHighestTileBreakdownText: String? {
         guard !filteredEntries.isEmpty else {
             return nil
@@ -786,7 +790,7 @@ public struct GameHistorySummaryView: View {
             let noun = displayed.hiddenCount == 1 ? "tile" : "tiles"
             parts.append("and \(displayed.hiddenCount) more \(noun)")
         }
-        let prefix = highestTileBreakdownSort == .frequencyDescending
+        let prefix = showsFrequencyTileBreakdownSortLabel
             ? "Filtered highest tiles by frequency"
             : "Filtered highest tiles"
         return "\(prefix), \(parts.joined(separator: ", "))"
@@ -897,7 +901,8 @@ public struct GameHistorySummaryView: View {
             lines.append("Sizes: \(filteredBoardSizeBreakdownText)")
         }
         if let fullFilteredHighestTileBreakdownText {
-            lines.append("Tiles: \(fullFilteredHighestTileBreakdownText)")
+            let tilesLabel = showsFrequencyTileBreakdownSortLabel ? "Tiles (by count)" : "Tiles"
+            lines.append("\(tilesLabel): \(fullFilteredHighestTileBreakdownText)")
         }
         return lines.joined(separator: "\n")
     }

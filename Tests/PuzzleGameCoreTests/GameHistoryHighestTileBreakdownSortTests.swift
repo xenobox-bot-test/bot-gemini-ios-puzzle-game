@@ -27,7 +27,7 @@ final class GameHistoryHighestTileBreakdownSortTests: XCTestCase {
             "Filtered highest tiles by frequency, 512 3 games, 1024 2 games, 2048 1 game"
         )
         XCTAssertTrue(
-            view.shareFilteredSummaryText?.contains("Tiles: 512 ×3 · 1024 ×2 · 2048 ×1") == true
+            view.shareFilteredSummaryText?.contains("Tiles (by count): 512 ×3 · 1024 ×2 · 2048 ×1") == true
         )
     }
 
@@ -53,7 +53,7 @@ final class GameHistoryHighestTileBreakdownSortTests: XCTestCase {
             "Filtered highest tiles by frequency, 1024 2 games, 256 2 games, and 1 more tile"
         )
         XCTAssertTrue(
-            view.shareFilteredSummaryText?.contains("Tiles: 1024 ×2 · 256 ×2 · 2048 ×1") == true
+            view.shareFilteredSummaryText?.contains("Tiles (by count): 1024 ×2 · 256 ×2 · 2048 ×1") == true
         )
     }
 
@@ -63,6 +63,24 @@ final class GameHistoryHighestTileBreakdownSortTests: XCTestCase {
         XCTAssertEqual(GameHistoryHighestTileBreakdownSort.frequencyDescending.displayName, "Count")
         XCTAssertEqual(GameHistoryHighestTileBreakdownSort.tileValueDescending.accessibilityName, "highest tile value")
         XCTAssertEqual(GameHistoryHighestTileBreakdownSort.frequencyDescending.accessibilityName, "frequency")
+    }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testFrequencySortLabelOmittedForSingleTileBucket() {
+        let entries = [
+            GameHistoryEntry(score: 2000, highestTile: 2048, boardSize: 4, mode: .classic, didWin: true),
+            GameHistoryEntry(score: 2400, highestTile: 2048, boardSize: 4, mode: .classic, didWin: true)
+        ]
+
+        let view = GameHistorySummaryView(
+            entries: entries,
+            highestTileBreakdownSort: .frequencyDescending
+        )
+
+        XCTAssertEqual(view.filteredHighestTileBreakdownText, "2048 ×2")
+        XCTAssertEqual(view.filteredHighestTileBreakdownAccessibilityText, "Filtered highest tiles, 2048 2 games")
+        XCTAssertTrue(view.shareFilteredSummaryText?.contains("Tiles: 2048 ×2") == true)
+        XCTAssertFalse(view.shareFilteredSummaryText?.contains("Tiles (by count):") == true)
     }
     #endif
 }

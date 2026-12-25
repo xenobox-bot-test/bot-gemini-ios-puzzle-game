@@ -90,6 +90,9 @@ public struct PuzzleRootView: View {
     public let onToggleReplayPlayback: (() -> Void)?
     public let onStepReplayForward: (() -> Void)?
     public let onResetMoveReplayTimeline: (() -> Void)?
+    public let gameOverInsightSnapshot: GameOverInsightSnapshot?
+    public let gameOverInsightError: GameOverInsightError?
+    public let onResetGameOverInsights: (() -> Void)?
     public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
     public let onToggleBoldTileLabels: (() -> Void)?
     public let onToggleReducedMotion: (() -> Void)?
@@ -191,6 +194,9 @@ public struct PuzzleRootView: View {
         onToggleReplayPlayback: (() -> Void)? = nil,
         onStepReplayForward: (() -> Void)? = nil,
         onResetMoveReplayTimeline: (() -> Void)? = nil,
+        gameOverInsightSnapshot: GameOverInsightSnapshot? = nil,
+        gameOverInsightError: GameOverInsightError? = nil,
+        onResetGameOverInsights: (() -> Void)? = nil,
         onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
         onToggleBoldTileLabels: (() -> Void)? = nil,
         onToggleReducedTileMotion: (() -> Void)? = nil,
@@ -290,6 +296,9 @@ public struct PuzzleRootView: View {
         self.onToggleReplayPlayback = onToggleReplayPlayback
         self.onStepReplayForward = onStepReplayForward
         self.onResetMoveReplayTimeline = onResetMoveReplayTimeline
+        self.gameOverInsightSnapshot = gameOverInsightSnapshot
+        self.gameOverInsightError = gameOverInsightError
+        self.onResetGameOverInsights = onResetGameOverInsights
         self.onSelectTilePaletteMode = onSelectTilePaletteMode
         self.onToggleBoldTileLabels = onToggleBoldTileLabels
         self.onToggleReducedMotion = onToggleReducedTileMotion
@@ -453,6 +462,10 @@ public struct PuzzleRootView: View {
 
     public var shouldShowMoveReplayTimelineCard: Bool {
         moveReplayTimelineSnapshot != nil || moveReplayTimelineError != nil
+    }
+
+    public var shouldShowGameOverInsightCard: Bool {
+        gameOverInsightSnapshot != nil || gameOverInsightError != nil
     }
 
     public var shouldShowQuickPauseCard: Bool {
@@ -971,6 +984,14 @@ public struct PuzzleRootView: View {
                     onTogglePlayback: onToggleReplayPlayback,
                     onStepForward: onStepReplayForward,
                     onReset: onResetMoveReplayTimeline
+                )
+            }
+
+            if let gameOverInsightSnapshot {
+                GameOverInsightSummaryCardView(
+                    snapshot: gameOverInsightSnapshot,
+                    error: gameOverInsightError,
+                    onReset: onResetGameOverInsights
                 )
             }
 

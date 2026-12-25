@@ -52,6 +52,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastDailyStreakShieldError: DailyStreakShieldError?
     @Published public private(set) var moveReplayTimelineSnapshot: MoveReplayTimelineSnapshot?
     @Published public private(set) var lastMoveReplayTimelineError: MoveReplayTimelineError?
+    @Published public private(set) var gameOverInsightSnapshot: GameOverInsightSnapshot?
+    @Published public private(set) var lastGameOverInsightError: GameOverInsightError?
     @Published public private(set) var quickPauseSnapshot: QuickPauseResumeSnapshot?
     @Published public private(set) var lastQuickPauseError: QuickPauseResumeError?
     @Published public private(set) var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
@@ -83,6 +85,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileLabelContrastController: TileLabelContrastController?
     public let dailyStreakShieldController: DailyStreakShieldController?
     public let moveReplayTimelineController: MoveReplayTimelineController?
+    public let gameOverInsightController: GameOverInsightController?
     public let quickPauseController: QuickPauseResumeController?
     public let tutorialOnboardingController: TutorialOnboardingController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
@@ -224,6 +227,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileLabelContrastController: TileLabelContrastController? = nil,
         dailyStreakShieldController: DailyStreakShieldController? = nil,
         moveReplayTimelineController: MoveReplayTimelineController? = nil,
+        gameOverInsightController: GameOverInsightController? = nil,
         quickPauseController: QuickPauseResumeController? = nil,
         tutorialOnboardingController: TutorialOnboardingController? = nil
     ) {
@@ -286,6 +290,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.moveReplayTimelineController = moveReplayTimelineController
         self.moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
         self.lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+        self.gameOverInsightController = gameOverInsightController
+        self.gameOverInsightSnapshot = gameOverInsightController?.snapshot
+        self.lastGameOverInsightError = gameOverInsightController?.lastError
         self.quickPauseController = quickPauseController
         self.quickPauseSnapshot = quickPauseController?.snapshot
         self.lastQuickPauseError = quickPauseController?.lastError
@@ -446,6 +453,20 @@ public final class PuzzleGameViewModel: ObservableObject {
             }
             boardSnapshotGallerySnapshot = boardSnapshotGalleryController.snapshot
             lastBoardSnapshotGalleryError = boardSnapshotGalleryController.lastError
+        }
+        if let gameOverInsightController {
+            if case .move = action {
+                let shouldRecordInsight = !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0
+                if shouldRecordInsight {
+                    gameOverInsightController.record(
+                        score: rootState.currentScore,
+                        highestTile: rootState.board.highestTile(),
+                        totalMerges: rootState.comboSnapshot.totalMerges
+                    )
+                }
+            }
+            gameOverInsightSnapshot = gameOverInsightController.snapshot
+            lastGameOverInsightError = gameOverInsightController.lastError
         }
         if let weeklyQuestController {
             if case .move = action {
@@ -936,6 +957,22 @@ public final class PuzzleGameViewModel: ObservableObject {
         moveReplayTimelineController?.reset()
         moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
         lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
+    public func recordGameOverInsight(score: Int, highestTile: Int, totalMerges: Int) {
+        gameOverInsightController?.record(
+            score: score,
+            highestTile: highestTile,
+            totalMerges: totalMerges
+        )
+        gameOverInsightSnapshot = gameOverInsightController?.snapshot
+        lastGameOverInsightError = gameOverInsightController?.lastError
+    }
+
+    public func resetGameOverInsights() {
+        gameOverInsightController?.reset()
+        gameOverInsightSnapshot = gameOverInsightController?.snapshot
+        lastGameOverInsightError = gameOverInsightController?.lastError
     }
 
     @discardableResult
@@ -1430,6 +1467,9 @@ public struct PuzzleGameScreen: View {
             onToggleReplayPlayback: { viewModel.toggleReplayPlayback() },
             onStepReplayForward: { viewModel.stepReplayForward() },
             onResetMoveReplayTimeline: { viewModel.resetMoveReplayTimeline() },
+            gameOverInsightSnapshot: viewModel.gameOverInsightSnapshot,
+            gameOverInsightError: viewModel.lastGameOverInsightError,
+            onResetGameOverInsights: { viewModel.resetGameOverInsights() },
             onSelectTilePaletteMode: { viewModel.selectTilePaletteMode($0) },
             onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },
             onToggleReducedTileMotion: { viewModel.toggleReducedTileMotion() },

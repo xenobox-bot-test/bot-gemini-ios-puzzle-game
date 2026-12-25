@@ -229,12 +229,19 @@ public struct PuzzleBoardView: View {
     }
 
     public var highestTileValue: Int {
-        board.cells.flatMap { $0 }.max() ?? 0
+        max(0, board.cells.flatMap { $0 }.max() ?? 0)
     }
 
     public func isHighestTile(row: Int, column: Int) -> Bool {
+        guard row >= 0,
+              row < board.cells.count,
+              column >= 0,
+              column < board.cells[row].count else {
+            return false
+        }
+        let highest = highestTileValue
         let value = board.cells[row][column]
-        return value > 0 && value == highestTileValue
+        return highest > 0 && value == highest
     }
 
     public var accessibilityLabel: String {

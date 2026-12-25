@@ -988,6 +988,9 @@ public struct GameHistorySummaryView: View {
         if selectedSortOrder != .newest && filteredEntries.count > 1 {
             contextParts.append("sorted by \(selectedSortOrder.displayName)")
         }
+        if showsFrequencyTileBreakdownSortLabel {
+            contextParts.append("tiles sorted by \(highestTileBreakdownSort.accessibilityName)")
+        }
         guard !contextParts.isEmpty else {
             return base
         }

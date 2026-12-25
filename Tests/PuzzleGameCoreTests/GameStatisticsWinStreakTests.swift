@@ -1,0 +1,105 @@
+import XCTest
+@testable import PuzzleGameCore
+
+final class GameStatisticsWinStreakTests: XCTestCase {
+    private func entry(didWin: Bool, secondsAgo: TimeInterval) -> GameHistoryEntry {
+        GameHistoryEntry(
+            score: didWin ? 2048 : 512,
+            highestTile: didWin ? 2048 : 512,
+            didWin: didWin,
+            finishedAt: Date(timeIntervalSince1970: 1_700_000_000 - secondsAgo)
+        )
+    }
+
+    func testWinStreaksForEmptyAllLossesAndSingleWin() {
+        let empty = GameStatisticsSnapshot()
+        XCTAssertEqual(empty.currentWinStreak, 0)
+        XCTAssertEqual(empty.longestRecentWinStreak, 0)
+
+        let lossesOnly = GameStatisticsSnapshot(
+            totalGamesPlayed: 2,
+            totalWins: 0,
+            recentGames: [entry(didWin: false, secondsAgo: 10), entry(didWin: false, secondsAgo: 20)]
+        )
+        XCTAssertEqual(lossesOnly.currentWinStreak, 0)
+        XCTAssertEqual(lossesOnly.longestRecentWinStreak, 0)
+
+        let singleWin = GameStatisticsSnapshot(
+            totalGamesPlayed: 2,
+            totalWins: 1,
+            recentGames: [entry(didWin: false, secondsAgo: 10), entry(didWin: true, secondsAgo: 20)]
+        )
+        XCTAssertEqual(singleWin.currentWinStreak, 0)
+        XCTAssertEqual(singleWin.longestRecentWinStreak, 1)
+    }
+
+    func testWinStreaksSortUnsortedRecentGamesNewestFirst() {
+        let unsorted = [
+            entry(didWin: true, secondsAgo: 50),
+            entry(didWin: true, secondsAgo: 10),
+            entry(didWin: true, secondsAgo: 40),
+            entry(didWin: false, secondsAgo: 30),
+            entry(didWin: true, secondsAgo: 20),
+            entry(didWin: true, secondsAgo: 60)
+        ]
+        let snapshot = GameStatisticsSnapshot(
+            totalGamesPlayed: 6,
+            totalWins: 5,
+            recentGames: unsorted
+        )
+        XCTAssertEqual(snapshot.currentWinStreak, 2)
+        XCTAssertEqual(snapshot.longestRecentWinStreak, 3)
+    }
+
+    #if canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testSummaryViewWinStreakBadgeAndAccessibilityLabels() {
+        let activeStreak = GameStatisticsSnapshot(
+            totalGamesPlayed: 3,
+            totalWins: 2,
+            recentGames: [
+                entry(didWin: true, secondsAgo: 10),
+                entry(didWin: true, secondsAgo: 20),
+                entry(didWin: false, secondsAgo: 30)
+            ]
+        )
+        let activeView = GameStatisticsSummaryView(snapshot: activeStreak)
+        XCTAssertEqual(activeView.winStreakBadgeText, "Win Streak: 2")
+        XCTAssertEqual(activeView.winStreakAccessibilityLabel, "Current win streak, 2 wins")
+        XCTAssertEqual(activeView.metricRows.count, 7)
+
+        let singleActive = GameStatisticsSnapshot(
+            totalGamesPlayed: 1,
+            totalWins: 1,
+            recentGames: [entry(didWin: true, secondsAgo: 10)]
+        )
+        let singleActiveView = GameStatisticsSummaryView(snapshot: singleActive)
+        XCTAssertEqual(singleActiveView.winStreakBadgeText, "Win Streak: 1")
+        XCTAssertEqual(singleActiveView.winStreakAccessibilityLabel, "Current win streak, 1 win")
+
+        let pastStreak = GameStatisticsSnapshot(
+            totalGamesPlayed: 4,
+            totalWins: 3,
+            recentGames: [
+                entry(didWin: false, secondsAgo: 10),
+                entry(didWin: true, secondsAgo: 20),
+                entry(didWin: true, secondsAgo: 30),
+                entry(didWin: true, secondsAgo: 40)
+            ]
+        )
+        let pastView = GameStatisticsSummaryView(snapshot: pastStreak)
+        XCTAssertEqual(pastView.winStreakBadgeText, "Best Recent Streak: 3")
+        XCTAssertEqual(pastView.winStreakAccessibilityLabel, "Best recent win streak, 3 wins")
+
+        let noBadgeView = GameStatisticsSummaryView(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 2,
+                totalWins: 1,
+                recentGames: [entry(didWin: false, secondsAgo: 10), entry(didWin: true, secondsAgo: 20)]
+            )
+        )
+        XCTAssertNil(noBadgeView.winStreakBadgeText)
+        XCTAssertNil(noBadgeView.winStreakAccessibilityLabel)
+    }
+    #endif
+}

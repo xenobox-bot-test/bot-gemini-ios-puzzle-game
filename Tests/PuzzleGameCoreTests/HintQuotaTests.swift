@@ -83,4 +83,15 @@ final class HintQuotaTests: XCTestCase {
         XCTAssertEqual(badge.accessibilityLabel, "2 of 5 hints available, next hint in 2:05")
     }
     #endif
+
+    func testSecondsUntilNextHintAtExactBoundaryAndFullPendingRecharge() {
+        let config = HintQuotaConfig(maxHints: 2, rechargeIntervalSeconds: 60)
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        var snapshot = HintQuotaSnapshot(maxHints: config.maxHints, lastRechargeAt: start)
+        XCTAssertTrue(snapshot.consume(at: start, config: config))
+        XCTAssertTrue(snapshot.consume(at: start, config: config))
+
+        XCTAssertEqual(snapshot.secondsUntilNextHint(at: start.addingTimeInterval(60), config: config), 0)
+        XCTAssertEqual(snapshot.secondsUntilNextHint(at: start.addingTimeInterval(130), config: config), 0)
+    }
 }

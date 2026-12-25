@@ -87,7 +87,7 @@ public struct WeeklyLeaderboardSnapshot: Equatable, Codable, Sendable {
     @discardableResult
     public mutating func rolloverIfNeeded(to date: Date) -> Bool {
         let currentWeek = Self.utcWeekIdentifier(for: date)
-        guard currentWeek != weekIdentifier else {
+        guard currentWeek > weekIdentifier else {
             return false
         }
         self = WeeklyLeaderboardSnapshot(

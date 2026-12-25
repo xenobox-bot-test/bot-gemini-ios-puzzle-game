@@ -103,7 +103,15 @@ public struct HintQuotaSnapshot: Equatable, Codable, Sendable {
             return 0
         }
         let elapsed = max(0, date.timeIntervalSince(lastRechargeAt))
-        let remainder = config.rechargeIntervalSeconds - elapsed.truncatingRemainder(dividingBy: config.rechargeIntervalSeconds)
+        let pendingRecharges = Int(elapsed / config.rechargeIntervalSeconds)
+        if availableHints + pendingRecharges >= maxHints {
+            return 0
+        }
+        let modulo = elapsed.truncatingRemainder(dividingBy: config.rechargeIntervalSeconds)
+        if elapsed > 0 && modulo == 0 {
+            return 0
+        }
+        let remainder = config.rechargeIntervalSeconds - modulo
         return max(0, Int(ceil(remainder)))
     }
 }

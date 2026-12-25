@@ -81,4 +81,14 @@ final class WeeklyQuestTests: XCTestCase {
         XCTAssertEqual(card.headerSummary, "1/3 done")
     }
     #endif
+
+    func testRolloverIgnoresEarlierWeekClockSkew() {
+        let week2 = Date(timeIntervalSince1970: 1_700_000_000 + 86_400 * 7)
+        let week1 = Date(timeIntervalSince1970: 1_700_000_000)
+        var snapshot = WeeklyQuestSnapshot(weekKey: WeeklyQuestCalendar.weekKey(for: week2))
+        snapshot.recordProgress(metric: .gamesCompleted, delta: 3, on: week2)
+        snapshot.rolloverIfNeeded(for: week1)
+        XCTAssertEqual(snapshot.weekKey, WeeklyQuestCalendar.weekKey(for: week2))
+        XCTAssertEqual(snapshot.quests.first(where: { $0.id == "weekly.games.10" })?.progressValue, 3)
+    }
 }

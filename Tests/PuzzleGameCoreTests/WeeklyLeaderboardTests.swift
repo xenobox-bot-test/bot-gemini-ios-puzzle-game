@@ -85,4 +85,14 @@ final class WeeklyLeaderboardTests: XCTestCase {
         XCTAssertEqual(populatedCard.medalSymbol(for: 4), "number.circle")
     }
     #endif
+
+    func testRolloverIgnoresEarlierWeekClockSkew() {
+        let week2 = Date(timeIntervalSince1970: 1_700_000_000 + 86_400 * 7)
+        let week1 = Date(timeIntervalSince1970: 1_700_000_000)
+        var snapshot = WeeklyLeaderboardSnapshot(referenceDate: week2)
+        _ = snapshot.recordEntry(score: 500, highestTile: 128, boardSize: .fourByFour, at: week2)
+        XCTAssertFalse(snapshot.rolloverIfNeeded(to: week1))
+        XCTAssertEqual(snapshot.entries.count, 1)
+        XCTAssertEqual(snapshot.personalBestScore, 500)
+    }
 }

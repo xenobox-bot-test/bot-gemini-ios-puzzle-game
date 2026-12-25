@@ -115,7 +115,7 @@ public struct WeeklyQuestSnapshot: Equatable, Codable, Sendable {
 
     public mutating func rolloverIfNeeded(for date: Date) {
         let currentWeek = WeeklyQuestCalendar.weekKey(for: date)
-        guard currentWeek != weekKey else {
+        guard currentWeek > weekKey else {
             return
         }
         weekKey = currentWeek

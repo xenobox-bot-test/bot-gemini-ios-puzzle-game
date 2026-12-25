@@ -340,6 +340,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct DailyPlayGoalCardView: View {
+    public enum VisualState: Equatable {
+        case idle
+        case inProgress
+        case completed
+    }
+
     public let snapshot: DailyPlayGoalSnapshot
 
     public init(snapshot: DailyPlayGoalSnapshot) {
@@ -377,9 +383,30 @@ public struct DailyPlayGoalCardView: View {
         snapshot.currentDay.isCompleted ? Color.green.opacity(0.55) : Color.secondary.opacity(0.2)
     }
 
+    public var visualState: VisualState {
+        if snapshot.currentDay.isCompleted {
+            return .completed
+        }
+        if completionPercentage > 0 {
+            return .inProgress
+        }
+        return .idle
+    }
+
     public var accessibilitySummary: String {
         let state = snapshot.currentDay.isCompleted ? "completed" : "\(completionPercentage) percent complete"
         return "Daily goal, \(state), current streak \(snapshot.currentStreak) days, best streak \(snapshot.bestStreak) days"
+    }
+
+    public var accessibilityHint: String {
+        switch visualState {
+        case .completed:
+            return "Daily goal completed. Return tomorrow to continue your streak"
+        case .inProgress:
+            return "Keep playing to finish today's remaining daily goal targets"
+        case .idle:
+            return "Play a game to start making progress on today's daily goal"
+        }
     }
 
     public var body: some View {
@@ -447,6 +474,7 @@ public struct DailyPlayGoalCardView: View {
         .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilitySummary))
+        .accessibilityHint(Text(accessibilityHint))
     }
 
     private func goalRow(title: String, value: Int, target: Int, icon: String) -> some View {
@@ -486,6 +514,10 @@ public struct DailyPlayGoalStoreErrorBannerView: View {
 
     public var accessibilityLabel: String {
         "Daily goal storage error. \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore daily goal tracking"
     }
 
     public var resetButtonTitle: String {
@@ -539,6 +571,7 @@ public struct DailyPlayGoalStoreErrorBannerView: View {
         .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilityLabel))
+        .accessibilityHint(Text(accessibilityHint))
     }
 }
 #endif

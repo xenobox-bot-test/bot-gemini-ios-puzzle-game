@@ -51,6 +51,34 @@ public struct PuzzleRootView: View {
     public let loginStreakError: LoginStreakRewardError?
     public let onClaimLoginStreak: (() -> Void)?
     public let onResetLoginStreak: (() -> Void)?
+    public let weeklyQuestSnapshot: WeeklyQuestSnapshot?
+    public let weeklyQuestError: WeeklyQuestError?
+    public let onClaimWeeklyQuest: ((String) -> Void)?
+    public let onResetWeeklyQuests: (() -> Void)?
+    public let boardSkinSnapshot: BoardSkinUnlockSnapshot?
+    public let boardSkinError: BoardSkinUnlockError?
+    public let onSelectBoardSkin: ((BoardSkinID) -> Void)?
+    public let onResetBoardSkins: (() -> Void)?
+    public let soundHapticsProfileSnapshot: SoundAndHapticsProfileSnapshot?
+    public let soundHapticsProfileError: SoundAndHapticsProfileError?
+    public let onSelectFeedbackPreset: ((FeedbackProfilePreset) -> Void)?
+    public let onToggleFeedbackMute: (() -> Void)?
+    public let onResetSoundHapticsProfile: (() -> Void)?
+    public let moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot?
+    public let moveUndoQuotaError: MoveUndoQuotaError?
+    public let onResetMoveUndoQuota: (() -> Void)?
+    public let comboStreakSnapshot: ComboStreakSnapshot?
+    public let comboStreakError: ComboStreakError?
+    public let onResetComboStreak: (() -> Void)?
+    public let playtimeSessionSnapshot: PlaytimeSessionSnapshot?
+    public let playtimeSessionError: PlaytimeSessionError?
+    public let onResetPlaytimeSession: (() -> Void)?
+    public let tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot?
+    public let tilePaletteAccessibilityError: TilePaletteAccessibilityError?
+    public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
+    public let onToggleBoldTileLabels: (() -> Void)?
+    public let onToggleReducedMotion: (() -> Void)?
+    public let onResetTilePaletteAccessibility: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -101,6 +129,34 @@ public struct PuzzleRootView: View {
         loginStreakError: LoginStreakRewardError? = nil,
         onClaimLoginStreak: (() -> Void)? = nil,
         onResetLoginStreak: (() -> Void)? = nil,
+        weeklyQuestSnapshot: WeeklyQuestSnapshot? = nil,
+        weeklyQuestError: WeeklyQuestError? = nil,
+        onClaimWeeklyQuest: ((String) -> Void)? = nil,
+        onResetWeeklyQuests: (() -> Void)? = nil,
+        boardSkinSnapshot: BoardSkinUnlockSnapshot? = nil,
+        boardSkinError: BoardSkinUnlockError? = nil,
+        onSelectBoardSkin: ((BoardSkinID) -> Void)? = nil,
+        onResetBoardSkins: (() -> Void)? = nil,
+        soundHapticsProfileSnapshot: SoundAndHapticsProfileSnapshot? = nil,
+        soundHapticsProfileError: SoundAndHapticsProfileError? = nil,
+        onSelectFeedbackPreset: ((FeedbackProfilePreset) -> Void)? = nil,
+        onToggleFeedbackMute: (() -> Void)? = nil,
+        onResetSoundHapticsProfile: (() -> Void)? = nil,
+        moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot? = nil,
+        moveUndoQuotaError: MoveUndoQuotaError? = nil,
+        onResetMoveUndoQuota: (() -> Void)? = nil,
+        comboStreakSnapshot: ComboStreakSnapshot? = nil,
+        comboStreakError: ComboStreakError? = nil,
+        onResetComboStreak: (() -> Void)? = nil,
+        playtimeSessionSnapshot: PlaytimeSessionSnapshot? = nil,
+        playtimeSessionError: PlaytimeSessionError? = nil,
+        onResetPlaytimeSession: (() -> Void)? = nil,
+        tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot? = nil,
+        tilePaletteAccessibilityError: TilePaletteAccessibilityError? = nil,
+        onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
+        onToggleBoldTileLabels: (() -> Void)? = nil,
+        onToggleReducedTileMotion: (() -> Void)? = nil,
+        onResetTilePaletteAccessibility: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -149,6 +205,34 @@ public struct PuzzleRootView: View {
         self.loginStreakError = loginStreakError
         self.onClaimLoginStreak = onClaimLoginStreak
         self.onResetLoginStreak = onResetLoginStreak
+        self.weeklyQuestSnapshot = weeklyQuestSnapshot
+        self.weeklyQuestError = weeklyQuestError
+        self.onClaimWeeklyQuest = onClaimWeeklyQuest
+        self.onResetWeeklyQuests = onResetWeeklyQuests
+        self.boardSkinSnapshot = boardSkinSnapshot
+        self.boardSkinError = boardSkinError
+        self.onSelectBoardSkin = onSelectBoardSkin
+        self.onResetBoardSkins = onResetBoardSkins
+        self.soundHapticsProfileSnapshot = soundHapticsProfileSnapshot
+        self.soundHapticsProfileError = soundHapticsProfileError
+        self.onSelectFeedbackPreset = onSelectFeedbackPreset
+        self.onToggleFeedbackMute = onToggleFeedbackMute
+        self.onResetSoundHapticsProfile = onResetSoundHapticsProfile
+        self.moveUndoQuotaSnapshot = moveUndoQuotaSnapshot
+        self.moveUndoQuotaError = moveUndoQuotaError
+        self.onResetMoveUndoQuota = onResetMoveUndoQuota
+        self.comboStreakSnapshot = comboStreakSnapshot
+        self.comboStreakError = comboStreakError
+        self.onResetComboStreak = onResetComboStreak
+        self.playtimeSessionSnapshot = playtimeSessionSnapshot
+        self.playtimeSessionError = playtimeSessionError
+        self.onResetPlaytimeSession = onResetPlaytimeSession
+        self.tilePaletteAccessibilitySnapshot = tilePaletteAccessibilitySnapshot
+        self.tilePaletteAccessibilityError = tilePaletteAccessibilityError
+        self.onSelectTilePaletteMode = onSelectTilePaletteMode
+        self.onToggleBoldTileLabels = onToggleBoldTileLabels
+        self.onToggleReducedMotion = onToggleReducedTileMotion
+        self.onResetTilePaletteAccessibility = onResetTilePaletteAccessibility
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -228,6 +312,62 @@ public struct PuzzleRootView: View {
 
     public var shouldShowLoginStreakError: Bool {
         loginStreakError != nil
+    }
+
+    public var shouldShowWeeklyQuestCard: Bool {
+        weeklyQuestSnapshot != nil
+    }
+
+    public var shouldShowWeeklyQuestError: Bool {
+        weeklyQuestError != nil
+    }
+
+    public var shouldShowBoardSkinGalleryCard: Bool {
+        boardSkinSnapshot != nil
+    }
+
+    public var shouldShowBoardSkinError: Bool {
+        boardSkinError != nil
+    }
+
+    public var shouldShowSoundHapticsProfileCard: Bool {
+        soundHapticsProfileSnapshot != nil
+    }
+
+    public var shouldShowSoundHapticsProfileError: Bool {
+        soundHapticsProfileError != nil
+    }
+
+    public var shouldShowMoveUndoQuotaBadge: Bool {
+        moveUndoQuotaSnapshot != nil
+    }
+
+    public var shouldShowMoveUndoQuotaError: Bool {
+        moveUndoQuotaError != nil
+    }
+
+    public var shouldShowComboStreakBadge: Bool {
+        comboStreakSnapshot != nil
+    }
+
+    public var shouldShowComboStreakError: Bool {
+        comboStreakError != nil
+    }
+
+    public var shouldShowPlaytimeSummaryCard: Bool {
+        playtimeSessionSnapshot != nil
+    }
+
+    public var shouldShowPlaytimeSessionError: Bool {
+        playtimeSessionError != nil
+    }
+
+    public var shouldShowTilePaletteAccessibilityCard: Bool {
+        tilePaletteAccessibilitySnapshot != nil
+    }
+
+    public var shouldShowTilePaletteAccessibilityError: Bool {
+        tilePaletteAccessibilityError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -603,6 +743,98 @@ public struct PuzzleRootView: View {
                 LoginStreakCardView(
                     snapshot: loginStreakSnapshot,
                     onClaim: onClaimLoginStreak
+                )
+            }
+
+            if let weeklyQuestError {
+                WeeklyQuestErrorBannerView(
+                    error: weeklyQuestError,
+                    onReset: onResetWeeklyQuests
+                )
+            }
+
+            if let weeklyQuestSnapshot {
+                WeeklyQuestCardView(
+                    snapshot: weeklyQuestSnapshot,
+                    onClaim: onClaimWeeklyQuest
+                )
+            }
+
+            if let boardSkinError {
+                BoardSkinUnlockErrorBannerView(
+                    error: boardSkinError,
+                    onReset: onResetBoardSkins
+                )
+            }
+
+            if let boardSkinSnapshot {
+                BoardSkinGalleryCardView(
+                    snapshot: boardSkinSnapshot,
+                    onSelect: onSelectBoardSkin
+                )
+            }
+
+            if let soundHapticsProfileError {
+                SoundAndHapticsProfileErrorBannerView(
+                    error: soundHapticsProfileError,
+                    onReset: onResetSoundHapticsProfile
+                )
+            }
+
+            if let soundHapticsProfileSnapshot {
+                SoundAndHapticsProfileCardView(
+                    snapshot: soundHapticsProfileSnapshot,
+                    onSelectPreset: onSelectFeedbackPreset,
+                    onToggleMute: onToggleFeedbackMute
+                )
+            }
+
+            if let moveUndoQuotaError {
+                MoveUndoQuotaErrorBannerView(
+                    error: moveUndoQuotaError,
+                    onReset: onResetMoveUndoQuota
+                )
+            }
+
+            if let moveUndoQuotaSnapshot {
+                MoveUndoQuotaBadgeView(snapshot: moveUndoQuotaSnapshot)
+            }
+
+            if let comboStreakError {
+                ComboStreakErrorBannerView(
+                    error: comboStreakError,
+                    onReset: onResetComboStreak
+                )
+            }
+
+            if let comboStreakSnapshot {
+                ComboStreakBadgeView(snapshot: comboStreakSnapshot)
+            }
+
+            if let playtimeSessionError {
+                PlaytimeErrorBannerView(
+                    error: playtimeSessionError,
+                    onReset: onResetPlaytimeSession
+                )
+            }
+
+            if let playtimeSessionSnapshot {
+                PlaytimeSummaryCardView(snapshot: playtimeSessionSnapshot)
+            }
+
+            if let tilePaletteAccessibilityError {
+                TilePaletteAccessibilityErrorBannerView(
+                    error: tilePaletteAccessibilityError,
+                    onReset: onResetTilePaletteAccessibility
+                )
+            }
+
+            if let tilePaletteAccessibilitySnapshot {
+                TilePaletteAccessibilityCardView(
+                    snapshot: tilePaletteAccessibilitySnapshot,
+                    onSelectMode: onSelectTilePaletteMode,
+                    onToggleBoldLabels: onToggleBoldTileLabels,
+                    onToggleReducedMotion: onToggleReducedMotion
                 )
             }
 

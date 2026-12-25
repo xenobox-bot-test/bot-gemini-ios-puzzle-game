@@ -23,6 +23,20 @@ public final class PuzzleGameAppAssembly {
     public let weeklyLeaderboardController: WeeklyLeaderboardController
     public let loginStreakStore: LoginStreakRewardStore
     public let loginStreakController: LoginStreakRewardController
+    public let weeklyQuestStore: WeeklyQuestStore
+    public let weeklyQuestController: WeeklyQuestController
+    public let boardSkinStore: BoardSkinUnlockStore
+    public let boardSkinController: BoardSkinUnlockController
+    public let soundHapticsProfileStore: SoundAndHapticsProfileStore
+    public let soundHapticsProfileController: SoundAndHapticsProfileController
+    public let moveUndoQuotaStore: MoveUndoQuotaStore
+    public let moveUndoQuotaController: MoveUndoQuotaController
+    public let comboStreakStore: ComboStreakStore
+    public let comboStreakController: ComboStreakController
+    public let playtimeSessionStore: PlaytimeSessionStore
+    public let playtimeSessionController: PlaytimeSessionController
+    public let tilePaletteAccessibilityStore: TilePaletteAccessibilityStore
+    public let tilePaletteAccessibilityController: TilePaletteAccessibilityController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -41,6 +55,13 @@ public final class PuzzleGameAppAssembly {
         powerUpStore: BoardPowerUpStore = InMemoryBoardPowerUpStore(),
         weeklyLeaderboardStore: WeeklyLeaderboardStore = InMemoryWeeklyLeaderboardStore(),
         loginStreakStore: LoginStreakRewardStore = InMemoryLoginStreakRewardStore(),
+        weeklyQuestStore: WeeklyQuestStore = InMemoryWeeklyQuestStore(),
+        boardSkinStore: BoardSkinUnlockStore = InMemoryBoardSkinUnlockStore(),
+        soundHapticsProfileStore: SoundAndHapticsProfileStore = InMemorySoundAndHapticsProfileStore(),
+        moveUndoQuotaStore: MoveUndoQuotaStore = InMemoryMoveUndoQuotaStore(),
+        comboStreakStore: ComboStreakStore = InMemoryComboStreakStore(),
+        playtimeSessionStore: PlaytimeSessionStore = InMemoryPlaytimeSessionStore(),
+        tilePaletteAccessibilityStore: TilePaletteAccessibilityStore = InMemoryTilePaletteAccessibilityStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -55,6 +76,13 @@ public final class PuzzleGameAppAssembly {
         let powerUpController = BoardPowerUpController(store: powerUpStore)
         let weeklyLeaderboardController = WeeklyLeaderboardController(store: weeklyLeaderboardStore)
         let loginStreakController = LoginStreakRewardController(store: loginStreakStore)
+        let weeklyQuestController = WeeklyQuestController(store: weeklyQuestStore)
+        let boardSkinController = BoardSkinUnlockController(store: boardSkinStore)
+        let soundHapticsProfileController = SoundAndHapticsProfileController(store: soundHapticsProfileStore)
+        let moveUndoQuotaController = MoveUndoQuotaController(store: moveUndoQuotaStore)
+        let comboStreakController = ComboStreakController(store: comboStreakStore)
+        let playtimeSessionController = PlaytimeSessionController(store: playtimeSessionStore)
+        let tilePaletteAccessibilityController = TilePaletteAccessibilityController(store: tilePaletteAccessibilityStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -85,6 +113,20 @@ public final class PuzzleGameAppAssembly {
         self.weeklyLeaderboardController = weeklyLeaderboardController
         self.loginStreakStore = loginStreakStore
         self.loginStreakController = loginStreakController
+        self.weeklyQuestStore = weeklyQuestStore
+        self.weeklyQuestController = weeklyQuestController
+        self.boardSkinStore = boardSkinStore
+        self.boardSkinController = boardSkinController
+        self.soundHapticsProfileStore = soundHapticsProfileStore
+        self.soundHapticsProfileController = soundHapticsProfileController
+        self.moveUndoQuotaStore = moveUndoQuotaStore
+        self.moveUndoQuotaController = moveUndoQuotaController
+        self.comboStreakStore = comboStreakStore
+        self.comboStreakController = comboStreakController
+        self.playtimeSessionStore = playtimeSessionStore
+        self.playtimeSessionController = playtimeSessionController
+        self.tilePaletteAccessibilityStore = tilePaletteAccessibilityStore
+        self.tilePaletteAccessibilityController = tilePaletteAccessibilityController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -97,7 +139,14 @@ public final class PuzzleGameAppAssembly {
             hintQuotaController: hintQuotaController,
             powerUpController: powerUpController,
             weeklyLeaderboardController: weeklyLeaderboardController,
-            loginStreakController: loginStreakController
+            loginStreakController: loginStreakController,
+            weeklyQuestController: weeklyQuestController,
+            boardSkinController: boardSkinController,
+            soundHapticsProfileController: soundHapticsProfileController,
+            moveUndoQuotaController: moveUndoQuotaController,
+            comboStreakController: comboStreakController,
+            playtimeSessionController: playtimeSessionController,
+            tilePaletteAccessibilityController: tilePaletteAccessibilityController
         )
     }
 
@@ -119,6 +168,13 @@ public final class PuzzleGameAppAssembly {
         powerUpsKey: String = "puzzle_game.power_ups.v1",
         weeklyLeaderboardKey: String = "puzzle_game.weekly_leaderboard.v1",
         loginStreakKey: String = "puzzle_game.login_streak.v1",
+        weeklyQuestKey: String = "puzzle_game.weekly_quests.v1",
+        boardSkinKey: String = "puzzle_game.board_skins.v1",
+        soundHapticsProfileKey: String = "puzzle_game.sound_haptics_profile.v1",
+        moveUndoQuotaKey: String = "puzzle_game.undo_quota.v1",
+        comboStreakKey: String = "puzzle_game.combo_streak.v1",
+        playtimeSessionKey: String = "puzzle_game.playtime_session.v1",
+        tilePaletteAccessibilityKey: String = "puzzle_game.tile_palette_accessibility.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -170,6 +226,34 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: loginStreakKey
         )
+        let weeklyQuestStore = UserDefaultsWeeklyQuestStore(
+            userDefaults: userDefaults,
+            key: weeklyQuestKey
+        )
+        let boardSkinStore = UserDefaultsBoardSkinUnlockStore(
+            userDefaults: userDefaults,
+            key: boardSkinKey
+        )
+        let soundHapticsProfileStore = UserDefaultsSoundAndHapticsProfileStore(
+            userDefaults: userDefaults,
+            key: soundHapticsProfileKey
+        )
+        let moveUndoQuotaStore = UserDefaultsMoveUndoQuotaStore(
+            userDefaults: userDefaults,
+            key: moveUndoQuotaKey
+        )
+        let comboStreakStore = UserDefaultsComboStreakStore(
+            userDefaults: userDefaults,
+            key: comboStreakKey
+        )
+        let playtimeSessionStore = UserDefaultsPlaytimeSessionStore(
+            userDefaults: userDefaults,
+            key: playtimeSessionKey
+        )
+        let tilePaletteAccessibilityStore = UserDefaultsTilePaletteAccessibilityStore(
+            userDefaults: userDefaults,
+            key: tilePaletteAccessibilityKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -183,6 +267,13 @@ public final class PuzzleGameAppAssembly {
             powerUpStore: powerUpStore,
             weeklyLeaderboardStore: weeklyLeaderboardStore,
             loginStreakStore: loginStreakStore,
+            weeklyQuestStore: weeklyQuestStore,
+            boardSkinStore: boardSkinStore,
+            soundHapticsProfileStore: soundHapticsProfileStore,
+            moveUndoQuotaStore: moveUndoQuotaStore,
+            comboStreakStore: comboStreakStore,
+            playtimeSessionStore: playtimeSessionStore,
+            tilePaletteAccessibilityStore: tilePaletteAccessibilityStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -439,6 +530,148 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetLoginStreak()
     }
 
+    public var weeklyQuestSnapshot: WeeklyQuestSnapshot? {
+        gameViewModel.weeklyQuestSnapshot
+    }
+
+    public var lastWeeklyQuestError: WeeklyQuestError? {
+        gameViewModel.lastWeeklyQuestError
+    }
+
+    @discardableResult
+    public func claimWeeklyQuestReward(questID: String, on date: Date = Date()) -> Int? {
+        gameViewModel.claimWeeklyQuestReward(questID: questID, on: date)
+    }
+
+    public func resetWeeklyQuests(referenceDate: Date = Date()) {
+        gameViewModel.resetWeeklyQuests(referenceDate: referenceDate)
+    }
+
+    public var boardSkinSnapshot: BoardSkinUnlockSnapshot? {
+        gameViewModel.boardSkinSnapshot
+    }
+
+    public var lastBoardSkinError: BoardSkinUnlockError? {
+        gameViewModel.lastBoardSkinError
+    }
+
+    @discardableResult
+    public func unlockBoardSkin(_ skin: BoardSkinID, at date: Date = Date()) -> Bool {
+        gameViewModel.unlockBoardSkin(skin, at: date)
+    }
+
+    @discardableResult
+    public func selectBoardSkin(_ skin: BoardSkinID) -> Bool {
+        gameViewModel.selectBoardSkin(skin)
+    }
+
+    public func resetBoardSkins() {
+        gameViewModel.resetBoardSkins()
+    }
+
+    public var soundHapticsProfileSnapshot: SoundAndHapticsProfileSnapshot? {
+        gameViewModel.soundHapticsProfileSnapshot
+    }
+
+    public var lastSoundHapticsProfileError: SoundAndHapticsProfileError? {
+        gameViewModel.lastSoundHapticsProfileError
+    }
+
+    public func selectFeedbackPreset(_ preset: FeedbackProfilePreset) {
+        gameViewModel.selectFeedbackPreset(preset)
+    }
+
+    public func toggleFeedbackMute() {
+        gameViewModel.toggleFeedbackMute()
+    }
+
+    public func resetSoundAndHapticsProfile(to preset: FeedbackProfilePreset = .classic) {
+        gameViewModel.resetSoundAndHapticsProfile(to: preset)
+    }
+
+    public var moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot? {
+        gameViewModel.moveUndoQuotaSnapshot
+    }
+
+    public var lastMoveUndoQuotaError: MoveUndoQuotaError? {
+        gameViewModel.lastMoveUndoQuotaError
+    }
+
+    @discardableResult
+    public func consumeUndoCharge() -> Bool {
+        gameViewModel.consumeUndoCharge()
+    }
+
+    public func grantBonusUndoCharges(_ count: Int) {
+        gameViewModel.grantBonusUndoCharges(count)
+    }
+
+    public func resetMoveUndoQuota() {
+        gameViewModel.resetMoveUndoQuota()
+    }
+
+    public var comboStreakSnapshot: ComboStreakSnapshot? {
+        gameViewModel.comboStreakSnapshot
+    }
+
+    public var lastComboStreakError: ComboStreakError? {
+        gameViewModel.lastComboStreakError
+    }
+
+    @discardableResult
+    public func recordComboStreak(_ comboCount: Int) -> Bool {
+        gameViewModel.recordComboStreak(comboCount)
+    }
+
+    public func resetComboStreak() {
+        gameViewModel.resetComboStreak()
+    }
+
+    public var playtimeSessionSnapshot: PlaytimeSessionSnapshot? {
+        gameViewModel.playtimeSessionSnapshot
+    }
+
+    public var lastPlaytimeSessionError: PlaytimeSessionError? {
+        gameViewModel.lastPlaytimeSessionError
+    }
+
+    public func startPlaytimeSession(at date: Date = Date()) {
+        gameViewModel.startPlaytimeSession(at: date)
+    }
+
+    @discardableResult
+    public func endPlaytimeSession(at date: Date = Date()) -> Int? {
+        gameViewModel.endPlaytimeSession(at: date)
+    }
+
+    public func resetPlaytimeSession(referenceDate: Date = Date()) {
+        gameViewModel.resetPlaytimeSession(referenceDate: referenceDate)
+    }
+
+    public var tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot? {
+        gameViewModel.tilePaletteAccessibilitySnapshot
+    }
+
+    public var lastTilePaletteAccessibilityError: TilePaletteAccessibilityError? {
+        gameViewModel.lastTilePaletteAccessibilityError
+    }
+
+    public func selectTilePaletteMode(_ mode: TilePaletteMode) {
+        gameViewModel.selectTilePaletteMode(mode)
+    }
+
+    public func toggleBoldTileLabels() {
+        gameViewModel.toggleBoldTileLabels()
+    }
+
+    public func toggleReducedTileMotion() {
+        gameViewModel.toggleReducedTileMotion()
+    }
+
+    public func resetTilePaletteAccessibility() {
+        gameViewModel.resetTilePaletteAccessibility()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -451,6 +684,13 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetPowerUps()
         gameViewModel.resetWeeklyLeaderboard()
         gameViewModel.resetLoginStreak()
+        gameViewModel.resetWeeklyQuests()
+        gameViewModel.resetBoardSkins()
+        gameViewModel.resetSoundAndHapticsProfile()
+        gameViewModel.resetMoveUndoQuota()
+        gameViewModel.resetComboStreak()
+        gameViewModel.resetPlaytimeSession()
+        gameViewModel.resetTilePaletteAccessibility()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

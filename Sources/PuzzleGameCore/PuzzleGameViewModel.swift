@@ -30,6 +30,20 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastWeeklyLeaderboardStoreError: WeeklyLeaderboardStoreError?
     @Published public private(set) var loginStreakSnapshot: LoginStreakRewardSnapshot?
     @Published public private(set) var lastLoginStreakError: LoginStreakRewardError?
+    @Published public private(set) var weeklyQuestSnapshot: WeeklyQuestSnapshot?
+    @Published public private(set) var lastWeeklyQuestError: WeeklyQuestError?
+    @Published public private(set) var boardSkinSnapshot: BoardSkinUnlockSnapshot?
+    @Published public private(set) var lastBoardSkinError: BoardSkinUnlockError?
+    @Published public private(set) var soundHapticsProfileSnapshot: SoundAndHapticsProfileSnapshot?
+    @Published public private(set) var lastSoundHapticsProfileError: SoundAndHapticsProfileError?
+    @Published public private(set) var moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot?
+    @Published public private(set) var lastMoveUndoQuotaError: MoveUndoQuotaError?
+    @Published public private(set) var comboStreakSnapshot: ComboStreakSnapshot?
+    @Published public private(set) var lastComboStreakError: ComboStreakError?
+    @Published public private(set) var playtimeSessionSnapshot: PlaytimeSessionSnapshot?
+    @Published public private(set) var lastPlaytimeSessionError: PlaytimeSessionError?
+    @Published public private(set) var tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot?
+    @Published public private(set) var lastTilePaletteAccessibilityError: TilePaletteAccessibilityError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -46,7 +60,15 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let powerUpController: BoardPowerUpController?
     public let weeklyLeaderboardController: WeeklyLeaderboardController?
     public let loginStreakController: LoginStreakRewardController?
+    public let weeklyQuestController: WeeklyQuestController?
+    public let boardSkinController: BoardSkinUnlockController?
+    public let soundHapticsProfileController: SoundAndHapticsProfileController?
+    public let moveUndoQuotaController: MoveUndoQuotaController?
+    public let comboStreakController: ComboStreakController?
+    public let playtimeSessionController: PlaytimeSessionController?
+    public let tilePaletteAccessibilityController: TilePaletteAccessibilityController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
+    private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
     private var hasRewardedCurrentGameCoins: Bool = false
 
@@ -172,7 +194,14 @@ public final class PuzzleGameViewModel: ObservableObject {
         hintQuotaController: HintQuotaController? = nil,
         powerUpController: BoardPowerUpController? = nil,
         weeklyLeaderboardController: WeeklyLeaderboardController? = nil,
-        loginStreakController: LoginStreakRewardController? = nil
+        loginStreakController: LoginStreakRewardController? = nil,
+        weeklyQuestController: WeeklyQuestController? = nil,
+        boardSkinController: BoardSkinUnlockController? = nil,
+        soundHapticsProfileController: SoundAndHapticsProfileController? = nil,
+        moveUndoQuotaController: MoveUndoQuotaController? = nil,
+        comboStreakController: ComboStreakController? = nil,
+        playtimeSessionController: PlaytimeSessionController? = nil,
+        tilePaletteAccessibilityController: TilePaletteAccessibilityController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -200,6 +229,28 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.loginStreakController = loginStreakController
         self.loginStreakSnapshot = loginStreakController?.snapshot
         self.lastLoginStreakError = loginStreakController?.lastError
+        self.weeklyQuestController = weeklyQuestController
+        self.weeklyQuestSnapshot = weeklyQuestController?.snapshot
+        self.lastWeeklyQuestError = weeklyQuestController?.lastError
+        self.boardSkinController = boardSkinController
+        self.boardSkinSnapshot = boardSkinController?.snapshot
+        self.lastBoardSkinError = boardSkinController?.lastError
+        self.soundHapticsProfileController = soundHapticsProfileController
+        self.soundHapticsProfileSnapshot = soundHapticsProfileController?.snapshot
+        self.lastSoundHapticsProfileError = soundHapticsProfileController?.lastError
+        self.moveUndoQuotaController = moveUndoQuotaController
+        self.moveUndoQuotaSnapshot = moveUndoQuotaController?.snapshot
+        self.lastMoveUndoQuotaError = moveUndoQuotaController?.lastError
+        self.comboStreakController = comboStreakController
+        self.comboStreakSnapshot = comboStreakController?.snapshot
+        self.lastComboStreakError = comboStreakController?.lastError
+        self.playtimeSessionController = playtimeSessionController
+        self.playtimeSessionSnapshot = playtimeSessionController?.snapshot
+        self.lastPlaytimeSessionError = playtimeSessionController?.lastError
+        self.tilePaletteAccessibilityController = tilePaletteAccessibilityController
+        self.tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
+        self.lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
+        self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
         self.rootState = coordinator.currentRootState
@@ -240,6 +291,13 @@ public final class PuzzleGameViewModel: ObservableObject {
             hasCountedCurrentGameInDailyGoal = false
             hasRewardedCurrentGameCoins = false
             hasRecordedCurrentGameInLeaderboard = false
+            hasCountedCurrentGameInWeeklyQuest = false
+            moveUndoQuotaController?.refillForNewGame()
+            moveUndoQuotaSnapshot = moveUndoQuotaController?.snapshot
+            lastMoveUndoQuotaError = moveUndoQuotaController?.lastError
+            comboStreakController?.clearCurrentCombo()
+            comboStreakSnapshot = comboStreakController?.snapshot
+            lastComboStreakError = comboStreakController?.lastError
         case .continuePlayingEndless, .undo:
             if rootState.isBoardPlaying {
                 lastSharedResultText = nil
@@ -306,6 +364,32 @@ public final class PuzzleGameViewModel: ObservableObject {
             }
             weeklyLeaderboardSnapshot = weeklyLeaderboardController.snapshot
             lastWeeklyLeaderboardStoreError = weeklyLeaderboardController.lastStoreError
+        }
+        if let weeklyQuestController {
+            if case .move = action {
+                let scoreDelta = max(0, rootState.currentScore - previousScore)
+                if scoreDelta > 0 {
+                    weeklyQuestController.record(metric: .scoreTotal, delta: scoreDelta)
+                }
+                let mergeDelta = max(0, rootState.comboSnapshot.totalMerges - previousMerges)
+                if mergeDelta > 0 {
+                    weeklyQuestController.record(metric: .mergeCount, delta: mergeDelta)
+                }
+                let shouldCountCompletion = !previousWasFinished && rootState.isBoardFinished && !hasCountedCurrentGameInWeeklyQuest
+                if shouldCountCompletion {
+                    hasCountedCurrentGameInWeeklyQuest = true
+                    weeklyQuestController.record(metric: .gamesCompleted, delta: 1)
+                }
+            }
+            weeklyQuestSnapshot = weeklyQuestController.snapshot
+            lastWeeklyQuestError = weeklyQuestController.lastError
+        }
+        if let comboStreakController {
+            if case .move = action {
+                _ = comboStreakController.recordCombo(rootState.comboSnapshot.currentCombo)
+            }
+            comboStreakSnapshot = comboStreakController.snapshot
+            lastComboStreakError = comboStreakController.lastError
         }
         refreshDailyBadgeSummary()
     }
@@ -449,6 +533,199 @@ public final class PuzzleGameViewModel: ObservableObject {
         loginStreakController?.reset()
         loginStreakSnapshot = loginStreakController?.snapshot
         lastLoginStreakError = loginStreakController?.lastError
+    }
+
+    @discardableResult
+    public func claimWeeklyQuestReward(questID: String, on date: Date = Date()) -> Int? {
+        guard let weeklyQuestController else {
+            return nil
+        }
+        let rewardCoins = weeklyQuestController.claim(questID: questID, on: date)
+        if let rewardCoins, rewardCoins > 0, let coinWalletController {
+            _ = coinWalletController.earn(rewardCoins, kind: .dailyBonus, at: date)
+            coinWalletSnapshot = coinWalletController.snapshot
+            lastCoinWalletError = coinWalletController.lastError
+        }
+        weeklyQuestSnapshot = weeklyQuestController.snapshot
+        lastWeeklyQuestError = weeklyQuestController.lastError
+        return rewardCoins
+    }
+
+    public func resetWeeklyQuests(referenceDate: Date = Date()) {
+        weeklyQuestController?.reset(referenceDate: referenceDate)
+        hasCountedCurrentGameInWeeklyQuest = rootState.isBoardFinished
+        weeklyQuestSnapshot = weeklyQuestController?.snapshot
+        lastWeeklyQuestError = weeklyQuestController?.lastError
+    }
+
+    @discardableResult
+    public func unlockBoardSkin(_ skin: BoardSkinID, at date: Date = Date()) -> Bool {
+        guard let boardSkinController else {
+            return false
+        }
+        if boardSkinController.snapshot.isUnlocked(skin) {
+            _ = boardSkinController.unlockSkin(skin)
+            boardSkinSnapshot = boardSkinController.snapshot
+            lastBoardSkinError = boardSkinController.lastError
+            return false
+        }
+        if skin.unlockCostCoins > 0, let coinWalletController {
+            let paid = coinWalletController.spend(skin.unlockCostCoins, kind: .adjustment, at: date)
+            coinWalletSnapshot = coinWalletController.snapshot
+            lastCoinWalletError = coinWalletController.lastError
+            guard paid else {
+                return false
+            }
+        }
+        let unlocked = boardSkinController.unlockSkin(skin)
+        boardSkinSnapshot = boardSkinController.snapshot
+        lastBoardSkinError = boardSkinController.lastError
+        return unlocked
+    }
+
+    @discardableResult
+    public func selectBoardSkin(_ skin: BoardSkinID) -> Bool {
+        guard let boardSkinController else {
+            return false
+        }
+        let selected = boardSkinController.selectSkin(skin)
+        boardSkinSnapshot = boardSkinController.snapshot
+        lastBoardSkinError = boardSkinController.lastError
+        return selected
+    }
+
+    public func resetBoardSkins() {
+        boardSkinController?.reset()
+        boardSkinSnapshot = boardSkinController?.snapshot
+        lastBoardSkinError = boardSkinController?.lastError
+    }
+
+    public func selectFeedbackPreset(_ preset: FeedbackProfilePreset) {
+        soundHapticsProfileController?.selectPreset(preset)
+        soundHapticsProfileSnapshot = soundHapticsProfileController?.snapshot
+        lastSoundHapticsProfileError = soundHapticsProfileController?.lastError
+    }
+
+    public func toggleFeedbackMute() {
+        guard let soundHapticsProfileController else {
+            return
+        }
+        soundHapticsProfileController.setMasterMuted(!soundHapticsProfileController.snapshot.masterMuted)
+        soundHapticsProfileSnapshot = soundHapticsProfileController.snapshot
+        lastSoundHapticsProfileError = soundHapticsProfileController.lastError
+    }
+
+    @discardableResult
+    public func updateFeedbackSfxVolume(_ volume: Double) -> Bool {
+        guard let soundHapticsProfileController else {
+            return false
+        }
+        let updated = soundHapticsProfileController.updateSfxVolume(volume)
+        soundHapticsProfileSnapshot = soundHapticsProfileController.snapshot
+        lastSoundHapticsProfileError = soundHapticsProfileController.lastError
+        return updated
+    }
+
+    public func resetSoundAndHapticsProfile(to preset: FeedbackProfilePreset = .classic) {
+        soundHapticsProfileController?.reset(to: preset)
+        soundHapticsProfileSnapshot = soundHapticsProfileController?.snapshot
+        lastSoundHapticsProfileError = soundHapticsProfileController?.lastError
+    }
+
+    @discardableResult
+    public func consumeUndoCharge() -> Bool {
+        guard let moveUndoQuotaController else {
+            return true
+        }
+        let consumed = moveUndoQuotaController.consumeUndo()
+        moveUndoQuotaSnapshot = moveUndoQuotaController.snapshot
+        lastMoveUndoQuotaError = moveUndoQuotaController.lastError
+        return consumed
+    }
+
+    public func grantBonusUndoCharges(_ count: Int) {
+        guard let moveUndoQuotaController else {
+            return
+        }
+        moveUndoQuotaController.grantBonusCharges(count)
+        moveUndoQuotaSnapshot = moveUndoQuotaController.snapshot
+        lastMoveUndoQuotaError = moveUndoQuotaController.lastError
+    }
+
+    public func resetMoveUndoQuota() {
+        moveUndoQuotaController?.reset()
+        moveUndoQuotaSnapshot = moveUndoQuotaController?.snapshot
+        lastMoveUndoQuotaError = moveUndoQuotaController?.lastError
+    }
+
+    @discardableResult
+    public func recordComboStreak(_ comboCount: Int) -> Bool {
+        guard let comboStreakController else {
+            return false
+        }
+        let recorded = comboStreakController.recordCombo(comboCount)
+        comboStreakSnapshot = comboStreakController.snapshot
+        lastComboStreakError = comboStreakController.lastError
+        return recorded
+    }
+
+    public func resetComboStreak() {
+        comboStreakController?.reset()
+        comboStreakSnapshot = comboStreakController?.snapshot
+        lastComboStreakError = comboStreakController?.lastError
+    }
+
+    public func startPlaytimeSession(at date: Date = Date()) {
+        playtimeSessionController?.startSession(at: date)
+        playtimeSessionSnapshot = playtimeSessionController?.snapshot
+        lastPlaytimeSessionError = playtimeSessionController?.lastError
+    }
+
+    @discardableResult
+    public func endPlaytimeSession(at date: Date = Date()) -> Int? {
+        guard let playtimeSessionController else {
+            return nil
+        }
+        let elapsed = playtimeSessionController.endSession(at: date)
+        playtimeSessionSnapshot = playtimeSessionController.snapshot
+        lastPlaytimeSessionError = playtimeSessionController.lastError
+        return elapsed
+    }
+
+    public func resetPlaytimeSession(referenceDate: Date = Date()) {
+        playtimeSessionController?.reset(referenceDate: referenceDate)
+        playtimeSessionSnapshot = playtimeSessionController?.snapshot
+        lastPlaytimeSessionError = playtimeSessionController?.lastError
+    }
+
+    public func selectTilePaletteMode(_ mode: TilePaletteMode) {
+        tilePaletteAccessibilityController?.selectPaletteMode(mode)
+        tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
+        lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
+    }
+
+    public func toggleBoldTileLabels() {
+        guard let tilePaletteAccessibilityController else {
+            return
+        }
+        tilePaletteAccessibilityController.setUsesBoldLabels(!tilePaletteAccessibilityController.snapshot.usesBoldLabels)
+        tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController.snapshot
+        lastTilePaletteAccessibilityError = tilePaletteAccessibilityController.lastError
+    }
+
+    public func toggleReducedTileMotion() {
+        guard let tilePaletteAccessibilityController else {
+            return
+        }
+        tilePaletteAccessibilityController.setReducesMotion(!tilePaletteAccessibilityController.snapshot.reducesMotion)
+        tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController.snapshot
+        lastTilePaletteAccessibilityError = tilePaletteAccessibilityController.lastError
+    }
+
+    public func resetTilePaletteAccessibility() {
+        tilePaletteAccessibilityController?.reset()
+        tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
+        lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -846,6 +1123,34 @@ public struct PuzzleGameScreen: View {
             loginStreakError: viewModel.lastLoginStreakError,
             onClaimLoginStreak: { _ = viewModel.claimLoginStreakReward() },
             onResetLoginStreak: { viewModel.resetLoginStreak() },
+            weeklyQuestSnapshot: viewModel.weeklyQuestSnapshot,
+            weeklyQuestError: viewModel.lastWeeklyQuestError,
+            onClaimWeeklyQuest: { _ = viewModel.claimWeeklyQuestReward(questID: $0) },
+            onResetWeeklyQuests: { viewModel.resetWeeklyQuests() },
+            boardSkinSnapshot: viewModel.boardSkinSnapshot,
+            boardSkinError: viewModel.lastBoardSkinError,
+            onSelectBoardSkin: { _ = viewModel.selectBoardSkin($0) },
+            onResetBoardSkins: { viewModel.resetBoardSkins() },
+            soundHapticsProfileSnapshot: viewModel.soundHapticsProfileSnapshot,
+            soundHapticsProfileError: viewModel.lastSoundHapticsProfileError,
+            onSelectFeedbackPreset: { viewModel.selectFeedbackPreset($0) },
+            onToggleFeedbackMute: { viewModel.toggleFeedbackMute() },
+            onResetSoundHapticsProfile: { viewModel.resetSoundAndHapticsProfile() },
+            moveUndoQuotaSnapshot: viewModel.moveUndoQuotaSnapshot,
+            moveUndoQuotaError: viewModel.lastMoveUndoQuotaError,
+            onResetMoveUndoQuota: { viewModel.resetMoveUndoQuota() },
+            comboStreakSnapshot: viewModel.comboStreakSnapshot,
+            comboStreakError: viewModel.lastComboStreakError,
+            onResetComboStreak: { viewModel.resetComboStreak() },
+            playtimeSessionSnapshot: viewModel.playtimeSessionSnapshot,
+            playtimeSessionError: viewModel.lastPlaytimeSessionError,
+            onResetPlaytimeSession: { viewModel.resetPlaytimeSession() },
+            tilePaletteAccessibilitySnapshot: viewModel.tilePaletteAccessibilitySnapshot,
+            tilePaletteAccessibilityError: viewModel.lastTilePaletteAccessibilityError,
+            onSelectTilePaletteMode: { viewModel.selectTilePaletteMode($0) },
+            onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },
+            onToggleReducedTileMotion: { viewModel.toggleReducedTileMotion() },
+            onResetTilePaletteAccessibility: { viewModel.resetTilePaletteAccessibility() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

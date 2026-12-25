@@ -254,6 +254,14 @@ public struct PlayerAchievementSummaryView: View {
         return snapshot.unlockedCount > 0 ? .orange : .secondary
     }
 
+    public var cardBorderWidth: CGFloat {
+        isAllUnlocked ? 1.5 : 1
+    }
+
+    public var cardBorderColor: Color {
+        isAllUnlocked ? Color.green.opacity(0.55) : Color.secondary.opacity(0.2)
+    }
+
     public func statusSystemImage(for id: PlayerAchievementID) -> String {
         snapshot.isUnlocked(id) ? "checkmark.seal.fill" : "lock"
     }
@@ -262,7 +270,7 @@ public struct PlayerAchievementSummaryView: View {
         if snapshot.unlockedCount == 0 {
             return "Achievements, 0 of \(snapshot.totalCount) unlocked, no achievements unlocked yet"
         }
-        if snapshot.unlockedCount == snapshot.totalCount {
+        if isAllUnlocked {
             return "Achievements, all \(snapshot.totalCount) unlocked"
         }
         return "Achievements, \(snapshot.unlockedCount) of \(snapshot.totalCount) unlocked, \(completionPercentage)%"
@@ -345,7 +353,7 @@ public struct PlayerAchievementSummaryView: View {
         .background(Color.secondary.opacity(0.08))
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(isAllUnlocked ? Color.green.opacity(0.55) : Color.secondary.opacity(0.2), lineWidth: isAllUnlocked ? 1.5 : 1)
+                .strokeBorder(cardBorderColor, lineWidth: cardBorderWidth)
         )
         .cornerRadius(12)
         .accessibilityElement(children: .contain)

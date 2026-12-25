@@ -620,6 +620,14 @@ public struct GameHistorySummaryView: View {
         return (visible: Array(all.prefix(limit)), hiddenCount: all.count - limit)
     }
 
+    private var fullFilteredHighestTileBreakdownText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        let parts = filteredHighestTileCounts.map { "\($0.tile) ×\($0.count)" }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     public var filteredHighestTileBreakdownText: String? {
         guard !filteredEntries.isEmpty else {
             return nil
@@ -758,8 +766,8 @@ public struct GameHistorySummaryView: View {
         if let filteredBoardSizeBreakdownText {
             lines.append("Sizes: \(filteredBoardSizeBreakdownText)")
         }
-        if let filteredHighestTileBreakdownText {
-            lines.append("Tiles: \(filteredHighestTileBreakdownText)")
+        if let fullFilteredHighestTileBreakdownText {
+            lines.append("Tiles: \(fullFilteredHighestTileBreakdownText)")
         }
         return lines.joined(separator: "\n")
     }

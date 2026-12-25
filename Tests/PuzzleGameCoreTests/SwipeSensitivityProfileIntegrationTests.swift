@@ -76,8 +76,8 @@ final class SwipeSensitivityProfileIntegrationTests: XCTestCase {
         let sensitivityController = SwipeSensitivityController(store: InMemorySwipeSensitivityStore())
         let viewModel = PuzzleGameViewModel(
             coordinator: coordinator,
-            quickPauseController: pauseController,
-            swipeSensitivityController: sensitivityController
+            swipeSensitivityController: sensitivityController,
+            quickPauseController: pauseController
         )
 
         let screen = PuzzleGameScreen(viewModel: viewModel)

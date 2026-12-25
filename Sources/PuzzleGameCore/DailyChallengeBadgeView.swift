@@ -14,11 +14,14 @@ public struct DailyChallengeBadgeSummary: Equatable, Sendable {
         highestDailyScore: Int,
         isCompletedToday: Bool
     ) {
-        self.activeStreak = max(0, activeStreak)
-        self.longestStreak = max(0, longestStreak)
-        self.totalCompletedDays = max(0, totalCompletedDays)
-        self.highestDailyScore = max(0, highestDailyScore)
-        self.isCompletedToday = isCompletedToday
+        let normalizedActive = max(0, activeStreak)
+        let normalizedLongest = max(normalizedActive, max(0, longestStreak))
+        let normalizedTotal = max(normalizedLongest, max(0, totalCompletedDays))
+        self.activeStreak = normalizedActive
+        self.longestStreak = normalizedLongest
+        self.totalCompletedDays = normalizedTotal
+        self.highestDailyScore = normalizedTotal > 0 ? max(0, highestDailyScore) : 0
+        self.isCompletedToday = isCompletedToday && normalizedTotal > 0
     }
 
     public var badgeText: String {

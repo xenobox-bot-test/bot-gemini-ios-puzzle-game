@@ -37,6 +37,8 @@ public final class PuzzleGameAppAssembly {
     public let playtimeSessionController: PlaytimeSessionController
     public let tilePaletteAccessibilityStore: TilePaletteAccessibilityStore
     public let tilePaletteAccessibilityController: TilePaletteAccessibilityController
+    public let boardSnapshotGalleryStore: BoardSnapshotGalleryStore
+    public let boardSnapshotGalleryController: BoardSnapshotGalleryController
     public let quickPauseStore: QuickPauseResumeStore
     public let quickPauseController: QuickPauseResumeController
     public let tutorialOnboardingStore: TutorialOnboardingStore
@@ -66,6 +68,7 @@ public final class PuzzleGameAppAssembly {
         comboStreakStore: ComboStreakStore = InMemoryComboStreakStore(),
         playtimeSessionStore: PlaytimeSessionStore = InMemoryPlaytimeSessionStore(),
         tilePaletteAccessibilityStore: TilePaletteAccessibilityStore = InMemoryTilePaletteAccessibilityStore(),
+        boardSnapshotGalleryStore: BoardSnapshotGalleryStore = InMemoryBoardSnapshotGalleryStore(),
         quickPauseStore: QuickPauseResumeStore = InMemoryQuickPauseResumeStore(),
         tutorialOnboardingStore: TutorialOnboardingStore = InMemoryTutorialOnboardingStore(),
         defaultSize: BoardSizeOption = .fourByFour,
@@ -89,6 +92,7 @@ public final class PuzzleGameAppAssembly {
         let comboStreakController = ComboStreakController(store: comboStreakStore)
         let playtimeSessionController = PlaytimeSessionController(store: playtimeSessionStore)
         let tilePaletteAccessibilityController = TilePaletteAccessibilityController(store: tilePaletteAccessibilityStore)
+        let boardSnapshotGalleryController = BoardSnapshotGalleryController(store: boardSnapshotGalleryStore)
         let quickPauseController = QuickPauseResumeController(store: quickPauseStore)
         let tutorialOnboardingController = TutorialOnboardingController(store: tutorialOnboardingStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
@@ -135,6 +139,8 @@ public final class PuzzleGameAppAssembly {
         self.playtimeSessionController = playtimeSessionController
         self.tilePaletteAccessibilityStore = tilePaletteAccessibilityStore
         self.tilePaletteAccessibilityController = tilePaletteAccessibilityController
+        self.boardSnapshotGalleryStore = boardSnapshotGalleryStore
+        self.boardSnapshotGalleryController = boardSnapshotGalleryController
         self.quickPauseStore = quickPauseStore
         self.quickPauseController = quickPauseController
         self.tutorialOnboardingStore = tutorialOnboardingStore
@@ -159,6 +165,7 @@ public final class PuzzleGameAppAssembly {
             comboStreakController: comboStreakController,
             playtimeSessionController: playtimeSessionController,
             tilePaletteAccessibilityController: tilePaletteAccessibilityController,
+            boardSnapshotGalleryController: boardSnapshotGalleryController,
             quickPauseController: quickPauseController,
             tutorialOnboardingController: tutorialOnboardingController
         )
@@ -189,6 +196,7 @@ public final class PuzzleGameAppAssembly {
         comboStreakKey: String = "puzzle_game.combo_streak.v1",
         playtimeSessionKey: String = "puzzle_game.playtime_session.v1",
         tilePaletteAccessibilityKey: String = "puzzle_game.tile_palette_accessibility.v1",
+        boardSnapshotGalleryKey: String = "puzzle_game.board_snapshot_gallery.v1",
         quickPauseKey: String = "puzzle_game.quick_pause.v1",
         tutorialOnboardingKey: String = "puzzle_game.tutorial_onboarding.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -270,6 +278,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tilePaletteAccessibilityKey
         )
+        let boardSnapshotGalleryStore = UserDefaultsBoardSnapshotGalleryStore(
+            userDefaults: userDefaults,
+            key: boardSnapshotGalleryKey
+        )
         let quickPauseStore = UserDefaultsQuickPauseResumeStore(
             userDefaults: userDefaults,
             key: quickPauseKey
@@ -298,6 +310,7 @@ public final class PuzzleGameAppAssembly {
             comboStreakStore: comboStreakStore,
             playtimeSessionStore: playtimeSessionStore,
             tilePaletteAccessibilityStore: tilePaletteAccessibilityStore,
+            boardSnapshotGalleryStore: boardSnapshotGalleryStore,
             quickPauseStore: quickPauseStore,
             tutorialOnboardingStore: tutorialOnboardingStore,
             defaultSize: defaultSize,
@@ -696,6 +709,23 @@ public final class PuzzleGameAppAssembly {
 
     public func resetTilePaletteAccessibility() {
         gameViewModel.resetTilePaletteAccessibility()
+        gameViewModel.resetBoardSnapshotGallery()
+    }
+
+    public var boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot? {
+        gameViewModel.boardSnapshotGallerySnapshot
+    }
+
+    public var lastBoardSnapshotGalleryError: BoardSnapshotGalleryError? {
+        gameViewModel.lastBoardSnapshotGalleryError
+    }
+
+    public func recordBoardSnapshot(_ record: BoardSnapshotRecord) {
+        gameViewModel.recordBoardSnapshot(record)
+    }
+
+    public func resetBoardSnapshotGallery() {
+        gameViewModel.resetBoardSnapshotGallery()
     }
 
     public var quickPauseSnapshot: QuickPauseResumeSnapshot? {

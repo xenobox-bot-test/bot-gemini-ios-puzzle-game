@@ -44,6 +44,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastPlaytimeSessionError: PlaytimeSessionError?
     @Published public private(set) var tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot?
     @Published public private(set) var lastTilePaletteAccessibilityError: TilePaletteAccessibilityError?
+    @Published public private(set) var boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot?
+    @Published public private(set) var lastBoardSnapshotGalleryError: BoardSnapshotGalleryError?
     @Published public private(set) var quickPauseSnapshot: QuickPauseResumeSnapshot?
     @Published public private(set) var lastQuickPauseError: QuickPauseResumeError?
     @Published public private(set) var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
@@ -71,6 +73,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let comboStreakController: ComboStreakController?
     public let playtimeSessionController: PlaytimeSessionController?
     public let tilePaletteAccessibilityController: TilePaletteAccessibilityController?
+    public let boardSnapshotGalleryController: BoardSnapshotGalleryController?
     public let quickPauseController: QuickPauseResumeController?
     public let tutorialOnboardingController: TutorialOnboardingController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
@@ -208,6 +211,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         comboStreakController: ComboStreakController? = nil,
         playtimeSessionController: PlaytimeSessionController? = nil,
         tilePaletteAccessibilityController: TilePaletteAccessibilityController? = nil,
+        boardSnapshotGalleryController: BoardSnapshotGalleryController? = nil,
         quickPauseController: QuickPauseResumeController? = nil,
         tutorialOnboardingController: TutorialOnboardingController? = nil
     ) {
@@ -258,6 +262,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tilePaletteAccessibilityController = tilePaletteAccessibilityController
         self.tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
         self.lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
+        self.boardSnapshotGalleryController = boardSnapshotGalleryController
+        self.boardSnapshotGallerySnapshot = boardSnapshotGalleryController?.snapshot
+        self.lastBoardSnapshotGalleryError = boardSnapshotGalleryController?.lastError
         self.quickPauseController = quickPauseController
         self.quickPauseSnapshot = quickPauseController?.snapshot
         self.lastQuickPauseError = quickPauseController?.lastError
@@ -392,6 +399,32 @@ public final class PuzzleGameViewModel: ObservableObject {
             }
             weeklyLeaderboardSnapshot = weeklyLeaderboardController.snapshot
             lastWeeklyLeaderboardStoreError = weeklyLeaderboardController.lastStoreError
+        }
+        if let boardSnapshotGalleryController {
+            if case .move = action {
+                let shouldSaveSnapshot = !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0
+                if shouldSaveSnapshot {
+                    let now = Date()
+                    let dateFormatter = DateFormatter()
+                    dateFormatter.calendar = Calendar(identifier: .gregorian)
+                    dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+                    dateFormatter.timeZone = TimeZone(secondsFromGMT: 0)
+                    dateFormatter.dateFormat = "yyyy-MM-dd"
+                    let dateKey = dateFormatter.string(from: now)
+                    boardSnapshotGalleryController.record(
+                        BoardSnapshotRecord(
+                            dateKey: dateKey,
+                            boardSize: rootState.board.size,
+                            score: rootState.currentScore,
+                            highestTile: rootState.board.highestTile(),
+                            moveCount: rootState.comboSnapshot.totalMerges,
+                            savedAt: now
+                        )
+                    )
+                }
+            }
+            boardSnapshotGallerySnapshot = boardSnapshotGalleryController.snapshot
+            lastBoardSnapshotGalleryError = boardSnapshotGalleryController.lastError
         }
         if let weeklyQuestController {
             if case .move = action {
@@ -794,6 +827,18 @@ public final class PuzzleGameViewModel: ObservableObject {
         tilePaletteAccessibilityController?.reset()
         tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
         lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
+    }
+
+    public func recordBoardSnapshot(_ record: BoardSnapshotRecord) {
+        boardSnapshotGalleryController?.record(record)
+        boardSnapshotGallerySnapshot = boardSnapshotGalleryController?.snapshot
+        lastBoardSnapshotGalleryError = boardSnapshotGalleryController?.lastError
+    }
+
+    public func resetBoardSnapshotGallery() {
+        boardSnapshotGalleryController?.reset()
+        boardSnapshotGallerySnapshot = boardSnapshotGalleryController?.snapshot
+        lastBoardSnapshotGalleryError = boardSnapshotGalleryController?.lastError
     }
 
     @discardableResult
@@ -1266,6 +1311,9 @@ public struct PuzzleGameScreen: View {
             onResetPlaytimeSession: { viewModel.resetPlaytimeSession() },
             tilePaletteAccessibilitySnapshot: viewModel.tilePaletteAccessibilitySnapshot,
             tilePaletteAccessibilityError: viewModel.lastTilePaletteAccessibilityError,
+            boardSnapshotGallerySnapshot: viewModel.boardSnapshotGallerySnapshot,
+            boardSnapshotGalleryError: viewModel.lastBoardSnapshotGalleryError,
+            onResetBoardSnapshotGallery: { viewModel.resetBoardSnapshotGallery() },
             onSelectTilePaletteMode: { viewModel.selectTilePaletteMode($0) },
             onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },
             onToggleReducedTileMotion: { viewModel.toggleReducedTileMotion() },

@@ -75,6 +75,9 @@ public struct PuzzleRootView: View {
     public let onResetPlaytimeSession: (() -> Void)?
     public let tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot?
     public let tilePaletteAccessibilityError: TilePaletteAccessibilityError?
+    public let boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot?
+    public let boardSnapshotGalleryError: BoardSnapshotGalleryError?
+    public let onResetBoardSnapshotGallery: (() -> Void)?
     public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
     public let onToggleBoldTileLabels: (() -> Void)?
     public let onToggleReducedMotion: (() -> Void)?
@@ -161,6 +164,9 @@ public struct PuzzleRootView: View {
         onResetPlaytimeSession: (() -> Void)? = nil,
         tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot? = nil,
         tilePaletteAccessibilityError: TilePaletteAccessibilityError? = nil,
+        boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot? = nil,
+        boardSnapshotGalleryError: BoardSnapshotGalleryError? = nil,
+        onResetBoardSnapshotGallery: (() -> Void)? = nil,
         onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
         onToggleBoldTileLabels: (() -> Void)? = nil,
         onToggleReducedTileMotion: (() -> Void)? = nil,
@@ -245,6 +251,9 @@ public struct PuzzleRootView: View {
         self.onResetPlaytimeSession = onResetPlaytimeSession
         self.tilePaletteAccessibilitySnapshot = tilePaletteAccessibilitySnapshot
         self.tilePaletteAccessibilityError = tilePaletteAccessibilityError
+        self.boardSnapshotGallerySnapshot = boardSnapshotGallerySnapshot
+        self.boardSnapshotGalleryError = boardSnapshotGalleryError
+        self.onResetBoardSnapshotGallery = onResetBoardSnapshotGallery
         self.onSelectTilePaletteMode = onSelectTilePaletteMode
         self.onToggleBoldTileLabels = onToggleBoldTileLabels
         self.onToggleReducedMotion = onToggleReducedTileMotion
@@ -392,6 +401,10 @@ public struct PuzzleRootView: View {
 
     public var shouldShowTilePaletteAccessibilityError: Bool {
         tilePaletteAccessibilityError != nil
+    }
+
+    public var shouldShowBoardSnapshotGalleryCard: Bool {
+        boardSnapshotGallerySnapshot != nil || boardSnapshotGalleryError != nil
     }
 
     public var shouldShowQuickPauseCard: Bool {
@@ -875,6 +888,14 @@ public struct PuzzleRootView: View {
                     onSelectMode: onSelectTilePaletteMode,
                     onToggleBoldLabels: onToggleBoldTileLabels,
                     onToggleReducedMotion: onToggleReducedMotion
+                )
+            }
+
+            if let boardSnapshotGallerySnapshot {
+                BoardSnapshotGalleryCardView(
+                    snapshot: boardSnapshotGallerySnapshot,
+                    error: boardSnapshotGalleryError,
+                    onReset: onResetBoardSnapshotGallery
                 )
             }
 

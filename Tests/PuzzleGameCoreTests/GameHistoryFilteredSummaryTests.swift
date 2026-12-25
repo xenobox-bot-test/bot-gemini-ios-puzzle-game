@@ -4,10 +4,10 @@ import XCTest
 final class GameHistoryFilteredSummaryTests: XCTestCase {
     private func sampleEntries() -> [GameHistoryEntry] {
         [
-            GameHistoryEntry(score: 1200, highestTile: 512, boardSize: 4, mode: .classic, didWin: false),
-            GameHistoryEntry(score: 3400, highestTile: 2048, boardSize: 4, mode: .classic, didWin: true),
-            GameHistoryEntry(score: 5000, highestTile: 4096, boardSize: 5, mode: .daily, didWin: true),
-            GameHistoryEntry(score: 2100, highestTile: 1024, boardSize: 4, mode: .classic, didWin: false)
+            GameHistoryEntry(score: 1200, highestTile: 512, boardSize: 4, mode: .classic, didWin: false, bestCombo: 2),
+            GameHistoryEntry(score: 3400, highestTile: 2048, boardSize: 4, mode: .classic, didWin: true, bestCombo: 6),
+            GameHistoryEntry(score: 5000, highestTile: 4096, boardSize: 5, mode: .daily, didWin: true, bestCombo: 8),
+            GameHistoryEntry(score: 2100, highestTile: 1024, boardSize: 4, mode: .classic, didWin: false, bestCombo: 4)
         ]
     }
 
@@ -18,6 +18,8 @@ final class GameHistoryFilteredSummaryTests: XCTestCase {
         XCTAssertEqual(empty.filteredBestScore, 0)
         XCTAssertEqual(empty.filteredWinCount, 0)
         XCTAssertEqual(empty.filteredWinPercentage, 0)
+        XCTAssertEqual(empty.filteredHighestTile, 0)
+        XCTAssertEqual(empty.filteredBestCombo, 0)
         XCTAssertNil(empty.filteredSummaryText)
     }
 
@@ -29,13 +31,23 @@ final class GameHistoryFilteredSummaryTests: XCTestCase {
         XCTAssertEqual(allView.filteredBestScore, 5000)
         XCTAssertEqual(allView.filteredWinCount, 2)
         XCTAssertEqual(allView.filteredWinPercentage, 50)
-        XCTAssertEqual(allView.filteredSummaryText, "Best 5000 pts · 50% Win Rate")
+        XCTAssertEqual(allView.filteredHighestTile, 4096)
+        XCTAssertEqual(allView.filteredBestCombo, 8)
+        XCTAssertEqual(
+            allView.filteredSummaryText,
+            "Best 5000 pts · 50% Win Rate · Max 4096 · Combo 8"
+        )
 
         let classicView = GameHistorySummaryView(entries: entries, selectedFilter: .classic)
         XCTAssertEqual(classicView.filteredBestScore, 3400)
         XCTAssertEqual(classicView.filteredWinCount, 1)
         XCTAssertEqual(classicView.filteredWinPercentage, 33)
-        XCTAssertEqual(classicView.filteredSummaryText, "Best 3400 pts · 33% Win Rate")
+        XCTAssertEqual(classicView.filteredHighestTile, 2048)
+        XCTAssertEqual(classicView.filteredBestCombo, 6)
+        XCTAssertEqual(
+            classicView.filteredSummaryText,
+            "Best 3400 pts · 33% Win Rate · Max 2048 · Combo 6"
+        )
 
         let dailyFiveView = GameHistorySummaryView(
             entries: entries,
@@ -45,7 +57,12 @@ final class GameHistoryFilteredSummaryTests: XCTestCase {
         XCTAssertEqual(dailyFiveView.filteredBestScore, 5000)
         XCTAssertEqual(dailyFiveView.filteredWinCount, 1)
         XCTAssertEqual(dailyFiveView.filteredWinPercentage, 100)
-        XCTAssertEqual(dailyFiveView.filteredSummaryText, "Best 5000 pts · 100% Win Rate")
+        XCTAssertEqual(dailyFiveView.filteredHighestTile, 4096)
+        XCTAssertEqual(dailyFiveView.filteredBestCombo, 8)
+        XCTAssertEqual(
+            dailyFiveView.filteredSummaryText,
+            "Best 5000 pts · 100% Win Rate · Max 4096 · Combo 8"
+        )
     }
     #endif
 }

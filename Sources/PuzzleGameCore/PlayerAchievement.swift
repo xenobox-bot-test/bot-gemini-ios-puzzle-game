@@ -273,20 +273,36 @@ public struct PlayerAchievementSummaryView: View {
         return "\(id.title), \(status). \(id.subtitle)"
     }
 
+    public func rowAccessibilityHint(for id: PlayerAchievementID) -> String {
+        snapshot.isUnlocked(id)
+            ? "Achievement unlocked"
+            : "Keep playing to unlock this achievement"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: isAllUnlocked ? "trophy.fill" : "trophy")
+                    .font(.caption.weight(.semibold))
                     .foregroundColor(accentColor)
+                    .padding(5)
+                    .background(accentColor.opacity(0.14))
+                    .clipShape(Circle())
                     .accessibilityHidden(true)
                 Text("Achievements")
                     .font(.headline)
-                Spacer()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Spacer(minLength: 4)
                 Text(headerText)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Text(completionBadgeText)
                     .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(accentColor.opacity(0.18))
@@ -306,9 +322,12 @@ public struct PlayerAchievementSummaryView: View {
                         Text(id.title)
                             .font(.subheadline.weight(unlocked ? .semibold : .regular))
                             .foregroundColor(unlocked ? .primary : .secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                         Text(id.subtitle)
                             .font(.caption)
                             .foregroundColor(.secondary)
+                            .lineLimit(2)
                     }
                     Spacer()
                 }
@@ -319,6 +338,7 @@ public struct PlayerAchievementSummaryView: View {
                 .opacity(unlocked ? 1.0 : 0.72)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(Text(accessibilityLabel(for: id)))
+                .accessibilityHint(Text(rowAccessibilityHint(for: id)))
             }
         }
         .padding()

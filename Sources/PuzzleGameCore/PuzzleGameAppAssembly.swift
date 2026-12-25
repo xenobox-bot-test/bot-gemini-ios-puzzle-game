@@ -47,6 +47,8 @@ public final class PuzzleGameAppAssembly {
     public let moveReplayTimelineController: MoveReplayTimelineController
     public let gameOverInsightStore: GameOverInsightStore
     public let gameOverInsightController: GameOverInsightController
+    public let swipeSensitivityStore: SwipeSensitivityStore
+    public let swipeSensitivityController: SwipeSensitivityController
     public let quickPauseStore: QuickPauseResumeStore
     public let quickPauseController: QuickPauseResumeController
     public let tutorialOnboardingStore: TutorialOnboardingStore
@@ -81,6 +83,7 @@ public final class PuzzleGameAppAssembly {
         dailyStreakShieldStore: DailyStreakShieldStore = InMemoryDailyStreakShieldStore(),
         moveReplayTimelineStore: MoveReplayTimelineStore = InMemoryMoveReplayTimelineStore(),
         gameOverInsightStore: GameOverInsightStore = InMemoryGameOverInsightStore(),
+        swipeSensitivityStore: SwipeSensitivityStore = InMemorySwipeSensitivityStore(),
         quickPauseStore: QuickPauseResumeStore = InMemoryQuickPauseResumeStore(),
         tutorialOnboardingStore: TutorialOnboardingStore = InMemoryTutorialOnboardingStore(),
         defaultSize: BoardSizeOption = .fourByFour,
@@ -109,6 +112,7 @@ public final class PuzzleGameAppAssembly {
         let dailyStreakShieldController = DailyStreakShieldController(store: dailyStreakShieldStore)
         let moveReplayTimelineController = MoveReplayTimelineController(store: moveReplayTimelineStore)
         let gameOverInsightController = GameOverInsightController(store: gameOverInsightStore)
+        let swipeSensitivityController = SwipeSensitivityController(store: swipeSensitivityStore)
         let quickPauseController = QuickPauseResumeController(store: quickPauseStore)
         let tutorialOnboardingController = TutorialOnboardingController(store: tutorialOnboardingStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
@@ -165,6 +169,8 @@ public final class PuzzleGameAppAssembly {
         self.moveReplayTimelineController = moveReplayTimelineController
         self.gameOverInsightStore = gameOverInsightStore
         self.gameOverInsightController = gameOverInsightController
+        self.swipeSensitivityStore = swipeSensitivityStore
+        self.swipeSensitivityController = swipeSensitivityController
         self.quickPauseStore = quickPauseStore
         self.quickPauseController = quickPauseController
         self.tutorialOnboardingStore = tutorialOnboardingStore
@@ -194,6 +200,7 @@ public final class PuzzleGameAppAssembly {
             dailyStreakShieldController: dailyStreakShieldController,
             moveReplayTimelineController: moveReplayTimelineController,
             gameOverInsightController: gameOverInsightController,
+            swipeSensitivityController: swipeSensitivityController,
             quickPauseController: quickPauseController,
             tutorialOnboardingController: tutorialOnboardingController
         )
@@ -229,6 +236,7 @@ public final class PuzzleGameAppAssembly {
         dailyStreakShieldKey: String = "puzzle_game.daily_streak_shield.v1",
         moveReplayTimelineKey: String = "puzzle_game.move_replay_timeline.v1",
         gameOverInsightKey: String = "puzzle_game.game_over_insight.v1",
+        swipeSensitivityKey: String = "puzzle_game.swipe_sensitivity.v1",
         quickPauseKey: String = "puzzle_game.quick_pause.v1",
         tutorialOnboardingKey: String = "puzzle_game.tutorial_onboarding.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -330,6 +338,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: gameOverInsightKey
         )
+        let swipeSensitivityStore = UserDefaultsSwipeSensitivityStore(
+            userDefaults: userDefaults,
+            key: swipeSensitivityKey
+        )
         let quickPauseStore = UserDefaultsQuickPauseResumeStore(
             userDefaults: userDefaults,
             key: quickPauseKey
@@ -363,6 +375,7 @@ public final class PuzzleGameAppAssembly {
             dailyStreakShieldStore: dailyStreakShieldStore,
             moveReplayTimelineStore: moveReplayTimelineStore,
             gameOverInsightStore: gameOverInsightStore,
+            swipeSensitivityStore: swipeSensitivityStore,
             quickPauseStore: quickPauseStore,
             tutorialOnboardingStore: tutorialOnboardingStore,
             defaultSize: defaultSize,
@@ -865,6 +878,30 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetGameOverInsights()
     }
 
+    public var swipeSensitivitySnapshot: SwipeSensitivitySnapshot? {
+        gameViewModel.swipeSensitivitySnapshot
+    }
+
+    public var lastSwipeSensitivityError: SwipeSensitivityError? {
+        gameViewModel.lastSwipeSensitivityError
+    }
+
+    public func selectSwipeSensitivityPreset(_ preset: SwipeSensitivityPreset) {
+        gameViewModel.selectSwipeSensitivityPreset(preset)
+    }
+
+    public func setSwipeMinimumDistance(_ distance: Double) {
+        gameViewModel.setSwipeMinimumDistance(distance)
+    }
+
+    public func toggleSwipeDiagonalTolerance() {
+        gameViewModel.toggleSwipeDiagonalTolerance()
+    }
+
+    public func resetSwipeSensitivity() {
+        gameViewModel.resetSwipeSensitivity()
+    }
+
     public var quickPauseSnapshot: QuickPauseResumeSnapshot? {
         gameViewModel.quickPauseSnapshot
     }
@@ -934,6 +971,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetDailyStreakShield()
         gameViewModel.resetMoveReplayTimeline()
         gameViewModel.resetGameOverInsights()
+        gameViewModel.resetSwipeSensitivity()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

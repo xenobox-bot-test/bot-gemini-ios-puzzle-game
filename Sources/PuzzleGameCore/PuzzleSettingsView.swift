@@ -36,6 +36,10 @@ public struct PuzzleSettingsView: View {
     public let accessibilityMode: TilePaletteMode
     public let contrastPreference: TileLabelContrastPreference?
     public let contrastError: TileLabelContrastError?
+    public let swipeSensitivitySnapshot: SwipeSensitivitySnapshot?
+    public let swipeSensitivityError: SwipeSensitivityError?
+    public let onSelectSwipeSensitivityPreset: ((SwipeSensitivityPreset) -> Void)?
+    public let onResetSwipeSensitivity: (() -> Void)?
     public let onResetDailyStats: (() -> Void)?
 
     public init(
@@ -44,6 +48,10 @@ public struct PuzzleSettingsView: View {
         accessibilityMode: TilePaletteMode = .standard,
         contrastPreference: TileLabelContrastPreference? = nil,
         contrastError: TileLabelContrastError? = nil,
+        swipeSensitivitySnapshot: SwipeSensitivitySnapshot? = nil,
+        swipeSensitivityError: SwipeSensitivityError? = nil,
+        onSelectSwipeSensitivityPreset: ((SwipeSensitivityPreset) -> Void)? = nil,
+        onResetSwipeSensitivity: (() -> Void)? = nil,
         onResetDailyStats: (() -> Void)? = nil
     ) {
         self.viewModel = viewModel
@@ -51,6 +59,10 @@ public struct PuzzleSettingsView: View {
         self.accessibilityMode = accessibilityMode
         self.contrastPreference = contrastPreference
         self.contrastError = contrastError
+        self.swipeSensitivitySnapshot = swipeSensitivitySnapshot
+        self.swipeSensitivityError = swipeSensitivityError
+        self.onSelectSwipeSensitivityPreset = onSelectSwipeSensitivityPreset
+        self.onResetSwipeSensitivity = onResetSwipeSensitivity
         self.onResetDailyStats = onResetDailyStats
     }
 
@@ -355,6 +367,14 @@ public struct PuzzleSettingsView: View {
             .accessibilityLabel(themePreviewAccessibilityLabel)
             if let contrastPreference {
                 TileLabelContrastBadgeView(preference: contrastPreference, error: contrastError)
+            }
+            if let swipeSensitivitySnapshot {
+                SwipeSensitivityCardView(
+                    snapshot: swipeSensitivitySnapshot,
+                    error: swipeSensitivityError,
+                    onSelectPreset: onSelectSwipeSensitivityPreset,
+                    onReset: onResetSwipeSensitivity
+                )
             }
             HStack(spacing: 8) {
                 Button("Reset Defaults") {

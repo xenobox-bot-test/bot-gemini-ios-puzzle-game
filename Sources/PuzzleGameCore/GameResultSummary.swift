@@ -73,6 +73,27 @@ public struct GameResultSummary: Equatable, Sendable, Codable {
         "Best Combo \(bestCombo)x · \(totalMoves) moves · \(totalMerges) merges"
     }
 
+    public var mergeRatePercentage: Int {
+        guard totalMoves > 0 else {
+            return 0
+        }
+        return min(100, Int((Double(totalMerges) / Double(totalMoves) * 100.0).rounded()))
+    }
+
+    public var averageScorePerMove: Int {
+        guard totalMoves > 0 else {
+            return 0
+        }
+        return Int((Double(score) / Double(totalMoves)).rounded())
+    }
+
+    public var efficiencyStatsText: String? {
+        guard totalMoves > 0 else {
+            return nil
+        }
+        return "Merge Rate \(mergeRatePercentage)% · \(averageScorePerMove) pts/move"
+    }
+
     public var shareText: String {
         let modeHeader: String
         if let dailyDateIdentifier {
@@ -99,6 +120,9 @@ public struct GameResultSummary: Equatable, Sendable, Codable {
             "Best Combo: \(bestCombo)x",
             "Moves: \(totalMoves) · Merges: \(totalMerges)"
         ]
+        if let efficiencyStatsText {
+            lines.append(efficiencyStatsText)
+        }
         if isNewBestScore {
             lines.append("New Best Score!")
         }
@@ -197,6 +221,12 @@ public struct GameResultSummaryCardView: View {
             Text(summary.comboStatsText)
                 .font(.caption)
                 .foregroundColor(.secondary)
+
+            if let efficiencyStatsText = summary.efficiencyStatsText {
+                Text(efficiencyStatsText)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
 
             if onShare != nil || onContinueEndless != nil {
                 HStack(spacing: 8) {

@@ -632,11 +632,29 @@ public struct GameStatisticsSummaryView: View {
         return summary
     }
 
-    public var winRateProgress: Double {
+    public var clampedWinPercentage: Int {
         guard snapshot.hasPlayedGames else {
             return 0
         }
-        return min(1.0, max(0.0, Double(snapshot.winPercentage) / 100.0))
+        return min(100, max(0, snapshot.winPercentage))
+    }
+
+    public var winRateProgress: Double {
+        Double(clampedWinPercentage) / 100.0
+    }
+
+    public var winRateBadgeText: String? {
+        guard snapshot.hasPlayedGames else {
+            return nil
+        }
+        return "\(clampedWinPercentage)% Win"
+    }
+
+    public var winRateAccentColor: Color {
+        if clampedWinPercentage >= 50 {
+            return .green
+        }
+        return clampedWinPercentage > 0 ? .accentColor : .secondary
     }
 
     public var isWinStreakActive: Bool {
@@ -659,14 +677,17 @@ public struct GameStatisticsSummaryView: View {
                     .accessibilityHidden(true)
                 Text("Statistics")
                     .font(.headline)
+                    .lineLimit(1)
                 Spacer()
-                if snapshot.hasPlayedGames {
-                    Text("\(snapshot.winPercentage)% Win")
+                if let winRateBadgeText {
+                    Text(winRateBadgeText)
                         .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Color.accentColor.opacity(0.16))
-                        .foregroundColor(.accentColor)
+                        .background(winRateAccentColor.opacity(0.16))
+                        .foregroundColor(winRateAccentColor)
                         .clipShape(Capsule())
                 }
             }
@@ -677,7 +698,7 @@ public struct GameStatisticsSummaryView: View {
             }
             if shouldShowWinRateBar {
                 ProgressView(value: winRateProgress, total: 1.0)
-                    .accentColor(snapshot.winPercentage >= 50 ? .green : .accentColor)
+                    .accentColor(winRateAccentColor)
                     .accessibilityHidden(true)
             }
             if let winStreakBadgeText, let winStreakAccessibilityLabel {
@@ -687,6 +708,8 @@ public struct GameStatisticsSummaryView: View {
                         .accessibilityHidden(true)
                     Text(winStreakBadgeText)
                         .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -703,6 +726,8 @@ public struct GameStatisticsSummaryView: View {
                         .accessibilityHidden(true)
                     Text(recentDailySummaryText)
                         .font(.caption)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)

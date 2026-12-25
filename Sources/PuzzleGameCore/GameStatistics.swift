@@ -428,6 +428,15 @@ public struct GameStatisticsSummaryView: View {
 }
 
 @available(macOS 11.0, iOS 14.0, *)
+enum GameHistoryTextNormalization {
+    static func normalizedSummaryText(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
 public struct GameHistorySummaryView: View {
     public let entries: [GameHistoryEntry]
     public let selectedFilter: GameHistoryFilter
@@ -619,6 +628,44 @@ public struct GameHistorySummaryView: View {
         return max(0, quotient)
     }
 
+    public var filteredAverageCombo: Int {
+        guard !filteredEntries.isEmpty else {
+            return 0
+        }
+        let count = filteredEntries.count
+        var quotient = 0
+        var remainder = 0
+        for entry in filteredEntries {
+            let combo = max(0, entry.bestCombo)
+            quotient += combo / count
+            let r = combo % count
+            if r >= count - remainder {
+                quotient += 1
+                remainder -= (count - r)
+            } else {
+                remainder += r
+            }
+        }
+        if remainder >= count - remainder && quotient < Int.max {
+            quotient += 1
+        }
+        return max(0, quotient)
+    }
+
+    public var filteredAverageComboText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        return "Avg Combo \(filteredAverageCombo)"
+    }
+
+    public var filteredAverageComboAccessibilityText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        return "Filtered average combo, \(filteredAverageCombo)"
+    }
+
     public var filteredLossCount: Int {
         max(0, filteredEntries.count - filteredWinCount)
     }
@@ -691,10 +738,7 @@ public struct GameHistorySummaryView: View {
         guard let shareFilteredSummaryText, let lastSharedSummaryText else {
             return false
         }
-        let normalizedShared = lastSharedSummaryText
-            .replacingOccurrences(of: "\r\n", with: "\n")
-            .replacingOccurrences(of: "\r", with: "\n")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedShared = GameHistoryTextNormalization.normalizedSummaryText(lastSharedSummaryText)
         return normalizedShared == shareFilteredSummaryText
     }
 
@@ -830,6 +874,12 @@ public struct GameHistorySummaryView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .accessibilityLabel(Text(filteredBoardSizeBreakdownAccessibilityText))
+                }
+                if let filteredAverageComboText, let filteredAverageComboAccessibilityText {
+                    Text(filteredAverageComboText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .accessibilityLabel(Text(filteredAverageComboAccessibilityText))
                 }
                 if shouldShowShareSummaryButton {
                     Button(shareButtonTitle) {

@@ -747,6 +747,9 @@ public struct GameHistorySummaryView: View {
             return
         }
         onResetFilters()
+        if highestTileBreakdownSort != .tileValueDescending {
+            onSelectHighestTileBreakdownSort?(.tileValueDescending)
+        }
         collapseHighestTileBreakdownIfNeeded()
     }
 
@@ -947,7 +950,10 @@ public struct GameHistorySummaryView: View {
     }
 
     public var hasActiveFilters: Bool {
-        selectedFilter != .all || selectedBoardSizeFilter != .all || selectedSortOrder != .newest
+        selectedFilter != .all
+            || selectedBoardSizeFilter != .all
+            || selectedSortOrder != .newest
+            || highestTileBreakdownSort != .tileValueDescending
     }
 
     public var shouldShowResetFiltersButton: Bool {
@@ -1014,6 +1020,9 @@ public struct GameHistorySummaryView: View {
         }
         if canToggleHighestTileBreakdownExpansion {
             summary += isHighestTileBreakdownExpanded ? ", tile breakdown expanded" : ", tile breakdown collapsed"
+        }
+        if showsFrequencyTileBreakdownSortLabel {
+            summary += ", tiles sorted by \(highestTileBreakdownSort.accessibilityName)"
         }
         return summary
     }

@@ -312,10 +312,19 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct CoinWalletBadgeView: View {
+    public enum VisualState: Equatable, Sendable {
+        case empty
+        case funded
+    }
+
     public let snapshot: CoinWalletSnapshot
 
     public init(snapshot: CoinWalletSnapshot) {
         self.snapshot = snapshot
+    }
+
+    public var visualState: VisualState {
+        snapshot.balance > 0 ? .funded : .empty
     }
 
     public var formattedBalance: String {
@@ -329,11 +338,18 @@ public struct CoinWalletBadgeView: View {
         "\(formattedBalance) coins available"
     }
 
+    public var accessibilityHint: String {
+        visualState == .empty
+            ? "Earn coins by completing games or daily rewards"
+            : "Coins can be spent on hints and board skins"
+    }
+
     public var body: some View {
-        HStack(spacing: 5) {
+        let accentColor: Color = visualState == .funded ? .yellow : .secondary
+        return HStack(spacing: 5) {
             Image(systemName: "circle.hexagongrid.fill")
                 .font(.caption.weight(.semibold))
-                .foregroundColor(.yellow)
+                .foregroundColor(accentColor)
                 .accessibilityHidden(true)
             Text(formattedBalance)
                 .font(.caption.weight(.bold))
@@ -342,10 +358,11 @@ public struct CoinWalletBadgeView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(Color.yellow.opacity(0.16))
+        .background(accentColor.opacity(0.16))
         .clipShape(Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(accessibilityLabel))
+        .accessibilityHint(Text(accessibilityHint))
     }
 }
 
@@ -357,6 +374,14 @@ public struct CoinWalletErrorBannerView: View {
     public init(error: CoinWalletError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Coin wallet error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore coin wallet"
     }
 
     public var body: some View {
@@ -393,6 +418,9 @@ public struct CoinWalletErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

@@ -15,10 +15,11 @@ final class GameStatisticsSummaryVisualTests: XCTestCase {
 
     @available(macOS 11.0, iOS 14.0, *)
     func testActiveStatisticsComputesWinRateProgressAndStreakIcon() {
+        let base = Date(timeIntervalSince1970: 1_700_000_000)
         let recent = [
-            GameHistoryEntry(score: 4096, highestTile: 2048, didWin: true, bestCombo: 5),
-            GameHistoryEntry(score: 2048, highestTile: 1024, didWin: false, bestCombo: 3),
-            GameHistoryEntry(score: 5120, highestTile: 2048, didWin: true, bestCombo: 6)
+            GameHistoryEntry(score: 4096, highestTile: 2048, didWin: true, bestCombo: 5, finishedAt: base.addingTimeInterval(300)),
+            GameHistoryEntry(score: 2048, highestTile: 1024, didWin: false, bestCombo: 3, finishedAt: base.addingTimeInterval(200)),
+            GameHistoryEntry(score: 5120, highestTile: 2048, didWin: true, bestCombo: 6, finishedAt: base.addingTimeInterval(100))
         ]
         let snapshot = GameStatisticsSnapshot(
             totalGamesPlayed: 4,

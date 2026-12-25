@@ -548,18 +548,20 @@ public struct GameHistorySummaryView: View {
         return parts.isEmpty ? nil : "Filtered modes, \(parts.joined(separator: ", "))"
     }
 
+    private var filteredBoardSizeCounts: [(boardSize: Int, count: Int)] {
+        var counts: [Int: Int] = [:]
+        for entry in filteredEntries {
+            let size = max(2, entry.boardSize)
+            counts[size, default: 0] += 1
+        }
+        return counts.keys.sorted().map { (boardSize: $0, count: counts[$0] ?? 0) }
+    }
+
     public var filteredBoardSizeBreakdownText: String? {
         guard !filteredEntries.isEmpty else {
             return nil
         }
-        let orderedSizes: [GameHistoryBoardSizeFilter] = [.fourByFour, .fiveByFive]
-        let parts = orderedSizes.compactMap { size -> String? in
-            let count = filteredEntries.filter { size.matches($0) }.count
-            guard count > 0 else {
-                return nil
-            }
-            return "\(size.displayName) \(count)"
-        }
+        let parts = filteredBoardSizeCounts.map { "\($0.boardSize)×\($0.boardSize) \($0.count)" }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -567,14 +569,9 @@ public struct GameHistorySummaryView: View {
         guard !filteredEntries.isEmpty else {
             return nil
         }
-        let orderedSizes: [GameHistoryBoardSizeFilter] = [.fourByFour, .fiveByFive]
-        let parts = orderedSizes.compactMap { size -> String? in
-            let count = filteredEntries.filter { size.matches($0) }.count
-            guard count > 0 else {
-                return nil
-            }
-            let noun = count == 1 ? "game" : "games"
-            return "\(size.displayName) \(count) \(noun)"
+        let parts = filteredBoardSizeCounts.map { item -> String in
+            let noun = item.count == 1 ? "game" : "games"
+            return "\(item.boardSize)×\(item.boardSize) \(item.count) \(noun)"
         }
         return parts.isEmpty ? nil : "Filtered board sizes, \(parts.joined(separator: ", "))"
     }

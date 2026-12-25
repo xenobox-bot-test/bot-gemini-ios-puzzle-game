@@ -50,6 +50,42 @@ final class QuickPauseAndTutorialIntegrationTests: XCTestCase {
         XCTAssertNil(viewModel.lastTutorialOnboardingError)
     }
 
+
+    func testPausedMoveIsIgnoredAndActionsAutoCompleteTutorialSteps() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let gameStore = InMemoryGameStateStore()
+        let coordinator = PuzzleGameCoordinator(store: gameStore, generator: SeededGenerator(seed: 903))
+        let pauseController = QuickPauseResumeController(store: InMemoryQuickPauseResumeStore())
+        let tutorialController = TutorialOnboardingController(store: InMemoryTutorialOnboardingStore())
+        let loginStreakController = LoginStreakRewardController(store: InMemoryLoginStreakRewardStore())
+
+        let viewModel = PuzzleGameViewModel(
+            coordinator: coordinator,
+            loginStreakController: loginStreakController,
+            quickPauseController: pauseController,
+            tutorialOnboardingController: tutorialController
+        )
+
+        let boardBeforePause = viewModel.rootState.board
+        XCTAssertTrue(viewModel.pauseGame(reason: .userRequested, at: start))
+        viewModel.send(.move(.left))
+        XCTAssertEqual(viewModel.rootState.board, boardBeforePause)
+        XCTAssertEqual(viewModel.tutorialOnboardingSnapshot?.completedSteps, [])
+
+        XCTAssertEqual(viewModel.resumeGame(at: start.addingTimeInterval(5)), 5)
+        for direction in [MoveDirection.left, .right, .up, .down] {
+            viewModel.send(.move(direction))
+        }
+        XCTAssertEqual(viewModel.tutorialOnboardingSnapshot?.completedSteps.contains(.swipeBasics), true)
+
+        viewModel.send(.undo)
+        XCTAssertEqual(viewModel.tutorialOnboardingSnapshot?.completedSteps.contains(.useUndoOnce), true)
+
+        _ = viewModel.claimLoginStreakReward(on: start)
+        XCTAssertEqual(viewModel.tutorialOnboardingSnapshot?.completedSteps.contains(.claimDailyReward), true)
+        XCTAssertNil(viewModel.lastTutorialOnboardingError)
+    }
+
     func testFileBackedAssemblyPersistsAndRecoversBothStores() {
         let suiteName = "QuickPauseAndTutorialIntegrationTests.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suiteName) else {

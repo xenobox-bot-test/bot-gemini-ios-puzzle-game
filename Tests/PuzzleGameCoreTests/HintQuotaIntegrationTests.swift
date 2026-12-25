@@ -110,7 +110,10 @@ final class HintQuotaIntegrationTests: XCTestCase {
         let rootView = PuzzleRootView(
             state: viewModel.rootState,
             hintQuotaSnapshot: viewModel.hintQuotaSnapshot,
-            hintQuotaCountdownSeconds: viewModel.hintQuotaCountdownSeconds(at: start.addingTimeInterval(30))
+            hintQuotaCountdownSeconds: viewModel.hintQuotaCountdownSeconds(at: start.addingTimeInterval(30)),
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in }
         )
         XCTAssertEqual(rootView.hintQuotaCountdownSeconds, 90)
     }

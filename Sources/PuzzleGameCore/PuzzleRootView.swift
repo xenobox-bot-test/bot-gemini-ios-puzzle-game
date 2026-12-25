@@ -468,33 +468,25 @@ public struct PuzzleRootView: View {
         tileLabelContrastPreference != nil || tileLabelContrastError != nil
     }
 
+    public var boardContrastAudit: TileContrastAudit {
+        TileLabelContrastAdvisor.audit(
+            values: state.board.cells.flatMap { $0 },
+            palette: palette,
+            accessibilityMode: tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard,
+            preference: tileLabelContrastPreference
+        )
+    }
+
     public var boardMinimumContrastRatio: Double? {
-        let mode = tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard
-        var minimum: Double?
-        for row in state.board.cells {
-            for value in row where value > 0 {
-                let baseStyle = palette.tileStyle(for: value, accessibilityMode: mode)
-                let foreground: TileColorRGB
-                if let tileLabelContrastPreference {
-                    foreground = TileLabelContrastAdvisor.resolvedForeground(
-                        for: baseStyle,
-                        preference: tileLabelContrastPreference
-                    )
-                } else {
-                    foreground = baseStyle.foreground
-                }
-                let ratio = TileLabelContrastAdvisor.contrastRatio(
-                    foreground: foreground,
-                    background: baseStyle.background
-                )
-                if let current = minimum {
-                    minimum = min(current, ratio)
-                } else {
-                    minimum = ratio
-                }
-            }
-        }
-        return minimum
+        boardContrastAudit.minimumRatio
+    }
+
+    public var isBoardBelowContrastThreshold: Bool {
+        boardContrastAudit.isBelowThreshold
+    }
+
+    public var failingBoardContrastTileValues: [Int] {
+        boardContrastAudit.failingTileValues
     }
 
     public var shouldShowDailyStreakShieldCard: Bool {
@@ -1009,7 +1001,9 @@ public struct PuzzleRootView: View {
                 TileLabelContrastBadgeView(
                     preference: tileLabelContrastPreference,
                     error: tileLabelContrastError,
-                    measuredMinRatio: boardMinimumContrastRatio
+                    measuredMinRatio: boardMinimumContrastRatio,
+                    isBelowThreshold: isBoardBelowContrastThreshold,
+                    failingTileValues: failingBoardContrastTileValues
                 )
             }
 

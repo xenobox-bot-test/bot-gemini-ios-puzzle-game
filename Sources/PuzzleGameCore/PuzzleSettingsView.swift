@@ -189,14 +189,25 @@ public struct PuzzleSettingsView: View {
         return contrastPreference.autoBoostLowContrast ? "Auto contrast boost enabled" : "Auto contrast boost disabled"
     }
 
+    public var previewContrastAudit: TileContrastAudit {
+        TileLabelContrastAdvisor.audit(
+            values: themePreviewValues,
+            palette: activePalette,
+            accessibilityMode: accessibilityMode,
+            preference: contrastPreference
+        )
+    }
+
     public var previewMinimumContrastRatio: Double? {
-        themePreviewValues.map { value -> Double in
-            let style = previewTileStyle(for: value)
-            return TileLabelContrastAdvisor.contrastRatio(
-                foreground: style.foreground,
-                background: style.background
-            )
-        }.min()
+        previewContrastAudit.minimumRatio
+    }
+
+    public var isPreviewBelowContrastThreshold: Bool {
+        previewContrastAudit.isBelowThreshold
+    }
+
+    public var failingPreviewTileValues: [Int] {
+        previewContrastAudit.failingTileValues
     }
 
     public var swipeDiagonalToleranceAccessibilityLabel: String? {
@@ -214,8 +225,15 @@ public struct PuzzleSettingsView: View {
         var base = accessibilityMode == .standard
             ? "Theme preview: \(viewModel.settings.theme.rawValue)"
             : "Theme preview: \(viewModel.settings.theme.rawValue), \(accessibilityMode.rawValue)"
-        if contrastPreference != nil, let ratio = previewMinimumContrastRatio {
-            base += ", min contrast \(String(format: "%.1f", ratio)):1"
+        if contrastPreference != nil {
+            let audit = previewContrastAudit
+            if let ratio = audit.minimumRatio {
+                base += ", min contrast \(String(format: "%.1f", ratio)):1"
+            }
+            if audit.isBelowThreshold {
+                let list = audit.failingTileValues.map(String.init).joined(separator: ", ")
+                base += ", low contrast on \(list)"
+            }
         }
         return base
     }
@@ -413,7 +431,9 @@ public struct PuzzleSettingsView: View {
                     TileLabelContrastBadgeView(
                         preference: contrastPreference,
                         error: contrastError,
-                        measuredMinRatio: previewMinimumContrastRatio
+                        measuredMinRatio: previewMinimumContrastRatio,
+                        isBelowThreshold: isPreviewBelowContrastThreshold,
+                        failingTileValues: failingPreviewTileValues
                     )
                     HStack(spacing: 8) {
                         ForEach(TileContrastStandard.allCases, id: \.self) { standard in

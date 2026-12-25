@@ -203,5 +203,91 @@ final class TileLabelContrastIntegrationTests: XCTestCase {
         XCTAssertEqual(settingsOn.swipeSensitivityAccessibilitySummary, "Swipe: Gentle, 36pt, diagonal off")
         XCTAssertEqual(settingsOff.swipeSensitivityAccessibilitySummary, "Swipe: Responsive, 14pt, diagonal on")
     }
+
+    func testSharedContrastAuditWarningAndRootViewRatio() {
+        let board = GameBoard(cells: [
+            [2, 4, 8, 16],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ])
+        let classic = PuzzleThemePalette.forTheme(.classic)
+        let aaaBoostOff = TileLabelContrastPreference(standard: .aaa, autoBoostLowContrast: false)
+        let aaBoostOn = TileLabelContrastPreference(standard: .aa, autoBoostLowContrast: true)
+
+        let auditOff = TileLabelContrastAdvisor.audit(
+            values: board.cells.flatMap { $0 },
+            palette: classic,
+            accessibilityMode: .deuteranopia,
+            preference: aaaBoostOff
+        )
+        let auditOn = TileLabelContrastAdvisor.audit(
+            values: board.cells.flatMap { $0 },
+            palette: classic,
+            accessibilityMode: .deuteranopia,
+            preference: aaBoostOn
+        )
+        XCTAssertTrue(auditOff.isBelowThreshold)
+        XCTAssertFalse(auditOff.failingTileValues.isEmpty)
+        XCTAssertFalse(auditOn.isBelowThreshold)
+        XCTAssertTrue(auditOn.failingTileValues.isEmpty)
+
+        let state = PuzzleRootState.from(session: GameSession(board: board))
+        let rootViewOff = PuzzleRootView(
+            state: state,
+            palette: classic,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in },
+            tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot(paletteMode: .deuteranopia),
+            tileLabelContrastPreference: aaaBoostOff
+        )
+        let rootViewOn = PuzzleRootView(
+            state: state,
+            palette: classic,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in },
+            tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot(paletteMode: .deuteranopia),
+            tileLabelContrastPreference: aaBoostOn
+        )
+        XCTAssertEqual(rootViewOff.boardMinimumContrastRatio, auditOff.minimumRatio)
+        XCTAssertEqual(rootViewOff.isBoardBelowContrastThreshold, true)
+        XCTAssertEqual(rootViewOff.failingBoardContrastTileValues, auditOff.failingTileValues)
+        XCTAssertEqual(rootViewOn.boardMinimumContrastRatio, auditOn.minimumRatio)
+        XCTAssertEqual(rootViewOn.isBoardBelowContrastThreshold, false)
+        XCTAssertTrue(rootViewOn.failingBoardContrastTileValues.isEmpty)
+
+        let boardViewOff = PuzzleBoardView(
+            board: board,
+            palette: classic,
+            accessibilityMode: .deuteranopia,
+            contrastPreference: aaaBoostOff,
+            onRestart: {}
+        )
+        XCTAssertEqual(boardViewOff.measuredMinimumContrastRatio, rootViewOff.boardMinimumContrastRatio)
+        XCTAssertTrue(boardViewOff.isBelowContrastThreshold)
+        XCTAssertTrue(boardViewOff.accessibilityHint.contains("low contrast on"))
+
+        let badgeOff = TileLabelContrastBadgeView(
+            preference: aaaBoostOff,
+            measuredMinRatio: auditOff.minimumRatio,
+            isBelowThreshold: auditOff.isBelowThreshold,
+            failingTileValues: auditOff.failingTileValues
+        )
+        XCTAssertTrue(badgeOff.badgeText.contains("Low contrast"))
+        XCTAssertTrue(badgeOff.accessibilityHint.contains("Low contrast on tiles"))
+
+        let controller = PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
+        let settingsViewModel = PuzzleSettingsViewModel(controller: controller)
+        let settingsOff = PuzzleSettingsView(
+            viewModel: settingsViewModel,
+            accessibilityMode: .deuteranopia,
+            contrastPreference: aaaBoostOff
+        )
+        if settingsOff.isPreviewBelowContrastThreshold {
+            XCTAssertTrue(settingsOff.themePreviewAccessibilityLabel.contains("low contrast on"))
+        }
+    }
 }
 #endif

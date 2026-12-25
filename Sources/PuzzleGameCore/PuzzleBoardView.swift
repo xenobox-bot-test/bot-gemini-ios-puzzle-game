@@ -312,32 +312,25 @@ public struct PuzzleBoardView: View {
         return highest > 0 && value == highest
     }
 
+    public var contrastAudit: TileContrastAudit {
+        TileLabelContrastAdvisor.audit(
+            values: board.cells.flatMap { $0 },
+            palette: palette,
+            accessibilityMode: accessibilityMode,
+            preference: contrastPreference
+        )
+    }
+
     public var measuredMinimumContrastRatio: Double? {
-        var minimum: Double?
-        for row in board.cells {
-            for value in row where value > 0 {
-                let baseStyle = palette.tileStyle(for: value, accessibilityMode: accessibilityMode)
-                let foreground: TileColorRGB
-                if let contrastPreference {
-                    foreground = TileLabelContrastAdvisor.resolvedForeground(
-                        for: baseStyle,
-                        preference: contrastPreference
-                    )
-                } else {
-                    foreground = baseStyle.foreground
-                }
-                let ratio = TileLabelContrastAdvisor.contrastRatio(
-                    foreground: foreground,
-                    background: baseStyle.background
-                )
-                if let current = minimum {
-                    minimum = min(current, ratio)
-                } else {
-                    minimum = ratio
-                }
-            }
-        }
-        return minimum
+        contrastAudit.minimumRatio
+    }
+
+    public var isBelowContrastThreshold: Bool {
+        contrastAudit.isBelowThreshold
+    }
+
+    public var failingContrastTileValues: [Int] {
+        contrastAudit.failingTileValues
     }
 
     public var accessibilityLabel: String {
@@ -348,11 +341,16 @@ public struct PuzzleBoardView: View {
         var parts: [String] = []
         if let contrastPreference {
             let boostText = contrastPreference.autoBoostLowContrast ? "boost on" : "boost off"
-            if let measured = measuredMinimumContrastRatio {
-                parts.append("Contrast \(contrastPreference.standard.displayName), \(boostText), min \(String(format: "%.1f", measured)):1")
-            } else {
-                parts.append("Contrast \(contrastPreference.standard.displayName), \(boostText)")
+            let audit = contrastAudit
+            var contrastPart = "Contrast \(contrastPreference.standard.displayName), \(boostText)"
+            if let measured = audit.minimumRatio {
+                contrastPart += ", min \(String(format: "%.1f", measured)):1"
             }
+            if audit.isBelowThreshold {
+                let list = audit.failingTileValues.map(String.init).joined(separator: ", ")
+                contrastPart += ", low contrast on \(list)"
+            }
+            parts.append(contrastPart)
         }
         if let swipeSensitivitySnapshot {
             let diagonalText = swipeSensitivitySnapshot.allowDiagonalTolerance ? "diagonal on" : "diagonal off"

@@ -19,10 +19,14 @@ final class GameHistoryCopiedAccessibilityTests: XCTestCase {
         )
         XCTAssertEqual(copiedView.accessibilitySummary, "Recent Games, All, 2 games, summary copied")
 
+        let sortedView = GameHistorySummaryView(
+            entries: entries,
+            selectedSortOrder: .highestScore
+        )
         let copiedSortedView = GameHistorySummaryView(
             entries: entries,
             selectedSortOrder: .highestScore,
-            lastSharedSummaryText: defaultView.shareFilteredSummaryText
+            lastSharedSummaryText: sortedView.shareFilteredSummaryText
         )
         XCTAssertEqual(
             copiedSortedView.accessibilitySummary,

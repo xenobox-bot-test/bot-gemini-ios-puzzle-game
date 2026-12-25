@@ -561,7 +561,8 @@ public struct GameHistorySummaryView: View {
             return nil
         }
         let sizeSuffix = selectedBoardSizeFilter == .all ? "" : " (\(selectedBoardSizeFilter.displayName))"
-        let header = "Puzzle History — \(selectedFilter.displayName)\(sizeSuffix)"
+        let sortSuffix = (selectedSortOrder != .newest && filteredEntries.count > 1) ? " · Sorted by \(selectedSortOrder.displayName)" : ""
+        let header = "Puzzle History — \(selectedFilter.displayName)\(sizeSuffix)\(sortSuffix)"
         let stats = "Record: \(record) (\(filteredWinPercentage)% Win Rate)"
         let scores = "Best: \(filteredBestScore) pts · Avg: \(filteredAverageScore) pts"
         let peaks = "Max Tile: \(filteredHighestTile) · Best Combo: \(filteredBestCombo)"

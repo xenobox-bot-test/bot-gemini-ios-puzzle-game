@@ -21,6 +21,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastDailyPlayGoalStoreError: DailyPlayGoalStoreError?
     @Published public private(set) var coinWalletSnapshot: CoinWalletSnapshot?
     @Published public private(set) var lastCoinWalletError: CoinWalletError?
+    @Published public private(set) var hintQuotaSnapshot: HintQuotaSnapshot?
+    @Published public private(set) var lastHintQuotaError: HintQuotaError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -33,6 +35,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileMilestoneController: TileMilestoneController?
     public let dailyPlayGoalController: DailyPlayGoalController?
     public let coinWalletController: CoinWalletController?
+    public let hintQuotaController: HintQuotaController?
     private var hasCountedCurrentGameInDailyGoal: Bool = false
     private var hasRewardedCurrentGameCoins: Bool = false
 
@@ -154,7 +157,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         dailyStatsController: DailyChallengeStatsController? = nil,
         tileMilestoneController: TileMilestoneController? = nil,
         dailyPlayGoalController: DailyPlayGoalController? = nil,
-        coinWalletController: CoinWalletController? = nil
+        coinWalletController: CoinWalletController? = nil,
+        hintQuotaController: HintQuotaController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -168,6 +172,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.coinWalletController = coinWalletController
         self.coinWalletSnapshot = coinWalletController?.snapshot
         self.lastCoinWalletError = coinWalletController?.lastError
+        self.hintQuotaController = hintQuotaController
+        self.hintQuotaSnapshot = hintQuotaController?.snapshot
+        self.lastHintQuotaError = hintQuotaController?.lastError
         self.hasCountedCurrentGameInDailyGoal = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.rootState = coordinator.currentRootState
@@ -286,6 +293,41 @@ public final class PuzzleGameViewModel: ObservableObject {
         hasRewardedCurrentGameCoins = rootState.isBoardFinished
         coinWalletSnapshot = coinWalletController?.snapshot
         lastCoinWalletError = coinWalletController?.lastError
+    }
+
+    @discardableResult
+    public func consumeHint(at date: Date = Date()) -> Bool {
+        guard let hintQuotaController else {
+            return true
+        }
+        let consumed = hintQuotaController.consumeHint(at: date)
+        hintQuotaSnapshot = hintQuotaController.snapshot
+        lastHintQuotaError = hintQuotaController.lastError
+        return consumed
+    }
+
+    public func grantBonusHints(_ amount: Int, at date: Date = Date()) {
+        guard let hintQuotaController else {
+            return
+        }
+        hintQuotaController.grantBonusHints(amount, at: date)
+        hintQuotaSnapshot = hintQuotaController.snapshot
+        lastHintQuotaError = hintQuotaController.lastError
+    }
+
+    public func refreshHintQuota(at date: Date = Date()) {
+        guard let hintQuotaController else {
+            return
+        }
+        hintQuotaController.refresh(at: date)
+        hintQuotaSnapshot = hintQuotaController.snapshot
+        lastHintQuotaError = hintQuotaController.lastError
+    }
+
+    public func resetHintQuota(at date: Date = Date()) {
+        hintQuotaController?.reset(at: date)
+        hintQuotaSnapshot = hintQuotaController?.snapshot
+        lastHintQuotaError = hintQuotaController?.lastError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -668,6 +710,9 @@ public struct PuzzleGameScreen: View {
             coinWalletSnapshot: viewModel.coinWalletSnapshot,
             coinWalletError: viewModel.lastCoinWalletError,
             onResetCoinWallet: { viewModel.resetCoinWallet() },
+            hintQuotaSnapshot: viewModel.hintQuotaSnapshot,
+            hintQuotaError: viewModel.lastHintQuotaError,
+            onResetHintQuota: { viewModel.resetHintQuota() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

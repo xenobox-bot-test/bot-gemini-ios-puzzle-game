@@ -36,6 +36,9 @@ public struct PuzzleRootView: View {
     public let coinWalletSnapshot: CoinWalletSnapshot?
     public let coinWalletError: CoinWalletError?
     public let onResetCoinWallet: (() -> Void)?
+    public let hintQuotaSnapshot: HintQuotaSnapshot?
+    public let hintQuotaError: HintQuotaError?
+    public let onResetHintQuota: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -71,6 +74,9 @@ public struct PuzzleRootView: View {
         coinWalletSnapshot: CoinWalletSnapshot? = nil,
         coinWalletError: CoinWalletError? = nil,
         onResetCoinWallet: (() -> Void)? = nil,
+        hintQuotaSnapshot: HintQuotaSnapshot? = nil,
+        hintQuotaError: HintQuotaError? = nil,
+        onResetHintQuota: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -104,6 +110,9 @@ public struct PuzzleRootView: View {
         self.coinWalletSnapshot = coinWalletSnapshot
         self.coinWalletError = coinWalletError
         self.onResetCoinWallet = onResetCoinWallet
+        self.hintQuotaSnapshot = hintQuotaSnapshot
+        self.hintQuotaError = hintQuotaError
+        self.onResetHintQuota = onResetHintQuota
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -151,6 +160,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowCoinWalletError: Bool {
         coinWalletError != nil
+    }
+
+    public var shouldShowHintQuota: Bool {
+        hintQuotaSnapshot != nil
+    }
+
+    public var shouldShowHintQuotaError: Bool {
+        hintQuotaError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -476,6 +493,17 @@ public struct PuzzleRootView: View {
 
             if let coinWalletSnapshot {
                 CoinWalletBadgeView(snapshot: coinWalletSnapshot)
+            }
+
+            if let hintQuotaError {
+                HintQuotaErrorBannerView(
+                    error: hintQuotaError,
+                    onReset: onResetHintQuota
+                )
+            }
+
+            if let hintQuotaSnapshot {
+                HintQuotaBadgeView(snapshot: hintQuotaSnapshot)
             }
 
             if let statisticsSnapshot {

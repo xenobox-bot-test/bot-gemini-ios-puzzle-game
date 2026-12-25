@@ -57,7 +57,7 @@ final class TilePaletteAccessibilityIntegrationTests: XCTestCase {
         XCTAssertNotEqual(deuteranopiaCell.style.background, standardCell.style.background)
         XCTAssertNotEqual(highContrastCell.style.background, standardCell.style.background)
 
-        let board = GameBoard(size: 4, cells: Array(repeating: Array(repeating: 0, count: 4), count: 4))
+        let board = GameBoard(size: 4)
         let boardView = PuzzleBoardView(
             board: board,
             palette: palette,

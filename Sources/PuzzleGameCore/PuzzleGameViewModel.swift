@@ -334,8 +334,8 @@ public struct PuzzleGameScreen: View {
         ),
         dailyBadgeSummary: DailyChallengeBadgeSummary? = nil,
         dailyReferenceDate: Date = Date(),
-        onShareResult: ((String) -> Void)? = nil,
-        onShareHistorySummary: ((String) -> Void)? = nil
+        onShareHistorySummary: ((String) -> Void)? = nil,
+        onShareResult: ((String) -> Void)? = nil
     ) {
         self.viewModel = viewModel
         self.settingsViewModel = settingsViewModel

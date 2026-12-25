@@ -224,6 +224,11 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct QuickPauseOverlayCardView: View {
+    public enum VisualState: Equatable, Sendable {
+        case playing
+        case paused
+    }
+
     public let snapshot: QuickPauseResumeSnapshot
     public let onResume: (() -> Void)?
 
@@ -235,8 +240,22 @@ public struct QuickPauseOverlayCardView: View {
         self.onResume = onResume
     }
 
+    public var visualState: VisualState {
+        snapshot.isPaused ? .paused : .playing
+    }
+
     public var headlineText: String {
         snapshot.reason?.displayTitle ?? (snapshot.isPaused ? "Paused" : "Playing")
+    }
+
+    public var accessibilitySummary: String {
+        "\(headlineText), pauses \(snapshot.pauseCount), \(snapshot.totalPausedSeconds) seconds total"
+    }
+
+    public var accessibilityHint: String {
+        snapshot.isPaused
+            ? "Use Resume to continue the game"
+            : "Game is currently active"
     }
 
     public var body: some View {
@@ -259,11 +278,15 @@ public struct QuickPauseOverlayCardView: View {
                     .background(Color.accentColor.opacity(0.18))
                     .foregroundColor(.accentColor)
                     .clipShape(Capsule())
+                    .accessibilityLabel("Resume game")
             }
         }
         .padding(12)
-        .background(Color.secondary.opacity(0.08))
+        .background(visualState == .paused ? Color.orange.opacity(0.10) : Color.secondary.opacity(0.08))
         .cornerRadius(12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 
@@ -275,6 +298,14 @@ public struct QuickPauseErrorBannerView: View {
     public init(error: QuickPauseResumeError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Pause state error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore pause state"
     }
 
     public var body: some View {
@@ -311,6 +342,9 @@ public struct QuickPauseErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

@@ -36,7 +36,7 @@ final class LoginStreakRewardIntegrationTests: XCTestCase {
         XCTAssertEqual(viewModel.lastLoginStreakError, .alreadyClaimedToday)
         XCTAssertEqual(viewModel.coinWalletSnapshot?.balance, firstTier?.coinAmount)
 
-        XCTAssertTrue(hintController.consumeHint(at: day1))
+        XCTAssertTrue(viewModel.consumeHint(at: day1))
         let initialHints = viewModel.hintQuotaSnapshot?.availableHints ?? 0
         _ = viewModel.claimLoginStreakReward(on: day2)
         let thirdTier = viewModel.claimLoginStreakReward(on: day3)

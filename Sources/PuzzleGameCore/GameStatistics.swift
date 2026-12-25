@@ -665,6 +665,38 @@ public struct GameHistorySummaryView: View {
         onToggleHighestTileBreakdownExpanded(!isHighestTileBreakdownExpanded)
     }
 
+    private func collapseHighestTileBreakdownIfNeeded() {
+        if isHighestTileBreakdownExpanded {
+            onToggleHighestTileBreakdownExpanded?(false)
+        }
+    }
+
+    public func selectFilter(_ filter: GameHistoryFilter) {
+        onSelectFilter?(filter)
+        if filter != selectedFilter {
+            collapseHighestTileBreakdownIfNeeded()
+        }
+    }
+
+    public func selectBoardSizeFilter(_ sizeFilter: GameHistoryBoardSizeFilter) {
+        onSelectBoardSizeFilter?(sizeFilter)
+        if sizeFilter != selectedBoardSizeFilter {
+            collapseHighestTileBreakdownIfNeeded()
+        }
+    }
+
+    public func selectSortOrder(_ order: GameHistorySortOrder) {
+        onSelectSortOrder?(order)
+        if order != selectedSortOrder {
+            collapseHighestTileBreakdownIfNeeded()
+        }
+    }
+
+    public func resetFilters() {
+        onResetFilters?()
+        collapseHighestTileBreakdownIfNeeded()
+    }
+
     private var fullFilteredHighestTileBreakdownText: String? {
         guard !filteredEntries.isEmpty else {
             return nil
@@ -909,7 +941,7 @@ public struct GameHistorySummaryView: View {
                 HStack(spacing: 6) {
                     ForEach(GameHistoryFilter.allCases, id: \.self) { filter in
                         Button(filter.displayName) {
-                            onSelectFilter?(filter)
+                            selectFilter(filter)
                         }
                         .font(.caption)
                         .accessibilityLabel(Text("\(filter.displayName) history filter"))
@@ -920,7 +952,7 @@ public struct GameHistorySummaryView: View {
                 HStack(spacing: 6) {
                     ForEach(GameHistoryBoardSizeFilter.allCases, id: \.self) { sizeFilter in
                         Button(sizeFilter.displayName) {
-                            onSelectBoardSizeFilter?(sizeFilter)
+                            selectBoardSizeFilter(sizeFilter)
                         }
                         .font(.caption)
                         .accessibilityLabel(Text("\(sizeFilter.displayName) history size filter"))
@@ -931,7 +963,7 @@ public struct GameHistorySummaryView: View {
                 HStack(spacing: 6) {
                     ForEach(GameHistorySortOrder.allCases, id: \.self) { order in
                         Button(order.displayName) {
-                            onSelectSortOrder?(order)
+                            selectSortOrder(order)
                         }
                         .font(.caption)
                         .accessibilityLabel(Text("\(order.displayName) history sort"))
@@ -940,7 +972,7 @@ public struct GameHistorySummaryView: View {
             }
             if shouldShowResetFiltersButton {
                 Button("Reset Filters") {
-                    onResetFilters?()
+                    resetFilters()
                 }
                 .font(.caption)
                 .accessibilityLabel(Text("Reset history filters"))

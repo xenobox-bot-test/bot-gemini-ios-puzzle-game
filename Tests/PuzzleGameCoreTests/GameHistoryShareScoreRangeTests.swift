@@ -29,7 +29,8 @@ final class GameHistoryShareScoreRangeTests: XCTestCase {
             "Best: 2048 pts · Avg: 2048 pts · Range 2048 pts",
             "Max Tile: 2048 · Best Combo: 5 · Avg Combo: 5",
             "Modes: Daily 2",
-            "Sizes: 4×4 1 · 5×5 1"
+            "Sizes: 4×4 1 · 5×5 1",
+            "Tiles: 2048 ×2"
         ].joined(separator: "\n")
         XCTAssertEqual(equalView.shareFilteredSummaryText, equalExpected)
 

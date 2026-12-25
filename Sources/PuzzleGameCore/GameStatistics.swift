@@ -600,6 +600,34 @@ public struct GameHistorySummaryView: View {
         filteredEntries.map { max(0, $0.highestTile) }.max() ?? 0
     }
 
+    private var filteredHighestTileCounts: [(tile: Int, count: Int)] {
+        var counts: [Int: Int] = [:]
+        for entry in filteredEntries {
+            let tile = max(0, entry.highestTile)
+            counts[tile, default: 0] += 1
+        }
+        return counts.keys.sorted(by: >).map { (tile: $0, count: counts[$0] ?? 0) }
+    }
+
+    public var filteredHighestTileBreakdownText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        let parts = filteredHighestTileCounts.map { "\($0.tile) ×\($0.count)" }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    public var filteredHighestTileBreakdownAccessibilityText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        let parts = filteredHighestTileCounts.map { item -> String in
+            let noun = item.count == 1 ? "game" : "games"
+            return "\(item.tile) \(item.count) \(noun)"
+        }
+        return parts.isEmpty ? nil : "Filtered highest tiles, \(parts.joined(separator: ", "))"
+    }
+
     public var filteredBestCombo: Int {
         filteredEntries.map { max(0, $0.bestCombo) }.max() ?? 0
     }
@@ -703,6 +731,9 @@ public struct GameHistorySummaryView: View {
         }
         if let filteredBoardSizeBreakdownText {
             lines.append("Sizes: \(filteredBoardSizeBreakdownText)")
+        }
+        if let filteredHighestTileBreakdownText {
+            lines.append("Tiles: \(filteredHighestTileBreakdownText)")
         }
         return lines.joined(separator: "\n")
     }
@@ -880,6 +911,12 @@ public struct GameHistorySummaryView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .accessibilityLabel(Text(filteredAverageComboAccessibilityText))
+                }
+                if let filteredHighestTileBreakdownText, let filteredHighestTileBreakdownAccessibilityText {
+                    Text(filteredHighestTileBreakdownText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .accessibilityLabel(Text(filteredHighestTileBreakdownAccessibilityText))
                 }
                 if shouldShowShareSummaryButton {
                     Button(shareButtonTitle) {

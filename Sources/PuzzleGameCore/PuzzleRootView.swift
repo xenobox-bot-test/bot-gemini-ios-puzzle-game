@@ -96,6 +96,7 @@ public struct PuzzleRootView: View {
     public let swipeSensitivitySnapshot: SwipeSensitivitySnapshot?
     public let swipeSensitivityError: SwipeSensitivityError?
     public let onSelectSwipeSensitivityPreset: ((SwipeSensitivityPreset) -> Void)?
+    public let onToggleSwipeDiagonalTolerance: (() -> Void)?
     public let onResetSwipeSensitivity: (() -> Void)?
     public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
     public let onToggleBoldTileLabels: (() -> Void)?
@@ -204,6 +205,7 @@ public struct PuzzleRootView: View {
         swipeSensitivitySnapshot: SwipeSensitivitySnapshot? = nil,
         swipeSensitivityError: SwipeSensitivityError? = nil,
         onSelectSwipeSensitivityPreset: ((SwipeSensitivityPreset) -> Void)? = nil,
+        onToggleSwipeDiagonalTolerance: (() -> Void)? = nil,
         onResetSwipeSensitivity: (() -> Void)? = nil,
         onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
         onToggleBoldTileLabels: (() -> Void)? = nil,
@@ -310,6 +312,7 @@ public struct PuzzleRootView: View {
         self.swipeSensitivitySnapshot = swipeSensitivitySnapshot
         self.swipeSensitivityError = swipeSensitivityError
         self.onSelectSwipeSensitivityPreset = onSelectSwipeSensitivityPreset
+        self.onToggleSwipeDiagonalTolerance = onToggleSwipeDiagonalTolerance
         self.onResetSwipeSensitivity = onResetSwipeSensitivity
         self.onSelectTilePaletteMode = onSelectTilePaletteMode
         self.onToggleBoldTileLabels = onToggleBoldTileLabels
@@ -1040,6 +1043,7 @@ public struct PuzzleRootView: View {
                     snapshot: swipeSensitivitySnapshot,
                     error: swipeSensitivityError,
                     onSelectPreset: onSelectSwipeSensitivityPreset,
+                    onToggleDiagonalTolerance: onToggleSwipeDiagonalTolerance,
                     onReset: onResetSwipeSensitivity
                 )
             }

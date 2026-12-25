@@ -1,0 +1,49 @@
+name: Stress Test
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test project
+        run: |
+          swift build
+          swift test
+
+  cache-roundtrip:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore stress cache v32
+        id: stress-cache
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache-v32
+          key: stress-cache-v32
+      - name: Verify or populate cache payload
+        run: |
+          if [ "${{ steps.stress-cache.outputs.cache-hit }}" = "true" ]; then
+            echo "STRESS_CACHE_RESULT=HIT"
+            cat .stress-cache-v32/payload.txt
+          else
+            echo "STRESS_CACHE_RESULT=MISS"
+            mkdir -p .stress-cache-v32
+            echo "stress-test-32-$(date -u +%Y%m%dT%H%M%SZ)" > .stress-cache-v32/payload.txt
+            cat .stress-cache-v32/payload.txt
+          fi
+
+  intentional-fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Intentional failure for stress test 32
+        run: |
+          echo "INTENTIONAL_FAIL_MARKER=stress-test-32"
+          exit 1

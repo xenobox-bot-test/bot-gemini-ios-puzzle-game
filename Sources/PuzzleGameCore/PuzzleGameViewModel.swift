@@ -587,6 +587,8 @@ public struct PuzzleGameScreen: View {
             milestoneSnapshot: viewModel.milestoneSnapshot,
             milestoneUnlockNotice: viewModel.milestoneUnlockNotice,
             onDismissMilestoneNotice: { viewModel.dismissMilestoneUnlockNotice() },
+            milestoneStoreError: viewModel.lastMilestoneStoreError,
+            onResetMilestones: { viewModel.resetTileMilestones() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

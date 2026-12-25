@@ -197,6 +197,15 @@ public struct TileMilestoneTracker: Equatable, Sendable {
 public enum TileMilestoneStoreError: Error, Equatable, Sendable {
     case unsupportedSchemaVersion(Int)
     case corruptedData
+
+    public var userFacingMessage: String {
+        switch self {
+        case .unsupportedSchemaVersion(let version):
+            return "Saved tile milestones use an unsupported format (v\(version))."
+        case .corruptedData:
+            return "Saved tile milestones could not be read."
+        }
+    }
 }
 
 public protocol TileMilestoneStore {

@@ -28,6 +28,8 @@ public struct PuzzleRootView: View {
     public let milestoneSnapshot: TileMilestoneSnapshot?
     public let milestoneUnlockNotice: TileMilestoneUnlockNotice?
     public let onDismissMilestoneNotice: (() -> Void)?
+    public let milestoneStoreError: TileMilestoneStoreError?
+    public let onResetMilestones: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -55,6 +57,8 @@ public struct PuzzleRootView: View {
         milestoneSnapshot: TileMilestoneSnapshot? = nil,
         milestoneUnlockNotice: TileMilestoneUnlockNotice? = nil,
         onDismissMilestoneNotice: (() -> Void)? = nil,
+        milestoneStoreError: TileMilestoneStoreError? = nil,
+        onResetMilestones: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -80,6 +84,8 @@ public struct PuzzleRootView: View {
         self.milestoneSnapshot = milestoneSnapshot
         self.milestoneUnlockNotice = milestoneUnlockNotice
         self.onDismissMilestoneNotice = onDismissMilestoneNotice
+        self.milestoneStoreError = milestoneStoreError
+        self.onResetMilestones = onResetMilestones
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -107,6 +113,10 @@ public struct PuzzleRootView: View {
 
     public var shouldShowMilestoneUnlockNotice: Bool {
         milestoneUnlockNotice != nil
+    }
+
+    public var shouldShowMilestoneStoreError: Bool {
+        milestoneStoreError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -389,6 +399,13 @@ public struct PuzzleRootView: View {
             .accessibilityLabel(Text(state.headerAccessibilityLabel))
 
             MergeComboBadgeView(snapshot: state.comboSnapshot, palette: palette)
+
+            if let milestoneStoreError {
+                TileMilestoneStoreErrorBannerView(
+                    error: milestoneStoreError,
+                    onReset: onResetMilestones
+                )
+            }
 
             if let milestoneUnlockNotice {
                 TileMilestoneUnlockBannerView(

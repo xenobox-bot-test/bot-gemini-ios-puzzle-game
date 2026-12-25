@@ -95,5 +95,29 @@ final class WeeklyLeaderboardIntegrationTests: XCTestCase {
         XCTAssertNil(brokenAssembly.lastWeeklyLeaderboardStoreError)
         XCTAssertEqual(brokenAssembly.weeklyLeaderboardSnapshot?.entries.count, 0)
     }
+
+    func testViewModelSkipsRecordingZeroScoreFinishedGame() {
+        let gameStore = InMemoryGameStateStore()
+        let board = GameBoard(cells: [
+            [2, 4, 2, 4],
+            [4, 2, 4, 2],
+            [2, 4, 2, 8],
+            [0, 4, 2, 16]
+        ], score: 0)
+        try? gameStore.save(GameSession(board: board, bestScore: 0))
+
+        let leaderboardStore = InMemoryWeeklyLeaderboardStore()
+        let leaderboardController = WeeklyLeaderboardController(store: leaderboardStore)
+        let coordinator = PuzzleGameCoordinator(store: gameStore, generator: SeededGenerator(seed: 7))
+        let viewModel = PuzzleGameViewModel(
+            coordinator: coordinator,
+            weeklyLeaderboardController: leaderboardController
+        )
+
+        viewModel.send(.move(.left))
+        XCTAssertTrue(viewModel.rootState.isBoardFinished)
+        XCTAssertEqual(viewModel.rootState.currentScore, 0)
+        XCTAssertEqual(viewModel.weeklyLeaderboardSnapshot?.entries.count, 0)
+    }
 }
 #endif

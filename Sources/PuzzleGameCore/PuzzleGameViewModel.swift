@@ -287,7 +287,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         }
         if let weeklyLeaderboardController {
             if case .move = action {
-                let shouldRecord = !previousWasFinished && rootState.isBoardFinished && !hasRecordedCurrentGameInLeaderboard
+                let shouldRecord = !previousWasFinished && rootState.isBoardFinished && !hasRecordedCurrentGameInLeaderboard && rootState.currentScore > 0
                 if shouldRecord {
                     hasRecordedCurrentGameInLeaderboard = true
                     _ = weeklyLeaderboardController.recordGame(

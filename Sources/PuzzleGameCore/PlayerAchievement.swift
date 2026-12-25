@@ -231,8 +231,31 @@ public struct PlayerAchievementSummaryView: View {
         "\(snapshot.unlockedCount)/\(snapshot.totalCount) Unlocked"
     }
 
+    public var clampedProgressRatio: Double {
+        min(1.0, max(0.0, snapshot.progressRatio))
+    }
+
     public var completionPercentage: Int {
-        Int((snapshot.progressRatio * 100.0).rounded())
+        Int((clampedProgressRatio * 100.0).rounded())
+    }
+
+    public var isAllUnlocked: Bool {
+        snapshot.totalCount > 0 && snapshot.unlockedCount >= snapshot.totalCount
+    }
+
+    public var completionBadgeText: String {
+        isAllUnlocked ? "Complete" : "\(completionPercentage)%"
+    }
+
+    public var accentColor: Color {
+        if isAllUnlocked {
+            return .green
+        }
+        return snapshot.unlockedCount > 0 ? .orange : .secondary
+    }
+
+    public func statusSystemImage(for id: PlayerAchievementID) -> String {
+        snapshot.isUnlocked(id) ? "checkmark.seal.fill" : "lock"
     }
 
     public var accessibilitySummary: String {
@@ -252,32 +275,59 @@ public struct PlayerAchievementSummaryView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
+            HStack(spacing: 8) {
+                Image(systemName: isAllUnlocked ? "trophy.fill" : "trophy")
+                    .foregroundColor(accentColor)
+                    .accessibilityHidden(true)
                 Text("Achievements")
                     .font(.headline)
                 Spacer()
                 Text(headerText)
                     .font(.subheadline)
+                    .foregroundColor(.secondary)
+                Text(completionBadgeText)
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(accentColor.opacity(0.18))
+                    .foregroundColor(accentColor)
+                    .clipShape(Capsule())
             }
-            ProgressView(value: snapshot.progressRatio)
+            ProgressView(value: clampedProgressRatio)
+                .accentColor(accentColor)
                 .accessibilityHidden(true)
             ForEach(PlayerAchievementID.allCases, id: \.self) { id in
+                let unlocked = snapshot.isUnlocked(id)
                 HStack(spacing: 10) {
-                    Image(systemName: snapshot.isUnlocked(id) ? "checkmark.seal.fill" : "lock")
+                    Image(systemName: statusSystemImage(for: id))
+                        .foregroundColor(unlocked ? .green : .secondary)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(id.title)
-                            .font(.subheadline)
+                            .font(.subheadline.weight(unlocked ? .semibold : .regular))
+                            .foregroundColor(unlocked ? .primary : .secondary)
                         Text(id.subtitle)
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                     Spacer()
                 }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .background(unlocked ? Color.green.opacity(0.10) : Color.clear)
+                .cornerRadius(8)
+                .opacity(unlocked ? 1.0 : 0.72)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(Text(accessibilityLabel(for: id)))
             }
         }
         .padding()
+        .background(Color.secondary.opacity(0.08))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(isAllUnlocked ? Color.green.opacity(0.55) : Color.secondary.opacity(0.2), lineWidth: isAllUnlocked ? 1.5 : 1)
+        )
+        .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilitySummary))
     }

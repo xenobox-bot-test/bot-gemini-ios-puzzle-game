@@ -68,5 +68,32 @@ final class SwipeSensitivityProfileIntegrationTests: XCTestCase {
         broken.resetSwipeSensitivity()
         XCTAssertNil(broken.lastSwipeSensitivityError)
     }
+
+    func testPausedGameBlocksSwipeAndDynamicDragMinimumDistanceMatchesPreset() {
+        let store = InMemoryGameStateStore()
+        let coordinator = PuzzleGameCoordinator(store: store, generator: SeededGenerator(seed: 907))
+        let pauseController = QuickPauseResumeController(store: InMemoryQuickPauseResumeStore())
+        let sensitivityController = SwipeSensitivityController(store: InMemorySwipeSensitivityStore())
+        let viewModel = PuzzleGameViewModel(
+            coordinator: coordinator,
+            swipeSensitivityController: sensitivityController,
+            quickPauseController: pauseController
+        )
+
+        let screen = PuzzleGameScreen(viewModel: viewModel)
+        XCTAssertEqual(screen.effectiveDragMinimumDistance, 24.0)
+
+        viewModel.selectSwipeSensitivityPreset(.low)
+        XCTAssertEqual(screen.effectiveDragMinimumDistance, 36.0)
+
+        viewModel.selectSwipeSensitivityPreset(.high)
+        XCTAssertEqual(screen.effectiveDragMinimumDistance, 14.0)
+
+        let boardBefore = viewModel.rootState.board
+        XCTAssertTrue(viewModel.pauseGame())
+        viewModel.handleDrag(dx: 80, dy: 0)
+        viewModel.applySuggestedMove()
+        XCTAssertEqual(viewModel.rootState.board, boardBefore)
+    }
 }
 #endif

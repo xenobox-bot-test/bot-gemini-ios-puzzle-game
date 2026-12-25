@@ -327,7 +327,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public func send(_ action: PuzzleGameAction) {
         if quickPauseController?.snapshot.isPaused == true {
             switch action {
-            case .move, .undo:
+            case .move, .undo, .swipe, .applySuggestedMove:
                 return
             default:
                 break
@@ -1277,6 +1277,10 @@ public struct PuzzleGameScreen: View {
         "Swipe up, down, left, or right to slide tiles"
     }
 
+    public var effectiveDragMinimumDistance: CGFloat {
+        CGFloat(viewModel.swipeSensitivitySnapshot?.minimumDistance ?? 12.0)
+    }
+
     public var boardSummaryAccessibilityLabel: String {
         viewModel.currentBoardSummary.accessibilityDescription
     }
@@ -1576,7 +1580,7 @@ public struct PuzzleGameScreen: View {
             makeRootView()
             .accessibilityHint(boardGestureAccessibilityHint)
             .gesture(
-                DragGesture(minimumDistance: 12)
+                DragGesture(minimumDistance: effectiveDragMinimumDistance)
                     .onEnded { value in
                         viewModel.handleDrag(
                             dx: Double(value.translation.width),

@@ -143,6 +143,11 @@ public struct GameResultSummary: Equatable, Sendable, Codable {
         if let dailyDateIdentifier {
             parts.insert("Daily \(dailyDateIdentifier)", at: 1)
         }
+        if totalMoves > 0 {
+            let pointUnit = averageScorePerMove == 1 ? "point" : "points"
+            parts.append("merge rate \(mergeRatePercentage)%")
+            parts.append("\(averageScorePerMove) \(pointUnit) per move")
+        }
         if isNewBestScore {
             parts.append("New best score")
         }

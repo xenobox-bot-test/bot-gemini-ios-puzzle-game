@@ -141,6 +141,10 @@ public struct PuzzleSettingsView: View {
         canResetDefaults ? "Customized" : "Default"
     }
 
+    public var settingsStatusBadgeAccessibilityLabel: String {
+        "Settings status: \(settingsStatusBadgeText)"
+    }
+
     public var soundSystemImage: String {
         viewModel.settings.soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill"
     }
@@ -178,13 +182,13 @@ public struct PuzzleSettingsView: View {
                 Text(settingsStatusBadgeText)
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .minimumScaleFactor(0.8)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(statusBadgeAccentColor.opacity(0.16))
                     .foregroundColor(statusBadgeAccentColor)
                     .clipShape(Capsule())
-                    .accessibilityHidden(true)
+                    .accessibilityLabel(settingsStatusBadgeAccessibilityLabel)
             }
             if let dailyBadgeSummary {
                 DailyChallengeStatsCardView(
@@ -315,9 +319,10 @@ public struct PuzzleSettingsView: View {
                 Button("Reset Defaults") {
                     viewModel.send(.resetDefaults)
                 }
+                .buttonStyle(PlainButtonStyle())
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .minimumScaleFactor(0.8)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
                 .background(canResetDefaults ? Color.accentColor.opacity(0.16) : Color.secondary.opacity(0.1))
@@ -331,9 +336,10 @@ public struct PuzzleSettingsView: View {
                     Button("Reset Daily Stats") {
                         onResetDailyStats()
                     }
+                    .buttonStyle(PlainButtonStyle())
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .minimumScaleFactor(0.8)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Color.red.opacity(0.12))

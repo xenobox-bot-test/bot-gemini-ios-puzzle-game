@@ -47,5 +47,20 @@ final class PuzzleSettingsVisualTests: XCTestCase {
         XCTAssertEqual(view.reducedMotionSystemImage, defaults.reducedMotion ? "figure.walk" : "tortoise.fill")
         XCTAssertEqual(view.moveHintsSystemImage, defaults.showMoveHints ? "lightbulb.slash" : "lightbulb.fill")
     }
+
+    func testStatusBadgeAccessibilityLabelReflectsState() {
+        let viewModel = PuzzleSettingsViewModel(
+            controller: PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
+        )
+        let view = PuzzleSettingsView(viewModel: viewModel)
+
+        XCTAssertEqual(view.settingsStatusBadgeAccessibilityLabel, "Settings status: Default")
+
+        viewModel.send(.toggleMoveHints)
+        XCTAssertEqual(view.settingsStatusBadgeAccessibilityLabel, "Settings status: Customized")
+
+        viewModel.send(.resetDefaults)
+        XCTAssertEqual(view.settingsStatusBadgeAccessibilityLabel, "Settings status: Default")
+    }
 }
 #endif

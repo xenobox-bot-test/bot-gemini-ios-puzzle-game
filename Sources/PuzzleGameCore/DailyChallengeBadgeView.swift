@@ -68,8 +68,15 @@ public struct DailyChallengeBadgeView: View {
         summary.accessibilityLabel
     }
 
+    public var statusSystemImageName: String {
+        summary.isCompletedToday ? "checkmark.circle.fill" : "circle"
+    }
+
     public var body: some View {
         HStack(spacing: 8) {
+            Image(systemName: statusSystemImageName)
+                .font(.caption)
+                .accessibilityHidden(true)
             Text(summary.badgeText)
                 .font(.caption.weight(.semibold))
             Text(summary.statusText)

@@ -98,5 +98,32 @@ final class TileLabelContrastIntegrationTests: XCTestCase {
         XCTAssertTrue(autoBoostToggled)
         XCTAssertTrue(diagonalToggled)
     }
+
+    func testBoardAndTileCellViewApplyContrastAutoBoost() {
+        let classic = PuzzleThemePalette.forTheme(.classic)
+        let preference = TileLabelContrastPreference(standard: .aa, autoBoostLowContrast: true)
+        let boostedCell = TileCellView(
+            value: 8,
+            palette: classic,
+            accessibilityMode: .deuteranopia,
+            contrastPreference: preference
+        )
+        XCTAssertGreaterThanOrEqual(
+            TileLabelContrastAdvisor.contrastRatio(
+                foreground: boostedCell.style.foreground,
+                background: boostedCell.style.background
+            ),
+            TileContrastStandard.aa.minimumRatio
+        )
+
+        let boardView = PuzzleBoardView(
+            board: GameBoard(size: 4),
+            palette: classic,
+            accessibilityMode: .deuteranopia,
+            contrastPreference: preference,
+            onRestart: {}
+        )
+        XCTAssertEqual(boardView.contrastPreference, preference)
+    }
 }
 #endif

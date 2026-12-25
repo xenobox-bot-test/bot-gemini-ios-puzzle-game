@@ -274,8 +274,13 @@ public struct GameOverInsightSummaryCardView: View {
     }
 
     public var accessibilitySummary: String {
-        if error != nil {
-            return "Game over insights could not be loaded"
+        if let error {
+            switch error {
+            case .corruptedData:
+                return "Game over insights could not be loaded"
+            case .saveFailed:
+                return "Game over insight changes could not be saved"
+            }
         }
         guard let latest = snapshot.latest else {
             return "No game insights yet"

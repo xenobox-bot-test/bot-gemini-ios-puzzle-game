@@ -44,6 +44,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastPlaytimeSessionError: PlaytimeSessionError?
     @Published public private(set) var tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot?
     @Published public private(set) var lastTilePaletteAccessibilityError: TilePaletteAccessibilityError?
+    @Published public private(set) var quickPauseSnapshot: QuickPauseResumeSnapshot?
+    @Published public private(set) var lastQuickPauseError: QuickPauseResumeError?
+    @Published public private(set) var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
+    @Published public private(set) var lastTutorialOnboardingError: TutorialOnboardingError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -67,6 +71,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let comboStreakController: ComboStreakController?
     public let playtimeSessionController: PlaytimeSessionController?
     public let tilePaletteAccessibilityController: TilePaletteAccessibilityController?
+    public let quickPauseController: QuickPauseResumeController?
+    public let tutorialOnboardingController: TutorialOnboardingController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -201,7 +207,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         moveUndoQuotaController: MoveUndoQuotaController? = nil,
         comboStreakController: ComboStreakController? = nil,
         playtimeSessionController: PlaytimeSessionController? = nil,
-        tilePaletteAccessibilityController: TilePaletteAccessibilityController? = nil
+        tilePaletteAccessibilityController: TilePaletteAccessibilityController? = nil,
+        quickPauseController: QuickPauseResumeController? = nil,
+        tutorialOnboardingController: TutorialOnboardingController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -250,6 +258,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tilePaletteAccessibilityController = tilePaletteAccessibilityController
         self.tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
         self.lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
+        self.quickPauseController = quickPauseController
+        self.quickPauseSnapshot = quickPauseController?.snapshot
+        self.lastQuickPauseError = quickPauseController?.lastError
+        self.tutorialOnboardingController = tutorialOnboardingController
+        self.tutorialOnboardingSnapshot = tutorialOnboardingController?.snapshot
+        self.lastTutorialOnboardingError = tutorialOnboardingController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -728,6 +742,57 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
     }
 
+    @discardableResult
+    public func pauseGame(reason: GamePauseReason = .userRequested, at date: Date = Date()) -> Bool {
+        guard let quickPauseController else {
+            return false
+        }
+        let paused = quickPauseController.pause(reason: reason, at: date)
+        quickPauseSnapshot = quickPauseController.snapshot
+        lastQuickPauseError = quickPauseController.lastError
+        return paused
+    }
+
+    @discardableResult
+    public func resumeGame(at date: Date = Date()) -> Int? {
+        guard let quickPauseController else {
+            return nil
+        }
+        let elapsed = quickPauseController.resume(at: date)
+        quickPauseSnapshot = quickPauseController.snapshot
+        lastQuickPauseError = quickPauseController.lastError
+        return elapsed
+    }
+
+    public func resetQuickPause() {
+        quickPauseController?.reset()
+        quickPauseSnapshot = quickPauseController?.snapshot
+        lastQuickPauseError = quickPauseController?.lastError
+    }
+
+    @discardableResult
+    public func completeTutorialStep(_ step: TutorialOnboardingStep) -> Bool {
+        guard let tutorialOnboardingController else {
+            return false
+        }
+        let completed = tutorialOnboardingController.completeStep(step)
+        tutorialOnboardingSnapshot = tutorialOnboardingController.snapshot
+        lastTutorialOnboardingError = tutorialOnboardingController.lastError
+        return completed
+    }
+
+    public func skipTutorialOnboarding() {
+        tutorialOnboardingController?.skipTutorial()
+        tutorialOnboardingSnapshot = tutorialOnboardingController?.snapshot
+        lastTutorialOnboardingError = tutorialOnboardingController?.lastError
+    }
+
+    public func restartTutorialOnboarding() {
+        tutorialOnboardingController?.restart()
+        tutorialOnboardingSnapshot = tutorialOnboardingController?.snapshot
+        lastTutorialOnboardingError = tutorialOnboardingController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1151,6 +1216,14 @@ public struct PuzzleGameScreen: View {
             onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },
             onToggleReducedTileMotion: { viewModel.toggleReducedTileMotion() },
             onResetTilePaletteAccessibility: { viewModel.resetTilePaletteAccessibility() },
+            quickPauseSnapshot: viewModel.quickPauseSnapshot,
+            quickPauseError: viewModel.lastQuickPauseError,
+            onResumeGame: { _ = viewModel.resumeGame() },
+            onResetQuickPause: { viewModel.resetQuickPause() },
+            tutorialOnboardingSnapshot: viewModel.tutorialOnboardingSnapshot,
+            tutorialOnboardingError: viewModel.lastTutorialOnboardingError,
+            onSkipTutorial: { viewModel.skipTutorialOnboarding() },
+            onRestartTutorial: { viewModel.restartTutorialOnboarding() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

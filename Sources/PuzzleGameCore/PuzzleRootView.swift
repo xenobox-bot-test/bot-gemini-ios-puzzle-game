@@ -79,6 +79,14 @@ public struct PuzzleRootView: View {
     public let onToggleBoldTileLabels: (() -> Void)?
     public let onToggleReducedMotion: (() -> Void)?
     public let onResetTilePaletteAccessibility: (() -> Void)?
+    public let quickPauseSnapshot: QuickPauseResumeSnapshot?
+    public let quickPauseError: QuickPauseResumeError?
+    public let onResumeGame: (() -> Void)?
+    public let onResetQuickPause: (() -> Void)?
+    public let tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
+    public let tutorialOnboardingError: TutorialOnboardingError?
+    public let onSkipTutorial: (() -> Void)?
+    public let onRestartTutorial: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -157,6 +165,14 @@ public struct PuzzleRootView: View {
         onToggleBoldTileLabels: (() -> Void)? = nil,
         onToggleReducedTileMotion: (() -> Void)? = nil,
         onResetTilePaletteAccessibility: (() -> Void)? = nil,
+        quickPauseSnapshot: QuickPauseResumeSnapshot? = nil,
+        quickPauseError: QuickPauseResumeError? = nil,
+        onResumeGame: (() -> Void)? = nil,
+        onResetQuickPause: (() -> Void)? = nil,
+        tutorialOnboardingSnapshot: TutorialOnboardingSnapshot? = nil,
+        tutorialOnboardingError: TutorialOnboardingError? = nil,
+        onSkipTutorial: (() -> Void)? = nil,
+        onRestartTutorial: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -233,6 +249,14 @@ public struct PuzzleRootView: View {
         self.onToggleBoldTileLabels = onToggleBoldTileLabels
         self.onToggleReducedMotion = onToggleReducedTileMotion
         self.onResetTilePaletteAccessibility = onResetTilePaletteAccessibility
+        self.quickPauseSnapshot = quickPauseSnapshot
+        self.quickPauseError = quickPauseError
+        self.onResumeGame = onResumeGame
+        self.onResetQuickPause = onResetQuickPause
+        self.tutorialOnboardingSnapshot = tutorialOnboardingSnapshot
+        self.tutorialOnboardingError = tutorialOnboardingError
+        self.onSkipTutorial = onSkipTutorial
+        self.onRestartTutorial = onRestartTutorial
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -368,6 +392,22 @@ public struct PuzzleRootView: View {
 
     public var shouldShowTilePaletteAccessibilityError: Bool {
         tilePaletteAccessibilityError != nil
+    }
+
+    public var shouldShowQuickPauseCard: Bool {
+        quickPauseSnapshot != nil
+    }
+
+    public var shouldShowQuickPauseError: Bool {
+        quickPauseError != nil
+    }
+
+    public var shouldShowTutorialOnboardingCard: Bool {
+        tutorialOnboardingSnapshot != nil
+    }
+
+    public var shouldShowTutorialOnboardingError: Bool {
+        tutorialOnboardingError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -835,6 +875,34 @@ public struct PuzzleRootView: View {
                     onSelectMode: onSelectTilePaletteMode,
                     onToggleBoldLabels: onToggleBoldTileLabels,
                     onToggleReducedMotion: onToggleReducedMotion
+                )
+            }
+
+            if let quickPauseError {
+                QuickPauseErrorBannerView(
+                    error: quickPauseError,
+                    onReset: onResetQuickPause
+                )
+            }
+
+            if let quickPauseSnapshot {
+                QuickPauseOverlayCardView(
+                    snapshot: quickPauseSnapshot,
+                    onResume: onResumeGame
+                )
+            }
+
+            if let tutorialOnboardingError {
+                TutorialOnboardingErrorBannerView(
+                    error: tutorialOnboardingError,
+                    onRestart: onRestartTutorial
+                )
+            }
+
+            if let tutorialOnboardingSnapshot {
+                TutorialProgressCardView(
+                    snapshot: tutorialOnboardingSnapshot,
+                    onSkip: onSkipTutorial
                 )
             }
 

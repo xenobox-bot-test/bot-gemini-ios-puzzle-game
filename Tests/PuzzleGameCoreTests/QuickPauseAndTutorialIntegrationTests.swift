@@ -1,0 +1,114 @@
+import Foundation
+import XCTest
+@testable import PuzzleGameCore
+
+#if canImport(Combine) && canImport(SwiftUI)
+@available(macOS 11.0, iOS 14.0, *)
+final class QuickPauseAndTutorialIntegrationTests: XCTestCase {
+    func testViewModelHandlesPauseResumeAndTutorialFlow() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let gameStore = InMemoryGameStateStore()
+        let coordinator = PuzzleGameCoordinator(store: gameStore, generator: SeededGenerator(seed: 901))
+        let pauseController = QuickPauseResumeController(store: InMemoryQuickPauseResumeStore())
+        let tutorialController = TutorialOnboardingController(store: InMemoryTutorialOnboardingStore())
+
+        let viewModel = PuzzleGameViewModel(
+            coordinator: coordinator,
+            quickPauseController: pauseController,
+            tutorialOnboardingController: tutorialController
+        )
+
+        XCTAssertTrue(viewModel.pauseGame(reason: .userRequested, at: start))
+        XCTAssertFalse(viewModel.pauseGame(reason: .appBackgrounded, at: start.addingTimeInterval(10)))
+        XCTAssertEqual(viewModel.lastQuickPauseError, .alreadyPaused)
+
+        XCTAssertTrue(viewModel.completeTutorialStep(.swipeBasics))
+        XCTAssertFalse(viewModel.completeTutorialStep(.swipeBasics))
+        XCTAssertEqual(viewModel.lastTutorialOnboardingError, .stepAlreadyCompleted(.swipeBasics))
+
+        let rootView = PuzzleGameScreen(viewModel: viewModel).makeRootView()
+        XCTAssertTrue(rootView.shouldShowQuickPauseCard)
+        XCTAssertTrue(rootView.shouldShowQuickPauseError)
+        XCTAssertTrue(rootView.shouldShowTutorialOnboardingCard)
+        XCTAssertTrue(rootView.shouldShowTutorialOnboardingError)
+
+        XCTAssertEqual(viewModel.resumeGame(at: start.addingTimeInterval(30)), 30)
+        XCTAssertNil(viewModel.lastQuickPauseError)
+
+        viewModel.skipTutorialOnboarding()
+        XCTAssertEqual(viewModel.tutorialOnboardingSnapshot?.isCompleted, true)
+
+        viewModel.resetQuickPause()
+        viewModel.restartTutorialOnboarding()
+        XCTAssertEqual(viewModel.quickPauseSnapshot?.pauseCount, 0)
+        XCTAssertEqual(viewModel.tutorialOnboardingSnapshot?.completedSteps, [])
+        XCTAssertNil(viewModel.lastTutorialOnboardingError)
+    }
+
+    func testFileBackedAssemblyPersistsAndRecoversBothStores() {
+        let suiteName = "QuickPauseAndTutorialIntegrationTests.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: suiteName) else {
+            XCTFail("Failed to create isolated UserDefaults suite")
+            return
+        }
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("puzzle-pause-tutorial-\(UUID().uuidString)", isDirectory: true)
+        defer {
+            try? FileManager.default.removeItem(at: tempDir)
+        }
+
+        let pauseKey = "test.quick_pause.v1"
+        let tutorialKey = "test.tutorial_onboarding.v1"
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+
+        let firstAssembly = PuzzleGameAppAssembly.makeFileBacked(
+            directoryURL: tempDir,
+            generator: SeededGenerator(seed: 902),
+            userDefaults: defaults,
+            quickPauseKey: pauseKey,
+            tutorialOnboardingKey: tutorialKey
+        )
+        XCTAssertTrue(firstAssembly.pauseGame(reason: .dailyLimitPrompt, at: start))
+        XCTAssertTrue(firstAssembly.completeTutorialStep(.mergeMatchingTiles))
+
+        let secondAssembly = PuzzleGameAppAssembly.makeFileBacked(
+            directoryURL: tempDir,
+            generator: SeededGenerator(seed: 902),
+            userDefaults: defaults,
+            quickPauseKey: pauseKey,
+            tutorialOnboardingKey: tutorialKey
+        )
+        XCTAssertEqual(secondAssembly.quickPauseSnapshot?.isPaused, true)
+        XCTAssertEqual(secondAssembly.tutorialOnboardingSnapshot?.completedSteps, [.mergeMatchingTiles])
+
+        secondAssembly.resetAllPlayerProgress()
+        XCTAssertEqual(secondAssembly.quickPauseSnapshot?.isPaused, false)
+        XCTAssertEqual(secondAssembly.tutorialOnboardingSnapshot?.completedSteps, [])
+
+        defaults.set(Data("corrupted".utf8), forKey: pauseKey)
+        defaults.set(Data("corrupted".utf8), forKey: tutorialKey)
+        let brokenAssembly = PuzzleGameAppAssembly.makeFileBacked(
+            directoryURL: tempDir,
+            generator: SeededGenerator(seed: 902),
+            userDefaults: defaults,
+            quickPauseKey: pauseKey,
+            tutorialOnboardingKey: tutorialKey
+        )
+        XCTAssertEqual(brokenAssembly.lastQuickPauseError, .corruptedData)
+        XCTAssertEqual(brokenAssembly.lastTutorialOnboardingError, .corruptedData)
+
+        let brokenRootView = brokenAssembly.makeScreen().makeRootView()
+        XCTAssertTrue(brokenRootView.shouldShowQuickPauseError)
+        XCTAssertTrue(brokenRootView.shouldShowTutorialOnboardingError)
+
+        brokenAssembly.resetQuickPause()
+        brokenAssembly.restartTutorialOnboarding()
+        XCTAssertNil(brokenAssembly.lastQuickPauseError)
+        XCTAssertNil(brokenAssembly.lastTutorialOnboardingError)
+    }
+}
+#endif

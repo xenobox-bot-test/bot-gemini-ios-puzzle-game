@@ -37,6 +37,10 @@ public final class PuzzleGameAppAssembly {
     public let playtimeSessionController: PlaytimeSessionController
     public let tilePaletteAccessibilityStore: TilePaletteAccessibilityStore
     public let tilePaletteAccessibilityController: TilePaletteAccessibilityController
+    public let quickPauseStore: QuickPauseResumeStore
+    public let quickPauseController: QuickPauseResumeController
+    public let tutorialOnboardingStore: TutorialOnboardingStore
+    public let tutorialOnboardingController: TutorialOnboardingController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -62,6 +66,8 @@ public final class PuzzleGameAppAssembly {
         comboStreakStore: ComboStreakStore = InMemoryComboStreakStore(),
         playtimeSessionStore: PlaytimeSessionStore = InMemoryPlaytimeSessionStore(),
         tilePaletteAccessibilityStore: TilePaletteAccessibilityStore = InMemoryTilePaletteAccessibilityStore(),
+        quickPauseStore: QuickPauseResumeStore = InMemoryQuickPauseResumeStore(),
+        tutorialOnboardingStore: TutorialOnboardingStore = InMemoryTutorialOnboardingStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -83,6 +89,8 @@ public final class PuzzleGameAppAssembly {
         let comboStreakController = ComboStreakController(store: comboStreakStore)
         let playtimeSessionController = PlaytimeSessionController(store: playtimeSessionStore)
         let tilePaletteAccessibilityController = TilePaletteAccessibilityController(store: tilePaletteAccessibilityStore)
+        let quickPauseController = QuickPauseResumeController(store: quickPauseStore)
+        let tutorialOnboardingController = TutorialOnboardingController(store: tutorialOnboardingStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -127,6 +135,10 @@ public final class PuzzleGameAppAssembly {
         self.playtimeSessionController = playtimeSessionController
         self.tilePaletteAccessibilityStore = tilePaletteAccessibilityStore
         self.tilePaletteAccessibilityController = tilePaletteAccessibilityController
+        self.quickPauseStore = quickPauseStore
+        self.quickPauseController = quickPauseController
+        self.tutorialOnboardingStore = tutorialOnboardingStore
+        self.tutorialOnboardingController = tutorialOnboardingController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -146,7 +158,9 @@ public final class PuzzleGameAppAssembly {
             moveUndoQuotaController: moveUndoQuotaController,
             comboStreakController: comboStreakController,
             playtimeSessionController: playtimeSessionController,
-            tilePaletteAccessibilityController: tilePaletteAccessibilityController
+            tilePaletteAccessibilityController: tilePaletteAccessibilityController,
+            quickPauseController: quickPauseController,
+            tutorialOnboardingController: tutorialOnboardingController
         )
     }
 
@@ -175,6 +189,8 @@ public final class PuzzleGameAppAssembly {
         comboStreakKey: String = "puzzle_game.combo_streak.v1",
         playtimeSessionKey: String = "puzzle_game.playtime_session.v1",
         tilePaletteAccessibilityKey: String = "puzzle_game.tile_palette_accessibility.v1",
+        quickPauseKey: String = "puzzle_game.quick_pause.v1",
+        tutorialOnboardingKey: String = "puzzle_game.tutorial_onboarding.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -254,6 +270,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tilePaletteAccessibilityKey
         )
+        let quickPauseStore = UserDefaultsQuickPauseResumeStore(
+            userDefaults: userDefaults,
+            key: quickPauseKey
+        )
+        let tutorialOnboardingStore = UserDefaultsTutorialOnboardingStore(
+            userDefaults: userDefaults,
+            key: tutorialOnboardingKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -274,6 +298,8 @@ public final class PuzzleGameAppAssembly {
             comboStreakStore: comboStreakStore,
             playtimeSessionStore: playtimeSessionStore,
             tilePaletteAccessibilityStore: tilePaletteAccessibilityStore,
+            quickPauseStore: quickPauseStore,
+            tutorialOnboardingStore: tutorialOnboardingStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -672,6 +698,49 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTilePaletteAccessibility()
     }
 
+    public var quickPauseSnapshot: QuickPauseResumeSnapshot? {
+        gameViewModel.quickPauseSnapshot
+    }
+
+    public var lastQuickPauseError: QuickPauseResumeError? {
+        gameViewModel.lastQuickPauseError
+    }
+
+    @discardableResult
+    public func pauseGame(reason: GamePauseReason = .userRequested, at date: Date = Date()) -> Bool {
+        gameViewModel.pauseGame(reason: reason, at: date)
+    }
+
+    @discardableResult
+    public func resumeGame(at date: Date = Date()) -> Int? {
+        gameViewModel.resumeGame(at: date)
+    }
+
+    public func resetQuickPause() {
+        gameViewModel.resetQuickPause()
+    }
+
+    public var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot? {
+        gameViewModel.tutorialOnboardingSnapshot
+    }
+
+    public var lastTutorialOnboardingError: TutorialOnboardingError? {
+        gameViewModel.lastTutorialOnboardingError
+    }
+
+    @discardableResult
+    public func completeTutorialStep(_ step: TutorialOnboardingStep) -> Bool {
+        gameViewModel.completeTutorialStep(step)
+    }
+
+    public func skipTutorialOnboarding() {
+        gameViewModel.skipTutorialOnboarding()
+    }
+
+    public func restartTutorialOnboarding() {
+        gameViewModel.restartTutorialOnboarding()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -691,6 +760,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetComboStreak()
         gameViewModel.resetPlaytimeSession()
         gameViewModel.resetTilePaletteAccessibility()
+        gameViewModel.resetQuickPause()
+        gameViewModel.restartTutorialOnboarding()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

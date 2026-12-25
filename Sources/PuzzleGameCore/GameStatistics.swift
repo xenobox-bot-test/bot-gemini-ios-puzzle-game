@@ -555,6 +555,10 @@ public struct GameStatisticsSummaryView: View {
         snapshot.hasPlayedGames ? nil : "No games played yet"
     }
 
+    public var displayedMetricRows: [(label: String, value: String)] {
+        snapshot.hasPlayedGames ? metricRows : []
+    }
+
     private func lowercasedFirst(_ text: String) -> String {
         guard let first = text.first else {
             return text
@@ -649,7 +653,7 @@ public struct GameStatisticsSummaryView: View {
                     .foregroundColor(.secondary)
                     .accessibilityLabel(Text(recentDailyAccessibilityLabel))
             }
-            ForEach(Array(metricRows.enumerated()), id: \.offset) { _, row in
+            ForEach(Array(displayedMetricRows.enumerated()), id: \.offset) { _, row in
                 HStack {
                     Text(row.label)
                         .font(.subheadline)

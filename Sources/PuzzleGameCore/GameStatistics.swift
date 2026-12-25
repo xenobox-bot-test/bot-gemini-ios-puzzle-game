@@ -597,11 +597,11 @@ public struct GameHistorySummaryView: View {
     }
 
     public var filteredHighestTile: Int {
-        filteredEntries.map(\.highestTile).max() ?? 0
+        filteredEntries.map { max(0, $0.highestTile) }.max() ?? 0
     }
 
     public var filteredBestCombo: Int {
-        filteredEntries.map(\.bestCombo).max() ?? 0
+        filteredEntries.map { max(0, $0.bestCombo) }.max() ?? 0
     }
 
     public var filteredAverageScore: Int {

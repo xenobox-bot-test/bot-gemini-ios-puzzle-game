@@ -31,9 +31,17 @@ final class GameHistoryCopiedAccessibilityTests: XCTestCase {
     }
 
     @available(macOS 11.0, iOS 14.0, *)
-    func testNewGameHistoryEntryClearsLastSharedHistorySummaryText() {
+    func testNewGameHistoryEntryClearsLastSharedHistorySummaryText() throws {
         let store = InMemoryGameStateStore()
         let statisticsStore = InMemoryGameStatisticsStore()
+        let nearlyWonBoard = GameBoard(cells: [
+            [1024, 1024, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ], score: 2048)
+        try store.save(GameSession(board: nearlyWonBoard, bestScore: 2048))
+
         let coordinator = PuzzleGameCoordinator(
             store: store,
             generator: SeededGenerator(seed: 442),
@@ -44,26 +52,11 @@ final class GameHistoryCopiedAccessibilityTests: XCTestCase {
 
         viewModel.recordSharedHistorySummary(summary)
         XCTAssertEqual(viewModel.lastSharedHistorySummaryText, summary)
+        XCTAssertTrue(viewModel.recentGames.isEmpty)
 
-        viewModel.send(.startNewGame)
-        XCTAssertEqual(viewModel.lastSharedHistorySummaryText, summary)
-
-        let endedBoard = GameBoard(cells: [
-            [2, 4, 2, 4],
-            [4, 2, 4, 2],
-            [2, 4, 2, 4],
-            [4, 2, 4, 2]
-        ], score: 320)
-        try? store.save(GameSession(board: endedBoard, bestScore: 320))
-        let updatedCoordinator = PuzzleGameCoordinator(
-            store: store,
-            generator: SeededGenerator(seed: 442),
-            statisticsStore: statisticsStore
-        )
-        let updatedViewModel = PuzzleGameViewModel(coordinator: updatedCoordinator)
-        updatedViewModel.recordSharedHistorySummary(summary)
-        updatedViewModel.send(.startNewGame)
-        XCTAssertNil(updatedViewModel.lastSharedHistorySummaryText)
+        viewModel.send(.move(.left))
+        XCTAssertEqual(viewModel.recentGames.count, 1)
+        XCTAssertNil(viewModel.lastSharedHistorySummaryText)
     }
     #endif
 }

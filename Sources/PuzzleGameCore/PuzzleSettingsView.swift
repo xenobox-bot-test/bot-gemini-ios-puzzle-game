@@ -132,12 +132,19 @@ public struct PuzzleSettingsView: View {
         [2, 4, 8, 16, 2048]
     }
 
+    public var previewBoardBackground: TileColorRGB {
+        activePalette.resolvedPalette(for: accessibilityMode).boardBackground
+    }
+
     public func previewTileStyle(for value: Int) -> TileStyle {
         activePalette.tileStyle(for: value, accessibilityMode: accessibilityMode)
     }
 
     public var themePreviewAccessibilityLabel: String {
-        "Theme preview: \(viewModel.settings.theme.rawValue)"
+        if accessibilityMode == .standard {
+            return "Theme preview: \(viewModel.settings.theme.rawValue)"
+        }
+        return "Theme preview: \(viewModel.settings.theme.rawValue), \(accessibilityMode.rawValue)"
     }
 
     public var resetDefaultsButtonAccessibilityValue: String {
@@ -314,7 +321,13 @@ public struct PuzzleSettingsView: View {
                 }
             }
             .padding(8)
-            .background(Color.secondary.opacity(0.08))
+            .background(
+                Color(
+                    red: previewBoardBackground.red,
+                    green: previewBoardBackground.green,
+                    blue: previewBoardBackground.blue
+                )
+            )
             .overlay(
                 RoundedRectangle(cornerRadius: 8)
                     .strokeBorder(Color.secondary.opacity(0.16), lineWidth: 1)

@@ -1,0 +1,45 @@
+name: Stress Test 11
+
+on:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Swift tests
+        run: swift test
+
+  cache-roundtrip:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache stress payload
+        id: stress-cache
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache-v11
+          key: stress-cache-v11
+      - name: Populate or verify cache
+        run: |
+          if [ "${{ steps.stress-cache.outputs.cache-hit }}" = "true" ]; then
+            echo "CACHE_HIT=true"
+            cat .stress-cache-v11/stamp.txt
+          else
+            echo "CACHE_HIT=false"
+            mkdir -p .stress-cache-v11
+            echo "stress-cache-v11 $(date -u +%Y-%m-%dT%H:%M:%SZ)" > .stress-cache-v11/stamp.txt
+            cat .stress-cache-v11/stamp.txt
+          fi
+
+  intentional-fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Intentional failure
+        run: |
+          echo "INTENTIONAL_FAILURE_STRESS_11"
+          exit 1

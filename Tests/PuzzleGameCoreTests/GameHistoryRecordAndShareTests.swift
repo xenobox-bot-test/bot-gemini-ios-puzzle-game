@@ -54,7 +54,9 @@ final class GameHistoryRecordAndShareTests: XCTestCase {
             "Puzzle History — Classic (4×4)",
             "Record: 1W 1L (50% Win Rate)",
             "Best: 1200 pts · Avg: 1000 pts · Range 800–1200 pts",
-            "Max Tile: 2048 · Best Combo: 4"
+            "Max Tile: 2048 · Best Combo: 4",
+            "Modes: Classic 2",
+            "Sizes: 4×4 2"
         ].joined(separator: "\n")
         XCTAssertEqual(view.shareFilteredSummaryText, expected)
     }

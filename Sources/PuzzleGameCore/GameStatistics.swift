@@ -650,7 +650,14 @@ public struct GameHistorySummaryView: View {
         let rangeSuffix = filteredScoreRangeText.map { " · \($0)" } ?? ""
         let scores = "Best: \(filteredBestScore) pts · Avg: \(filteredAverageScore) pts\(rangeSuffix)"
         let peaks = "Max Tile: \(filteredHighestTile) · Best Combo: \(filteredBestCombo)"
-        return [header, stats, scores, peaks].joined(separator: "\n")
+        var lines = [header, stats, scores, peaks]
+        if let filteredModeBreakdownText {
+            lines.append("Modes: \(filteredModeBreakdownText)")
+        }
+        if let filteredBoardSizeBreakdownText {
+            lines.append("Sizes: \(filteredBoardSizeBreakdownText)")
+        }
+        return lines.joined(separator: "\n")
     }
 
     public var filteredSummaryText: String? {

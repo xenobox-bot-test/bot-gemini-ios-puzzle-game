@@ -517,6 +517,37 @@ public struct GameHistorySummaryView: View {
         return "Filtered score range, \(filteredLowestScore) to \(filteredBestScore) points"
     }
 
+    public var filteredModeBreakdownText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        let orderedModes: [GameHistoryFilter] = [.classic, .daily, .endless]
+        let parts = orderedModes.compactMap { mode -> String? in
+            let count = filteredEntries.filter { mode.matches($0) }.count
+            guard count > 0 else {
+                return nil
+            }
+            return "\(mode.displayName) \(count)"
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    public var filteredModeBreakdownAccessibilityText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        let orderedModes: [GameHistoryFilter] = [.classic, .daily, .endless]
+        let parts = orderedModes.compactMap { mode -> String? in
+            let count = filteredEntries.filter { mode.matches($0) }.count
+            guard count > 0 else {
+                return nil
+            }
+            let noun = count == 1 ? "game" : "games"
+            return "\(mode.displayName) \(count) \(noun)"
+        }
+        return parts.isEmpty ? nil : "Filtered modes, \(parts.joined(separator: ", "))"
+    }
+
     public var filteredWinCount: Int {
         filteredEntries.filter(\.didWin).count
     }
@@ -737,6 +768,12 @@ public struct GameHistorySummaryView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .accessibilityLabel(Text(filteredScoreRangeAccessibilityText))
+                }
+                if let filteredModeBreakdownText, let filteredModeBreakdownAccessibilityText {
+                    Text(filteredModeBreakdownText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .accessibilityLabel(Text(filteredModeBreakdownAccessibilityText))
                 }
                 if shouldShowShareSummaryButton {
                     Button(shareButtonTitle) {

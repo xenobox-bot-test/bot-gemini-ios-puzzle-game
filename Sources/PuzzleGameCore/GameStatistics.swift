@@ -632,26 +632,85 @@ public struct GameStatisticsSummaryView: View {
         return summary
     }
 
+    public var winRateProgress: Double {
+        guard snapshot.hasPlayedGames else {
+            return 0
+        }
+        return min(1.0, max(0.0, Double(snapshot.winPercentage) / 100.0))
+    }
+
+    public var isWinStreakActive: Bool {
+        snapshot.currentWinStreak > 0
+    }
+
+    public var winStreakSystemImage: String {
+        isWinStreakActive ? "flame.fill" : "chart.line.uptrend.xyaxis"
+    }
+
+    public var shouldShowWinRateBar: Bool {
+        snapshot.hasPlayedGames
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Statistics")
-                .font(.headline)
+            HStack(spacing: 8) {
+                Image(systemName: "chart.bar.fill")
+                    .foregroundColor(.accentColor)
+                    .accessibilityHidden(true)
+                Text("Statistics")
+                    .font(.headline)
+                Spacer()
+                if snapshot.hasPlayedGames {
+                    Text("\(snapshot.winPercentage)% Win")
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.accentColor.opacity(0.16))
+                        .foregroundColor(.accentColor)
+                        .clipShape(Capsule())
+                }
+            }
             if let emptyStateText {
                 Text(emptyStateText)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
+            if shouldShowWinRateBar {
+                ProgressView(value: winRateProgress, total: 1.0)
+                    .accentColor(snapshot.winPercentage >= 50 ? .green : .accentColor)
+                    .accessibilityHidden(true)
+            }
             if let winStreakBadgeText, let winStreakAccessibilityLabel {
-                Text(winStreakBadgeText)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .accessibilityLabel(Text(winStreakAccessibilityLabel))
+                HStack(spacing: 4) {
+                    Image(systemName: winStreakSystemImage)
+                        .font(.caption2)
+                        .accessibilityHidden(true)
+                    Text(winStreakBadgeText)
+                        .font(.caption.weight(.semibold))
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background((isWinStreakActive ? Color.orange : Color.secondary).opacity(0.15))
+                .foregroundColor(isWinStreakActive ? .orange : .secondary)
+                .clipShape(Capsule())
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text(winStreakAccessibilityLabel))
             }
             if let recentDailySummaryText, let recentDailyAccessibilityLabel {
-                Text(recentDailySummaryText)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .accessibilityLabel(Text(recentDailyAccessibilityLabel))
+                HStack(spacing: 4) {
+                    Image(systemName: "calendar")
+                        .font(.caption2)
+                        .accessibilityHidden(true)
+                    Text(recentDailySummaryText)
+                        .font(.caption)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.secondary.opacity(0.12))
+                .foregroundColor(.secondary)
+                .clipShape(Capsule())
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text(recentDailyAccessibilityLabel))
             }
             ForEach(Array(displayedMetricRows.enumerated()), id: \.offset) { _, row in
                 HStack {
@@ -660,11 +719,17 @@ public struct GameStatisticsSummaryView: View {
                         .foregroundColor(.secondary)
                     Spacer()
                     Text(row.value)
-                        .font(.subheadline)
+                        .font(.subheadline.weight(.semibold))
                 }
             }
         }
         .padding()
+        .background(Color.secondary.opacity(0.08))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(Color.secondary.opacity(0.2), lineWidth: 1)
+        )
+        .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilitySummary))
     }

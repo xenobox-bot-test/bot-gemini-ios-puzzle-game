@@ -137,79 +137,156 @@ public struct PuzzleSettingsView: View {
         canResetDefaults ? "Custom settings active" : "Already at defaults"
     }
 
+    public var settingsStatusBadgeText: String {
+        canResetDefaults ? "Customized" : "Default"
+    }
+
+    public var soundSystemImage: String {
+        viewModel.settings.soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill"
+    }
+
+    public var hapticsSystemImage: String {
+        viewModel.settings.hapticsEnabled ? "iphone.radiowaves.left.and.right" : "iphone"
+    }
+
+    public var reducedMotionSystemImage: String {
+        viewModel.settings.reducedMotion ? "tortoise.fill" : "figure.walk"
+    }
+
+    public var moveHintsSystemImage: String {
+        viewModel.settings.showMoveHints ? "lightbulb.fill" : "lightbulb.slash"
+    }
+
+    public var themeSystemImage: String {
+        "paintpalette.fill"
+    }
+
+    public var statusBadgeAccentColor: Color {
+        canResetDefaults ? .accentColor : .secondary
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 6) {
+                Image(systemName: "gearshape.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.accentColor)
+                    .accessibilityHidden(true)
+                Text("Settings")
+                    .font(.headline)
+                Spacer()
+                Text(settingsStatusBadgeText)
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(statusBadgeAccentColor.opacity(0.16))
+                    .foregroundColor(statusBadgeAccentColor)
+                    .clipShape(Capsule())
+                    .accessibilityHidden(true)
+            }
             if let dailyBadgeSummary {
                 DailyChallengeStatsCardView(
                     summary: dailyBadgeSummary,
                     palette: activePalette
                 )
             }
-            Toggle(
-                "Sound",
-                isOn: Binding(
-                    get: { viewModel.settings.soundEnabled },
-                    set: { newValue in
-                        if newValue != viewModel.settings.soundEnabled {
-                            viewModel.send(.toggleSound)
+            HStack(spacing: 8) {
+                Image(systemName: soundSystemImage)
+                    .foregroundColor(viewModel.settings.soundEnabled ? .accentColor : .secondary)
+                    .frame(width: 18)
+                    .accessibilityHidden(true)
+                Toggle(
+                    "Sound",
+                    isOn: Binding(
+                        get: { viewModel.settings.soundEnabled },
+                        set: { newValue in
+                            if newValue != viewModel.settings.soundEnabled {
+                                viewModel.send(.toggleSound)
+                            }
                         }
-                    }
+                    )
                 )
-            )
-            .accessibilityLabel(soundToggleAccessibilityLabel)
-            .accessibilityHint(soundToggleAccessibilityHint)
-            Toggle(
-                "Haptics",
-                isOn: Binding(
-                    get: { viewModel.settings.hapticsEnabled },
-                    set: { newValue in
-                        if newValue != viewModel.settings.hapticsEnabled {
-                            viewModel.send(.toggleHaptics)
-                        }
-                    }
-                )
-            )
-            .accessibilityLabel(hapticsToggleAccessibilityLabel)
-            .accessibilityHint(hapticsToggleAccessibilityHint)
-            Toggle(
-                "Reduced Motion",
-                isOn: Binding(
-                    get: { viewModel.settings.reducedMotion },
-                    set: { newValue in
-                        if newValue != viewModel.settings.reducedMotion {
-                            viewModel.send(.toggleReducedMotion)
-                        }
-                    }
-                )
-            )
-            .accessibilityLabel(reducedMotionToggleAccessibilityLabel)
-            .accessibilityHint(reducedMotionToggleAccessibilityHint)
-            Toggle(
-                "Move Hints",
-                isOn: Binding(
-                    get: { viewModel.settings.showMoveHints },
-                    set: { newValue in
-                        if newValue != viewModel.settings.showMoveHints {
-                            viewModel.send(.toggleMoveHints)
-                        }
-                    }
-                )
-            )
-            .accessibilityLabel(moveHintsToggleAccessibilityLabel)
-            .accessibilityHint(moveHintsToggleAccessibilityHint)
-            Picker(
-                "Theme",
-                selection: Binding(
-                    get: { viewModel.settings.theme },
-                    set: { viewModel.send(.selectTheme($0)) }
-                )
-            ) {
-                ForEach(PuzzleTheme.allCases, id: \.self) { theme in
-                    Text(theme.rawValue).tag(theme)
-                }
+                .accessibilityLabel(soundToggleAccessibilityLabel)
+                .accessibilityHint(soundToggleAccessibilityHint)
             }
-            .accessibilityLabel(themePickerAccessibilityLabel)
-            .accessibilityHint(themePickerAccessibilityHint)
+            HStack(spacing: 8) {
+                Image(systemName: hapticsSystemImage)
+                    .foregroundColor(viewModel.settings.hapticsEnabled ? .accentColor : .secondary)
+                    .frame(width: 18)
+                    .accessibilityHidden(true)
+                Toggle(
+                    "Haptics",
+                    isOn: Binding(
+                        get: { viewModel.settings.hapticsEnabled },
+                        set: { newValue in
+                            if newValue != viewModel.settings.hapticsEnabled {
+                                viewModel.send(.toggleHaptics)
+                            }
+                        }
+                    )
+                )
+                .accessibilityLabel(hapticsToggleAccessibilityLabel)
+                .accessibilityHint(hapticsToggleAccessibilityHint)
+            }
+            HStack(spacing: 8) {
+                Image(systemName: reducedMotionSystemImage)
+                    .foregroundColor(viewModel.settings.reducedMotion ? .accentColor : .secondary)
+                    .frame(width: 18)
+                    .accessibilityHidden(true)
+                Toggle(
+                    "Reduced Motion",
+                    isOn: Binding(
+                        get: { viewModel.settings.reducedMotion },
+                        set: { newValue in
+                            if newValue != viewModel.settings.reducedMotion {
+                                viewModel.send(.toggleReducedMotion)
+                            }
+                        }
+                    )
+                )
+                .accessibilityLabel(reducedMotionToggleAccessibilityLabel)
+                .accessibilityHint(reducedMotionToggleAccessibilityHint)
+            }
+            HStack(spacing: 8) {
+                Image(systemName: moveHintsSystemImage)
+                    .foregroundColor(viewModel.settings.showMoveHints ? .accentColor : .secondary)
+                    .frame(width: 18)
+                    .accessibilityHidden(true)
+                Toggle(
+                    "Move Hints",
+                    isOn: Binding(
+                        get: { viewModel.settings.showMoveHints },
+                        set: { newValue in
+                            if newValue != viewModel.settings.showMoveHints {
+                                viewModel.send(.toggleMoveHints)
+                            }
+                        }
+                    )
+                )
+                .accessibilityLabel(moveHintsToggleAccessibilityLabel)
+                .accessibilityHint(moveHintsToggleAccessibilityHint)
+            }
+            HStack(spacing: 8) {
+                Image(systemName: themeSystemImage)
+                    .foregroundColor(.accentColor)
+                    .frame(width: 18)
+                    .accessibilityHidden(true)
+                Picker(
+                    "Theme",
+                    selection: Binding(
+                        get: { viewModel.settings.theme },
+                        set: { viewModel.send(.selectTheme($0)) }
+                    )
+                ) {
+                    ForEach(PuzzleTheme.allCases, id: \.self) { theme in
+                        Text(theme.rawValue).tag(theme)
+                    }
+                }
+                .accessibilityLabel(themePickerAccessibilityLabel)
+                .accessibilityHint(themePickerAccessibilityHint)
+            }
             HStack(spacing: 6) {
                 ForEach(themePreviewValues, id: \.self) { value in
                     let style = activePalette.tileStyle(for: value)
@@ -225,24 +302,55 @@ public struct PuzzleSettingsView: View {
                         )
                 }
             }
+            .padding(8)
+            .background(Color.secondary.opacity(0.08))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(Color.secondary.opacity(0.16), lineWidth: 1)
+            )
+            .cornerRadius(8)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(themePreviewAccessibilityLabel)
-            Button("Reset Defaults") {
-                viewModel.send(.resetDefaults)
-            }
-            .disabled(!canResetDefaults)
-            .accessibilityLabel(resetDefaultsButtonAccessibilityLabel)
-            .accessibilityHint(resetDefaultsButtonAccessibilityHint)
-            .accessibilityValue(resetDefaultsButtonAccessibilityValue)
-            if let onResetDailyStats {
-                Button("Reset Daily Stats") {
-                    onResetDailyStats()
+            HStack(spacing: 8) {
+                Button("Reset Defaults") {
+                    viewModel.send(.resetDefaults)
                 }
-                .accessibilityLabel(resetDailyStatsButtonAccessibilityLabel)
-                .accessibilityHint(resetDailyStatsButtonAccessibilityHint)
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(canResetDefaults ? Color.accentColor.opacity(0.16) : Color.secondary.opacity(0.1))
+                .foregroundColor(canResetDefaults ? .accentColor : .secondary)
+                .clipShape(Capsule())
+                .disabled(!canResetDefaults)
+                .accessibilityLabel(resetDefaultsButtonAccessibilityLabel)
+                .accessibilityHint(resetDefaultsButtonAccessibilityHint)
+                .accessibilityValue(resetDefaultsButtonAccessibilityValue)
+                if let onResetDailyStats {
+                    Button("Reset Daily Stats") {
+                        onResetDailyStats()
+                    }
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.red.opacity(0.12))
+                    .foregroundColor(.red)
+                    .clipShape(Capsule())
+                    .accessibilityLabel(resetDailyStatsButtonAccessibilityLabel)
+                    .accessibilityHint(resetDailyStatsButtonAccessibilityHint)
+                }
             }
         }
         .padding()
+        .background(Color.secondary.opacity(0.08))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(Color.secondary.opacity(0.2), lineWidth: 1)
+        )
+        .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(settingsAccessibilitySummary)
     }

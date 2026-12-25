@@ -510,8 +510,24 @@ public struct GameHistorySummaryView: View {
         guard !filteredEntries.isEmpty else {
             return 0
         }
-        let total = filteredEntries.reduce(0) { $0 + $1.score }
-        return Int((Double(total) / Double(filteredEntries.count)).rounded())
+        let count = filteredEntries.count
+        var quotient = 0
+        var remainder = 0
+        for entry in filteredEntries {
+            let score = max(0, entry.score)
+            quotient += score / count
+            let r = score % count
+            if r >= count - remainder {
+                quotient += 1
+                remainder -= (count - r)
+            } else {
+                remainder += r
+            }
+        }
+        if remainder >= count - remainder && quotient < Int.max {
+            quotient += 1
+        }
+        return max(0, quotient)
     }
 
     public var filteredSummaryText: String? {

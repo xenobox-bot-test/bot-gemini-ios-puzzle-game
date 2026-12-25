@@ -121,4 +121,48 @@ final class GameResultSummaryTests: XCTestCase {
         XCTAssertEqual(view.summary.title, "You Won!")
     }
     #endif
+
+    func testEfficiencyMetricsHandleZeroMovesAndActiveGames() {
+        let zeroMoves = GameResultSummary(
+            outcome: .inProgress,
+            score: 0,
+            bestScore: 0,
+            highestTile: 2,
+            boardSizeLabel: "4x4",
+            bestCombo: 0,
+            totalMoves: 0,
+            totalMerges: 0
+        )
+        XCTAssertEqual(zeroMoves.mergeRatePercentage, 0)
+        XCTAssertEqual(zeroMoves.averageScorePerMove, 0)
+        XCTAssertNil(zeroMoves.efficiencyStatsText)
+        XCTAssertFalse(zeroMoves.shareText.contains("Merge Rate"))
+
+        let played = GameResultSummary(
+            outcome: .won,
+            score: 2048,
+            bestScore: 2048,
+            highestTile: 2048,
+            boardSizeLabel: "4x4",
+            bestCombo: 5,
+            totalMoves: 80,
+            totalMerges: 40
+        )
+        XCTAssertEqual(played.mergeRatePercentage, 50)
+        XCTAssertEqual(played.averageScorePerMove, 26)
+        XCTAssertEqual(played.efficiencyStatsText, "Merge Rate 50% · 26 pts/move")
+        XCTAssertTrue(played.shareText.contains("Merge Rate 50% · 26 pts/move"))
+
+        let capped = GameResultSummary(
+            outcome: .won,
+            score: 1000,
+            bestScore: 1000,
+            highestTile: 512,
+            boardSizeLabel: "4x4",
+            bestCombo: 4,
+            totalMoves: 10,
+            totalMerges: 15
+        )
+        XCTAssertEqual(capped.mergeRatePercentage, 100)
+    }
 }

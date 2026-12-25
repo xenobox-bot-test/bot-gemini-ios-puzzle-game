@@ -73,23 +73,68 @@ public struct GameOverlayView: View {
         "Dismisses the overlay and starts a fresh game"
     }
 
+    public var statusSystemImage: String {
+        switch state {
+        case .hidden:
+            return ""
+        case .won:
+            return "trophy.fill"
+        case .gameOver:
+            return "xmark.octagon.fill"
+        }
+    }
+
+    public var statusAccentColor: Color {
+        switch state {
+        case .hidden:
+            return .secondary
+        case .won:
+            return .orange
+        case .gameOver:
+            return .red
+        }
+    }
+
+    public var formattedScoreText: String {
+        switch state {
+        case .hidden:
+            return ""
+        case .won(let finalScore), .gameOver(let finalScore):
+            return "Score: \(Self.formatGroupedScore(finalScore))"
+        }
+    }
+
+    public static func formatGroupedScore(_ score: Int) -> String {
+        let clamped = max(0, score)
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.groupingSeparator = ","
+        formatter.usesGroupingSeparator = true
+        formatter.groupingSize = 3
+        return formatter.string(from: NSNumber(value: clamped)) ?? "\(clamped)"
+    }
+
     public var body: some View {
         switch state {
         case .hidden:
             EmptyView()
-        case .won(let finalScore):
-            overlayCard(title: "You Win!", score: finalScore)
-        case .gameOver(let finalScore):
-            overlayCard(title: "Game Over", score: finalScore)
+        case .won:
+            overlayCard(title: "You Win!")
+        case .gameOver:
+            overlayCard(title: "Game Over")
         }
     }
 
-    private func overlayCard(title: String, score: Int) -> some View {
+    private func overlayCard(title: String) -> some View {
         VStack(spacing: 12) {
+            Image(systemName: statusSystemImage)
+                .font(.system(size: 36))
+                .foregroundColor(statusAccentColor)
             Text(title)
                 .font(.title2)
                 .fontWeight(.bold)
-            Text("Score: \(score)")
+            Text(formattedScoreText)
                 .font(.headline)
             Button("New Game", action: onRestart)
                 .padding(.horizontal, 16)

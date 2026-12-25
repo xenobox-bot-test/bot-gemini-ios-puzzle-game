@@ -269,6 +269,25 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
         return min(longest, totalWins)
     }
 
+    public var recentDailyGamesCount: Int {
+        recentGames.filter { $0.mode == .daily }.count
+    }
+
+    public var recentDailyWinsCount: Int {
+        guard totalWins > 0 else {
+            return 0
+        }
+        return min(recentGames.filter { $0.mode == .daily && $0.didWin }.count, totalWins)
+    }
+
+    public var recentDailyWinPercentage: Int? {
+        let count = recentDailyGamesCount
+        guard count > 0 else {
+            return nil
+        }
+        return Int((Double(recentDailyWinsCount) / Double(count) * 100.0).rounded())
+    }
+
     public mutating func apply(
         _ input: GameStatisticsRecordInput,
         maxHistoryCount: Int = GameStatisticsSnapshot.defaultMaxHistoryCount
@@ -486,6 +505,22 @@ public struct GameStatisticsSummaryView: View {
         return nil
     }
 
+    public var recentDailySummaryText: String? {
+        guard let percentage = snapshot.recentDailyWinPercentage else {
+            return nil
+        }
+        return "Daily Recent: \(snapshot.recentDailyWinsCount)/\(snapshot.recentDailyGamesCount) won (\(percentage)%)"
+    }
+
+    public var recentDailyAccessibilityLabel: String? {
+        guard let percentage = snapshot.recentDailyWinPercentage else {
+            return nil
+        }
+        let games = snapshot.recentDailyGamesCount
+        let noun = games == 1 ? "game" : "games"
+        return "Recent daily challenge, \(snapshot.recentDailyWinsCount) of \(games) \(noun) won, \(percentage)%"
+    }
+
     public var accessibilitySummary: String {
         if !snapshot.hasPlayedGames {
             return "Statistics, no games played yet"
@@ -510,6 +545,10 @@ public struct GameStatisticsSummaryView: View {
                 parts.append("best recent win streak, \(snapshot.longestRecentWinStreak) wins")
             }
         }
+        if let recentDailyAccessibilityLabel {
+            let normalizedDailyLabel = recentDailyAccessibilityLabel.prefix(1).lowercased() + recentDailyAccessibilityLabel.dropFirst()
+            parts.append(normalizedDailyLabel)
+        }
         return parts.joined(separator: ", ")
     }
 
@@ -518,7 +557,11 @@ public struct GameStatisticsSummaryView: View {
             return "No games played yet"
         }
         let trackerSummary = GameStatisticsTracker(snapshot: snapshot).summaryText
-        return "\(trackerSummary) · Highest Tile \(snapshot.highestTile) · Best Combo \(snapshot.bestCombo) · Daily \(snapshot.dailyCompletions)"
+        var summary = "\(trackerSummary) · Highest Tile \(snapshot.highestTile) · Best Combo \(snapshot.bestCombo) · Daily \(snapshot.dailyCompletions)"
+        if let percentage = snapshot.recentDailyWinPercentage {
+            summary += " · Daily Won \(snapshot.recentDailyWinsCount)/\(snapshot.recentDailyGamesCount) (\(percentage)%)"
+        }
+        return summary
     }
 
     public var body: some View {
@@ -530,6 +573,12 @@ public struct GameStatisticsSummaryView: View {
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .accessibilityLabel(Text(winStreakAccessibilityLabel))
+            }
+            if let recentDailySummaryText, let recentDailyAccessibilityLabel {
+                Text(recentDailySummaryText)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .accessibilityLabel(Text(recentDailyAccessibilityLabel))
             }
             ForEach(Array(metricRows.enumerated()), id: \.offset) { _, row in
                 HStack {

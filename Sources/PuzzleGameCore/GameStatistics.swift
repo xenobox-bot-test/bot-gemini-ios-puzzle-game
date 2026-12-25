@@ -565,18 +565,26 @@ public struct GameHistorySummaryView: View {
         return "Filtered score range, \(filteredLowestScore) to \(filteredBestScore) points"
     }
 
-    public var filteredModeBreakdownText: String? {
-        guard !filteredEntries.isEmpty else {
-            return nil
-        }
+    private var filteredModeCounts: [(mode: GameHistoryFilter, count: Int)] {
         let orderedModes: [GameHistoryFilter] = [.classic, .daily, .endless]
-        let parts = orderedModes.compactMap { mode -> String? in
+        return orderedModes.compactMap { mode in
             let count = filteredEntries.filter { mode.matches($0) }.count
             guard count > 0 else {
                 return nil
             }
-            return "\(mode.displayName) \(count)"
+            return (mode: mode, count: count)
         }
+    }
+
+    public var shouldShowModeBreakdown: Bool {
+        filteredModeCounts.count > 1
+    }
+
+    public var filteredModeBreakdownText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        let parts = filteredModeCounts.map { "\($0.mode.displayName) \($0.count)" }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -584,14 +592,9 @@ public struct GameHistorySummaryView: View {
         guard !filteredEntries.isEmpty else {
             return nil
         }
-        let orderedModes: [GameHistoryFilter] = [.classic, .daily, .endless]
-        let parts = orderedModes.compactMap { mode -> String? in
-            let count = filteredEntries.filter { mode.matches($0) }.count
-            guard count > 0 else {
-                return nil
-            }
-            let noun = count == 1 ? "game" : "games"
-            return "\(mode.displayName) \(count) \(noun)"
+        let parts = filteredModeCounts.map { item -> String in
+            let noun = item.count == 1 ? "game" : "games"
+            return "\(item.mode.displayName) \(item.count) \(noun)"
         }
         return parts.isEmpty ? nil : "Filtered modes, \(parts.joined(separator: ", "))"
     }
@@ -603,6 +606,10 @@ public struct GameHistorySummaryView: View {
             counts[size, default: 0] += 1
         }
         return counts.keys.sorted().map { (boardSize: $0, count: counts[$0] ?? 0) }
+    }
+
+    public var shouldShowBoardSizeBreakdown: Bool {
+        filteredBoardSizeCounts.count > 1
     }
 
     public var filteredBoardSizeBreakdownText: String? {
@@ -1106,13 +1113,17 @@ public struct GameHistorySummaryView: View {
                         .foregroundColor(.secondary)
                         .accessibilityLabel(Text(filteredScoreRangeAccessibilityText))
                 }
-                if let filteredModeBreakdownText, let filteredModeBreakdownAccessibilityText {
+                if shouldShowModeBreakdown,
+                   let filteredModeBreakdownText,
+                   let filteredModeBreakdownAccessibilityText {
                     Text(filteredModeBreakdownText)
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .accessibilityLabel(Text(filteredModeBreakdownAccessibilityText))
                 }
-                if let filteredBoardSizeBreakdownText, let filteredBoardSizeBreakdownAccessibilityText {
+                if shouldShowBoardSizeBreakdown,
+                   let filteredBoardSizeBreakdownText,
+                   let filteredBoardSizeBreakdownAccessibilityText {
                     Text(filteredBoardSizeBreakdownText)
                         .font(.caption)
                         .foregroundColor(.secondary)

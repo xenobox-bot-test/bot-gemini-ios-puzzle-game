@@ -75,5 +75,37 @@ final class GameHistoryHighestTileBreakdownSortControlsTests: XCTestCase {
         view.selectHighestTileBreakdownSort(.frequencyDescending)
         XCTAssertTrue(expandedEvents.isEmpty)
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testSortControlsHiddenWhenAllBucketsHaveEqualCounts() {
+        let allOnce = [
+            GameHistoryEntry(score: 400, highestTile: 512, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 900, highestTile: 1024, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 1800, highestTile: 2048, boardSize: 4, mode: .classic, didWin: true)
+        ]
+        let viewAllOnce = GameHistorySummaryView(
+            entries: allOnce,
+            highestTileBreakdownSort: .tileValueDescending,
+            onSelectHighestTileBreakdownSort: { _ in }
+        )
+        XCTAssertFalse(viewAllOnce.shouldShowHighestTileBreakdownSortControls)
+
+        let viewAllTwice = GameHistorySummaryView(
+            entries: allOnce + allOnce,
+            highestTileBreakdownSort: .frequencyDescending,
+            onSelectHighestTileBreakdownSort: { _ in }
+        )
+        XCTAssertFalse(viewAllTwice.shouldShowHighestTileBreakdownSortControls)
+
+        let distinctCounts = allOnce + [
+            GameHistoryEntry(score: 450, highestTile: 512, boardSize: 4, mode: .classic, didWin: false)
+        ]
+        let viewDistinct = GameHistorySummaryView(
+            entries: distinctCounts,
+            highestTileBreakdownSort: .tileValueDescending,
+            onSelectHighestTileBreakdownSort: { _ in }
+        )
+        XCTAssertTrue(viewDistinct.shouldShowHighestTileBreakdownSortControls)
+    }
     #endif
 }

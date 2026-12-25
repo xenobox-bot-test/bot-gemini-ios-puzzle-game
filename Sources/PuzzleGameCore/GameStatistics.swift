@@ -753,8 +753,12 @@ public struct GameHistorySummaryView: View {
         collapseHighestTileBreakdownIfNeeded()
     }
 
+    private var hasDistinctHighestTileBucketCounts: Bool {
+        Set(filteredHighestTileCounts.map(\.count)).count > 1
+    }
+
     public var shouldShowHighestTileBreakdownSortControls: Bool {
-        onSelectHighestTileBreakdownSort != nil && filteredHighestTileCounts.count > 1
+        onSelectHighestTileBreakdownSort != nil && hasDistinctHighestTileBucketCounts
     }
 
     public func highestTileBreakdownSortButtonAccessibilityLabel(
@@ -775,8 +779,7 @@ public struct GameHistorySummaryView: View {
     }
 
     private var showsFrequencyTileBreakdownSortLabel: Bool {
-        highestTileBreakdownSort == .frequencyDescending
-            && Set(filteredHighestTileCounts.map(\.count)).count > 1
+        highestTileBreakdownSort == .frequencyDescending && hasDistinctHighestTileBucketCounts
     }
 
     private var fullFilteredHighestTileBreakdownText: String? {

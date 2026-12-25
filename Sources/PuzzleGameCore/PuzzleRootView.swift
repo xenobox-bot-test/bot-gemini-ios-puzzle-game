@@ -244,6 +244,39 @@ public struct PuzzleRootView: View {
         return count == 0 ? "Board full" : "\(count) empty"
     }
 
+    public var mergeablePairCount: Int {
+        state.boardSummary.mergeablePairCount
+    }
+
+    public var mergeablePairsBadgeText: String {
+        state.boardSummary.mergeablePairsBadgeText
+    }
+
+    public var boardDangerLevel: BoardDangerLevel {
+        state.boardSummary.boardDangerLevel
+    }
+
+    public var nextTargetTile: Int {
+        state.boardSummary.nextTargetTile
+    }
+
+    public var nextTargetBadgeText: String {
+        "Next \(nextTargetTile)"
+    }
+
+    public var mergePairsBadgeAccessibilityLabel: String {
+        let dangerText: String
+        switch boardDangerLevel {
+        case .safe:
+            dangerText = "safe"
+        case .caution:
+            dangerText = "low space"
+        case .critical:
+            dangerText = "critical"
+        }
+        return "\(mergeablePairsBadgeText), board status \(dangerText), next milestone \(nextTargetTile)"
+    }
+
     public var statusSystemImage: String {
         if isBoardWon {
             return "trophy.fill"
@@ -341,11 +374,31 @@ public struct PuzzleRootView: View {
                 Text(emptyCellsBadgeText)
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .minimumScaleFactor(0.8)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background((isBoardSpaceLow ? Color.orange : Color.secondary).opacity(0.15))
                     .foregroundColor(isBoardSpaceLow ? .orange : .secondary)
+                    .clipShape(Capsule())
+                    .accessibilityHidden(true)
+                Text(mergeablePairsBadgeText)
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background((boardDangerLevel == .critical ? Color.red : (mergeablePairCount > 0 ? Color.green : Color.orange)).opacity(0.15))
+                    .foregroundColor(boardDangerLevel == .critical ? .red : (mergeablePairCount > 0 ? .green : .orange))
+                    .clipShape(Capsule())
+                    .accessibilityLabel(mergePairsBadgeAccessibilityLabel)
+                Text(nextTargetBadgeText)
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.blue.opacity(0.14))
+                    .foregroundColor(.blue)
                     .clipShape(Capsule())
                     .accessibilityHidden(true)
                 if onHint != nil {

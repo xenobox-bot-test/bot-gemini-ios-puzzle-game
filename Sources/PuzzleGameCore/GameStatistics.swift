@@ -530,6 +530,38 @@ public struct GameHistorySummaryView: View {
         return max(0, quotient)
     }
 
+    public var filteredLossCount: Int {
+        max(0, filteredEntries.count - filteredWinCount)
+    }
+
+    public var filteredRecordText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        return "\(filteredWinCount)W \(filteredLossCount)L"
+    }
+
+    public var filteredRecordAccessibilityText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        let winWord = filteredWinCount == 1 ? "win" : "wins"
+        let lossWord = filteredLossCount == 1 ? "loss" : "losses"
+        return "\(filteredWinCount) \(winWord), \(filteredLossCount) \(lossWord)"
+    }
+
+    public var shareFilteredSummaryText: String? {
+        guard !filteredEntries.isEmpty, let record = filteredRecordText else {
+            return nil
+        }
+        let sizeSuffix = selectedBoardSizeFilter == .all ? "" : " (\(selectedBoardSizeFilter.displayName))"
+        let header = "Puzzle History — \(selectedFilter.displayName)\(sizeSuffix)"
+        let stats = "Record: \(record) (\(filteredWinPercentage)% Win Rate)"
+        let scores = "Best: \(filteredBestScore) pts · Avg: \(filteredAverageScore) pts"
+        let peaks = "Max Tile: \(filteredHighestTile) · Best Combo: \(filteredBestCombo)"
+        return [header, stats, scores, peaks].joined(separator: "\n")
+    }
+
     public var filteredSummaryText: String? {
         guard !filteredEntries.isEmpty else {
             return nil
@@ -629,6 +661,12 @@ public struct GameHistorySummaryView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .accessibilityLabel(Text("Filtered history summary, \(filteredSummaryText)"))
+                }
+                if let filteredRecordText, let filteredRecordAccessibilityText {
+                    Text(filteredRecordText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .accessibilityLabel(Text("Filtered record, \(filteredRecordAccessibilityText)"))
                 }
                 ForEach(filteredEntries) { entry in
                     Text(entry.summaryLine)

@@ -44,6 +44,16 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastPlaytimeSessionError: PlaytimeSessionError?
     @Published public private(set) var tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot?
     @Published public private(set) var lastTilePaletteAccessibilityError: TilePaletteAccessibilityError?
+    @Published public private(set) var boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot?
+    @Published public private(set) var lastBoardSnapshotGalleryError: BoardSnapshotGalleryError?
+    @Published public private(set) var tileLabelContrastPreference: TileLabelContrastPreference?
+    @Published public private(set) var lastTileLabelContrastError: TileLabelContrastError?
+    @Published public private(set) var dailyStreakShieldSnapshot: DailyStreakShieldSnapshot?
+    @Published public private(set) var lastDailyStreakShieldError: DailyStreakShieldError?
+    @Published public private(set) var moveReplayTimelineSnapshot: MoveReplayTimelineSnapshot?
+    @Published public private(set) var lastMoveReplayTimelineError: MoveReplayTimelineError?
+    @Published public private(set) var gameOverInsightSnapshot: GameOverInsightSnapshot?
+    @Published public private(set) var lastGameOverInsightError: GameOverInsightError?
     @Published public private(set) var quickPauseSnapshot: QuickPauseResumeSnapshot?
     @Published public private(set) var lastQuickPauseError: QuickPauseResumeError?
     @Published public private(set) var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
@@ -71,6 +81,11 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let comboStreakController: ComboStreakController?
     public let playtimeSessionController: PlaytimeSessionController?
     public let tilePaletteAccessibilityController: TilePaletteAccessibilityController?
+    public let boardSnapshotGalleryController: BoardSnapshotGalleryController?
+    public let tileLabelContrastController: TileLabelContrastController?
+    public let dailyStreakShieldController: DailyStreakShieldController?
+    public let moveReplayTimelineController: MoveReplayTimelineController?
+    public let gameOverInsightController: GameOverInsightController?
     public let quickPauseController: QuickPauseResumeController?
     public let tutorialOnboardingController: TutorialOnboardingController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
@@ -208,6 +223,11 @@ public final class PuzzleGameViewModel: ObservableObject {
         comboStreakController: ComboStreakController? = nil,
         playtimeSessionController: PlaytimeSessionController? = nil,
         tilePaletteAccessibilityController: TilePaletteAccessibilityController? = nil,
+        boardSnapshotGalleryController: BoardSnapshotGalleryController? = nil,
+        tileLabelContrastController: TileLabelContrastController? = nil,
+        dailyStreakShieldController: DailyStreakShieldController? = nil,
+        moveReplayTimelineController: MoveReplayTimelineController? = nil,
+        gameOverInsightController: GameOverInsightController? = nil,
         quickPauseController: QuickPauseResumeController? = nil,
         tutorialOnboardingController: TutorialOnboardingController? = nil
     ) {
@@ -258,6 +278,21 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tilePaletteAccessibilityController = tilePaletteAccessibilityController
         self.tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
         self.lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
+        self.boardSnapshotGalleryController = boardSnapshotGalleryController
+        self.boardSnapshotGallerySnapshot = boardSnapshotGalleryController?.snapshot
+        self.lastBoardSnapshotGalleryError = boardSnapshotGalleryController?.lastError
+        self.tileLabelContrastController = tileLabelContrastController
+        self.tileLabelContrastPreference = tileLabelContrastController?.preference
+        self.lastTileLabelContrastError = tileLabelContrastController?.lastError
+        self.dailyStreakShieldController = dailyStreakShieldController
+        self.dailyStreakShieldSnapshot = dailyStreakShieldController?.snapshot
+        self.lastDailyStreakShieldError = dailyStreakShieldController?.lastError
+        self.moveReplayTimelineController = moveReplayTimelineController
+        self.moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        self.lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+        self.gameOverInsightController = gameOverInsightController
+        self.gameOverInsightSnapshot = gameOverInsightController?.snapshot
+        self.lastGameOverInsightError = gameOverInsightController?.lastError
         self.quickPauseController = quickPauseController
         self.quickPauseSnapshot = quickPauseController?.snapshot
         self.lastQuickPauseError = quickPauseController?.lastError
@@ -392,6 +427,46 @@ public final class PuzzleGameViewModel: ObservableObject {
             }
             weeklyLeaderboardSnapshot = weeklyLeaderboardController.snapshot
             lastWeeklyLeaderboardStoreError = weeklyLeaderboardController.lastStoreError
+        }
+        if let boardSnapshotGalleryController {
+            if case .move = action {
+                let shouldSaveSnapshot = !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0
+                if shouldSaveSnapshot {
+                    let now = Date()
+                    let dateFormatter = DateFormatter()
+                    dateFormatter.calendar = Calendar(identifier: .gregorian)
+                    dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+                    dateFormatter.timeZone = TimeZone(secondsFromGMT: 0)
+                    dateFormatter.dateFormat = "yyyy-MM-dd"
+                    let dateKey = dateFormatter.string(from: now)
+                    boardSnapshotGalleryController.record(
+                        BoardSnapshotRecord(
+                            dateKey: dateKey,
+                            boardSize: rootState.board.size,
+                            score: rootState.currentScore,
+                            highestTile: rootState.board.highestTile(),
+                            moveCount: rootState.comboSnapshot.totalMerges,
+                            savedAt: now
+                        )
+                    )
+                }
+            }
+            boardSnapshotGallerySnapshot = boardSnapshotGalleryController.snapshot
+            lastBoardSnapshotGalleryError = boardSnapshotGalleryController.lastError
+        }
+        if let gameOverInsightController {
+            if case .move = action {
+                let shouldRecordInsight = !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0
+                if shouldRecordInsight {
+                    gameOverInsightController.record(
+                        score: rootState.currentScore,
+                        highestTile: rootState.board.highestTile(),
+                        totalMerges: rootState.comboSnapshot.totalMerges
+                    )
+                }
+            }
+            gameOverInsightSnapshot = gameOverInsightController.snapshot
+            lastGameOverInsightError = gameOverInsightController.lastError
         }
         if let weeklyQuestController {
             if case .move = action {
@@ -794,6 +869,110 @@ public final class PuzzleGameViewModel: ObservableObject {
         tilePaletteAccessibilityController?.reset()
         tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
         lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
+    }
+
+    public func recordBoardSnapshot(_ record: BoardSnapshotRecord) {
+        boardSnapshotGalleryController?.record(record)
+        boardSnapshotGallerySnapshot = boardSnapshotGalleryController?.snapshot
+        lastBoardSnapshotGalleryError = boardSnapshotGalleryController?.lastError
+    }
+
+    public func resetBoardSnapshotGallery() {
+        boardSnapshotGalleryController?.reset()
+        boardSnapshotGallerySnapshot = boardSnapshotGalleryController?.snapshot
+        lastBoardSnapshotGalleryError = boardSnapshotGalleryController?.lastError
+    }
+
+    public func selectTileContrastStandard(_ standard: TileContrastStandard) {
+        tileLabelContrastController?.selectStandard(standard)
+        tileLabelContrastPreference = tileLabelContrastController?.preference
+        lastTileLabelContrastError = tileLabelContrastController?.lastError
+    }
+
+    public func toggleTileContrastAutoBoost() {
+        tileLabelContrastController?.toggleAutoBoost()
+        tileLabelContrastPreference = tileLabelContrastController?.preference
+        lastTileLabelContrastError = tileLabelContrastController?.lastError
+    }
+
+    public func resetTileLabelContrast() {
+        tileLabelContrastController?.reset()
+        tileLabelContrastPreference = tileLabelContrastController?.preference
+        lastTileLabelContrastError = tileLabelContrastController?.lastError
+    }
+
+    @discardableResult
+    public func earnDailyStreakShield() -> Bool {
+        let earned = dailyStreakShieldController?.earnShield() ?? false
+        dailyStreakShieldSnapshot = dailyStreakShieldController?.snapshot
+        lastDailyStreakShieldError = dailyStreakShieldController?.lastError
+        return earned
+    }
+
+    @discardableResult
+    public func useDailyStreakShield(for dateKey: String) -> Bool {
+        let used = dailyStreakShieldController?.consumeShield(for: dateKey) ?? false
+        dailyStreakShieldSnapshot = dailyStreakShieldController?.snapshot
+        lastDailyStreakShieldError = dailyStreakShieldController?.lastError
+        return used
+    }
+
+    public func resetDailyStreakShield() {
+        dailyStreakShieldController?.reset()
+        dailyStreakShieldSnapshot = dailyStreakShieldController?.snapshot
+        lastDailyStreakShieldError = dailyStreakShieldController?.lastError
+    }
+
+    public func appendReplayStep(direction: MoveDirection, scoreDelta: Int) {
+        moveReplayTimelineController?.append(
+            direction: direction,
+            scoreAfter: rootState.currentScore,
+            scoreDelta: scoreDelta,
+            highestTile: rootState.board.highestTile(),
+            cells: rootState.board.cells
+        )
+        moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
+    public func stepReplayBackward() {
+        moveReplayTimelineController?.stepBackward()
+        moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
+    public func stepReplayForward() {
+        moveReplayTimelineController?.stepForward()
+        moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
+    public func toggleReplayPlayback() {
+        moveReplayTimelineController?.togglePlayback()
+        moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
+    public func resetMoveReplayTimeline() {
+        moveReplayTimelineController?.reset()
+        moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
+    public func recordGameOverInsight(score: Int, highestTile: Int, totalMerges: Int) {
+        gameOverInsightController?.record(
+            score: score,
+            highestTile: highestTile,
+            totalMerges: totalMerges
+        )
+        gameOverInsightSnapshot = gameOverInsightController?.snapshot
+        lastGameOverInsightError = gameOverInsightController?.lastError
+    }
+
+    public func resetGameOverInsights() {
+        gameOverInsightController?.reset()
+        gameOverInsightSnapshot = gameOverInsightController?.snapshot
+        lastGameOverInsightError = gameOverInsightController?.lastError
     }
 
     @discardableResult
@@ -1266,6 +1445,31 @@ public struct PuzzleGameScreen: View {
             onResetPlaytimeSession: { viewModel.resetPlaytimeSession() },
             tilePaletteAccessibilitySnapshot: viewModel.tilePaletteAccessibilitySnapshot,
             tilePaletteAccessibilityError: viewModel.lastTilePaletteAccessibilityError,
+            boardSnapshotGallerySnapshot: viewModel.boardSnapshotGallerySnapshot,
+            boardSnapshotGalleryError: viewModel.lastBoardSnapshotGalleryError,
+            onResetBoardSnapshotGallery: { viewModel.resetBoardSnapshotGallery() },
+            tileLabelContrastPreference: viewModel.tileLabelContrastPreference,
+            tileLabelContrastError: viewModel.lastTileLabelContrastError,
+            dailyStreakShieldSnapshot: viewModel.dailyStreakShieldSnapshot,
+            dailyStreakShieldError: viewModel.lastDailyStreakShieldError,
+            onUseDailyStreakShield: {
+                let formatter = DateFormatter()
+                formatter.calendar = Calendar(identifier: .gregorian)
+                formatter.locale = Locale(identifier: "en_US_POSIX")
+                formatter.timeZone = TimeZone(secondsFromGMT: 0)
+                formatter.dateFormat = "yyyy-MM-dd"
+                _ = viewModel.useDailyStreakShield(for: formatter.string(from: Date()))
+            },
+            onResetDailyStreakShield: { viewModel.resetDailyStreakShield() },
+            moveReplayTimelineSnapshot: viewModel.moveReplayTimelineSnapshot,
+            moveReplayTimelineError: viewModel.lastMoveReplayTimelineError,
+            onStepReplayBackward: { viewModel.stepReplayBackward() },
+            onToggleReplayPlayback: { viewModel.toggleReplayPlayback() },
+            onStepReplayForward: { viewModel.stepReplayForward() },
+            onResetMoveReplayTimeline: { viewModel.resetMoveReplayTimeline() },
+            gameOverInsightSnapshot: viewModel.gameOverInsightSnapshot,
+            gameOverInsightError: viewModel.lastGameOverInsightError,
+            onResetGameOverInsights: { viewModel.resetGameOverInsights() },
             onSelectTilePaletteMode: { viewModel.selectTilePaletteMode($0) },
             onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },
             onToggleReducedTileMotion: { viewModel.toggleReducedTileMotion() },
@@ -1348,6 +1552,8 @@ public struct PuzzleGameScreen: View {
                 viewModel: settingsViewModel,
                 dailyBadgeSummary: resolvedDailyBadgeSummary,
                 accessibilityMode: viewModel.tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard,
+                contrastPreference: viewModel.tileLabelContrastPreference,
+                contrastError: viewModel.lastTileLabelContrastError,
                 onResetDailyStats: viewModel.dailyStatsController == nil
                     ? nil
                     : { viewModel.resetDailyChallengeStats() }

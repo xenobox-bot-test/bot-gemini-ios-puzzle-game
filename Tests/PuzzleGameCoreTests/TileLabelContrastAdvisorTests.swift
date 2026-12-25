@@ -1,0 +1,81 @@
+import Foundation
+import XCTest
+@testable import PuzzleGameCore
+
+final class TileLabelContrastAdvisorTests: XCTestCase {
+    func testContrastRatioAndRecommendedForeground() {
+        let white = TileColorRGB(red: 1.0, green: 1.0, blue: 1.0)
+        let black = TileColorRGB(red: 0.0, green: 0.0, blue: 0.0)
+        let ratio = TileLabelContrastAdvisor.contrastRatio(foreground: black, background: white)
+        XCTAssertGreaterThan(ratio, 20.9)
+
+        let lowContrastStyle = TileStyle(
+            value: 16,
+            displayText: "16",
+            background: TileColorRGB(red: 0.90, green: 0.90, blue: 0.92),
+            foreground: TileColorRGB(red: 0.80, green: 0.80, blue: 0.82),
+            fontScale: .regular,
+            isEmpty: false
+        )
+        let boosted = TileLabelContrastAdvisor.resolvedForeground(
+            for: lowContrastStyle,
+            preference: TileLabelContrastPreference(standard: .aa, autoBoostLowContrast: true)
+        )
+        XCTAssertGreaterThanOrEqual(
+            TileLabelContrastAdvisor.contrastRatio(foreground: boosted, background: lowContrastStyle.background),
+            TileContrastStandard.aa.minimumRatio
+        )
+
+        let unboosted = TileLabelContrastAdvisor.resolvedForeground(
+            for: lowContrastStyle,
+            preference: TileLabelContrastPreference(standard: .aa, autoBoostLowContrast: false)
+        )
+        XCTAssertEqual(unboosted, lowContrastStyle.foreground)
+    }
+
+    func testControllerPersistenceAndRecovery() {
+        let suiteName = "TileLabelContrastAdvisorTests.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: suiteName) else {
+            XCTFail("Failed to create isolated UserDefaults suite")
+            return
+        }
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let key = "test.tile_label_contrast.v1"
+        let first = TileLabelContrastController(
+            store: UserDefaultsTileLabelContrastStore(userDefaults: defaults, key: key)
+        )
+        first.selectStandard(.aaa)
+        first.toggleAutoBoost()
+        XCTAssertEqual(first.preference.standard, .aaa)
+        XCTAssertFalse(first.preference.autoBoostLowContrast)
+
+        let second = TileLabelContrastController(
+            store: UserDefaultsTileLabelContrastStore(userDefaults: defaults, key: key)
+        )
+        XCTAssertEqual(second.preference, first.preference)
+
+        defaults.set(Data("broken".utf8), forKey: key)
+        let broken = TileLabelContrastController(
+            store: UserDefaultsTileLabelContrastStore(userDefaults: defaults, key: key)
+        )
+        XCTAssertEqual(broken.lastError, .corruptedData)
+
+        broken.reset()
+        XCTAssertNil(broken.lastError)
+        XCTAssertEqual(broken.preference, TileLabelContrastPreference())
+    }
+
+    #if canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testBadgeViewText() {
+        let badge = TileLabelContrastBadgeView(preference: TileLabelContrastPreference(standard: .aaa, autoBoostLowContrast: true))
+        XCTAssertEqual(badge.badgeText, "WCAG AAA (7.0:1) · Boost On")
+
+        let errorBadge = TileLabelContrastBadgeView(preference: TileLabelContrastPreference(), error: .corruptedData)
+        XCTAssertEqual(errorBadge.badgeText, "Contrast Error")
+    }
+    #endif
+}

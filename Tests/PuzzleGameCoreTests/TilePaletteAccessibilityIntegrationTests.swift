@@ -96,7 +96,15 @@ final class TilePaletteAccessibilityIntegrationTests: XCTestCase {
             let view = PuzzleSettingsView(viewModel: settingsViewModel, accessibilityMode: mode)
             XCTAssertEqual(view.previewTileStyle(for: 8), view.activePalette.tileStyle(for: 8, accessibilityMode: mode))
             XCTAssertNotEqual(view.previewTileStyle(for: 8).background, standardView.previewTileStyle(for: 8).background)
+            XCTAssertEqual(view.themePreviewAccessibilityLabel, "Theme preview: classic, \(mode.rawValue)")
         }
+
+        XCTAssertEqual(standardView.themePreviewAccessibilityLabel, "Theme preview: classic")
+        XCTAssertEqual(standardView.previewBoardBackground, PuzzleThemePalette.forTheme(.classic).boardBackground)
+
+        let highContrastView = PuzzleSettingsView(viewModel: settingsViewModel, accessibilityMode: .highContrast)
+        XCTAssertEqual(highContrastView.previewBoardBackground, PuzzleThemePalette.forTheme(.highContrast).boardBackground)
+        XCTAssertNotEqual(highContrastView.previewBoardBackground, standardView.previewBoardBackground)
     }
 
     func testFileBackedAssemblyPersistsPaletteAndRecoversFromCorruptedStore() {

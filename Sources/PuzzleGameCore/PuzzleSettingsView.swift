@@ -34,17 +34,23 @@ public struct PuzzleSettingsView: View {
     @ObservedObject private var viewModel: PuzzleSettingsViewModel
     public let dailyBadgeSummary: DailyChallengeBadgeSummary?
     public let accessibilityMode: TilePaletteMode
+    public let contrastPreference: TileLabelContrastPreference?
+    public let contrastError: TileLabelContrastError?
     public let onResetDailyStats: (() -> Void)?
 
     public init(
         viewModel: PuzzleSettingsViewModel,
         dailyBadgeSummary: DailyChallengeBadgeSummary? = nil,
         accessibilityMode: TilePaletteMode = .standard,
+        contrastPreference: TileLabelContrastPreference? = nil,
+        contrastError: TileLabelContrastError? = nil,
         onResetDailyStats: (() -> Void)? = nil
     ) {
         self.viewModel = viewModel
         self.dailyBadgeSummary = dailyBadgeSummary
         self.accessibilityMode = accessibilityMode
+        self.contrastPreference = contrastPreference
+        self.contrastError = contrastError
         self.onResetDailyStats = onResetDailyStats
     }
 
@@ -132,12 +138,31 @@ public struct PuzzleSettingsView: View {
         [2, 4, 8, 16, 2048]
     }
 
+    public var previewBoardBackground: TileColorRGB {
+        activePalette.resolvedPalette(for: accessibilityMode).boardBackground
+    }
+
     public func previewTileStyle(for value: Int) -> TileStyle {
-        activePalette.tileStyle(for: value, accessibilityMode: accessibilityMode)
+        let base = activePalette.tileStyle(for: value, accessibilityMode: accessibilityMode)
+        guard let contrastPreference else {
+            return base
+        }
+        let adjusted = TileLabelContrastAdvisor.resolvedForeground(for: base, preference: contrastPreference)
+        return TileStyle(
+            value: base.value,
+            displayText: base.displayText,
+            background: base.background,
+            foreground: adjusted,
+            fontScale: base.fontScale,
+            isEmpty: base.isEmpty
+        )
     }
 
     public var themePreviewAccessibilityLabel: String {
-        "Theme preview: \(viewModel.settings.theme.rawValue)"
+        if accessibilityMode == .standard {
+            return "Theme preview: \(viewModel.settings.theme.rawValue)"
+        }
+        return "Theme preview: \(viewModel.settings.theme.rawValue), \(accessibilityMode.rawValue)"
     }
 
     public var resetDefaultsButtonAccessibilityValue: String {
@@ -314,7 +339,13 @@ public struct PuzzleSettingsView: View {
                 }
             }
             .padding(8)
-            .background(Color.secondary.opacity(0.08))
+            .background(
+                Color(
+                    red: previewBoardBackground.red,
+                    green: previewBoardBackground.green,
+                    blue: previewBoardBackground.blue
+                )
+            )
             .overlay(
                 RoundedRectangle(cornerRadius: 8)
                     .strokeBorder(Color.secondary.opacity(0.16), lineWidth: 1)
@@ -322,6 +353,9 @@ public struct PuzzleSettingsView: View {
             .cornerRadius(8)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(themePreviewAccessibilityLabel)
+            if let contrastPreference {
+                TileLabelContrastBadgeView(preference: contrastPreference, error: contrastError)
+            }
             HStack(spacing: 8) {
                 Button("Reset Defaults") {
                     viewModel.send(.resetDefaults)

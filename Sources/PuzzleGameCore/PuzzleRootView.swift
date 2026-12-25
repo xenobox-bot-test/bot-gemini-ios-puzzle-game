@@ -75,6 +75,24 @@ public struct PuzzleRootView: View {
     public let onResetPlaytimeSession: (() -> Void)?
     public let tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot?
     public let tilePaletteAccessibilityError: TilePaletteAccessibilityError?
+    public let boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot?
+    public let boardSnapshotGalleryError: BoardSnapshotGalleryError?
+    public let onResetBoardSnapshotGallery: (() -> Void)?
+    public let tileLabelContrastPreference: TileLabelContrastPreference?
+    public let tileLabelContrastError: TileLabelContrastError?
+    public let dailyStreakShieldSnapshot: DailyStreakShieldSnapshot?
+    public let dailyStreakShieldError: DailyStreakShieldError?
+    public let onUseDailyStreakShield: (() -> Void)?
+    public let onResetDailyStreakShield: (() -> Void)?
+    public let moveReplayTimelineSnapshot: MoveReplayTimelineSnapshot?
+    public let moveReplayTimelineError: MoveReplayTimelineError?
+    public let onStepReplayBackward: (() -> Void)?
+    public let onToggleReplayPlayback: (() -> Void)?
+    public let onStepReplayForward: (() -> Void)?
+    public let onResetMoveReplayTimeline: (() -> Void)?
+    public let gameOverInsightSnapshot: GameOverInsightSnapshot?
+    public let gameOverInsightError: GameOverInsightError?
+    public let onResetGameOverInsights: (() -> Void)?
     public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
     public let onToggleBoldTileLabels: (() -> Void)?
     public let onToggleReducedMotion: (() -> Void)?
@@ -161,6 +179,24 @@ public struct PuzzleRootView: View {
         onResetPlaytimeSession: (() -> Void)? = nil,
         tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot? = nil,
         tilePaletteAccessibilityError: TilePaletteAccessibilityError? = nil,
+        boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot? = nil,
+        boardSnapshotGalleryError: BoardSnapshotGalleryError? = nil,
+        onResetBoardSnapshotGallery: (() -> Void)? = nil,
+        tileLabelContrastPreference: TileLabelContrastPreference? = nil,
+        tileLabelContrastError: TileLabelContrastError? = nil,
+        dailyStreakShieldSnapshot: DailyStreakShieldSnapshot? = nil,
+        dailyStreakShieldError: DailyStreakShieldError? = nil,
+        onUseDailyStreakShield: (() -> Void)? = nil,
+        onResetDailyStreakShield: (() -> Void)? = nil,
+        moveReplayTimelineSnapshot: MoveReplayTimelineSnapshot? = nil,
+        moveReplayTimelineError: MoveReplayTimelineError? = nil,
+        onStepReplayBackward: (() -> Void)? = nil,
+        onToggleReplayPlayback: (() -> Void)? = nil,
+        onStepReplayForward: (() -> Void)? = nil,
+        onResetMoveReplayTimeline: (() -> Void)? = nil,
+        gameOverInsightSnapshot: GameOverInsightSnapshot? = nil,
+        gameOverInsightError: GameOverInsightError? = nil,
+        onResetGameOverInsights: (() -> Void)? = nil,
         onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
         onToggleBoldTileLabels: (() -> Void)? = nil,
         onToggleReducedTileMotion: (() -> Void)? = nil,
@@ -245,6 +281,24 @@ public struct PuzzleRootView: View {
         self.onResetPlaytimeSession = onResetPlaytimeSession
         self.tilePaletteAccessibilitySnapshot = tilePaletteAccessibilitySnapshot
         self.tilePaletteAccessibilityError = tilePaletteAccessibilityError
+        self.boardSnapshotGallerySnapshot = boardSnapshotGallerySnapshot
+        self.boardSnapshotGalleryError = boardSnapshotGalleryError
+        self.onResetBoardSnapshotGallery = onResetBoardSnapshotGallery
+        self.tileLabelContrastPreference = tileLabelContrastPreference
+        self.tileLabelContrastError = tileLabelContrastError
+        self.dailyStreakShieldSnapshot = dailyStreakShieldSnapshot
+        self.dailyStreakShieldError = dailyStreakShieldError
+        self.onUseDailyStreakShield = onUseDailyStreakShield
+        self.onResetDailyStreakShield = onResetDailyStreakShield
+        self.moveReplayTimelineSnapshot = moveReplayTimelineSnapshot
+        self.moveReplayTimelineError = moveReplayTimelineError
+        self.onStepReplayBackward = onStepReplayBackward
+        self.onToggleReplayPlayback = onToggleReplayPlayback
+        self.onStepReplayForward = onStepReplayForward
+        self.onResetMoveReplayTimeline = onResetMoveReplayTimeline
+        self.gameOverInsightSnapshot = gameOverInsightSnapshot
+        self.gameOverInsightError = gameOverInsightError
+        self.onResetGameOverInsights = onResetGameOverInsights
         self.onSelectTilePaletteMode = onSelectTilePaletteMode
         self.onToggleBoldTileLabels = onToggleBoldTileLabels
         self.onToggleReducedMotion = onToggleReducedTileMotion
@@ -392,6 +446,26 @@ public struct PuzzleRootView: View {
 
     public var shouldShowTilePaletteAccessibilityError: Bool {
         tilePaletteAccessibilityError != nil
+    }
+
+    public var shouldShowBoardSnapshotGalleryCard: Bool {
+        boardSnapshotGallerySnapshot != nil || boardSnapshotGalleryError != nil
+    }
+
+    public var shouldShowTileLabelContrastBadge: Bool {
+        tileLabelContrastPreference != nil || tileLabelContrastError != nil
+    }
+
+    public var shouldShowDailyStreakShieldCard: Bool {
+        dailyStreakShieldSnapshot != nil || dailyStreakShieldError != nil
+    }
+
+    public var shouldShowMoveReplayTimelineCard: Bool {
+        moveReplayTimelineSnapshot != nil || moveReplayTimelineError != nil
+    }
+
+    public var shouldShowGameOverInsightCard: Bool {
+        gameOverInsightSnapshot != nil || gameOverInsightError != nil
     }
 
     public var shouldShowQuickPauseCard: Bool {
@@ -875,6 +949,49 @@ public struct PuzzleRootView: View {
                     onSelectMode: onSelectTilePaletteMode,
                     onToggleBoldLabels: onToggleBoldTileLabels,
                     onToggleReducedMotion: onToggleReducedMotion
+                )
+            }
+
+            if let boardSnapshotGallerySnapshot {
+                BoardSnapshotGalleryCardView(
+                    snapshot: boardSnapshotGallerySnapshot,
+                    error: boardSnapshotGalleryError,
+                    onReset: onResetBoardSnapshotGallery
+                )
+            }
+
+            if let tileLabelContrastPreference {
+                TileLabelContrastBadgeView(
+                    preference: tileLabelContrastPreference,
+                    error: tileLabelContrastError
+                )
+            }
+
+            if let dailyStreakShieldSnapshot {
+                DailyStreakShieldCardView(
+                    snapshot: dailyStreakShieldSnapshot,
+                    error: dailyStreakShieldError,
+                    onUseShield: onUseDailyStreakShield,
+                    onReset: onResetDailyStreakShield
+                )
+            }
+
+            if let moveReplayTimelineSnapshot {
+                MoveReplayTimelineCardView(
+                    snapshot: moveReplayTimelineSnapshot,
+                    error: moveReplayTimelineError,
+                    onStepBackward: onStepReplayBackward,
+                    onTogglePlayback: onToggleReplayPlayback,
+                    onStepForward: onStepReplayForward,
+                    onReset: onResetMoveReplayTimeline
+                )
+            }
+
+            if let gameOverInsightSnapshot {
+                GameOverInsightSummaryCardView(
+                    snapshot: gameOverInsightSnapshot,
+                    error: gameOverInsightError,
+                    onReset: onResetGameOverInsights
                 )
             }
 

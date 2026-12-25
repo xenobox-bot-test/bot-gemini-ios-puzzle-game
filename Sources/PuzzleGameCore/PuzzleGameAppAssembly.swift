@@ -37,6 +37,16 @@ public final class PuzzleGameAppAssembly {
     public let playtimeSessionController: PlaytimeSessionController
     public let tilePaletteAccessibilityStore: TilePaletteAccessibilityStore
     public let tilePaletteAccessibilityController: TilePaletteAccessibilityController
+    public let boardSnapshotGalleryStore: BoardSnapshotGalleryStore
+    public let boardSnapshotGalleryController: BoardSnapshotGalleryController
+    public let tileLabelContrastStore: TileLabelContrastStore
+    public let tileLabelContrastController: TileLabelContrastController
+    public let dailyStreakShieldStore: DailyStreakShieldStore
+    public let dailyStreakShieldController: DailyStreakShieldController
+    public let moveReplayTimelineStore: MoveReplayTimelineStore
+    public let moveReplayTimelineController: MoveReplayTimelineController
+    public let gameOverInsightStore: GameOverInsightStore
+    public let gameOverInsightController: GameOverInsightController
     public let quickPauseStore: QuickPauseResumeStore
     public let quickPauseController: QuickPauseResumeController
     public let tutorialOnboardingStore: TutorialOnboardingStore
@@ -66,6 +76,11 @@ public final class PuzzleGameAppAssembly {
         comboStreakStore: ComboStreakStore = InMemoryComboStreakStore(),
         playtimeSessionStore: PlaytimeSessionStore = InMemoryPlaytimeSessionStore(),
         tilePaletteAccessibilityStore: TilePaletteAccessibilityStore = InMemoryTilePaletteAccessibilityStore(),
+        boardSnapshotGalleryStore: BoardSnapshotGalleryStore = InMemoryBoardSnapshotGalleryStore(),
+        tileLabelContrastStore: TileLabelContrastStore = InMemoryTileLabelContrastStore(),
+        dailyStreakShieldStore: DailyStreakShieldStore = InMemoryDailyStreakShieldStore(),
+        moveReplayTimelineStore: MoveReplayTimelineStore = InMemoryMoveReplayTimelineStore(),
+        gameOverInsightStore: GameOverInsightStore = InMemoryGameOverInsightStore(),
         quickPauseStore: QuickPauseResumeStore = InMemoryQuickPauseResumeStore(),
         tutorialOnboardingStore: TutorialOnboardingStore = InMemoryTutorialOnboardingStore(),
         defaultSize: BoardSizeOption = .fourByFour,
@@ -89,6 +104,11 @@ public final class PuzzleGameAppAssembly {
         let comboStreakController = ComboStreakController(store: comboStreakStore)
         let playtimeSessionController = PlaytimeSessionController(store: playtimeSessionStore)
         let tilePaletteAccessibilityController = TilePaletteAccessibilityController(store: tilePaletteAccessibilityStore)
+        let boardSnapshotGalleryController = BoardSnapshotGalleryController(store: boardSnapshotGalleryStore)
+        let tileLabelContrastController = TileLabelContrastController(store: tileLabelContrastStore)
+        let dailyStreakShieldController = DailyStreakShieldController(store: dailyStreakShieldStore)
+        let moveReplayTimelineController = MoveReplayTimelineController(store: moveReplayTimelineStore)
+        let gameOverInsightController = GameOverInsightController(store: gameOverInsightStore)
         let quickPauseController = QuickPauseResumeController(store: quickPauseStore)
         let tutorialOnboardingController = TutorialOnboardingController(store: tutorialOnboardingStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
@@ -135,6 +155,16 @@ public final class PuzzleGameAppAssembly {
         self.playtimeSessionController = playtimeSessionController
         self.tilePaletteAccessibilityStore = tilePaletteAccessibilityStore
         self.tilePaletteAccessibilityController = tilePaletteAccessibilityController
+        self.boardSnapshotGalleryStore = boardSnapshotGalleryStore
+        self.boardSnapshotGalleryController = boardSnapshotGalleryController
+        self.tileLabelContrastStore = tileLabelContrastStore
+        self.tileLabelContrastController = tileLabelContrastController
+        self.dailyStreakShieldStore = dailyStreakShieldStore
+        self.dailyStreakShieldController = dailyStreakShieldController
+        self.moveReplayTimelineStore = moveReplayTimelineStore
+        self.moveReplayTimelineController = moveReplayTimelineController
+        self.gameOverInsightStore = gameOverInsightStore
+        self.gameOverInsightController = gameOverInsightController
         self.quickPauseStore = quickPauseStore
         self.quickPauseController = quickPauseController
         self.tutorialOnboardingStore = tutorialOnboardingStore
@@ -159,6 +189,11 @@ public final class PuzzleGameAppAssembly {
             comboStreakController: comboStreakController,
             playtimeSessionController: playtimeSessionController,
             tilePaletteAccessibilityController: tilePaletteAccessibilityController,
+            boardSnapshotGalleryController: boardSnapshotGalleryController,
+            tileLabelContrastController: tileLabelContrastController,
+            dailyStreakShieldController: dailyStreakShieldController,
+            moveReplayTimelineController: moveReplayTimelineController,
+            gameOverInsightController: gameOverInsightController,
             quickPauseController: quickPauseController,
             tutorialOnboardingController: tutorialOnboardingController
         )
@@ -189,6 +224,11 @@ public final class PuzzleGameAppAssembly {
         comboStreakKey: String = "puzzle_game.combo_streak.v1",
         playtimeSessionKey: String = "puzzle_game.playtime_session.v1",
         tilePaletteAccessibilityKey: String = "puzzle_game.tile_palette_accessibility.v1",
+        boardSnapshotGalleryKey: String = "puzzle_game.board_snapshot_gallery.v1",
+        tileLabelContrastKey: String = "puzzle_game.tile_label_contrast.v1",
+        dailyStreakShieldKey: String = "puzzle_game.daily_streak_shield.v1",
+        moveReplayTimelineKey: String = "puzzle_game.move_replay_timeline.v1",
+        gameOverInsightKey: String = "puzzle_game.game_over_insight.v1",
         quickPauseKey: String = "puzzle_game.quick_pause.v1",
         tutorialOnboardingKey: String = "puzzle_game.tutorial_onboarding.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -270,6 +310,26 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tilePaletteAccessibilityKey
         )
+        let boardSnapshotGalleryStore = UserDefaultsBoardSnapshotGalleryStore(
+            userDefaults: userDefaults,
+            key: boardSnapshotGalleryKey
+        )
+        let tileLabelContrastStore = UserDefaultsTileLabelContrastStore(
+            userDefaults: userDefaults,
+            key: tileLabelContrastKey
+        )
+        let dailyStreakShieldStore = UserDefaultsDailyStreakShieldStore(
+            userDefaults: userDefaults,
+            key: dailyStreakShieldKey
+        )
+        let moveReplayTimelineStore = UserDefaultsMoveReplayTimelineStore(
+            userDefaults: userDefaults,
+            key: moveReplayTimelineKey
+        )
+        let gameOverInsightStore = UserDefaultsGameOverInsightStore(
+            userDefaults: userDefaults,
+            key: gameOverInsightKey
+        )
         let quickPauseStore = UserDefaultsQuickPauseResumeStore(
             userDefaults: userDefaults,
             key: quickPauseKey
@@ -298,6 +358,11 @@ public final class PuzzleGameAppAssembly {
             comboStreakStore: comboStreakStore,
             playtimeSessionStore: playtimeSessionStore,
             tilePaletteAccessibilityStore: tilePaletteAccessibilityStore,
+            boardSnapshotGalleryStore: boardSnapshotGalleryStore,
+            tileLabelContrastStore: tileLabelContrastStore,
+            dailyStreakShieldStore: dailyStreakShieldStore,
+            moveReplayTimelineStore: moveReplayTimelineStore,
+            gameOverInsightStore: gameOverInsightStore,
             quickPauseStore: quickPauseStore,
             tutorialOnboardingStore: tutorialOnboardingStore,
             defaultSize: defaultSize,
@@ -698,6 +763,108 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTilePaletteAccessibility()
     }
 
+    public var boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot? {
+        gameViewModel.boardSnapshotGallerySnapshot
+    }
+
+    public var lastBoardSnapshotGalleryError: BoardSnapshotGalleryError? {
+        gameViewModel.lastBoardSnapshotGalleryError
+    }
+
+    public func recordBoardSnapshot(_ record: BoardSnapshotRecord) {
+        gameViewModel.recordBoardSnapshot(record)
+    }
+
+    public func resetBoardSnapshotGallery() {
+        gameViewModel.resetBoardSnapshotGallery()
+    }
+
+    public var tileLabelContrastPreference: TileLabelContrastPreference? {
+        gameViewModel.tileLabelContrastPreference
+    }
+
+    public var lastTileLabelContrastError: TileLabelContrastError? {
+        gameViewModel.lastTileLabelContrastError
+    }
+
+    public func selectTileContrastStandard(_ standard: TileContrastStandard) {
+        gameViewModel.selectTileContrastStandard(standard)
+    }
+
+    public func toggleTileContrastAutoBoost() {
+        gameViewModel.toggleTileContrastAutoBoost()
+    }
+
+    public func resetTileLabelContrast() {
+        gameViewModel.resetTileLabelContrast()
+    }
+
+    public var dailyStreakShieldSnapshot: DailyStreakShieldSnapshot? {
+        gameViewModel.dailyStreakShieldSnapshot
+    }
+
+    public var lastDailyStreakShieldError: DailyStreakShieldError? {
+        gameViewModel.lastDailyStreakShieldError
+    }
+
+    @discardableResult
+    public func earnDailyStreakShield() -> Bool {
+        gameViewModel.earnDailyStreakShield()
+    }
+
+    @discardableResult
+    public func useDailyStreakShield(for dateKey: String) -> Bool {
+        gameViewModel.useDailyStreakShield(for: dateKey)
+    }
+
+    public func resetDailyStreakShield() {
+        gameViewModel.resetDailyStreakShield()
+    }
+
+    public var moveReplayTimelineSnapshot: MoveReplayTimelineSnapshot? {
+        gameViewModel.moveReplayTimelineSnapshot
+    }
+
+    public var lastMoveReplayTimelineError: MoveReplayTimelineError? {
+        gameViewModel.lastMoveReplayTimelineError
+    }
+
+    public func appendReplayStep(direction: MoveDirection, scoreDelta: Int) {
+        gameViewModel.appendReplayStep(direction: direction, scoreDelta: scoreDelta)
+    }
+
+    public func stepReplayBackward() {
+        gameViewModel.stepReplayBackward()
+    }
+
+    public func stepReplayForward() {
+        gameViewModel.stepReplayForward()
+    }
+
+    public func toggleReplayPlayback() {
+        gameViewModel.toggleReplayPlayback()
+    }
+
+    public func resetMoveReplayTimeline() {
+        gameViewModel.resetMoveReplayTimeline()
+    }
+
+    public var gameOverInsightSnapshot: GameOverInsightSnapshot? {
+        gameViewModel.gameOverInsightSnapshot
+    }
+
+    public var lastGameOverInsightError: GameOverInsightError? {
+        gameViewModel.lastGameOverInsightError
+    }
+
+    public func recordGameOverInsight(score: Int, highestTile: Int, totalMerges: Int) {
+        gameViewModel.recordGameOverInsight(score: score, highestTile: highestTile, totalMerges: totalMerges)
+    }
+
+    public func resetGameOverInsights() {
+        gameViewModel.resetGameOverInsights()
+    }
+
     public var quickPauseSnapshot: QuickPauseResumeSnapshot? {
         gameViewModel.quickPauseSnapshot
     }
@@ -762,6 +929,11 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTilePaletteAccessibility()
         gameViewModel.resetQuickPause()
         gameViewModel.restartTutorialOnboarding()
+        gameViewModel.resetBoardSnapshotGallery()
+        gameViewModel.resetTileLabelContrast()
+        gameViewModel.resetDailyStreakShield()
+        gameViewModel.resetMoveReplayTimeline()
+        gameViewModel.resetGameOverInsights()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

@@ -81,5 +81,26 @@ final class DailyChallengeBadgeTests: XCTestCase {
         XCTAssertEqual(badgeView.summary, summary)
         XCTAssertEqual(badgeView.palette, .forTheme(.dark))
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testDailyChallengeBadgeViewShowsCompletionIcon() {
+        let cleared = DailyChallengeBadgeSummary(
+            activeStreak: 3,
+            longestStreak: 5,
+            totalCompletedDays: 8,
+            highestDailyScore: 2048,
+            isCompletedToday: true
+        )
+        XCTAssertEqual(DailyChallengeBadgeView(summary: cleared).statusSystemImageName, "checkmark.circle.fill")
+
+        let open = DailyChallengeBadgeSummary(
+            activeStreak: 0,
+            longestStreak: 5,
+            totalCompletedDays: 8,
+            highestDailyScore: 2048,
+            isCompletedToday: false
+        )
+        XCTAssertEqual(DailyChallengeBadgeView(summary: open).statusSystemImageName, "circle")
+    }
     #endif
 }

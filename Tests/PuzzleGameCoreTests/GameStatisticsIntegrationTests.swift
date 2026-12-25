@@ -59,7 +59,7 @@ final class GameStatisticsIntegrationTests: XCTestCase {
         let screen = PuzzleGameScreen(viewModel: viewModel)
 
         XCTAssertEqual(viewModel.statisticsSnapshot.totalGamesPlayed, 1)
-        XCTAssertEqual(viewModel.statisticsSummaryText, "1 Games · 100% Win Rate · Best 3000")
+        XCTAssertEqual(viewModel.statisticsSummaryText, "1 Games · 100% Win Rate · Best 3000 · Streak 1")
 
         let rootView = screen.makeRootView()
         XCTAssertTrue(rootView.shouldShowStatisticsSummary)

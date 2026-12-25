@@ -17,9 +17,9 @@ final class PuzzleGameScreenResultAndEndlessTests: XCTestCase {
         let coordinator = PuzzleGameCoordinator(store: store, generator: SeededGenerator(seed: 51))
         let viewModel = PuzzleGameViewModel(coordinator: coordinator)
         var capturedShareText: String?
-        let screen = PuzzleGameScreen(viewModel: viewModel) { text in
+        let screen = PuzzleGameScreen(viewModel: viewModel, onShareResult: { text in
             capturedShareText = text
-        }
+        })
 
         let rootView = screen.makeRootView()
         XCTAssertTrue(rootView.shouldShowResultSummaryCard)

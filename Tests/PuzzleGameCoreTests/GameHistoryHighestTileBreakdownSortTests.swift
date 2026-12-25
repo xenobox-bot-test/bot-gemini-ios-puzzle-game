@@ -82,5 +82,39 @@ final class GameHistoryHighestTileBreakdownSortTests: XCTestCase {
         XCTAssertTrue(view.shareFilteredSummaryText?.contains("Tiles: 2048 ×2") == true)
         XCTAssertFalse(view.shareFilteredSummaryText?.contains("Tiles (by count):") == true)
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testFrequencySortLabelsOmittedWhenAllBucketsHaveSameCount() {
+        let allOnce = [
+            GameHistoryEntry(score: 400, highestTile: 512, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 900, highestTile: 1024, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 1800, highestTile: 2048, boardSize: 4, mode: .classic, didWin: true)
+        ]
+        let viewAllOnce = GameHistorySummaryView(
+            entries: allOnce,
+            onShareSummary: { _ in },
+            highestTileBreakdownSort: .frequencyDescending
+        )
+        XCTAssertEqual(viewAllOnce.filteredHighestTileBreakdownText, "2048 ×1 · 1024 ×1 · 512 ×1")
+        XCTAssertEqual(
+            viewAllOnce.filteredHighestTileBreakdownAccessibilityText,
+            "Filtered highest tiles, 2048 1 game, 1024 1 game, 512 1 game"
+        )
+        XCTAssertTrue(viewAllOnce.shareFilteredSummaryText?.contains("Tiles: 2048 ×1 · 1024 ×1 · 512 ×1") == true)
+        XCTAssertFalse(viewAllOnce.shareFilteredSummaryText?.contains("Tiles (by count):") == true)
+        XCTAssertFalse(viewAllOnce.accessibilitySummary.contains("tiles sorted by frequency"))
+        XCTAssertFalse(viewAllOnce.shareButtonAccessibilityLabel.contains("tiles sorted by frequency"))
+
+        let allTwice = allOnce + allOnce
+        let viewAllTwice = GameHistorySummaryView(
+            entries: allTwice,
+            onShareSummary: { _ in },
+            highestTileBreakdownSort: .frequencyDescending
+        )
+        XCTAssertTrue(viewAllTwice.shareFilteredSummaryText?.contains("Tiles: 2048 ×2 · 1024 ×2 · 512 ×2") == true)
+        XCTAssertFalse(viewAllTwice.shareFilteredSummaryText?.contains("Tiles (by count):") == true)
+        XCTAssertFalse(viewAllTwice.accessibilitySummary.contains("tiles sorted by frequency"))
+        XCTAssertFalse(viewAllTwice.shareButtonAccessibilityLabel.contains("tiles sorted by frequency"))
+    }
     #endif
 }

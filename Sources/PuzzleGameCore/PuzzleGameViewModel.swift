@@ -363,6 +363,9 @@ public final class PuzzleGameViewModel: ObservableObject {
             comboStreakController?.clearCurrentCombo()
             comboStreakSnapshot = comboStreakController?.snapshot
             lastComboStreakError = comboStreakController?.lastError
+            moveReplayTimelineController?.reset()
+            moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+            lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
             if quickPauseController?.snapshot.isPaused == true {
                 _ = quickPauseController?.resume()
                 quickPauseSnapshot = quickPauseController?.snapshot
@@ -434,6 +437,34 @@ public final class PuzzleGameViewModel: ObservableObject {
             }
             weeklyLeaderboardSnapshot = weeklyLeaderboardController.snapshot
             lastWeeklyLeaderboardStoreError = weeklyLeaderboardController.lastStoreError
+        }
+        if let moveReplayTimelineController, rootState.board != previousBoard {
+            let scoreDelta = max(0, rootState.currentScore - previousScore)
+            let recordedDirection: MoveDirection?
+            switch action {
+            case .move(let direction):
+                recordedDirection = direction
+            case .swipe(let vector):
+                let mapper = SwipeGestureMapper()
+                if let sensitivity = swipeSensitivitySnapshot {
+                    recordedDirection = mapper.direction(for: vector, sensitivity: sensitivity)
+                } else {
+                    recordedDirection = mapper.direction(for: vector)
+                }
+            default:
+                recordedDirection = nil
+            }
+            if let recordedDirection {
+                moveReplayTimelineController.append(
+                    direction: recordedDirection,
+                    scoreAfter: rootState.currentScore,
+                    scoreDelta: scoreDelta,
+                    highestTile: rootState.board.highestTile(),
+                    cells: rootState.board.cells
+                )
+            }
+            moveReplayTimelineSnapshot = moveReplayTimelineController.snapshot
+            lastMoveReplayTimelineError = moveReplayTimelineController.lastError
         }
         if let boardSnapshotGalleryController {
             if case .move = action {

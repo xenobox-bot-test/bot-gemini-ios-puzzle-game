@@ -121,6 +121,18 @@ public struct PuzzleSettingsView: View {
         "\(settingsAccessibilitySummary), \(moveHintsToggleAccessibilityLabel)"
     }
 
+    public var canResetDefaults: Bool {
+        viewModel.settings != PuzzleSettings()
+    }
+
+    public var themePreviewValues: [Int] {
+        [2, 4, 8, 16, 2048]
+    }
+
+    public var themePreviewAccessibilityLabel: String {
+        "Theme preview: \(viewModel.settings.theme.rawValue)"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let dailyBadgeSummary {
@@ -194,9 +206,27 @@ public struct PuzzleSettingsView: View {
             }
             .accessibilityLabel(themePickerAccessibilityLabel)
             .accessibilityHint(themePickerAccessibilityHint)
+            HStack(spacing: 6) {
+                ForEach(themePreviewValues, id: \.self) { value in
+                    let style = activePalette.tileStyle(for: value)
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(Color(red: style.background.red, green: style.background.green, blue: style.background.blue))
+                        .frame(width: 28, height: 28)
+                        .overlay(
+                            Text(style.displayText)
+                                .font(.caption2.weight(.bold))
+                                .foregroundColor(Color(red: style.foreground.red, green: style.foreground.green, blue: style.foreground.blue))
+                                .minimumScaleFactor(0.5)
+                                .lineLimit(1)
+                        )
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(themePreviewAccessibilityLabel)
             Button("Reset Defaults") {
                 viewModel.send(.resetDefaults)
             }
+            .disabled(!canResetDefaults)
             .accessibilityLabel(resetDefaultsButtonAccessibilityLabel)
             .accessibilityHint(resetDefaultsButtonAccessibilityHint)
             if let onResetDailyStats {

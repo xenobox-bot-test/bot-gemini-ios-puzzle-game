@@ -119,7 +119,8 @@ final class DailyChallengeStatsCardTests: XCTestCase {
         XCTAssertEqual(negative.accessibilityValue, "0 / 3d to next streak badge")
 
         XCTAssertEqual(DailyChallengeStatsCardContent.nextStreakMilestone(for: Int.max), Int.max)
-        XCTAssertEqual(DailyChallengeStatsCardContent.nextStreakMilestone(for: Int.max - 50), Int.max)
+        XCTAssertEqual(DailyChallengeStatsCardContent.nextStreakMilestone(for: Int.max - 50), (Int.max / 100) * 100)
+        XCTAssertEqual(DailyChallengeStatsCardContent.nextStreakMilestone(for: Int.max - 7), Int.max)
 
         let huge = DailyChallengeStatsCardContent(
             summary: DailyChallengeBadgeSummary(

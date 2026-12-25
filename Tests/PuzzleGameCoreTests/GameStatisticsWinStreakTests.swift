@@ -55,6 +55,16 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         let emptyTracker = GameStatisticsTracker()
         XCTAssertEqual(emptyTracker.summaryText, "0 Games · 0% Win Rate · Best 0")
 
+        let singleLoss = GameStatisticsTracker(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 1,
+                totalWins: 0,
+                bestScore: 512,
+                recentGames: [entry(didWin: false, secondsAgo: 10)]
+            )
+        )
+        XCTAssertEqual(singleLoss.summaryText, "1 Game · 0% Win Rate · Best 512")
+
         let singlePastWin = GameStatisticsTracker(
             snapshot: GameStatisticsSnapshot(
                 totalGamesPlayed: 2,
@@ -186,7 +196,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         )
         XCTAssertEqual(
             singleWinView.shareSummaryText,
-            "1 Games · 100% Win Rate · Best 2048 · Streak 1 · Highest Tile 2048 · Best Combo 4 · Daily 1"
+            "1 Game · 100% Win Rate · Best 2048 · Streak 1 · Highest Tile 2048 · Best Combo 4 · Daily 1"
         )
 
         let activeBelowBestView = GameStatisticsSummaryView(

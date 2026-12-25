@@ -312,6 +312,11 @@ public final class PuzzleGameViewModel: ObservableObject {
             comboStreakController?.clearCurrentCombo()
             comboStreakSnapshot = comboStreakController?.snapshot
             lastComboStreakError = comboStreakController?.lastError
+            if quickPauseController?.snapshot.isPaused == true {
+                _ = quickPauseController?.resume()
+                quickPauseSnapshot = quickPauseController?.snapshot
+                lastQuickPauseError = quickPauseController?.lastError
+            }
         case .continuePlayingEndless, .undo:
             if rootState.isBoardPlaying {
                 lastSharedResultText = nil

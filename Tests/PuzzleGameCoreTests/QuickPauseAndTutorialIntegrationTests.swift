@@ -38,6 +38,11 @@ final class QuickPauseAndTutorialIntegrationTests: XCTestCase {
         viewModel.skipTutorialOnboarding()
         XCTAssertEqual(viewModel.tutorialOnboardingSnapshot?.isCompleted, true)
 
+        XCTAssertTrue(viewModel.pauseGame(reason: .userRequested, at: start.addingTimeInterval(40)))
+        viewModel.send(.startNewGame)
+        XCTAssertEqual(viewModel.quickPauseSnapshot?.isPaused, false)
+        XCTAssertNil(viewModel.lastQuickPauseError)
+
         viewModel.resetQuickPause()
         viewModel.restartTutorialOnboarding()
         XCTAssertEqual(viewModel.quickPauseSnapshot?.pauseCount, 0)

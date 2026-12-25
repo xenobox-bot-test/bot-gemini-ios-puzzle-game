@@ -468,6 +468,35 @@ public struct PuzzleRootView: View {
         tileLabelContrastPreference != nil || tileLabelContrastError != nil
     }
 
+    public var boardMinimumContrastRatio: Double? {
+        let mode = tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard
+        var minimum: Double?
+        for row in state.board.cells {
+            for value in row where value > 0 {
+                let baseStyle = palette.tileStyle(for: value, accessibilityMode: mode)
+                let foreground: TileColorRGB
+                if let tileLabelContrastPreference {
+                    foreground = TileLabelContrastAdvisor.resolvedForeground(
+                        for: baseStyle,
+                        preference: tileLabelContrastPreference
+                    )
+                } else {
+                    foreground = baseStyle.foreground
+                }
+                let ratio = TileLabelContrastAdvisor.contrastRatio(
+                    foreground: foreground,
+                    background: baseStyle.background
+                )
+                if let current = minimum {
+                    minimum = min(current, ratio)
+                } else {
+                    minimum = ratio
+                }
+            }
+        }
+        return minimum
+    }
+
     public var shouldShowDailyStreakShieldCard: Bool {
         dailyStreakShieldSnapshot != nil || dailyStreakShieldError != nil
     }
@@ -979,7 +1008,8 @@ public struct PuzzleRootView: View {
             if let tileLabelContrastPreference {
                 TileLabelContrastBadgeView(
                     preference: tileLabelContrastPreference,
-                    error: tileLabelContrastError
+                    error: tileLabelContrastError,
+                    measuredMinRatio: boardMinimumContrastRatio
                 )
             }
 
@@ -1072,6 +1102,7 @@ public struct PuzzleRootView: View {
                 palette: palette,
                 accessibilityMode: tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard,
                 contrastPreference: tileLabelContrastPreference,
+                swipeSensitivitySnapshot: swipeSensitivitySnapshot,
                 onRestart: onReset
             )
             .accessibilityElement(children: .contain)

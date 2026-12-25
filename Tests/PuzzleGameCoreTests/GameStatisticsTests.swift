@@ -45,7 +45,7 @@ final class GameStatisticsTests: XCTestCase {
         XCTAssertEqual(tracker.snapshot.highestTile, 2048)
         XCTAssertEqual(tracker.snapshot.bestCombo, 6)
         XCTAssertEqual(tracker.snapshot.dailyCompletions, 2)
-        XCTAssertEqual(tracker.summaryText, "3 Games · 67% Win Rate · Best 4800")
+        XCTAssertEqual(tracker.summaryText, "3 Games · 67% Win Rate · Best 4800 · Streak 2")
 
         tracker.reset()
         XCTAssertEqual(tracker.snapshot, GameStatisticsSnapshot())

@@ -51,6 +51,67 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         XCTAssertEqual(snapshot.longestRecentWinStreak, 3)
     }
 
+    func testTrackerSummaryTextIncludesWinStreakVariants() {
+        let emptyTracker = GameStatisticsTracker()
+        XCTAssertEqual(emptyTracker.summaryText, "0 Games · 0% Win Rate · Best 0")
+
+        let singlePastWin = GameStatisticsTracker(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 2,
+                totalWins: 1,
+                bestScore: 2048,
+                recentGames: [entry(didWin: false, secondsAgo: 10), entry(didWin: true, secondsAgo: 20)]
+            )
+        )
+        XCTAssertEqual(singlePastWin.summaryText, "2 Games · 50% Win Rate · Best 2048")
+
+        let activeMatchingBest = GameStatisticsTracker(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 3,
+                totalWins: 2,
+                bestScore: 4800,
+                recentGames: [
+                    entry(didWin: true, secondsAgo: 10),
+                    entry(didWin: true, secondsAgo: 20),
+                    entry(didWin: false, secondsAgo: 30)
+                ]
+            )
+        )
+        XCTAssertEqual(activeMatchingBest.summaryText, "3 Games · 67% Win Rate · Best 4800 · Streak 2")
+
+        let activeBelowBest = GameStatisticsTracker(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 6,
+                totalWins: 5,
+                bestScore: 5120,
+                recentGames: [
+                    entry(didWin: true, secondsAgo: 10),
+                    entry(didWin: true, secondsAgo: 20),
+                    entry(didWin: false, secondsAgo: 30),
+                    entry(didWin: true, secondsAgo: 40),
+                    entry(didWin: true, secondsAgo: 50),
+                    entry(didWin: true, secondsAgo: 60)
+                ]
+            )
+        )
+        XCTAssertEqual(activeBelowBest.summaryText, "6 Games · 83% Win Rate · Best 5120 · Streak 2 (Best 3)")
+
+        let pastStreak = GameStatisticsTracker(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 4,
+                totalWins: 3,
+                bestScore: 3072,
+                recentGames: [
+                    entry(didWin: false, secondsAgo: 10),
+                    entry(didWin: true, secondsAgo: 20),
+                    entry(didWin: true, secondsAgo: 30),
+                    entry(didWin: true, secondsAgo: 40)
+                ]
+            )
+        )
+        XCTAssertEqual(pastStreak.summaryText, "4 Games · 75% Win Rate · Best 3072 · Best Recent Streak 3")
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testSummaryViewWinStreakBadgeAndAccessibilityLabels() {

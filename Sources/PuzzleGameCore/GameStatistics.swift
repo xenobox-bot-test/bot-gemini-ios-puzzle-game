@@ -548,6 +548,37 @@ public struct GameHistorySummaryView: View {
         return parts.isEmpty ? nil : "Filtered modes, \(parts.joined(separator: ", "))"
     }
 
+    public var filteredBoardSizeBreakdownText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        let orderedSizes: [GameHistoryBoardSizeFilter] = [.fourByFour, .fiveByFive]
+        let parts = orderedSizes.compactMap { size -> String? in
+            let count = filteredEntries.filter { size.matches($0) }.count
+            guard count > 0 else {
+                return nil
+            }
+            return "\(size.displayName) \(count)"
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    public var filteredBoardSizeBreakdownAccessibilityText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        let orderedSizes: [GameHistoryBoardSizeFilter] = [.fourByFour, .fiveByFive]
+        let parts = orderedSizes.compactMap { size -> String? in
+            let count = filteredEntries.filter { size.matches($0) }.count
+            guard count > 0 else {
+                return nil
+            }
+            let noun = count == 1 ? "game" : "games"
+            return "\(size.displayName) \(count) \(noun)"
+        }
+        return parts.isEmpty ? nil : "Filtered board sizes, \(parts.joined(separator: ", "))"
+    }
+
     public var filteredWinCount: Int {
         filteredEntries.filter(\.didWin).count
     }
@@ -774,6 +805,12 @@ public struct GameHistorySummaryView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .accessibilityLabel(Text(filteredModeBreakdownAccessibilityText))
+                }
+                if let filteredBoardSizeBreakdownText, let filteredBoardSizeBreakdownAccessibilityText {
+                    Text(filteredBoardSizeBreakdownText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .accessibilityLabel(Text(filteredBoardSizeBreakdownAccessibilityText))
                 }
                 if shouldShowShareSummaryButton {
                     Button(shareButtonTitle) {

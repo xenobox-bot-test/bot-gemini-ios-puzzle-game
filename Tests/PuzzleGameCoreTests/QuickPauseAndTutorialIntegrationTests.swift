@@ -107,7 +107,7 @@ final class QuickPauseAndTutorialIntegrationTests: XCTestCase {
         }
         let boardBeforePause = viewModel.rootState.board
         let hintsBeforePause = viewModel.hintQuotaSnapshot?.availableHints
-        let undoCountBeforePause = viewModel.powerUpSnapshot?.quantity(for: .undoMove)
+        let undoCountBeforePause = viewModel.powerUpSnapshot?.count(for: .extraUndo)
 
         XCTAssertTrue(viewModel.pauseGame(reason: .userRequested, at: start))
         viewModel.send(.undo)
@@ -116,8 +116,8 @@ final class QuickPauseAndTutorialIntegrationTests: XCTestCase {
         XCTAssertFalse(viewModel.consumeHint(at: start))
         XCTAssertEqual(viewModel.hintQuotaSnapshot?.availableHints, hintsBeforePause)
 
-        XCTAssertFalse(viewModel.usePowerUp(.undoMove))
-        XCTAssertEqual(viewModel.powerUpSnapshot?.quantity(for: .undoMove), undoCountBeforePause)
+        XCTAssertFalse(viewModel.usePowerUp(.extraUndo))
+        XCTAssertEqual(viewModel.powerUpSnapshot?.count(for: .extraUndo), undoCountBeforePause)
 
         XCTAssertEqual(viewModel.resumeGame(at: start.addingTimeInterval(5)), 5)
         XCTAssertTrue(viewModel.consumeHint(at: start.addingTimeInterval(5)))

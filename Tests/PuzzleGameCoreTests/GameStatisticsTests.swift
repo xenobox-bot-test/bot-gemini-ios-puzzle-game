@@ -149,6 +149,7 @@ final class GameStatisticsTests: XCTestCase {
     func testSummaryViewEmptyStateAndNormalizedAccessibilitySegments() {
         let emptyView = GameStatisticsSummaryView(snapshot: GameStatisticsSnapshot())
         XCTAssertEqual(emptyView.emptyStateText, "No games played yet")
+        XCTAssertTrue(emptyView.displayedMetricRows.isEmpty)
         XCTAssertEqual(emptyView.shareSummaryText, GameStatisticsTracker().summaryText)
         XCTAssertEqual(emptyView.accessibilitySummary, "Statistics, no games played yet")
 
@@ -172,6 +173,7 @@ final class GameStatisticsTests: XCTestCase {
         )
         let activeView = GameStatisticsSummaryView(snapshot: activeSnapshot)
         XCTAssertNil(activeView.emptyStateText)
+        XCTAssertEqual(activeView.displayedMetricRows.count, activeView.metricRows.count)
         XCTAssertTrue(activeView.accessibilitySummary.contains("current win streak, 1 win"))
         XCTAssertTrue(activeView.accessibilitySummary.contains("recent daily challenge, 1 of 1 game won, 100%"))
     }

@@ -696,7 +696,7 @@ public struct GameHistorySummaryView: View {
         let stats = "Record: \(record) (\(filteredWinPercentage)% Win Rate)"
         let rangeSuffix = filteredScoreRangeText.map { " · \($0)" } ?? ""
         let scores = "Best: \(filteredBestScore) pts · Avg: \(filteredAverageScore) pts\(rangeSuffix)"
-        let peaks = "Max Tile: \(filteredHighestTile) · Best Combo: \(filteredBestCombo)"
+        let peaks = "Max Tile: \(filteredHighestTile) · Best Combo: \(filteredBestCombo) · Avg Combo: \(filteredAverageCombo)"
         var lines = [header, stats, scores, peaks]
         if let filteredModeBreakdownText {
             lines.append("Modes: \(filteredModeBreakdownText)")

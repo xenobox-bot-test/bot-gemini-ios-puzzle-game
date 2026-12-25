@@ -27,7 +27,7 @@ final class GameHistoryShareScoreRangeTests: XCTestCase {
             "Puzzle History — Daily · Sorted by Top Score",
             "Record: 2W 0L (100% Win Rate)",
             "Best: 2048 pts · Avg: 2048 pts · Range 2048 pts",
-            "Max Tile: 2048 · Best Combo: 5",
+            "Max Tile: 2048 · Best Combo: 5 · Avg Combo: 5",
             "Modes: Daily 2",
             "Sizes: 4×4 1 · 5×5 1"
         ].joined(separator: "\n")

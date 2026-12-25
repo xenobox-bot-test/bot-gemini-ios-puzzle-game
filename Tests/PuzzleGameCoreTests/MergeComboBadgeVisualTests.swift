@@ -18,7 +18,7 @@ final class MergeComboBadgeVisualTests: XCTestCase {
             for _ in 0..<combo {
                 tracker.recordMove(didMerge: true)
             }
-            let snapshot = tracker.snapshot
+            let snapshot = tracker.snapshot()
             XCTAssertEqual(snapshot.tier, expectedTier)
             XCTAssertEqual(snapshot.isComboActive, expectedActive)
 

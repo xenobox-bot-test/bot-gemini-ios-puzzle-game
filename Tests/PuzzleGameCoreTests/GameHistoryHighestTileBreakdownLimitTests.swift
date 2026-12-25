@@ -21,7 +21,10 @@ final class GameHistoryHighestTileBreakdownLimitTests: XCTestCase {
             "Filtered highest tiles, 2048 2 games, 1024 1 game, 512 1 game, and 2 more tiles"
         )
         XCTAssertTrue(
-            view.shareFilteredSummaryText?.contains("Tiles: 2048 ×2 · 1024 ×1 · 512 ×1 · +2 more") == true
+            view.shareFilteredSummaryText?.contains("Tiles: 2048 ×2 · 1024 ×1 · 512 ×1 · 256 ×1 · 128 ×1") == true
+        )
+        XCTAssertFalse(
+            view.shareFilteredSummaryText?.contains("+2 more") == true
         )
     }
 

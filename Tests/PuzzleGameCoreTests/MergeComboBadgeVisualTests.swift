@@ -14,11 +14,13 @@ final class MergeComboBadgeVisualTests: XCTestCase {
         ]
 
         for (combo, expectedTier, expectedIcon, expectedActive, expectedBorder) in cases {
-            var tracker = MergeComboTracker()
-            for _ in 0..<combo {
-                tracker.recordMove(didMerge: true)
-            }
-            let snapshot = tracker.snapshot()
+            let snapshot = MergeComboSnapshot(
+                currentCombo: combo,
+                bestCombo: combo,
+                totalMoves: combo,
+                totalMerges: combo,
+                lastScoreGained: combo * 4
+            )
             XCTAssertEqual(snapshot.tier, expectedTier)
             XCTAssertEqual(snapshot.isComboActive, expectedActive)
 

@@ -258,11 +258,19 @@ public final class PuzzleGameViewModel: ObservableObject {
     }
 
     public func selectHistoryFilter(_ filter: GameHistoryFilter) {
+        guard selectedHistoryFilter != filter else {
+            return
+        }
         selectedHistoryFilter = filter
+        lastSharedHistorySummaryText = nil
     }
 
     public func selectHistoryBoardSizeFilter(_ filter: GameHistoryBoardSizeFilter) {
+        guard selectedHistoryBoardSizeFilter != filter else {
+            return
+        }
         selectedHistoryBoardSizeFilter = filter
+        lastSharedHistorySummaryText = nil
     }
 
     public func selectHistorySortOrder(_ sortOrder: GameHistorySortOrder) {
@@ -274,12 +282,18 @@ public final class PuzzleGameViewModel: ObservableObject {
     }
 
     public func resetHistoryFilters() {
+        if selectedHistoryFilter != .all || selectedHistoryBoardSizeFilter != .all {
+            lastSharedHistorySummaryText = nil
+        }
         selectedHistoryFilter = .all
         selectedHistoryBoardSizeFilter = .all
         selectedHistorySortOrder = .newest
     }
 
     public func recordSharedHistorySummary(_ text: String) {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return
+        }
         lastSharedHistorySummaryText = text
     }
 

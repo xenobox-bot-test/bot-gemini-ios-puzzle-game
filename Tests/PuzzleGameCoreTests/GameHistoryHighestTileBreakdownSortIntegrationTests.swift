@@ -50,12 +50,12 @@ final class GameHistoryHighestTileBreakdownSortIntegrationTests: XCTestCase {
 
         let frequencyView = GameHistorySummaryView(
             entries: sampleEntries(),
+            onResetFilters: { resetCount += 1 },
             maxDisplayedHighestTileBuckets: 2,
             isHighestTileBreakdownExpanded: true,
             onToggleHighestTileBreakdownExpanded: { expandedEvents.append($0) },
             highestTileBreakdownSort: .frequencyDescending,
-            onSelectHighestTileBreakdownSort: { sortUpdates.append($0) },
-            onResetFilters: { resetCount += 1 }
+            onSelectHighestTileBreakdownSort: { sortUpdates.append($0) }
         )
 
         XCTAssertTrue(frequencyView.hasActiveFilters)
@@ -71,9 +71,9 @@ final class GameHistoryHighestTileBreakdownSortIntegrationTests: XCTestCase {
 
         let defaultView = GameHistorySummaryView(
             entries: sampleEntries(),
+            onResetFilters: { resetCount += 1 },
             highestTileBreakdownSort: .tileValueDescending,
-            onSelectHighestTileBreakdownSort: { sortUpdates.append($0) },
-            onResetFilters: { resetCount += 1 }
+            onSelectHighestTileBreakdownSort: { sortUpdates.append($0) }
         )
 
         XCTAssertFalse(defaultView.hasActiveFilters)

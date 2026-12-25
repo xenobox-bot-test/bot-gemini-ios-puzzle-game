@@ -282,6 +282,11 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct LoginStreakCardView: View {
+    public enum VisualState: Equatable, Sendable {
+        case claimable
+        case claimed
+    }
+
     public let snapshot: LoginStreakRewardSnapshot
     public let referenceDate: Date
     public let onClaim: (() -> Void)?
@@ -300,6 +305,10 @@ public struct LoginStreakCardView: View {
         snapshot.canClaim(on: referenceDate)
     }
 
+    public var visualState: VisualState {
+        isClaimable ? .claimable : .claimed
+    }
+
     public var nextTier: LoginStreakRewardTier {
         snapshot.nextRewardTier(on: referenceDate)
     }
@@ -309,6 +318,17 @@ public struct LoginStreakCardView: View {
             return "+\(nextTier.coinAmount) coins · +\(nextTier.bonusHintCount) hint"
         }
         return "+\(nextTier.coinAmount) coins"
+    }
+
+    public var accessibilitySummary: String {
+        let status = isClaimable ? "ready to claim" : "already claimed today"
+        return "Day \(nextTier.dayNumber) streak reward, current \(snapshot.currentStreak), best \(snapshot.bestStreak), \(rewardText), \(status)"
+    }
+
+    public var accessibilityHint: String {
+        isClaimable
+            ? "Use Claim to collect today's streak reward"
+            : "Return tomorrow to continue your streak"
     }
 
     public var body: some View {
@@ -333,11 +353,15 @@ public struct LoginStreakCardView: View {
                     .foregroundColor(isClaimable ? .green : .secondary)
                     .clipShape(Capsule())
                     .disabled(!isClaimable)
+                    .accessibilityLabel(isClaimable ? "Claim daily streak reward" : "Daily streak reward already claimed")
             }
         }
         .padding(12)
-        .background(Color.secondary.opacity(0.08))
+        .background(visualState == .claimable ? Color.green.opacity(0.08) : Color.secondary.opacity(0.08))
         .cornerRadius(12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 
@@ -349,6 +373,14 @@ public struct LoginStreakErrorBannerView: View {
     public init(error: LoginStreakRewardError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Login streak error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore login streak rewards"
     }
 
     public var body: some View {
@@ -385,6 +417,9 @@ public struct LoginStreakErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

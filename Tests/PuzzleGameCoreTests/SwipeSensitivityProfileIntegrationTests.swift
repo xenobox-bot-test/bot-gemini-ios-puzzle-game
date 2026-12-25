@@ -95,5 +95,41 @@ final class SwipeSensitivityProfileIntegrationTests: XCTestCase {
         viewModel.applySuggestedMove()
         XCTAssertEqual(viewModel.rootState.board, boardBefore)
     }
+
+    func testSwipeSensitivityCardVisualStatesAndDiagonalCallback() {
+        var diagonalToggled = false
+        let normal = SwipeSensitivityCardView(
+            snapshot: SwipeSensitivitySnapshot(preset: .balanced, allowDiagonalTolerance: true),
+            onToggleDiagonalTolerance: { diagonalToggled = true }
+        )
+        XCTAssertEqual(normal.visualState, .normal)
+        XCTAssertEqual(normal.diagonalStatusText, "Diagonal On")
+        XCTAssertEqual(normal.accessibilitySummary, "Swipe: Balanced (24pt), diagonal on")
+        normal.onToggleDiagonalTolerance?()
+        XCTAssertTrue(diagonalToggled)
+
+        let strict = SwipeSensitivityCardView(
+            snapshot: SwipeSensitivitySnapshot(preset: .low, allowDiagonalTolerance: false)
+        )
+        XCTAssertEqual(strict.visualState, .warning)
+        XCTAssertEqual(strict.diagonalStatusText, "Diagonal Off")
+        XCTAssertEqual(strict.accessibilitySummary, "Swipe: Gentle (36pt), diagonal off")
+        XCTAssertEqual(strict.accessibilityHint, "Strict cardinal swipes active. Choose a preset or enable diagonal tolerance")
+
+        let corrupted = SwipeSensitivityCardView(
+            snapshot: SwipeSensitivitySnapshot(preset: .balanced),
+            error: .corruptedData
+        )
+        XCTAssertEqual(corrupted.visualState, .error)
+        XCTAssertEqual(corrupted.summaryText, "Swipe: Error")
+        XCTAssertEqual(corrupted.errorDetailText, "Swipe sensitivity settings could not be loaded.")
+
+        let saveFailed = SwipeSensitivityCardView(
+            snapshot: SwipeSensitivitySnapshot(preset: .balanced),
+            error: .saveFailed
+        )
+        XCTAssertEqual(saveFailed.visualState, .error)
+        XCTAssertEqual(saveFailed.errorDetailText, "Swipe sensitivity changes could not be saved.")
+    }
 }
 #endif

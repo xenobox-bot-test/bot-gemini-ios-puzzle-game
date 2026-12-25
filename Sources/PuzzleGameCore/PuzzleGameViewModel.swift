@@ -1549,6 +1549,7 @@ public struct PuzzleGameScreen: View {
             swipeSensitivitySnapshot: viewModel.swipeSensitivitySnapshot,
             swipeSensitivityError: viewModel.lastSwipeSensitivityError,
             onSelectSwipeSensitivityPreset: { viewModel.selectSwipeSensitivityPreset($0) },
+            onToggleSwipeDiagonalTolerance: { viewModel.toggleSwipeDiagonalTolerance() },
             onResetSwipeSensitivity: { viewModel.resetSwipeSensitivity() },
             onSelectTilePaletteMode: { viewModel.selectTilePaletteMode($0) },
             onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },

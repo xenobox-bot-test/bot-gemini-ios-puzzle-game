@@ -253,10 +253,19 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct PlaytimeSummaryCardView: View {
+    public enum VisualState: Equatable, Sendable {
+        case normal
+        case limitReached
+    }
+
     public let snapshot: PlaytimeSessionSnapshot
 
     public init(snapshot: PlaytimeSessionSnapshot) {
         self.snapshot = snapshot
+    }
+
+    public var visualState: VisualState {
+        snapshot.isDailyLimitReached ? .limitReached : .normal
     }
 
     public var todayMinutesText: String {
@@ -265,6 +274,16 @@ public struct PlaytimeSummaryCardView: View {
 
     public var statusText: String {
         snapshot.isDailyLimitReached ? "Break time" : "\(snapshot.remainingSecondsToday / 60)m left"
+    }
+
+    public var accessibilitySummary: String {
+        "Playtime today \(todayMinutesText) across \(snapshot.sessionCount) sessions, \(statusText)"
+    }
+
+    public var accessibilityHint: String {
+        snapshot.isDailyLimitReached
+            ? "Daily playtime limit reached. Consider taking a break"
+            : "Tracks your daily play session duration"
     }
 
     public var body: some View {
@@ -282,13 +301,16 @@ public struct PlaytimeSummaryCardView: View {
                 .font(.caption2.weight(.bold))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background((snapshot.isDailyLimitReached ? Color.orange : Color.blue).opacity(0.16))
-                .foregroundColor(snapshot.isDailyLimitReached ? .orange : .blue)
+                .background((visualState == .limitReached ? Color.orange : Color.blue).opacity(0.16))
+                .foregroundColor(visualState == .limitReached ? .orange : .blue)
                 .clipShape(Capsule())
         }
         .padding(12)
-        .background(Color.secondary.opacity(0.08))
+        .background(visualState == .limitReached ? Color.orange.opacity(0.10) : Color.secondary.opacity(0.08))
         .cornerRadius(12)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 
@@ -300,6 +322,14 @@ public struct PlaytimeErrorBannerView: View {
     public init(error: PlaytimeSessionError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Playtime tracker error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore playtime tracking"
     }
 
     public var body: some View {
@@ -336,6 +366,9 @@ public struct PlaytimeErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

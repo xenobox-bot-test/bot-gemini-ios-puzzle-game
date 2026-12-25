@@ -211,10 +211,26 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct MoveUndoQuotaBadgeView: View {
+    public enum VisualState: Equatable, Sendable {
+        case normal
+        case low
+        case exhausted
+    }
+
     public let snapshot: MoveUndoQuotaSnapshot
 
     public init(snapshot: MoveUndoQuotaSnapshot) {
         self.snapshot = snapshot
+    }
+
+    public var visualState: VisualState {
+        if snapshot.remainingCharges == 0 {
+            return .exhausted
+        }
+        if snapshot.remainingCharges == 1 {
+            return .low
+        }
+        return .normal
     }
 
     public var quotaText: String {
@@ -222,11 +238,29 @@ public struct MoveUndoQuotaBadgeView: View {
     }
 
     public var accentColor: Color {
-        snapshot.canUndo ? .purple : .orange
+        switch visualState {
+        case .normal:
+            return .purple
+        case .low:
+            return .orange
+        case .exhausted:
+            return .red
+        }
     }
 
     public var accessibilityLabel: String {
         "\(snapshot.remainingCharges) of \(snapshot.maxCharges) undo charges remaining"
+    }
+
+    public var accessibilityHint: String {
+        switch visualState {
+        case .exhausted:
+            return "Start a new game to refill undo charges"
+        case .low:
+            return "Last undo charge remaining"
+        case .normal:
+            return "Undo charges available for this game"
+        }
     }
 
     public var body: some View {
@@ -246,6 +280,7 @@ public struct MoveUndoQuotaBadgeView: View {
         .clipShape(Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(accessibilityLabel))
+        .accessibilityHint(Text(accessibilityHint))
     }
 }
 
@@ -257,6 +292,14 @@ public struct MoveUndoQuotaErrorBannerView: View {
     public init(error: MoveUndoQuotaError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Undo quota error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore undo quota"
     }
 
     public var body: some View {
@@ -293,6 +336,9 @@ public struct MoveUndoQuotaErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

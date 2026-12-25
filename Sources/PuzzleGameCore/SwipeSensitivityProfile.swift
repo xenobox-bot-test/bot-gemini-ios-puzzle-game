@@ -212,29 +212,92 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct SwipeSensitivityCardView: View {
+    public enum VisualState: Equatable, Sendable {
+        case normal
+        case warning
+        case error
+    }
+
     public let snapshot: SwipeSensitivitySnapshot
     public let error: SwipeSensitivityError?
     public let onSelectPreset: ((SwipeSensitivityPreset) -> Void)?
+    public let onToggleDiagonalTolerance: (() -> Void)?
     public let onReset: (() -> Void)?
 
     public init(
         snapshot: SwipeSensitivitySnapshot,
         error: SwipeSensitivityError? = nil,
         onSelectPreset: ((SwipeSensitivityPreset) -> Void)? = nil,
+        onToggleDiagonalTolerance: (() -> Void)? = nil,
         onReset: (() -> Void)? = nil
     ) {
         self.snapshot = snapshot
         self.error = error
         self.onSelectPreset = onSelectPreset
+        self.onToggleDiagonalTolerance = onToggleDiagonalTolerance
         self.onReset = onReset
     }
 
+    public var visualState: VisualState {
+        if error != nil {
+            return .error
+        }
+        if !snapshot.allowDiagonalTolerance {
+            return .warning
+        }
+        return .normal
+    }
+
+    public var errorDetailText: String? {
+        guard let error else { return nil }
+        switch error {
+        case .corruptedData:
+            return "Swipe sensitivity settings could not be loaded."
+        case .saveFailed:
+            return "Swipe sensitivity changes could not be saved."
+        }
+    }
+
     public var summaryText: String {
-        "Swipe: \(snapshot.preset.displayName) (\(Int(snapshot.minimumDistance))pt)"
+        if error != nil {
+            return "Swipe: Error"
+        }
+        return "Swipe: \(snapshot.preset.displayName) (\(Int(snapshot.minimumDistance))pt)"
+    }
+
+    public var diagonalStatusText: String {
+        snapshot.allowDiagonalTolerance ? "Diagonal On" : "Diagonal Off"
+    }
+
+    public var accessibilitySummary: String {
+        if let errorDetailText {
+            return "\(summaryText), \(errorDetailText)"
+        }
+        let diagonalText = snapshot.allowDiagonalTolerance ? "diagonal on" : "diagonal off"
+        return "\(summaryText), \(diagonalText)"
+    }
+
+    public var accessibilityHint: String {
+        if error != nil {
+            return "Reset to restore default swipe sensitivity settings"
+        }
+        if !snapshot.allowDiagonalTolerance {
+            return "Strict cardinal swipes active. Choose a preset or enable diagonal tolerance"
+        }
+        return "Choose a swipe sensitivity preset or adjust diagonal tolerance"
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let backgroundColor: Color
+        switch visualState {
+        case .error:
+            backgroundColor = Color.red.opacity(0.12)
+        case .warning:
+            backgroundColor = Color.orange.opacity(0.12)
+        case .normal:
+            backgroundColor = Color.secondary.opacity(0.08)
+        }
+        return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(summaryText)
                     .font(.caption.weight(.semibold))
@@ -242,10 +305,11 @@ public struct SwipeSensitivityCardView: View {
                 if let onReset, (!snapshot.isDefault || error != nil) {
                     Button("Reset", action: onReset)
                         .font(.caption2.weight(.semibold))
+                        .accessibilityLabel("Reset swipe sensitivity")
                 }
             }
-            if error != nil {
-                Text("Swipe sensitivity settings could not be loaded.")
+            if let errorDetailText {
+                Text(errorDetailText)
                     .font(.caption2)
                     .foregroundColor(.red)
             } else {
@@ -255,15 +319,28 @@ public struct SwipeSensitivityCardView: View {
                             onSelectPreset?(preset)
                         }
                         .font(.caption2.weight(preset == snapshot.preset ? .bold : .regular))
+                        .accessibilityLabel("Swipe preset \(preset.displayName)")
+                    }
+                    Spacer()
+                    if let onToggleDiagonalTolerance {
+                        Button(diagonalStatusText, action: onToggleDiagonalTolerance)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(snapshot.allowDiagonalTolerance ? .accentColor : .orange)
+                            .accessibilityLabel(snapshot.allowDiagonalTolerance ? "Disable diagonal swipe tolerance" : "Enable diagonal swipe tolerance")
+                    } else {
+                        Text(diagonalStatusText)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
                     }
                 }
             }
         }
         .padding(10)
-        .background(Color.secondary.opacity(0.08))
+        .background(backgroundColor)
         .cornerRadius(10)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(summaryText)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

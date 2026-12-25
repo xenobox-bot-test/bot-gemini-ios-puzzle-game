@@ -281,6 +281,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct HintQuotaBadgeView: View {
+    public enum VisualState: Equatable, Sendable {
+        case full
+        case recharging
+        case exhausted
+    }
+
     public let snapshot: HintQuotaSnapshot
     public let countdownSeconds: Int
 
@@ -289,8 +295,25 @@ public struct HintQuotaBadgeView: View {
         self.countdownSeconds = max(0, countdownSeconds)
     }
 
+    public var visualState: VisualState {
+        if !snapshot.canConsume {
+            return .exhausted
+        }
+        if !snapshot.isFull {
+            return .recharging
+        }
+        return .full
+    }
+
     public var accentColor: Color {
-        snapshot.canConsume ? .blue : .orange
+        switch visualState {
+        case .full:
+            return .blue
+        case .recharging:
+            return .green
+        case .exhausted:
+            return .orange
+        }
     }
 
     public var quotaText: String {
@@ -311,6 +334,17 @@ public struct HintQuotaBadgeView: View {
             return "\(snapshot.availableHints) of \(snapshot.maxHints) hints available, next hint in \(formattedCountdown)"
         }
         return "\(snapshot.availableHints) of \(snapshot.maxHints) hints available"
+    }
+
+    public var accessibilityHint: String {
+        switch visualState {
+        case .exhausted:
+            return "Wait for hints to recharge before requesting another suggestion"
+        case .recharging:
+            return "Hints are recharging over time"
+        case .full:
+            return "Hint quota is full"
+        }
     }
 
     public var body: some View {
@@ -336,6 +370,7 @@ public struct HintQuotaBadgeView: View {
         .clipShape(Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(accessibilityLabel))
+        .accessibilityHint(Text(accessibilityHint))
     }
 }
 
@@ -347,6 +382,14 @@ public struct HintQuotaErrorBannerView: View {
     public init(error: HintQuotaError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Hint quota error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore hint quota"
     }
 
     public var body: some View {
@@ -383,6 +426,9 @@ public struct HintQuotaErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

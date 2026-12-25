@@ -236,10 +236,28 @@ public struct ComboStreakBadgeView: View {
         self.snapshot = snapshot
     }
 
+    public var isPersonalBest: Bool {
+        snapshot.currentCombo > 0 && snapshot.currentCombo >= snapshot.bestCombo
+    }
+
     public var badgeText: String {
         snapshot.isHighlightVisible
             ? "\(snapshot.activeTier.displayTitle) x\(snapshot.currentCombo)"
             : "Best x\(snapshot.bestCombo)"
+    }
+
+    public var accessibilityLabel: String {
+        if snapshot.isHighlightVisible {
+            let suffix = isPersonalBest ? ", personal best" : ""
+            return "Active combo streak: \(snapshot.activeTier.displayTitle) times \(snapshot.currentCombo)\(suffix)"
+        }
+        return "Best combo streak: times \(snapshot.bestCombo)"
+    }
+
+    public var accessibilityHint: String {
+        snapshot.isHighlightVisible
+            ? "Keep merging tiles to extend your combo streak"
+            : "Merge tiles consecutively to start a combo streak"
     }
 
     public var body: some View {
@@ -257,6 +275,9 @@ public struct ComboStreakBadgeView: View {
         .padding(.vertical, 5)
         .background((snapshot.isHighlightVisible ? Color.orange : Color.secondary).opacity(0.14))
         .clipShape(Capsule())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityHint(accessibilityHint)
     }
 }
 
@@ -268,6 +289,14 @@ public struct ComboStreakErrorBannerView: View {
     public init(error: ComboStreakError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Combo streak error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore combo streak tracking"
     }
 
     public var body: some View {
@@ -304,6 +333,9 @@ public struct ComboStreakErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

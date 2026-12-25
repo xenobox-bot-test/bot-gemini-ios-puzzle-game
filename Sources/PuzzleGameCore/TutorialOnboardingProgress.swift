@@ -229,6 +229,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct TutorialProgressCardView: View {
+    public enum VisualState: Equatable, Sendable {
+        case inProgress
+        case skipped
+        case completed
+    }
+
     public let snapshot: TutorialOnboardingSnapshot
     public let onSkip: (() -> Void)?
 
@@ -240,6 +246,16 @@ public struct TutorialProgressCardView: View {
         self.onSkip = onSkip
     }
 
+    public var visualState: VisualState {
+        if snapshot.isSkipped {
+            return .skipped
+        }
+        if snapshot.isCompleted {
+            return .completed
+        }
+        return .inProgress
+    }
+
     public var progressText: String {
         if snapshot.isSkipped {
             return "Skipped"
@@ -247,8 +263,38 @@ public struct TutorialProgressCardView: View {
         return "\(snapshot.completedSteps.count)/\(TutorialOnboardingStep.allCases.count) done"
     }
 
+    public var accessibilitySummary: String {
+        if snapshot.isSkipped {
+            return "Getting started tutorial skipped"
+        }
+        if let next = snapshot.nextPendingStep {
+            return "Getting started tutorial, \(progressText), next step: \(next.title)"
+        }
+        return "Getting started tutorial completed, \(progressText)"
+    }
+
+    public var accessibilityHint: String {
+        switch visualState {
+        case .inProgress:
+            return "Complete the next step or use Skip to dismiss onboarding"
+        case .skipped:
+            return "Onboarding was skipped"
+        case .completed:
+            return "All onboarding steps are complete"
+        }
+    }
+
     public var body: some View {
-        HStack {
+        let backgroundColor: Color
+        switch visualState {
+        case .completed:
+            backgroundColor = Color.green.opacity(0.08)
+        case .skipped:
+            backgroundColor = Color.orange.opacity(0.08)
+        case .inProgress:
+            backgroundColor = Color.secondary.opacity(0.08)
+        }
+        return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Getting Started · \(progressText)")
                     .font(.subheadline.weight(.bold))
@@ -268,11 +314,15 @@ public struct TutorialProgressCardView: View {
                     .padding(.vertical, 5)
                     .background(Color.secondary.opacity(0.14))
                     .clipShape(Capsule())
+                    .accessibilityLabel("Skip tutorial onboarding")
             }
         }
         .padding(12)
-        .background(Color.secondary.opacity(0.08))
+        .background(backgroundColor)
         .cornerRadius(12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 
@@ -284,6 +334,14 @@ public struct TutorialOnboardingErrorBannerView: View {
     public init(error: TutorialOnboardingError, onRestart: (() -> Void)? = nil) {
         self.error = error
         self.onRestart = onRestart
+    }
+
+    public var accessibilitySummary: String {
+        "Tutorial onboarding error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Restart to reset tutorial onboarding progress"
     }
 
     public var body: some View {
@@ -320,6 +378,9 @@ public struct TutorialOnboardingErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

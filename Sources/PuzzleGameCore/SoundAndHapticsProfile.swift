@@ -307,6 +307,11 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct SoundAndHapticsProfileCardView: View {
+    public enum VisualState: Equatable, Sendable {
+        case active
+        case muted
+    }
+
     public let snapshot: SoundAndHapticsProfileSnapshot
     public let onSelectPreset: ((FeedbackProfilePreset) -> Void)?
     public let onToggleMute: (() -> Void)?
@@ -321,6 +326,10 @@ public struct SoundAndHapticsProfileCardView: View {
         self.onToggleMute = onToggleMute
     }
 
+    public var visualState: VisualState {
+        snapshot.masterMuted ? .muted : .active
+    }
+
     public var volumePercentageText: String {
         "\(Int((snapshot.effectiveSfxVolume * 100).rounded()))%"
     }
@@ -330,6 +339,16 @@ public struct SoundAndHapticsProfileCardView: View {
             return "Muted"
         }
         return "SFX \(volumePercentageText) · Haptics \(snapshot.hapticIntensity.displayName)"
+    }
+
+    public var accessibilitySummary: String {
+        "Sound and haptics profile: \(snapshot.preset.displayName), \(statusSummary)"
+    }
+
+    public var accessibilityHint: String {
+        snapshot.masterMuted
+            ? "Use Unmute to restore audio and haptic feedback"
+            : "Choose a feedback preset or Mute to silence audio"
     }
 
     public var body: some View {
@@ -351,6 +370,7 @@ public struct SoundAndHapticsProfileCardView: View {
                         .background(Color.accentColor.opacity(0.14))
                         .foregroundColor(.accentColor)
                         .clipShape(Capsule())
+                        .accessibilityLabel(snapshot.masterMuted ? "Unmute sound and haptics" : "Mute sound and haptics")
                 }
             }
             if let onSelectPreset {
@@ -370,13 +390,17 @@ public struct SoundAndHapticsProfileCardView: View {
                         )
                         .foregroundColor(snapshot.preset == preset ? .accentColor : .secondary)
                         .clipShape(Capsule())
+                        .accessibilityLabel("Feedback preset \(preset.displayName)")
                     }
                 }
             }
         }
         .padding(12)
-        .background(Color.secondary.opacity(0.08))
+        .background(visualState == .muted ? Color.orange.opacity(0.10) : Color.secondary.opacity(0.08))
         .cornerRadius(12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 
@@ -388,6 +412,14 @@ public struct SoundAndHapticsProfileErrorBannerView: View {
     public init(error: SoundAndHapticsProfileError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Sound and haptics profile error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore default sound and haptics profile"
     }
 
     public var body: some View {
@@ -424,6 +456,9 @@ public struct SoundAndHapticsProfileErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

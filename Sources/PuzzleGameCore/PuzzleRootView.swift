@@ -96,6 +96,7 @@ public struct PuzzleRootView: View {
     public let swipeSensitivitySnapshot: SwipeSensitivitySnapshot?
     public let swipeSensitivityError: SwipeSensitivityError?
     public let onSelectSwipeSensitivityPreset: ((SwipeSensitivityPreset) -> Void)?
+    public let onToggleSwipeDiagonalTolerance: (() -> Void)?
     public let onResetSwipeSensitivity: (() -> Void)?
     public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
     public let onToggleBoldTileLabels: (() -> Void)?
@@ -204,6 +205,7 @@ public struct PuzzleRootView: View {
         swipeSensitivitySnapshot: SwipeSensitivitySnapshot? = nil,
         swipeSensitivityError: SwipeSensitivityError? = nil,
         onSelectSwipeSensitivityPreset: ((SwipeSensitivityPreset) -> Void)? = nil,
+        onToggleSwipeDiagonalTolerance: (() -> Void)? = nil,
         onResetSwipeSensitivity: (() -> Void)? = nil,
         onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
         onToggleBoldTileLabels: (() -> Void)? = nil,
@@ -310,6 +312,7 @@ public struct PuzzleRootView: View {
         self.swipeSensitivitySnapshot = swipeSensitivitySnapshot
         self.swipeSensitivityError = swipeSensitivityError
         self.onSelectSwipeSensitivityPreset = onSelectSwipeSensitivityPreset
+        self.onToggleSwipeDiagonalTolerance = onToggleSwipeDiagonalTolerance
         self.onResetSwipeSensitivity = onResetSwipeSensitivity
         self.onSelectTilePaletteMode = onSelectTilePaletteMode
         self.onToggleBoldTileLabels = onToggleBoldTileLabels
@@ -989,17 +992,17 @@ public struct PuzzleRootView: View {
                 )
             }
 
-            if let boardSnapshotGallerySnapshot {
+            if shouldShowBoardSnapshotGalleryCard {
                 BoardSnapshotGalleryCardView(
-                    snapshot: boardSnapshotGallerySnapshot,
+                    snapshot: boardSnapshotGallerySnapshot ?? BoardSnapshotGallerySnapshot(),
                     error: boardSnapshotGalleryError,
                     onReset: onResetBoardSnapshotGallery
                 )
             }
 
-            if let tileLabelContrastPreference {
+            if shouldShowTileLabelContrastBadge {
                 TileLabelContrastBadgeView(
-                    preference: tileLabelContrastPreference,
+                    preference: tileLabelContrastPreference ?? TileLabelContrastPreference(),
                     error: tileLabelContrastError,
                     measuredMinRatio: boardMinimumContrastRatio,
                     isBelowThreshold: isBoardBelowContrastThreshold,
@@ -1007,18 +1010,18 @@ public struct PuzzleRootView: View {
                 )
             }
 
-            if let dailyStreakShieldSnapshot {
+            if shouldShowDailyStreakShieldCard {
                 DailyStreakShieldCardView(
-                    snapshot: dailyStreakShieldSnapshot,
+                    snapshot: dailyStreakShieldSnapshot ?? DailyStreakShieldSnapshot(),
                     error: dailyStreakShieldError,
                     onUseShield: onUseDailyStreakShield,
                     onReset: onResetDailyStreakShield
                 )
             }
 
-            if let moveReplayTimelineSnapshot {
+            if shouldShowMoveReplayTimelineCard {
                 MoveReplayTimelineCardView(
-                    snapshot: moveReplayTimelineSnapshot,
+                    snapshot: moveReplayTimelineSnapshot ?? MoveReplayTimelineSnapshot(),
                     error: moveReplayTimelineError,
                     onStepBackward: onStepReplayBackward,
                     onTogglePlayback: onToggleReplayPlayback,
@@ -1027,19 +1030,20 @@ public struct PuzzleRootView: View {
                 )
             }
 
-            if let gameOverInsightSnapshot {
+            if shouldShowGameOverInsightCard {
                 GameOverInsightSummaryCardView(
-                    snapshot: gameOverInsightSnapshot,
+                    snapshot: gameOverInsightSnapshot ?? GameOverInsightSnapshot(),
                     error: gameOverInsightError,
                     onReset: onResetGameOverInsights
                 )
             }
 
-            if let swipeSensitivitySnapshot {
+            if shouldShowSwipeSensitivityCard {
                 SwipeSensitivityCardView(
-                    snapshot: swipeSensitivitySnapshot,
+                    snapshot: swipeSensitivitySnapshot ?? SwipeSensitivitySnapshot(),
                     error: swipeSensitivityError,
                     onSelectPreset: onSelectSwipeSensitivityPreset,
+                    onToggleDiagonalTolerance: onToggleSwipeDiagonalTolerance,
                     onReset: onResetSwipeSensitivity
                 )
             }

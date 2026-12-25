@@ -14,6 +14,10 @@ public struct ScoreBadgeView: View {
     }
 
     public var displayValue: String {
+        Self.formatGroupedScore(value)
+    }
+
+    public static func formatGroupedScore(_ value: Int) -> String {
         let clamped = max(0, value)
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
@@ -28,12 +32,23 @@ public struct ScoreBadgeView: View {
         "\(title): \(value)"
     }
 
+    public var borderWidth: CGFloat {
+        isHighlighted ? 1.5 : 0
+    }
+
     public var body: some View {
         VStack(spacing: 2) {
-            Text(title)
-                .font(.caption)
-                .fontWeight(.semibold)
-                .foregroundColor(.secondary)
+            HStack(spacing: 4) {
+                if isHighlighted {
+                    Image(systemName: "star.fill")
+                        .font(.caption2)
+                        .foregroundColor(.orange)
+                }
+                Text(title)
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .foregroundColor(isHighlighted ? .orange : .secondary)
+            }
             Text(displayValue)
                 .font(.title3)
                 .fontWeight(.bold)
@@ -41,6 +56,10 @@ public struct ScoreBadgeView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(isHighlighted ? Color.orange.opacity(0.22) : Color.secondary.opacity(0.12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .strokeBorder(isHighlighted ? Color.orange.opacity(0.75) : Color.clear, lineWidth: borderWidth)
+        )
         .cornerRadius(8)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
@@ -103,6 +122,38 @@ public struct PuzzleHeaderView: View {
         currentScore > 0 && bestScore > 0 && currentScore >= bestScore
     }
 
+    public var shouldShowBestProgress: Bool {
+        bestScore > 0
+    }
+
+    public var bestScoreProgress: Double {
+        guard bestScore > 0 else { return 0 }
+        let clampedCurrent = max(0, currentScore)
+        return min(1.0, Double(clampedCurrent) / Double(bestScore))
+    }
+
+    public var pointsRemainingToBest: Int {
+        guard bestScore > 0 else { return 0 }
+        return max(0, bestScore - max(0, currentScore))
+    }
+
+    public var bestScoreProgressLabel: String {
+        if isNewBestScore {
+            return "New Best!"
+        }
+        if bestScore <= 0 {
+            return ""
+        }
+        let remaining = ScoreBadgeView.formatGroupedScore(pointsRemainingToBest)
+        return "\(remaining) to best"
+    }
+
+    public var bestScoreProgressAccessibilityValue: String {
+        guard bestScore > 0 else { return "" }
+        let percent = Int((bestScoreProgress * 100.0).rounded())
+        return isNewBestScore ? "New Best, 100%" : "\(percent)% of best score"
+    }
+
     public var headerAccessibilitySummary: String {
         "Score: \(currentScore), Best: \(bestScore), Board size: \(selectedSize.label)"
     }
@@ -113,13 +164,37 @@ public struct PuzzleHeaderView: View {
                 ScoreBadgeView(title: "SCORE", value: currentScore)
                 ScoreBadgeView(title: "BEST", value: bestScore, isHighlighted: isNewBestScore)
                 Spacer()
-                Button("Undo", action: onUndo)
-                    .disabled(!canUndo)
-                    .accessibilityLabel(undoButtonAccessibilityLabel)
-                    .accessibilityHint(undoButtonAccessibilityHint)
-                Button("New Game", action: onReset)
-                    .accessibilityLabel(resetButtonAccessibilityLabel)
-                    .accessibilityHint(resetButtonAccessibilityHint)
+                Button(action: onUndo) {
+                    Label("Undo", systemImage: "arrow.uturn.backward")
+                }
+                .disabled(!canUndo)
+                .accessibilityLabel(undoButtonAccessibilityLabel)
+                .accessibilityHint(undoButtonAccessibilityHint)
+                Button(action: onReset) {
+                    Label("New Game", systemImage: "arrow.counterclockwise")
+                }
+                .accessibilityLabel(resetButtonAccessibilityLabel)
+                .accessibilityHint(resetButtonAccessibilityHint)
+            }
+
+            if shouldShowBestProgress {
+                VStack(spacing: 4) {
+                    HStack {
+                        Text(bestScoreProgressLabel)
+                            .font(.caption)
+                            .fontWeight(isNewBestScore ? .semibold : .regular)
+                            .foregroundColor(isNewBestScore ? .orange : .secondary)
+                        Spacer()
+                        Text("\(Int((bestScoreProgress * 100.0).rounded()))%")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+                    ProgressView(value: bestScoreProgress, total: 1.0)
+                        .accentColor(isNewBestScore ? .orange : .accentColor)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Best score progress")
+                .accessibilityValue(bestScoreProgressAccessibilityValue)
             }
 
             Picker(

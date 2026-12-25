@@ -337,6 +337,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         let previousScore = rootState.currentScore
         let previousMerges = rootState.comboSnapshot.totalMerges
         let previousWasFinished = rootState.isBoardFinished
+        let previousSuggestedDirection = dispatcher.coordinator.suggestedMoveDirection
         rootState = dispatcher.dispatch(action)
         activeDailyDateIdentifier = dispatcher.coordinator.activeDailyDateIdentifier
         lastRestoreError = dispatcher.coordinator.lastRestoreError
@@ -444,6 +445,11 @@ public final class PuzzleGameViewModel: ObservableObject {
             switch action {
             case .move(let direction):
                 recordedDirection = direction
+            case .applySuggestedMove:
+                recordedDirection = previousSuggestedDirection
+            case .undo:
+                moveReplayTimelineController.popLast()
+                recordedDirection = nil
             case .swipe(let vector):
                 let mapper = SwipeGestureMapper()
                 if let sensitivity = swipeSensitivitySnapshot {

@@ -90,5 +90,28 @@ final class MoveReplayTimelineIntegrationTests: XCTestCase {
         viewModel.send(.startNewGame)
         XCTAssertEqual(viewModel.moveReplayTimelineSnapshot?.steps.count, 0)
     }
+
+    func testReplayTimelineSyncsOnSuggestedMoveAndUndo() {
+        let store = InMemoryGameStateStore()
+        let coordinator = PuzzleGameCoordinator(store: store, generator: SeededGenerator(seed: 909))
+        let replayController = MoveReplayTimelineController(store: InMemoryMoveReplayTimelineStore())
+        let viewModel = PuzzleGameViewModel(
+            coordinator: coordinator,
+            moveReplayTimelineController: replayController
+        )
+
+        let before = viewModel.rootState.board
+        let suggested = coordinator.suggestedMoveDirection
+        viewModel.send(.applySuggestedMove)
+        if viewModel.rootState.board != before, let suggested {
+            XCTAssertEqual(viewModel.moveReplayTimelineSnapshot?.steps.count, 1)
+            XCTAssertEqual(viewModel.moveReplayTimelineSnapshot?.steps.last?.direction, suggested)
+
+            viewModel.send(.undo)
+            XCTAssertEqual(viewModel.moveReplayTimelineSnapshot?.steps.count, 0)
+        } else {
+            XCTAssertEqual(viewModel.moveReplayTimelineSnapshot?.steps.count, 0)
+        }
+    }
 }
 #endif

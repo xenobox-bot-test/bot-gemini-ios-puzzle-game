@@ -230,6 +230,19 @@ public final class MoveReplayTimelineController {
         persist(next)
     }
 
+    public func popLast() {
+        guard !snapshot.steps.isEmpty else { return }
+        var updated = snapshot.steps
+        updated.removeLast()
+        let next = MoveReplayTimelineSnapshot(
+            steps: updated,
+            maxSteps: snapshot.maxSteps,
+            currentIndex: max(0, updated.count - 1),
+            isPlaying: false
+        )
+        persist(next)
+    }
+
     public func reset() {
         store.clear()
         snapshot = MoveReplayTimelineSnapshot(maxSteps: snapshot.maxSteps)

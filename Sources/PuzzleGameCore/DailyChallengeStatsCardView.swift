@@ -74,45 +74,77 @@ public struct DailyChallengeStatsCardView: View {
         content.accessibilityValue
     }
 
+    public var statusAccentColor: Color {
+        if summary.isCompletedToday {
+            return .green
+        }
+        if summary.activeStreak > 0 {
+            return .orange
+        }
+        return .secondary
+    }
+
+    public var cardBorderOpacity: Double {
+        summary.activeStreak > 0 || summary.isCompletedToday ? 0.35 : 0.2
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: content.streakSystemImage)
+                    .font(.caption.weight(.semibold))
                     .foregroundColor(summary.activeStreak > 0 ? .orange : .secondary)
+                    .padding(5)
+                    .background((summary.activeStreak > 0 ? Color.orange : Color.secondary).opacity(0.14))
+                    .clipShape(Circle())
+                    .accessibilityHidden(true)
                 Text("Daily Challenge Stats")
                     .font(.headline)
-                Spacer()
+                Spacer(minLength: 4)
                 Text(content.todayStatusText)
-                    .font(.caption)
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(statusAccentColor.opacity(0.14))
+                    .foregroundColor(statusAccentColor)
+                    .clipShape(Capsule())
             }
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Streak")
                         .font(.caption2)
+                        .foregroundColor(.secondary)
                     Text(content.activeStreakText)
                         .font(.subheadline.weight(.semibold))
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Longest")
                         .font(.caption2)
+                        .foregroundColor(.secondary)
                     Text(content.longestStreakText)
                         .font(.subheadline.weight(.semibold))
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Done")
                         .font(.caption2)
+                        .foregroundColor(.secondary)
                     Text(content.completedDaysText)
                         .font(.subheadline.weight(.semibold))
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Best Score")
                         .font(.caption2)
+                        .foregroundColor(.secondary)
                     Text(content.highestScoreText)
                         .font(.subheadline.weight(.semibold))
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
                 ProgressView(value: content.streakMilestoneProgress)
+                    .accentColor(statusAccentColor)
+                    .accessibilityHidden(true)
                 Text(content.streakMilestoneLabel)
                     .font(.caption2)
                     .foregroundColor(.secondary)
@@ -121,7 +153,11 @@ public struct DailyChallengeStatsCardView: View {
         .padding(12)
         .foregroundColor(Color(red: palette.primaryText.red, green: palette.primaryText.green, blue: palette.primaryText.blue))
         .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
-        .cornerRadius(10)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(statusAccentColor.opacity(cardBorderOpacity), lineWidth: 1)
+        )
+        .cornerRadius(12)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityValue(accessibilityValue)

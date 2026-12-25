@@ -99,19 +99,36 @@ public struct DailyChallengeBadgeView: View {
         return 0.0
     }
 
+    public var iconChipBackgroundColor: Color {
+        statusTintColor.opacity(0.14)
+    }
+
+    public var statusPillBackgroundColor: Color {
+        statusTintColor.opacity(0.14)
+    }
+
     public var body: some View {
         HStack(spacing: 8) {
             Image(systemName: statusSystemImageName)
-                .font(.caption)
+                .font(.caption.weight(.semibold))
                 .foregroundColor(statusTintColor)
+                .padding(5)
+                .background(iconChipBackgroundColor)
+                .clipShape(Circle())
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(summary.badgeText)
                         .font(.caption.weight(.semibold))
                     Text(summary.statusText)
-                        .font(.caption2)
-                        .foregroundColor(isStreakAtRisk ? .orange : .secondary)
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(statusPillBackgroundColor)
+                        .foregroundColor(statusTintColor)
+                        .clipShape(Capsule())
                 }
                 if summary.totalCompletedDays > 0 {
                     Text(summary.detailText)
@@ -125,10 +142,10 @@ public struct DailyChallengeBadgeView: View {
         .foregroundColor(Color(red: palette.primaryText.red, green: palette.primaryText.green, blue: palette.primaryText.blue))
         .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(statusTintColor.opacity(statusBorderOpacity), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(statusTintColor.opacity(statusBorderOpacity), lineWidth: 1)
         )
-        .cornerRadius(8)
+        .cornerRadius(10)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
     }

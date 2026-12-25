@@ -210,6 +210,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct GameOverInsightSummaryCardView: View {
+    public enum VisualState: Equatable, Sendable {
+        case normal
+        case warning
+        case error
+    }
+
     public let snapshot: GameOverInsightSnapshot
     public let error: GameOverInsightError?
     public let onReset: (() -> Void)?
@@ -222,6 +228,26 @@ public struct GameOverInsightSummaryCardView: View {
         self.snapshot = snapshot
         self.error = error
         self.onReset = onReset
+    }
+
+    public var visualState: VisualState {
+        if error != nil {
+            return .error
+        }
+        if snapshot.isEmpty {
+            return .warning
+        }
+        return .normal
+    }
+
+    public var errorDetailText: String? {
+        guard let error else { return nil }
+        switch error {
+        case .corruptedData:
+            return "Insight history could not be loaded."
+        case .saveFailed:
+            return "Insight history changes could not be saved."
+        }
     }
 
     public var hasPreviousRecord: Bool {
@@ -269,7 +295,16 @@ public struct GameOverInsightSummaryCardView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        let backgroundColor: Color
+        switch visualState {
+        case .error:
+            backgroundColor = Color.red.opacity(0.12)
+        case .warning:
+            backgroundColor = Color.orange.opacity(0.10)
+        case .normal:
+            backgroundColor = Color.secondary.opacity(0.08)
+        }
+        return VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text("Game Over Insights")
                     .font(.caption.weight(.semibold))
@@ -277,10 +312,11 @@ public struct GameOverInsightSummaryCardView: View {
                 if let onReset, (!snapshot.isEmpty || error != nil) {
                     Button("Clear", action: onReset)
                         .font(.caption2.weight(.semibold))
+                        .accessibilityLabel("Clear game over insights")
                 }
             }
-            if error != nil {
-                Text("Insight history could not be loaded.")
+            if let errorDetailText {
+                Text(errorDetailText)
                     .font(.caption2)
                     .foregroundColor(.red)
             } else {
@@ -295,7 +331,7 @@ public struct GameOverInsightSummaryCardView: View {
             }
         }
         .padding(10)
-        .background(Color.secondary.opacity(0.08))
+        .background(backgroundColor)
         .cornerRadius(10)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilitySummary)

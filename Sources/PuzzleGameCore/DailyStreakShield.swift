@@ -222,10 +222,10 @@ public struct DailyStreakShieldCardView: View {
     }
 
     public var visualState: VisualState {
-        if error != nil {
+        if error == .corruptedData || error == .saveFailed {
             return .error
         }
-        if !snapshot.canUseShield {
+        if error != nil || !snapshot.canUseShield {
             return .warning
         }
         return .normal

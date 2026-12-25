@@ -992,17 +992,17 @@ public struct PuzzleRootView: View {
                 )
             }
 
-            if let boardSnapshotGallerySnapshot {
+            if shouldShowBoardSnapshotGalleryCard {
                 BoardSnapshotGalleryCardView(
-                    snapshot: boardSnapshotGallerySnapshot,
+                    snapshot: boardSnapshotGallerySnapshot ?? BoardSnapshotGallerySnapshot(),
                     error: boardSnapshotGalleryError,
                     onReset: onResetBoardSnapshotGallery
                 )
             }
 
-            if let tileLabelContrastPreference {
+            if shouldShowTileLabelContrastBadge {
                 TileLabelContrastBadgeView(
-                    preference: tileLabelContrastPreference,
+                    preference: tileLabelContrastPreference ?? TileLabelContrastPreference(),
                     error: tileLabelContrastError,
                     measuredMinRatio: boardMinimumContrastRatio,
                     isBelowThreshold: isBoardBelowContrastThreshold,
@@ -1010,18 +1010,18 @@ public struct PuzzleRootView: View {
                 )
             }
 
-            if let dailyStreakShieldSnapshot {
+            if shouldShowDailyStreakShieldCard {
                 DailyStreakShieldCardView(
-                    snapshot: dailyStreakShieldSnapshot,
+                    snapshot: dailyStreakShieldSnapshot ?? DailyStreakShieldSnapshot(),
                     error: dailyStreakShieldError,
                     onUseShield: onUseDailyStreakShield,
                     onReset: onResetDailyStreakShield
                 )
             }
 
-            if let moveReplayTimelineSnapshot {
+            if shouldShowMoveReplayTimelineCard {
                 MoveReplayTimelineCardView(
-                    snapshot: moveReplayTimelineSnapshot,
+                    snapshot: moveReplayTimelineSnapshot ?? MoveReplayTimelineSnapshot(),
                     error: moveReplayTimelineError,
                     onStepBackward: onStepReplayBackward,
                     onTogglePlayback: onToggleReplayPlayback,
@@ -1030,17 +1030,17 @@ public struct PuzzleRootView: View {
                 )
             }
 
-            if let gameOverInsightSnapshot {
+            if shouldShowGameOverInsightCard {
                 GameOverInsightSummaryCardView(
-                    snapshot: gameOverInsightSnapshot,
+                    snapshot: gameOverInsightSnapshot ?? GameOverInsightSnapshot(),
                     error: gameOverInsightError,
                     onReset: onResetGameOverInsights
                 )
             }
 
-            if let swipeSensitivitySnapshot {
+            if shouldShowSwipeSensitivityCard {
                 SwipeSensitivityCardView(
-                    snapshot: swipeSensitivitySnapshot,
+                    snapshot: swipeSensitivitySnapshot ?? SwipeSensitivitySnapshot(),
                     error: swipeSensitivityError,
                     onSelectPreset: onSelectSwipeSensitivityPreset,
                     onToggleDiagonalTolerance: onToggleSwipeDiagonalTolerance,

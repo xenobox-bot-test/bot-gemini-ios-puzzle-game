@@ -186,7 +186,7 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
         self.bestScore = max(0, bestScore)
         self.highestTile = max(0, highestTile)
         self.bestCombo = max(0, bestCombo)
-        self.dailyCompletions = max(0, dailyCompletions)
+        self.dailyCompletions = max(0, min(dailyCompletions, self.totalGamesPlayed))
         self.recentGames = recentGames
     }
 
@@ -270,14 +270,17 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
     }
 
     public var recentDailyGamesCount: Int {
-        recentGames.filter { $0.mode == .daily }.count
+        guard dailyCompletions > 0 else {
+            return 0
+        }
+        return min(recentGames.filter { $0.mode == .daily }.count, dailyCompletions)
     }
 
     public var recentDailyWinsCount: Int {
-        guard totalWins > 0 else {
+        guard totalWins > 0 && dailyCompletions > 0 else {
             return 0
         }
-        return min(recentGames.filter { $0.mode == .daily && $0.didWin }.count, totalWins)
+        return min(recentGames.filter { $0.mode == .daily && $0.didWin }.count, min(totalWins, dailyCompletions))
     }
 
     public var recentDailyWinPercentage: Int? {
@@ -509,16 +512,25 @@ public struct GameStatisticsSummaryView: View {
         guard let percentage = snapshot.recentDailyWinPercentage else {
             return nil
         }
-        return "Daily Recent: \(snapshot.recentDailyWinsCount)/\(snapshot.recentDailyGamesCount) won (\(percentage)%)"
+        let wins = snapshot.recentDailyWinsCount
+        let games = snapshot.recentDailyGamesCount
+        if wins == 0 {
+            return "Daily Recent: \(games) played, 0 won"
+        }
+        return "Daily Recent: \(wins)/\(games) won (\(percentage)%)"
     }
 
     public var recentDailyAccessibilityLabel: String? {
         guard let percentage = snapshot.recentDailyWinPercentage else {
             return nil
         }
+        let wins = snapshot.recentDailyWinsCount
         let games = snapshot.recentDailyGamesCount
         let noun = games == 1 ? "game" : "games"
-        return "Recent daily challenge, \(snapshot.recentDailyWinsCount) of \(games) \(noun) won, \(percentage)%"
+        if wins == 0 {
+            return "Recent daily challenge, \(games) \(noun) played, no wins yet"
+        }
+        return "Recent daily challenge, \(wins) of \(games) \(noun) won, \(percentage)%"
     }
 
     public var accessibilitySummary: String {
@@ -559,7 +571,13 @@ public struct GameStatisticsSummaryView: View {
         let trackerSummary = GameStatisticsTracker(snapshot: snapshot).summaryText
         var summary = "\(trackerSummary) · Highest Tile \(snapshot.highestTile) · Best Combo \(snapshot.bestCombo) · Daily \(snapshot.dailyCompletions)"
         if let percentage = snapshot.recentDailyWinPercentage {
-            summary += " · Daily Won \(snapshot.recentDailyWinsCount)/\(snapshot.recentDailyGamesCount) (\(percentage)%)"
+            let wins = snapshot.recentDailyWinsCount
+            let games = snapshot.recentDailyGamesCount
+            if wins == 0 {
+                summary += " · Daily Played \(games) (0 won)"
+            } else {
+                summary += " · Daily Won \(wins)/\(games) (\(percentage)%)"
+            }
         }
         return summary
     }

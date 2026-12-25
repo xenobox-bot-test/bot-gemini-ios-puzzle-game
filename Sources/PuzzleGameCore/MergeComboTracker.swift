@@ -255,12 +255,25 @@ public struct MergeComboBadgeView: View {
         return "\(snapshot.tier.displayTitle), \(snapshot.tier.bonusMultiplierText)"
     }
 
+    public var badgeCornerRadius: CGFloat {
+        10
+    }
+
+    public var badgeAccessibilityHint: String {
+        snapshot.isComboActive
+            ? "Current combo multiplier is active"
+            : "Chain consecutive merges to increase your bonus multiplier"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Image(systemName: statusSystemImage)
                     .font(.caption.weight(.bold))
                     .foregroundColor(tierAccentColor)
+                    .padding(5)
+                    .background(tierAccentColor.opacity(0.14))
+                    .clipShape(Circle())
                     .accessibilityHidden(true)
                 Text(snapshot.badgeText)
                     .font(.caption.weight(.bold))
@@ -270,7 +283,7 @@ public struct MergeComboBadgeView: View {
                     Text(snapshot.tier.bonusMultiplierText)
                         .font(.caption2.weight(.semibold))
                         .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .minimumScaleFactor(0.8)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(tierAccentColor.opacity(0.18))
@@ -287,13 +300,14 @@ public struct MergeComboBadgeView: View {
         .foregroundColor(Color(red: palette.primaryText.red, green: palette.primaryText.green, blue: palette.primaryText.blue))
         .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(snapshot.isComboActive ? tierAccentColor.opacity(0.7) : Color.clear, lineWidth: borderWidth)
+            RoundedRectangle(cornerRadius: badgeCornerRadius)
+                .strokeBorder(snapshot.isComboActive ? tierAccentColor.opacity(0.7) : Color.secondary.opacity(0.2), lineWidth: snapshot.isComboActive ? borderWidth : 1)
         )
-        .cornerRadius(8)
+        .cornerRadius(badgeCornerRadius)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(snapshot.accessibilityDescription)
         .accessibilityValue(accessibilityValue)
+        .accessibilityHint(badgeAccessibilityHint)
     }
 }
 #endif

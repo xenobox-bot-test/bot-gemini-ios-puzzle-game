@@ -113,9 +113,9 @@ final class GameResultSummaryTests: XCTestCase {
             totalMoves: 70,
             totalMerges: 35
         )
-        let view = GameResultSummaryCardView(summary: summary) {
+        let view = GameResultSummaryCardView(summary: summary, onShare: {
             didShare = true
-        }
+        })
         view.onShare?()
         XCTAssertTrue(didShare)
         XCTAssertEqual(view.summary.title, "You Won!")

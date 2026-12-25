@@ -702,7 +702,21 @@ public struct GameHistorySummaryView: View {
     }
 
     public var shareButtonAccessibilityLabel: String {
-        isCurrentSummaryCopied ? "Filtered history summary copied" : "Share filtered history summary"
+        let base = isCurrentSummaryCopied ? "Filtered history summary copied" : "Share filtered history summary"
+        var contextParts: [String] = []
+        if selectedFilter != .all {
+            contextParts.append(selectedFilter.displayName)
+        }
+        if selectedBoardSizeFilter != .all {
+            contextParts.append(selectedBoardSizeFilter.displayName)
+        }
+        if selectedSortOrder != .newest && filteredEntries.count > 1 {
+            contextParts.append("sorted by \(selectedSortOrder.displayName)")
+        }
+        guard !contextParts.isEmpty else {
+            return base
+        }
+        return "\(base), \(contextParts.joined(separator: ", "))"
     }
 
     public func triggerShareSummary() {

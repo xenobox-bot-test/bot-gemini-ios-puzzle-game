@@ -16,7 +16,7 @@ final class WeeklyLeaderboardAccessibilityTests: XCTestCase {
             snapshot: WeeklyLeaderboardSnapshot(weekIdentifier: "2026-W52", maxEntries: 2, entries: [first])
         )
         XCTAssertEqual(populatedCard.visualState, .populated)
-        XCTAssertEqual(populatedCard.accessibilitySummary, "Weekly leaderboard, 2026-W52, 1 entries, best score 1200")
+        XCTAssertEqual(populatedCard.accessibilitySummary, "Weekly leaderboard, 2026-W52, 1 entry, best score 1200")
         XCTAssertEqual(populatedCard.accessibilityHint, "Beat your weekly scores to climb the ranking")
 
         let second = WeeklyLeaderboardEntry(score: 900, highestTile: 256, boardSize: .fourByFour, weekIdentifier: "2026-W52")
@@ -24,6 +24,7 @@ final class WeeklyLeaderboardAccessibilityTests: XCTestCase {
             snapshot: WeeklyLeaderboardSnapshot(weekIdentifier: "2026-W52", maxEntries: 2, entries: [first, second])
         )
         XCTAssertEqual(fullCard.visualState, .full)
+        XCTAssertTrue(fullCard.accessibilitySummary.contains("2 entries"))
         XCTAssertTrue(fullCard.accessibilitySummary.contains("leaderboard full"))
         XCTAssertEqual(fullCard.accessibilityHint, "Only your top 2 weekly scores are kept")
     }

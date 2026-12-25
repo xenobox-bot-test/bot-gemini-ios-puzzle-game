@@ -331,7 +331,8 @@ public struct WeeklyLeaderboardCardView: View {
             return "Weekly leaderboard, \(snapshot.weekIdentifier), no scores recorded yet"
         }
         let capacitySuffix = visualState == .full ? ", leaderboard full" : ""
-        return "Weekly leaderboard, \(snapshot.weekIdentifier), \(snapshot.entries.count) entries, best score \(snapshot.personalBestScore)\(capacitySuffix)"
+        let entryNoun = snapshot.entries.count == 1 ? "entry" : "entries"
+        return "Weekly leaderboard, \(snapshot.weekIdentifier), \(snapshot.entries.count) \(entryNoun), best score \(snapshot.personalBestScore)\(capacitySuffix)"
     }
 
     public var accessibilityHint: String {

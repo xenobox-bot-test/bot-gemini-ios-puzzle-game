@@ -102,4 +102,36 @@ final class DailyChallengeStatsCardTests: XCTestCase {
         XCTAssertEqual(century.streakMilestoneLabel, "120 / 200d to next streak badge")
         XCTAssertEqual(century.streakSystemImage, "flame.fill")
     }
+
+    func testNextStreakMilestonePreventsOverflowAndExposesAccessibilityValue() {
+        let negative = DailyChallengeStatsCardContent(
+            summary: DailyChallengeBadgeSummary(
+                activeStreak: -5,
+                longestStreak: 0,
+                totalCompletedDays: 0,
+                highestDailyScore: 0,
+                isCompletedToday: false
+            )
+        )
+        XCTAssertEqual(negative.streakMilestoneTarget, 3)
+        XCTAssertEqual(negative.streakMilestoneProgress, 0.0, accuracy: 0.0001)
+        XCTAssertEqual(negative.streakSystemImage, "calendar")
+        XCTAssertEqual(negative.accessibilityValue, "0 / 3d to next streak badge")
+
+        XCTAssertEqual(DailyChallengeStatsCardContent.nextStreakMilestone(for: Int.max), Int.max)
+        XCTAssertEqual(DailyChallengeStatsCardContent.nextStreakMilestone(for: Int.max - 50), Int.max)
+
+        let huge = DailyChallengeStatsCardContent(
+            summary: DailyChallengeBadgeSummary(
+                activeStreak: Int.max,
+                longestStreak: Int.max,
+                totalCompletedDays: 1,
+                highestDailyScore: 100,
+                isCompletedToday: true
+            )
+        )
+        XCTAssertEqual(huge.streakMilestoneTarget, Int.max)
+        XCTAssertEqual(huge.streakMilestoneProgress, 1.0, accuracy: 0.0001)
+        XCTAssertEqual(huge.accessibilityValue, "\(Int.max) / \(Int.max)d to next streak badge")
+    }
 }

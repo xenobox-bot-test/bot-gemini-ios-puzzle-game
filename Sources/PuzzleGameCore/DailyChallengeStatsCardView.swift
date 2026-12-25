@@ -31,11 +31,20 @@ public struct DailyChallengeStatsCardContent: Equatable, Sendable {
         if let next = milestones.first(where: { clamped < $0 }) {
             return next
         }
-        return ((clamped / 100) + 1) * 100
+        let maxHundredBucket = Int.max / 100
+        let currentBucket = clamped / 100
+        if currentBucket >= maxHundredBucket {
+            return Int.max
+        }
+        return (currentBucket + 1) * 100
     }
 
     public var accessibilityLabel: String {
         "Daily Challenge Stats, \(todayStatusText), Streak \(activeStreakText), Longest \(longestStreakText), Done \(completedDaysText), Best Score \(highestScoreText)"
+    }
+
+    public var accessibilityValue: String {
+        streakMilestoneLabel
     }
 }
 
@@ -59,6 +68,10 @@ public struct DailyChallengeStatsCardView: View {
 
     public var accessibilityLabel: String {
         content.accessibilityLabel
+    }
+
+    public var accessibilityValue: String {
+        content.accessibilityValue
     }
 
     public var body: some View {
@@ -111,6 +124,7 @@ public struct DailyChallengeStatsCardView: View {
         .cornerRadius(10)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(accessibilityValue)
     }
 }
 #endif

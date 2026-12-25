@@ -38,6 +38,20 @@ public struct TileLabelContrastPreference: Codable, Equatable, Sendable {
     }
 }
 
+public struct TileContrastAudit: Equatable, Sendable {
+    public let minimumRatio: Double?
+    public let failingTileValues: [Int]
+
+    public var isBelowThreshold: Bool {
+        !failingTileValues.isEmpty
+    }
+
+    public init(minimumRatio: Double? = nil, failingTileValues: [Int] = []) {
+        self.minimumRatio = minimumRatio
+        self.failingTileValues = failingTileValues
+    }
+}
+
 public enum TileLabelContrastAdvisor {
     public static func relativeLuminance(of color: TileColorRGB) -> Double {
         let r = linearize(channel: color.red)
@@ -74,6 +88,49 @@ public enum TileLabelContrastAdvisor {
             return style.foreground
         }
         return recommendedForeground(for: style.background)
+    }
+
+    public static func audit(
+        values: [Int],
+        palette: PuzzleThemePalette,
+        accessibilityMode: TilePaletteMode,
+        preference: TileLabelContrastPreference?
+    ) -> TileContrastAudit {
+        var minimum: Double?
+        var failing = Set<Int>()
+        for value in values where value > 0 {
+            let baseStyle = palette.tileStyle(for: value, accessibilityMode: accessibilityMode)
+            let foreground: TileColorRGB
+            if let preference {
+                foreground = resolvedForeground(for: baseStyle, preference: preference)
+            } else {
+                foreground = baseStyle.foreground
+            }
+            let ratio = contrastRatio(foreground: foreground, background: baseStyle.background)
+            if let current = minimum {
+                minimum = min(current, ratio)
+            } else {
+                minimum = ratio
+            }
+            if let preference, ratio < preference.standard.minimumRatio {
+                failing.insert(value)
+            }
+        }
+        return TileContrastAudit(minimumRatio: minimum, failingTileValues: failing.sorted())
+    }
+
+    public static func minimumContrastRatio(
+        values: [Int],
+        palette: PuzzleThemePalette,
+        accessibilityMode: TilePaletteMode,
+        preference: TileLabelContrastPreference?
+    ) -> Double? {
+        audit(
+            values: values,
+            palette: palette,
+            accessibilityMode: accessibilityMode,
+            preference: preference
+        ).minimumRatio
     }
 
     private static func linearize(channel: Double) -> Double {
@@ -219,26 +276,35 @@ public struct TileLabelContrastBadgeView: View {
     public let preference: TileLabelContrastPreference
     public let error: TileLabelContrastError?
     public let measuredMinRatio: Double?
+    public let isBelowThreshold: Bool
+    public let failingTileValues: [Int]
 
     public init(
         preference: TileLabelContrastPreference,
         error: TileLabelContrastError? = nil,
-        measuredMinRatio: Double? = nil
+        measuredMinRatio: Double? = nil,
+        isBelowThreshold: Bool = false,
+        failingTileValues: [Int] = []
     ) {
         self.preference = preference
         self.error = error
         self.measuredMinRatio = measuredMinRatio
+        self.isBelowThreshold = isBelowThreshold || !failingTileValues.isEmpty
+        self.failingTileValues = failingTileValues
     }
 
     public var badgeText: String {
         if error != nil {
             return "Contrast Error"
         }
-        let base = preference.autoBoostLowContrast
+        var base = preference.autoBoostLowContrast
             ? "\(preference.standard.displayName) · Boost On"
             : "\(preference.standard.displayName) · Boost Off"
         if let measuredMinRatio {
-            return "\(base) · \(String(format: "%.1f", measuredMinRatio)):1"
+            base += " · \(String(format: "%.1f", measuredMinRatio)):1"
+        }
+        if isBelowThreshold {
+            base += " · Low contrast"
         }
         return base
     }
@@ -248,15 +314,32 @@ public struct TileLabelContrastBadgeView: View {
             return "Tile label contrast preference could not be loaded"
         }
         let modeText = preference.autoBoostLowContrast ? "automatically boosted" : "not automatically boosted"
-        return "Low-contrast tile labels are \(modeText) for \(preference.standard.displayName)"
+        var hint = "Low-contrast tile labels are \(modeText) for \(preference.standard.displayName)"
+        if isBelowThreshold {
+            if failingTileValues.isEmpty {
+                hint += ". Some tiles are below the target contrast ratio"
+            } else {
+                let list = failingTileValues.map(String.init).joined(separator: ", ")
+                hint += ". Low contrast on tiles \(list)"
+            }
+        }
+        return hint
     }
 
     public var body: some View {
-        Text(badgeText)
+        let backgroundColor: Color
+        if error != nil {
+            backgroundColor = Color.red.opacity(0.16)
+        } else if isBelowThreshold {
+            backgroundColor = Color.orange.opacity(0.18)
+        } else {
+            backgroundColor = Color.accentColor.opacity(0.14)
+        }
+        return Text(badgeText)
             .font(.caption2.weight(.semibold))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(error != nil ? Color.red.opacity(0.16) : Color.accentColor.opacity(0.14))
+            .background(backgroundColor)
             .foregroundColor(error != nil ? .red : .primary)
             .clipShape(Capsule())
             .accessibilityLabel(badgeText)

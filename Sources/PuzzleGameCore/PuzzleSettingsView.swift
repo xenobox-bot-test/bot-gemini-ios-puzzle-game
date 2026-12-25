@@ -36,9 +36,12 @@ public struct PuzzleSettingsView: View {
     public let accessibilityMode: TilePaletteMode
     public let contrastPreference: TileLabelContrastPreference?
     public let contrastError: TileLabelContrastError?
+    public let onSelectContrastStandard: ((TileContrastStandard) -> Void)?
+    public let onToggleContrastAutoBoost: (() -> Void)?
     public let swipeSensitivitySnapshot: SwipeSensitivitySnapshot?
     public let swipeSensitivityError: SwipeSensitivityError?
     public let onSelectSwipeSensitivityPreset: ((SwipeSensitivityPreset) -> Void)?
+    public let onToggleSwipeDiagonalTolerance: (() -> Void)?
     public let onResetSwipeSensitivity: (() -> Void)?
     public let onResetDailyStats: (() -> Void)?
 
@@ -48,9 +51,12 @@ public struct PuzzleSettingsView: View {
         accessibilityMode: TilePaletteMode = .standard,
         contrastPreference: TileLabelContrastPreference? = nil,
         contrastError: TileLabelContrastError? = nil,
+        onSelectContrastStandard: ((TileContrastStandard) -> Void)? = nil,
+        onToggleContrastAutoBoost: (() -> Void)? = nil,
         swipeSensitivitySnapshot: SwipeSensitivitySnapshot? = nil,
         swipeSensitivityError: SwipeSensitivityError? = nil,
         onSelectSwipeSensitivityPreset: ((SwipeSensitivityPreset) -> Void)? = nil,
+        onToggleSwipeDiagonalTolerance: (() -> Void)? = nil,
         onResetSwipeSensitivity: (() -> Void)? = nil,
         onResetDailyStats: (() -> Void)? = nil
     ) {
@@ -59,9 +65,12 @@ public struct PuzzleSettingsView: View {
         self.accessibilityMode = accessibilityMode
         self.contrastPreference = contrastPreference
         self.contrastError = contrastError
+        self.onSelectContrastStandard = onSelectContrastStandard
+        self.onToggleContrastAutoBoost = onToggleContrastAutoBoost
         self.swipeSensitivitySnapshot = swipeSensitivitySnapshot
         self.swipeSensitivityError = swipeSensitivityError
         self.onSelectSwipeSensitivityPreset = onSelectSwipeSensitivityPreset
+        self.onToggleSwipeDiagonalTolerance = onToggleSwipeDiagonalTolerance
         self.onResetSwipeSensitivity = onResetSwipeSensitivity
         self.onResetDailyStats = onResetDailyStats
     }
@@ -168,6 +177,21 @@ public struct PuzzleSettingsView: View {
             fontScale: base.fontScale,
             isEmpty: base.isEmpty
         )
+    }
+
+    public var contrastStandardAccessibilityLabel: String? {
+        guard let contrastPreference else { return nil }
+        return "Contrast standard: \(contrastPreference.standard.displayName)"
+    }
+
+    public var contrastAutoBoostAccessibilityLabel: String? {
+        guard let contrastPreference else { return nil }
+        return contrastPreference.autoBoostLowContrast ? "Auto contrast boost enabled" : "Auto contrast boost disabled"
+    }
+
+    public var swipeDiagonalToleranceAccessibilityLabel: String? {
+        guard let swipeSensitivitySnapshot else { return nil }
+        return swipeSensitivitySnapshot.allowDiagonalTolerance ? "Diagonal swipe tolerance enabled" : "Diagonal swipe tolerance disabled"
     }
 
     public var themePreviewAccessibilityLabel: String {
@@ -366,15 +390,54 @@ public struct PuzzleSettingsView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(themePreviewAccessibilityLabel)
             if let contrastPreference {
-                TileLabelContrastBadgeView(preference: contrastPreference, error: contrastError)
+                VStack(alignment: .leading, spacing: 6) {
+                    TileLabelContrastBadgeView(preference: contrastPreference, error: contrastError)
+                    HStack(spacing: 8) {
+                        ForEach(TileContrastStandard.allCases, id: \.self) { standard in
+                            Button(standard.displayName) {
+                                onSelectContrastStandard?(standard)
+                            }
+                            .font(.caption2.weight(standard == contrastPreference.standard ? .bold : .regular))
+                        }
+                    }
+                    .accessibilityLabel(contrastStandardAccessibilityLabel ?? "Contrast standard")
+                    Toggle(
+                        "Auto Boost Contrast",
+                        isOn: Binding(
+                            get: { contrastPreference.autoBoostLowContrast },
+                            set: { newValue in
+                                if newValue != contrastPreference.autoBoostLowContrast {
+                                    onToggleContrastAutoBoost?()
+                                }
+                            }
+                        )
+                    )
+                    .font(.caption)
+                    .accessibilityLabel(contrastAutoBoostAccessibilityLabel ?? "Auto contrast boost")
+                }
             }
             if let swipeSensitivitySnapshot {
-                SwipeSensitivityCardView(
-                    snapshot: swipeSensitivitySnapshot,
-                    error: swipeSensitivityError,
-                    onSelectPreset: onSelectSwipeSensitivityPreset,
-                    onReset: onResetSwipeSensitivity
-                )
+                VStack(alignment: .leading, spacing: 6) {
+                    SwipeSensitivityCardView(
+                        snapshot: swipeSensitivitySnapshot,
+                        error: swipeSensitivityError,
+                        onSelectPreset: onSelectSwipeSensitivityPreset,
+                        onReset: onResetSwipeSensitivity
+                    )
+                    Toggle(
+                        "Allow Diagonal Swipes",
+                        isOn: Binding(
+                            get: { swipeSensitivitySnapshot.allowDiagonalTolerance },
+                            set: { newValue in
+                                if newValue != swipeSensitivitySnapshot.allowDiagonalTolerance {
+                                    onToggleSwipeDiagonalTolerance?()
+                                }
+                            }
+                        )
+                    )
+                    .font(.caption)
+                    .accessibilityLabel(swipeDiagonalToleranceAccessibilityLabel ?? "Diagonal swipe tolerance")
+                }
             }
             HStack(spacing: 8) {
                 Button("Reset Defaults") {

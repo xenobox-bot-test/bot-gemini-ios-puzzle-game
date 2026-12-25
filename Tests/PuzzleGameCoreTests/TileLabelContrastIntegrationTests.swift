@@ -69,5 +69,34 @@ final class TileLabelContrastIntegrationTests: XCTestCase {
         broken.resetTileLabelContrast()
         XCTAssertNil(broken.lastTileLabelContrastError)
     }
+
+    func testSettingsViewInteractiveContrastAndDiagonalControls() {
+        let controller = PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
+        let settingsViewModel = PuzzleSettingsViewModel(controller: controller)
+        var selectedStandard: TileContrastStandard?
+        var autoBoostToggled = false
+        var diagonalToggled = false
+
+        let view = PuzzleSettingsView(
+            viewModel: settingsViewModel,
+            contrastPreference: TileLabelContrastPreference(standard: .aaa, autoBoostLowContrast: false),
+            onSelectContrastStandard: { selectedStandard = $0 },
+            onToggleContrastAutoBoost: { autoBoostToggled = true },
+            swipeSensitivitySnapshot: SwipeSensitivitySnapshot(preset: .balanced, allowDiagonalTolerance: false),
+            onToggleSwipeDiagonalTolerance: { diagonalToggled = true }
+        )
+
+        XCTAssertEqual(view.contrastStandardAccessibilityLabel, "Contrast standard: WCAG AAA (7.0:1)")
+        XCTAssertEqual(view.contrastAutoBoostAccessibilityLabel, "Auto contrast boost disabled")
+        XCTAssertEqual(view.swipeDiagonalToleranceAccessibilityLabel, "Diagonal swipe tolerance disabled")
+
+        view.onSelectContrastStandard?(.aa)
+        view.onToggleContrastAutoBoost?()
+        view.onToggleSwipeDiagonalTolerance?()
+
+        XCTAssertEqual(selectedStandard, .aa)
+        XCTAssertTrue(autoBoostToggled)
+        XCTAssertTrue(diagonalToggled)
+    }
 }
 #endif

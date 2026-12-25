@@ -1634,9 +1634,12 @@ public struct PuzzleGameScreen: View {
                 accessibilityMode: viewModel.tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard,
                 contrastPreference: viewModel.tileLabelContrastPreference,
                 contrastError: viewModel.lastTileLabelContrastError,
+                onSelectContrastStandard: { viewModel.selectTileContrastStandard($0) },
+                onToggleContrastAutoBoost: { viewModel.toggleTileContrastAutoBoost() },
                 swipeSensitivitySnapshot: viewModel.swipeSensitivitySnapshot,
                 swipeSensitivityError: viewModel.lastSwipeSensitivityError,
                 onSelectSwipeSensitivityPreset: { viewModel.selectSwipeSensitivityPreset($0) },
+                onToggleSwipeDiagonalTolerance: { viewModel.toggleSwipeDiagonalTolerance() },
                 onResetSwipeSensitivity: { viewModel.resetSwipeSensitivity() },
                 onResetDailyStats: viewModel.dailyStatsController == nil
                     ? nil

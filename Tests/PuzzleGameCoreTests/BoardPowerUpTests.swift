@@ -33,7 +33,7 @@ final class BoardPowerUpTests: XCTestCase {
 
         let activeBoard = GameBoard(cells: [
             [4, 2],
-            [8, 16]
+            [8, 0]
         ], score: 32)
         let updated = controller.applyRemoveLowestTile(to: activeBoard)
         XCTAssertEqual(updated?.cells[0][1], 0)

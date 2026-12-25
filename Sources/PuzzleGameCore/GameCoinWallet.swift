@@ -321,7 +321,7 @@ public struct CoinWalletBadgeView: View {
     public var formattedBalance: String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
-        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.locale = Locale(identifier: "en_US")
         return formatter.string(from: NSNumber(value: snapshot.balance)) ?? "\(snapshot.balance)"
     }
 

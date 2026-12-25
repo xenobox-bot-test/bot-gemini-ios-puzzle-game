@@ -693,6 +693,7 @@ public struct GameHistorySummaryView: View {
         }
         let normalizedShared = lastSharedSummaryText
             .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return normalizedShared == shareFilteredSummaryText
     }

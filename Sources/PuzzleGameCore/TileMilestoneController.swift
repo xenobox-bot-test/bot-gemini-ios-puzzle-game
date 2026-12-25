@@ -124,6 +124,12 @@ public struct TileMilestoneUnlockBannerView: View {
         "Dismiss \(notice.milestone.displayTitle) milestone banner"
     }
 
+    public var accessibilityHint: String {
+        onDismiss != nil
+            ? "Double-tap Dismiss to close this milestone banner"
+            : "New tile milestone unlocked"
+    }
+
     public var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "flag.checkered")
@@ -169,6 +175,7 @@ public struct TileMilestoneUnlockBannerView: View {
         .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(notice.accessibilityLabel))
+        .accessibilityHint(Text(accessibilityHint))
     }
 }
 
@@ -187,6 +194,10 @@ public struct TileMilestoneStoreErrorBannerView: View {
 
     public var accessibilityLabel: String {
         "Tile milestone storage error. \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore saved tile milestones"
     }
 
     public var resetButtonTitle: String {
@@ -240,6 +251,7 @@ public struct TileMilestoneStoreErrorBannerView: View {
         .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilityLabel))
+        .accessibilityHint(Text(accessibilityHint))
     }
 }
 #endif

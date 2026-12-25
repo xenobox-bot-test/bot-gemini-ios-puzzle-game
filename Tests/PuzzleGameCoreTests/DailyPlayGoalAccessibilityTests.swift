@@ -33,6 +33,24 @@ final class DailyPlayGoalAccessibilityTests: XCTestCase {
         XCTAssertEqual(completedCard.accessibilityHint, "Daily goal completed. Return tomorrow to continue your streak")
     }
 
+    func testSubPercentProgressTransitionsOutOfIdleState() {
+        let highTarget = DailyPlayGoalTarget(gamesTarget: 3, scoreTarget: 10_000, mergesTarget: 40)
+        let tinyProgressDay = DailyPlayGoalProgress(
+            dayIdentifier: "2026-12-26",
+            gamesPlayed: 0,
+            scoreEarned: 4,
+            mergesMade: 0,
+            isCompleted: false
+        )
+        let card = DailyPlayGoalCardView(
+            snapshot: DailyPlayGoalSnapshot(target: highTarget, currentDay: tinyProgressDay)
+        )
+        XCTAssertEqual(card.completionPercentage, 0)
+        XCTAssertTrue(card.hasAnyProgress)
+        XCTAssertEqual(card.visualState, .inProgress)
+        XCTAssertEqual(card.accessibilityHint, "Keep playing to finish today's remaining daily goal targets")
+    }
+
     func testDailyPlayGoalErrorBannerAccessibilityLabelAndHint() {
         let banner = DailyPlayGoalStoreErrorBannerView(error: .corruptedData)
         XCTAssertEqual(banner.accessibilityLabel, "Daily goal storage error. \(DailyPlayGoalStoreError.corruptedData.userFacingMessage)")

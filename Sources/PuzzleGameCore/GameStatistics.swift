@@ -428,6 +428,30 @@ public struct GameStatisticsSummaryView: View {
 }
 
 @available(macOS 11.0, iOS 14.0, *)
+public enum GameHistoryHighestTileBreakdownSort: String, CaseIterable, Equatable, Sendable {
+    case tileValueDescending
+    case frequencyDescending
+
+    public var displayName: String {
+        switch self {
+        case .tileValueDescending:
+            return "Tile"
+        case .frequencyDescending:
+            return "Count"
+        }
+    }
+
+    public var accessibilityName: String {
+        switch self {
+        case .tileValueDescending:
+            return "highest tile value"
+        case .frequencyDescending:
+            return "frequency"
+        }
+    }
+}
+
+@available(macOS 11.0, iOS 14.0, *)
 enum GameHistoryTextNormalization {
     static func normalizedSummaryText(_ text: String) -> String {
         text
@@ -451,6 +475,7 @@ public struct GameHistorySummaryView: View {
     public let maxDisplayedHighestTileBuckets: Int?
     public let isHighestTileBreakdownExpanded: Bool
     public let onToggleHighestTileBreakdownExpanded: ((Bool) -> Void)?
+    public let highestTileBreakdownSort: GameHistoryHighestTileBreakdownSort
 
     public init(
         entries: [GameHistoryEntry],
@@ -465,7 +490,8 @@ public struct GameHistorySummaryView: View {
         onShareSummary: ((String) -> Void)? = nil,
         maxDisplayedHighestTileBuckets: Int? = nil,
         isHighestTileBreakdownExpanded: Bool = false,
-        onToggleHighestTileBreakdownExpanded: ((Bool) -> Void)? = nil
+        onToggleHighestTileBreakdownExpanded: ((Bool) -> Void)? = nil,
+        highestTileBreakdownSort: GameHistoryHighestTileBreakdownSort = .tileValueDescending
     ) {
         self.entries = entries
         self.selectedFilter = selectedFilter
@@ -480,6 +506,7 @@ public struct GameHistorySummaryView: View {
         self.maxDisplayedHighestTileBuckets = maxDisplayedHighestTileBuckets
         self.isHighestTileBreakdownExpanded = isHighestTileBreakdownExpanded
         self.onToggleHighestTileBreakdownExpanded = onToggleHighestTileBreakdownExpanded
+        self.highestTileBreakdownSort = highestTileBreakdownSort
     }
 
     public var filteredEntries: [GameHistoryEntry] {
@@ -615,7 +642,18 @@ public struct GameHistorySummaryView: View {
             let tile = max(0, entry.highestTile)
             counts[tile, default: 0] += 1
         }
-        return counts.keys.sorted(by: >).map { (tile: $0, count: counts[$0] ?? 0) }
+        let items = counts.map { (tile: $0.key, count: $0.value) }
+        switch highestTileBreakdownSort {
+        case .tileValueDescending:
+            return items.sorted { $0.tile > $1.tile }
+        case .frequencyDescending:
+            return items.sorted { lhs, rhs in
+                if lhs.count != rhs.count {
+                    return lhs.count > rhs.count
+                }
+                return lhs.tile > rhs.tile
+            }
+        }
     }
 
     private var displayedHighestTileCounts: (visible: [(tile: Int, count: Int)], hiddenCount: Int) {
@@ -748,7 +786,10 @@ public struct GameHistorySummaryView: View {
             let noun = displayed.hiddenCount == 1 ? "tile" : "tiles"
             parts.append("and \(displayed.hiddenCount) more \(noun)")
         }
-        return "Filtered highest tiles, \(parts.joined(separator: ", "))"
+        let prefix = highestTileBreakdownSort == .frequencyDescending
+            ? "Filtered highest tiles by frequency"
+            : "Filtered highest tiles"
+        return "\(prefix), \(parts.joined(separator: ", "))"
     }
 
     public var filteredBestCombo: Int {

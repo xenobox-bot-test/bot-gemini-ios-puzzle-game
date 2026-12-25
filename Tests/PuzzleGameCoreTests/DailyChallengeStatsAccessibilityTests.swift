@@ -40,6 +40,8 @@ final class DailyChallengeStatsAccessibilityTests: XCTestCase {
         )
         XCTAssertEqual(completedCard.visualState, .completedToday)
         XCTAssertEqual(completedCard.accessibilityHint, "Today's daily challenge is complete. Return tomorrow to extend your streak")
+        XCTAssertEqual(completedCard.content.accessibilityHint, "Today's daily challenge is complete. Return tomorrow to extend your streak")
+        XCTAssertEqual(idleCard.content.accessibilityHint, "Complete today's daily challenge to build your streak")
     }
 }
 #endif

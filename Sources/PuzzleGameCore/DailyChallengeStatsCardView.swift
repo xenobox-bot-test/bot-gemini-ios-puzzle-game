@@ -48,7 +48,7 @@ public struct DailyChallengeStatsCardContent: Equatable, Sendable {
     }
 
     public var accessibilityHint: String {
-        if todayStatusText == "Completed" {
+        if todayStatusText == "Today cleared" {
             return "Today's daily challenge is complete. Return tomorrow to extend your streak"
         }
         return "Complete today's daily challenge to build your streak"

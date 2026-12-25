@@ -36,6 +36,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardSkinError: BoardSkinUnlockError?
     @Published public private(set) var soundHapticsProfileSnapshot: SoundAndHapticsProfileSnapshot?
     @Published public private(set) var lastSoundHapticsProfileError: SoundAndHapticsProfileError?
+    @Published public private(set) var moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot?
+    @Published public private(set) var lastMoveUndoQuotaError: MoveUndoQuotaError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -55,6 +57,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let weeklyQuestController: WeeklyQuestController?
     public let boardSkinController: BoardSkinUnlockController?
     public let soundHapticsProfileController: SoundAndHapticsProfileController?
+    public let moveUndoQuotaController: MoveUndoQuotaController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -185,7 +188,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         loginStreakController: LoginStreakRewardController? = nil,
         weeklyQuestController: WeeklyQuestController? = nil,
         boardSkinController: BoardSkinUnlockController? = nil,
-        soundHapticsProfileController: SoundAndHapticsProfileController? = nil
+        soundHapticsProfileController: SoundAndHapticsProfileController? = nil,
+        moveUndoQuotaController: MoveUndoQuotaController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -222,6 +226,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.soundHapticsProfileController = soundHapticsProfileController
         self.soundHapticsProfileSnapshot = soundHapticsProfileController?.snapshot
         self.lastSoundHapticsProfileError = soundHapticsProfileController?.lastError
+        self.moveUndoQuotaController = moveUndoQuotaController
+        self.moveUndoQuotaSnapshot = moveUndoQuotaController?.snapshot
+        self.lastMoveUndoQuotaError = moveUndoQuotaController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -264,6 +271,9 @@ public final class PuzzleGameViewModel: ObservableObject {
             hasRewardedCurrentGameCoins = false
             hasRecordedCurrentGameInLeaderboard = false
             hasCountedCurrentGameInWeeklyQuest = false
+            moveUndoQuotaController?.refillForNewGame()
+            moveUndoQuotaSnapshot = moveUndoQuotaController?.snapshot
+            lastMoveUndoQuotaError = moveUndoQuotaController?.lastError
         case .continuePlayingEndless, .undo:
             if rootState.isBoardPlaying {
                 lastSharedResultText = nil
@@ -589,6 +599,32 @@ public final class PuzzleGameViewModel: ObservableObject {
         soundHapticsProfileController?.reset(to: preset)
         soundHapticsProfileSnapshot = soundHapticsProfileController?.snapshot
         lastSoundHapticsProfileError = soundHapticsProfileController?.lastError
+    }
+
+    @discardableResult
+    public func consumeUndoCharge() -> Bool {
+        guard let moveUndoQuotaController else {
+            return true
+        }
+        let consumed = moveUndoQuotaController.consumeUndo()
+        moveUndoQuotaSnapshot = moveUndoQuotaController.snapshot
+        lastMoveUndoQuotaError = moveUndoQuotaController.lastError
+        return consumed
+    }
+
+    public func grantBonusUndoCharges(_ count: Int) {
+        guard let moveUndoQuotaController else {
+            return
+        }
+        moveUndoQuotaController.grantBonusCharges(count)
+        moveUndoQuotaSnapshot = moveUndoQuotaController.snapshot
+        lastMoveUndoQuotaError = moveUndoQuotaController.lastError
+    }
+
+    public func resetMoveUndoQuota() {
+        moveUndoQuotaController?.reset()
+        moveUndoQuotaSnapshot = moveUndoQuotaController?.snapshot
+        lastMoveUndoQuotaError = moveUndoQuotaController?.lastError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -999,6 +1035,9 @@ public struct PuzzleGameScreen: View {
             onSelectFeedbackPreset: { viewModel.selectFeedbackPreset($0) },
             onToggleFeedbackMute: { viewModel.toggleFeedbackMute() },
             onResetSoundHapticsProfile: { viewModel.resetSoundAndHapticsProfile() },
+            moveUndoQuotaSnapshot: viewModel.moveUndoQuotaSnapshot,
+            moveUndoQuotaError: viewModel.lastMoveUndoQuotaError,
+            onResetMoveUndoQuota: { viewModel.resetMoveUndoQuota() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

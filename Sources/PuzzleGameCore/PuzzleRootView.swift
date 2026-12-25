@@ -64,6 +64,9 @@ public struct PuzzleRootView: View {
     public let onSelectFeedbackPreset: ((FeedbackProfilePreset) -> Void)?
     public let onToggleFeedbackMute: (() -> Void)?
     public let onResetSoundHapticsProfile: (() -> Void)?
+    public let moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot?
+    public let moveUndoQuotaError: MoveUndoQuotaError?
+    public let onResetMoveUndoQuota: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -127,6 +130,9 @@ public struct PuzzleRootView: View {
         onSelectFeedbackPreset: ((FeedbackProfilePreset) -> Void)? = nil,
         onToggleFeedbackMute: (() -> Void)? = nil,
         onResetSoundHapticsProfile: (() -> Void)? = nil,
+        moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot? = nil,
+        moveUndoQuotaError: MoveUndoQuotaError? = nil,
+        onResetMoveUndoQuota: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -188,6 +194,9 @@ public struct PuzzleRootView: View {
         self.onSelectFeedbackPreset = onSelectFeedbackPreset
         self.onToggleFeedbackMute = onToggleFeedbackMute
         self.onResetSoundHapticsProfile = onResetSoundHapticsProfile
+        self.moveUndoQuotaSnapshot = moveUndoQuotaSnapshot
+        self.moveUndoQuotaError = moveUndoQuotaError
+        self.onResetMoveUndoQuota = onResetMoveUndoQuota
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -291,6 +300,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowSoundHapticsProfileError: Bool {
         soundHapticsProfileError != nil
+    }
+
+    public var shouldShowMoveUndoQuotaBadge: Bool {
+        moveUndoQuotaSnapshot != nil
+    }
+
+    public var shouldShowMoveUndoQuotaError: Bool {
+        moveUndoQuotaError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -710,6 +727,17 @@ public struct PuzzleRootView: View {
                     onSelectPreset: onSelectFeedbackPreset,
                     onToggleMute: onToggleFeedbackMute
                 )
+            }
+
+            if let moveUndoQuotaError {
+                MoveUndoQuotaErrorBannerView(
+                    error: moveUndoQuotaError,
+                    onReset: onResetMoveUndoQuota
+                )
+            }
+
+            if let moveUndoQuotaSnapshot {
+                MoveUndoQuotaBadgeView(snapshot: moveUndoQuotaSnapshot)
             }
 
             if let statisticsSnapshot {

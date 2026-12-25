@@ -29,6 +29,8 @@ public final class PuzzleGameAppAssembly {
     public let boardSkinController: BoardSkinUnlockController
     public let soundHapticsProfileStore: SoundAndHapticsProfileStore
     public let soundHapticsProfileController: SoundAndHapticsProfileController
+    public let moveUndoQuotaStore: MoveUndoQuotaStore
+    public let moveUndoQuotaController: MoveUndoQuotaController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -50,6 +52,7 @@ public final class PuzzleGameAppAssembly {
         weeklyQuestStore: WeeklyQuestStore = InMemoryWeeklyQuestStore(),
         boardSkinStore: BoardSkinUnlockStore = InMemoryBoardSkinUnlockStore(),
         soundHapticsProfileStore: SoundAndHapticsProfileStore = InMemorySoundAndHapticsProfileStore(),
+        moveUndoQuotaStore: MoveUndoQuotaStore = InMemoryMoveUndoQuotaStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -67,6 +70,7 @@ public final class PuzzleGameAppAssembly {
         let weeklyQuestController = WeeklyQuestController(store: weeklyQuestStore)
         let boardSkinController = BoardSkinUnlockController(store: boardSkinStore)
         let soundHapticsProfileController = SoundAndHapticsProfileController(store: soundHapticsProfileStore)
+        let moveUndoQuotaController = MoveUndoQuotaController(store: moveUndoQuotaStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -103,6 +107,8 @@ public final class PuzzleGameAppAssembly {
         self.boardSkinController = boardSkinController
         self.soundHapticsProfileStore = soundHapticsProfileStore
         self.soundHapticsProfileController = soundHapticsProfileController
+        self.moveUndoQuotaStore = moveUndoQuotaStore
+        self.moveUndoQuotaController = moveUndoQuotaController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -118,7 +124,8 @@ public final class PuzzleGameAppAssembly {
             loginStreakController: loginStreakController,
             weeklyQuestController: weeklyQuestController,
             boardSkinController: boardSkinController,
-            soundHapticsProfileController: soundHapticsProfileController
+            soundHapticsProfileController: soundHapticsProfileController,
+            moveUndoQuotaController: moveUndoQuotaController
         )
     }
 
@@ -143,6 +150,7 @@ public final class PuzzleGameAppAssembly {
         weeklyQuestKey: String = "puzzle_game.weekly_quests.v1",
         boardSkinKey: String = "puzzle_game.board_skins.v1",
         soundHapticsProfileKey: String = "puzzle_game.sound_haptics_profile.v1",
+        moveUndoQuotaKey: String = "puzzle_game.undo_quota.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -206,6 +214,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: soundHapticsProfileKey
         )
+        let moveUndoQuotaStore = UserDefaultsMoveUndoQuotaStore(
+            userDefaults: userDefaults,
+            key: moveUndoQuotaKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -222,6 +234,7 @@ public final class PuzzleGameAppAssembly {
             weeklyQuestStore: weeklyQuestStore,
             boardSkinStore: boardSkinStore,
             soundHapticsProfileStore: soundHapticsProfileStore,
+            moveUndoQuotaStore: moveUndoQuotaStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -537,6 +550,27 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetSoundAndHapticsProfile(to: preset)
     }
 
+    public var moveUndoQuotaSnapshot: MoveUndoQuotaSnapshot? {
+        gameViewModel.moveUndoQuotaSnapshot
+    }
+
+    public var lastMoveUndoQuotaError: MoveUndoQuotaError? {
+        gameViewModel.lastMoveUndoQuotaError
+    }
+
+    @discardableResult
+    public func consumeUndoCharge() -> Bool {
+        gameViewModel.consumeUndoCharge()
+    }
+
+    public func grantBonusUndoCharges(_ count: Int) {
+        gameViewModel.grantBonusUndoCharges(count)
+    }
+
+    public func resetMoveUndoQuota() {
+        gameViewModel.resetMoveUndoQuota()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -552,6 +586,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetWeeklyQuests()
         gameViewModel.resetBoardSkins()
         gameViewModel.resetSoundAndHapticsProfile()
+        gameViewModel.resetMoveUndoQuota()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

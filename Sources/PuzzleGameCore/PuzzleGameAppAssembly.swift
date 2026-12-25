@@ -19,6 +19,8 @@ public final class PuzzleGameAppAssembly {
     public let hintQuotaController: HintQuotaController
     public let powerUpStore: BoardPowerUpStore
     public let powerUpController: BoardPowerUpController
+    public let weeklyLeaderboardStore: WeeklyLeaderboardStore
+    public let weeklyLeaderboardController: WeeklyLeaderboardController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -35,6 +37,7 @@ public final class PuzzleGameAppAssembly {
         coinWalletStore: CoinWalletStore = InMemoryCoinWalletStore(),
         hintQuotaStore: HintQuotaStore = InMemoryHintQuotaStore(),
         powerUpStore: BoardPowerUpStore = InMemoryBoardPowerUpStore(),
+        weeklyLeaderboardStore: WeeklyLeaderboardStore = InMemoryWeeklyLeaderboardStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -47,6 +50,7 @@ public final class PuzzleGameAppAssembly {
         let coinWalletController = CoinWalletController(store: coinWalletStore)
         let hintQuotaController = HintQuotaController(store: hintQuotaStore)
         let powerUpController = BoardPowerUpController(store: powerUpStore)
+        let weeklyLeaderboardController = WeeklyLeaderboardController(store: weeklyLeaderboardStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -73,6 +77,8 @@ public final class PuzzleGameAppAssembly {
         self.hintQuotaController = hintQuotaController
         self.powerUpStore = powerUpStore
         self.powerUpController = powerUpController
+        self.weeklyLeaderboardStore = weeklyLeaderboardStore
+        self.weeklyLeaderboardController = weeklyLeaderboardController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -83,7 +89,8 @@ public final class PuzzleGameAppAssembly {
             dailyPlayGoalController: dailyPlayGoalController,
             coinWalletController: coinWalletController,
             hintQuotaController: hintQuotaController,
-            powerUpController: powerUpController
+            powerUpController: powerUpController,
+            weeklyLeaderboardController: weeklyLeaderboardController
         )
     }
 
@@ -103,6 +110,7 @@ public final class PuzzleGameAppAssembly {
         coinWalletKey: String = "puzzle_game.coin_wallet.v1",
         hintQuotaKey: String = "puzzle_game.hint_quota.v1",
         powerUpsKey: String = "puzzle_game.power_ups.v1",
+        weeklyLeaderboardKey: String = "puzzle_game.weekly_leaderboard.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -146,6 +154,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: powerUpsKey
         )
+        let weeklyLeaderboardStore = UserDefaultsWeeklyLeaderboardStore(
+            userDefaults: userDefaults,
+            key: weeklyLeaderboardKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -157,6 +169,7 @@ public final class PuzzleGameAppAssembly {
             coinWalletStore: coinWalletStore,
             hintQuotaStore: hintQuotaStore,
             powerUpStore: powerUpStore,
+            weeklyLeaderboardStore: weeklyLeaderboardStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -384,6 +397,18 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetPowerUps()
     }
 
+    public var weeklyLeaderboardSnapshot: WeeklyLeaderboardSnapshot? {
+        gameViewModel.weeklyLeaderboardSnapshot
+    }
+
+    public var lastWeeklyLeaderboardStoreError: WeeklyLeaderboardStoreError? {
+        gameViewModel.lastWeeklyLeaderboardStoreError
+    }
+
+    public func resetWeeklyLeaderboard() {
+        gameViewModel.resetWeeklyLeaderboard()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -394,6 +419,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetCoinWallet()
         gameViewModel.resetHintQuota()
         gameViewModel.resetPowerUps()
+        gameViewModel.resetWeeklyLeaderboard()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

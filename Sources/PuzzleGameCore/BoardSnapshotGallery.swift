@@ -198,6 +198,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct BoardSnapshotGalleryCardView: View {
+    public enum VisualState: Equatable, Sendable {
+        case normal
+        case warning
+        case error
+    }
+
     public let snapshot: BoardSnapshotGallerySnapshot
     public let error: BoardSnapshotGalleryError?
     public let onReset: (() -> Void)?
@@ -212,6 +218,20 @@ public struct BoardSnapshotGalleryCardView: View {
         self.onReset = onReset
     }
 
+    public var isAtCapacity: Bool {
+        snapshot.records.count >= snapshot.maxCapacity
+    }
+
+    public var visualState: VisualState {
+        if error != nil {
+            return .error
+        }
+        if isAtCapacity {
+            return .warning
+        }
+        return .normal
+    }
+
     public var headerText: String {
         "Snapshot Gallery (\(snapshot.records.count)/\(snapshot.maxCapacity))"
     }
@@ -223,11 +243,37 @@ public struct BoardSnapshotGalleryCardView: View {
         if snapshot.isEmpty {
             return "Snapshot gallery empty"
         }
-        return "Snapshot gallery, \(snapshot.records.count) saved, best score \(snapshot.bestScore)"
+        let base = "Snapshot gallery, \(snapshot.records.count) of \(snapshot.maxCapacity) saved, best score \(snapshot.bestScore)"
+        if isAtCapacity {
+            return "\(base), storage limit reached"
+        }
+        return base
+    }
+
+    public var accessibilityHint: String {
+        if error != nil {
+            return "Clear to recover saved snapshot gallery"
+        }
+        if snapshot.isEmpty {
+            return "Complete a game to record a snapshot"
+        }
+        if isAtCapacity {
+            return "Oldest snapshots will be replaced or Clear to free space"
+        }
+        return "Shows your most recent saved board snapshots"
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let backgroundColor: Color
+        switch visualState {
+        case .error:
+            backgroundColor = Color.red.opacity(0.12)
+        case .warning:
+            backgroundColor = Color.orange.opacity(0.14)
+        case .normal:
+            backgroundColor = Color.secondary.opacity(0.08)
+        }
+        return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(headerText)
                     .font(.caption.weight(.semibold))
@@ -235,6 +281,7 @@ public struct BoardSnapshotGalleryCardView: View {
                 if let onReset, (!snapshot.isEmpty || error != nil) {
                     Button("Clear", action: onReset)
                         .font(.caption2.weight(.semibold))
+                        .accessibilityLabel("Clear snapshot gallery")
                 }
             }
             if error != nil {
@@ -246,6 +293,11 @@ public struct BoardSnapshotGalleryCardView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
             } else {
+                if isAtCapacity {
+                    Text("Storage limit reached")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(.orange)
+                }
                 ForEach(snapshot.records.prefix(3)) { item in
                     Text(item.summaryText)
                         .font(.caption2)
@@ -254,10 +306,11 @@ public struct BoardSnapshotGalleryCardView: View {
             }
         }
         .padding(10)
-        .background(Color.secondary.opacity(0.08))
+        .background(backgroundColor)
         .cornerRadius(10)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(statusAccessibilityLabel)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

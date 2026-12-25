@@ -504,7 +504,8 @@ public struct GameStatisticsSummaryView: View {
             "\(snapshot.dailyCompletions) \(dailyNoun)"
         ]
         if let winStreakAccessibilityLabel {
-            parts.append(winStreakAccessibilityLabel)
+            let normalizedStreakLabel = winStreakAccessibilityLabel.prefix(1).lowercased() + winStreakAccessibilityLabel.dropFirst()
+            parts.append(normalizedStreakLabel)
             if snapshot.currentWinStreak > 0 && snapshot.longestRecentWinStreak > snapshot.currentWinStreak {
                 parts.append("best recent win streak, \(snapshot.longestRecentWinStreak) wins")
             }

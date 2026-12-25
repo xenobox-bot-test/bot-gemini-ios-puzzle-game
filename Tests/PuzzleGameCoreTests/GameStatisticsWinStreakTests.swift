@@ -192,7 +192,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         )
         XCTAssertEqual(
             singleWinView.accessibilitySummary,
-            "Statistics, 1 game, 1 win, 100% win rate, best score 2048, highest tile 2048, best combo 4, 1 daily completion, Current win streak, 1 win"
+            "Statistics, 1 game, 1 win, 100% win rate, best score 2048, highest tile 2048, best combo 4, 1 daily completion, current win streak, 1 win"
         )
         XCTAssertEqual(
             singleWinView.shareSummaryText,
@@ -219,7 +219,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         )
         XCTAssertEqual(
             activeBelowBestView.accessibilitySummary,
-            "Statistics, 6 games, 5 wins, 83% win rate, best score 5120, highest tile 2048, best combo 6, 2 daily completions, Current win streak, 2 wins, best recent win streak, 3 wins"
+            "Statistics, 6 games, 5 wins, 83% win rate, best score 5120, highest tile 2048, best combo 6, 2 daily completions, current win streak, 2 wins, best recent win streak, 3 wins"
         )
         XCTAssertEqual(
             activeBelowBestView.shareSummaryText,
@@ -244,11 +244,32 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         )
         XCTAssertEqual(
             pastStreakView.accessibilitySummary,
-            "Statistics, 4 games, 3 wins, 75% win rate, best score 3072, highest tile 1024, best combo 5, 0 daily completions, Best recent win streak, 3 wins"
+            "Statistics, 4 games, 3 wins, 75% win rate, best score 3072, highest tile 1024, best combo 5, 0 daily completions, best recent win streak, 3 wins"
         )
         XCTAssertEqual(
             pastStreakView.shareSummaryText,
             "4 Games · 75% Win Rate · Best 3072 · Best Recent Streak 3 · Highest Tile 1024 · Best Combo 5 · Daily 0"
+        )
+    }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testDecodedSnapshotWithZeroWinsOmitsStreakFromSummaries() throws {
+        let encoded = try JSONEncoder().encode(
+            [entry(didWin: true, secondsAgo: 10), entry(didWin: true, secondsAgo: 20)]
+        )
+        let recentJSON = String(decoding: encoded, as: UTF8.self)
+        let rawJSON = "{\"totalGamesPlayed\":2,\"totalWins\":0,\"bestScore\":1024,\"recentGames\":\(recentJSON)}"
+        let decoded = try JSONDecoder().decode(GameStatisticsSnapshot.self, from: Data(rawJSON.utf8))
+        XCTAssertEqual(decoded.currentWinStreak, 0)
+        XCTAssertEqual(decoded.longestRecentWinStreak, 0)
+        let view = GameStatisticsSummaryView(snapshot: decoded)
+        XCTAssertEqual(
+            view.accessibilitySummary,
+            "Statistics, 2 games, 0 wins, 0% win rate, best score 1024, highest tile 0, best combo 0, 0 daily completions"
+        )
+        XCTAssertEqual(
+            view.shareSummaryText,
+            "2 Games · 0% Win Rate · Best 1024 · Highest Tile 0 · Best Combo 0 · Daily 0"
         )
     }
 

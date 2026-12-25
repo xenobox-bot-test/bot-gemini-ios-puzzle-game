@@ -4,14 +4,12 @@ import XCTest
 final class BoardMergeCountAndTargetMilestoneTests: XCTestCase {
     func testFromBoardCountsExactHorizontalAndVerticalMergePairs() {
         let board = GameBoard(
-            size: 3,
             cells: [
                 [2, 2, 4],
                 [2, 8, 4],
                 [16, 16, 16]
             ],
-            score: 128,
-            status: .playing
+            score: 128
         )
         let summary = GameBoardSummary.from(board: board)
         XCTAssertTrue(summary.hasMergeableMove)
@@ -21,26 +19,22 @@ final class BoardMergeCountAndTargetMilestoneTests: XCTestCase {
 
     func testSingularAndZeroMergeablePairBadgeText() {
         let singleBoard = GameBoard(
-            size: 2,
             cells: [
                 [2, 2],
                 [4, 8]
             ],
-            score: 0,
-            status: .playing
+            score: 0
         )
         let singleSummary = GameBoardSummary.from(board: singleBoard)
         XCTAssertEqual(singleSummary.mergeablePairCount, 1)
         XCTAssertEqual(singleSummary.mergeablePairsBadgeText, "1 merge")
 
         let noMergeBoard = GameBoard(
-            size: 2,
             cells: [
                 [2, 4],
                 [8, 16]
             ],
-            score: 0,
-            status: .lost
+            score: 0
         )
         let noMergeSummary = GameBoardSummary.from(board: noMergeBoard)
         XCTAssertEqual(noMergeSummary.mergeablePairCount, 0)

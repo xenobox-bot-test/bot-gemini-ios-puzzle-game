@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
 import XCTest
 @testable import PuzzleGameCore
 
@@ -108,15 +111,15 @@ final class GameStatusBannerTests: XCTestCase {
     @available(macOS 11.0, iOS 14.0, *)
     func testBannerViewTitleTextAndBorderColorMatchKind() {
         let saveError = GameStatusBannerView(
-            banner: GameStatusBanner(kind: .saveError, message: "Disk full", isDismissible: true),
+            banner: GameStatusBanner(kind: .saveError, message: "Disk full"),
             onDismiss: {}
         )
         let restore = GameStatusBannerView(
-            banner: GameStatusBanner(kind: .restoreFallback, message: "Started fresh", isDismissible: true),
+            banner: GameStatusBanner(kind: .restoreFallback, message: "Started fresh"),
             onDismiss: {}
         )
         let daily = GameStatusBannerView(
-            banner: GameStatusBanner(kind: .dailyChallenge, message: "New seed ready", isDismissible: false),
+            banner: GameStatusBanner(kind: .dailyChallenge(dateIdentifier: "2026-12-25"), message: "New seed ready"),
             onDismiss: {}
         )
 

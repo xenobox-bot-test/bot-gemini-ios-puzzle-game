@@ -23,6 +23,8 @@ public final class PuzzleGameAppAssembly {
     public let weeklyLeaderboardController: WeeklyLeaderboardController
     public let loginStreakStore: LoginStreakRewardStore
     public let loginStreakController: LoginStreakRewardController
+    public let weeklyQuestStore: WeeklyQuestStore
+    public let weeklyQuestController: WeeklyQuestController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -41,6 +43,7 @@ public final class PuzzleGameAppAssembly {
         powerUpStore: BoardPowerUpStore = InMemoryBoardPowerUpStore(),
         weeklyLeaderboardStore: WeeklyLeaderboardStore = InMemoryWeeklyLeaderboardStore(),
         loginStreakStore: LoginStreakRewardStore = InMemoryLoginStreakRewardStore(),
+        weeklyQuestStore: WeeklyQuestStore = InMemoryWeeklyQuestStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -55,6 +58,7 @@ public final class PuzzleGameAppAssembly {
         let powerUpController = BoardPowerUpController(store: powerUpStore)
         let weeklyLeaderboardController = WeeklyLeaderboardController(store: weeklyLeaderboardStore)
         let loginStreakController = LoginStreakRewardController(store: loginStreakStore)
+        let weeklyQuestController = WeeklyQuestController(store: weeklyQuestStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -85,6 +89,8 @@ public final class PuzzleGameAppAssembly {
         self.weeklyLeaderboardController = weeklyLeaderboardController
         self.loginStreakStore = loginStreakStore
         self.loginStreakController = loginStreakController
+        self.weeklyQuestStore = weeklyQuestStore
+        self.weeklyQuestController = weeklyQuestController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -97,7 +103,8 @@ public final class PuzzleGameAppAssembly {
             hintQuotaController: hintQuotaController,
             powerUpController: powerUpController,
             weeklyLeaderboardController: weeklyLeaderboardController,
-            loginStreakController: loginStreakController
+            loginStreakController: loginStreakController,
+            weeklyQuestController: weeklyQuestController
         )
     }
 
@@ -119,6 +126,7 @@ public final class PuzzleGameAppAssembly {
         powerUpsKey: String = "puzzle_game.power_ups.v1",
         weeklyLeaderboardKey: String = "puzzle_game.weekly_leaderboard.v1",
         loginStreakKey: String = "puzzle_game.login_streak.v1",
+        weeklyQuestKey: String = "puzzle_game.weekly_quests.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -170,6 +178,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: loginStreakKey
         )
+        let weeklyQuestStore = UserDefaultsWeeklyQuestStore(
+            userDefaults: userDefaults,
+            key: weeklyQuestKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -183,6 +195,7 @@ public final class PuzzleGameAppAssembly {
             powerUpStore: powerUpStore,
             weeklyLeaderboardStore: weeklyLeaderboardStore,
             loginStreakStore: loginStreakStore,
+            weeklyQuestStore: weeklyQuestStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -439,6 +452,23 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetLoginStreak()
     }
 
+    public var weeklyQuestSnapshot: WeeklyQuestSnapshot? {
+        gameViewModel.weeklyQuestSnapshot
+    }
+
+    public var lastWeeklyQuestError: WeeklyQuestError? {
+        gameViewModel.lastWeeklyQuestError
+    }
+
+    @discardableResult
+    public func claimWeeklyQuestReward(questID: String, on date: Date = Date()) -> Int? {
+        gameViewModel.claimWeeklyQuestReward(questID: questID, on: date)
+    }
+
+    public func resetWeeklyQuests(referenceDate: Date = Date()) {
+        gameViewModel.resetWeeklyQuests(referenceDate: referenceDate)
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -451,6 +481,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetPowerUps()
         gameViewModel.resetWeeklyLeaderboard()
         gameViewModel.resetLoginStreak()
+        gameViewModel.resetWeeklyQuests()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

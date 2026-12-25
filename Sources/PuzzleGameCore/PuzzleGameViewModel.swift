@@ -30,6 +30,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastWeeklyLeaderboardStoreError: WeeklyLeaderboardStoreError?
     @Published public private(set) var loginStreakSnapshot: LoginStreakRewardSnapshot?
     @Published public private(set) var lastLoginStreakError: LoginStreakRewardError?
+    @Published public private(set) var weeklyQuestSnapshot: WeeklyQuestSnapshot?
+    @Published public private(set) var lastWeeklyQuestError: WeeklyQuestError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -46,7 +48,9 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let powerUpController: BoardPowerUpController?
     public let weeklyLeaderboardController: WeeklyLeaderboardController?
     public let loginStreakController: LoginStreakRewardController?
+    public let weeklyQuestController: WeeklyQuestController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
+    private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
     private var hasRewardedCurrentGameCoins: Bool = false
 
@@ -172,7 +176,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         hintQuotaController: HintQuotaController? = nil,
         powerUpController: BoardPowerUpController? = nil,
         weeklyLeaderboardController: WeeklyLeaderboardController? = nil,
-        loginStreakController: LoginStreakRewardController? = nil
+        loginStreakController: LoginStreakRewardController? = nil,
+        weeklyQuestController: WeeklyQuestController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -200,6 +205,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.loginStreakController = loginStreakController
         self.loginStreakSnapshot = loginStreakController?.snapshot
         self.lastLoginStreakError = loginStreakController?.lastError
+        self.weeklyQuestController = weeklyQuestController
+        self.weeklyQuestSnapshot = weeklyQuestController?.snapshot
+        self.lastWeeklyQuestError = weeklyQuestController?.lastError
+        self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
         self.rootState = coordinator.currentRootState
@@ -240,6 +249,7 @@ public final class PuzzleGameViewModel: ObservableObject {
             hasCountedCurrentGameInDailyGoal = false
             hasRewardedCurrentGameCoins = false
             hasRecordedCurrentGameInLeaderboard = false
+            hasCountedCurrentGameInWeeklyQuest = false
         case .continuePlayingEndless, .undo:
             if rootState.isBoardPlaying {
                 lastSharedResultText = nil
@@ -306,6 +316,25 @@ public final class PuzzleGameViewModel: ObservableObject {
             }
             weeklyLeaderboardSnapshot = weeklyLeaderboardController.snapshot
             lastWeeklyLeaderboardStoreError = weeklyLeaderboardController.lastStoreError
+        }
+        if let weeklyQuestController {
+            if case .move = action {
+                let scoreDelta = max(0, rootState.currentScore - previousScore)
+                if scoreDelta > 0 {
+                    weeklyQuestController.record(metric: .scoreTotal, delta: scoreDelta)
+                }
+                let mergeDelta = max(0, rootState.comboSnapshot.totalMerges - previousMerges)
+                if mergeDelta > 0 {
+                    weeklyQuestController.record(metric: .mergeCount, delta: mergeDelta)
+                }
+                let shouldCountCompletion = !previousWasFinished && rootState.isBoardFinished && !hasCountedCurrentGameInWeeklyQuest
+                if shouldCountCompletion {
+                    hasCountedCurrentGameInWeeklyQuest = true
+                    weeklyQuestController.record(metric: .gamesCompleted, delta: 1)
+                }
+            }
+            weeklyQuestSnapshot = weeklyQuestController.snapshot
+            lastWeeklyQuestError = weeklyQuestController.lastError
         }
         refreshDailyBadgeSummary()
     }
@@ -449,6 +478,29 @@ public final class PuzzleGameViewModel: ObservableObject {
         loginStreakController?.reset()
         loginStreakSnapshot = loginStreakController?.snapshot
         lastLoginStreakError = loginStreakController?.lastError
+    }
+
+    @discardableResult
+    public func claimWeeklyQuestReward(questID: String, on date: Date = Date()) -> Int? {
+        guard let weeklyQuestController else {
+            return nil
+        }
+        let rewardCoins = weeklyQuestController.claim(questID: questID, on: date)
+        if let rewardCoins, rewardCoins > 0, let coinWalletController {
+            _ = coinWalletController.earn(rewardCoins, kind: .dailyBonus, at: date)
+            coinWalletSnapshot = coinWalletController.snapshot
+            lastCoinWalletError = coinWalletController.lastError
+        }
+        weeklyQuestSnapshot = weeklyQuestController.snapshot
+        lastWeeklyQuestError = weeklyQuestController.lastError
+        return rewardCoins
+    }
+
+    public func resetWeeklyQuests(referenceDate: Date = Date()) {
+        weeklyQuestController?.reset(referenceDate: referenceDate)
+        hasCountedCurrentGameInWeeklyQuest = rootState.isBoardFinished
+        weeklyQuestSnapshot = weeklyQuestController?.snapshot
+        lastWeeklyQuestError = weeklyQuestController?.lastError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -846,6 +898,10 @@ public struct PuzzleGameScreen: View {
             loginStreakError: viewModel.lastLoginStreakError,
             onClaimLoginStreak: { _ = viewModel.claimLoginStreakReward() },
             onResetLoginStreak: { viewModel.resetLoginStreak() },
+            weeklyQuestSnapshot: viewModel.weeklyQuestSnapshot,
+            weeklyQuestError: viewModel.lastWeeklyQuestError,
+            onClaimWeeklyQuest: { _ = viewModel.claimWeeklyQuestReward(questID: $0) },
+            onResetWeeklyQuests: { viewModel.resetWeeklyQuests() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

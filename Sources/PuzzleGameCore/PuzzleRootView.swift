@@ -51,6 +51,10 @@ public struct PuzzleRootView: View {
     public let loginStreakError: LoginStreakRewardError?
     public let onClaimLoginStreak: (() -> Void)?
     public let onResetLoginStreak: (() -> Void)?
+    public let weeklyQuestSnapshot: WeeklyQuestSnapshot?
+    public let weeklyQuestError: WeeklyQuestError?
+    public let onClaimWeeklyQuest: ((String) -> Void)?
+    public let onResetWeeklyQuests: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -101,6 +105,10 @@ public struct PuzzleRootView: View {
         loginStreakError: LoginStreakRewardError? = nil,
         onClaimLoginStreak: (() -> Void)? = nil,
         onResetLoginStreak: (() -> Void)? = nil,
+        weeklyQuestSnapshot: WeeklyQuestSnapshot? = nil,
+        weeklyQuestError: WeeklyQuestError? = nil,
+        onClaimWeeklyQuest: ((String) -> Void)? = nil,
+        onResetWeeklyQuests: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -149,6 +157,10 @@ public struct PuzzleRootView: View {
         self.loginStreakError = loginStreakError
         self.onClaimLoginStreak = onClaimLoginStreak
         self.onResetLoginStreak = onResetLoginStreak
+        self.weeklyQuestSnapshot = weeklyQuestSnapshot
+        self.weeklyQuestError = weeklyQuestError
+        self.onClaimWeeklyQuest = onClaimWeeklyQuest
+        self.onResetWeeklyQuests = onResetWeeklyQuests
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -228,6 +240,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowLoginStreakError: Bool {
         loginStreakError != nil
+    }
+
+    public var shouldShowWeeklyQuestCard: Bool {
+        weeklyQuestSnapshot != nil
+    }
+
+    public var shouldShowWeeklyQuestError: Bool {
+        weeklyQuestError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -603,6 +623,20 @@ public struct PuzzleRootView: View {
                 LoginStreakCardView(
                     snapshot: loginStreakSnapshot,
                     onClaim: onClaimLoginStreak
+                )
+            }
+
+            if let weeklyQuestError {
+                WeeklyQuestErrorBannerView(
+                    error: weeklyQuestError,
+                    onReset: onResetWeeklyQuests
+                )
+            }
+
+            if let weeklyQuestSnapshot {
+                WeeklyQuestCardView(
+                    snapshot: weeklyQuestSnapshot,
+                    onClaim: onClaimWeeklyQuest
                 )
             }
 

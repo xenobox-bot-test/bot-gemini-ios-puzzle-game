@@ -316,6 +316,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct WeeklyQuestCardView: View {
+    public enum VisualState: Equatable {
+        case inProgress
+        case claimable
+        case completed
+    }
+
     public let snapshot: WeeklyQuestSnapshot
     public let onClaim: ((String) -> Void)?
 
@@ -327,8 +333,45 @@ public struct WeeklyQuestCardView: View {
         self.onClaim = onClaim
     }
 
+    public var claimableCount: Int {
+        snapshot.quests.filter { $0.isCompleted && !$0.isClaimed }.count
+    }
+
+    public var visualState: VisualState {
+        if claimableCount > 0 {
+            return .claimable
+        }
+        if !snapshot.quests.isEmpty && snapshot.quests.allSatisfy(\.isClaimed) {
+            return .completed
+        }
+        return .inProgress
+    }
+
     public var headerSummary: String {
         "\(snapshot.completedCount)/\(snapshot.quests.count) done"
+    }
+
+    public var accessibilitySummary: String {
+        switch visualState {
+        case .claimable:
+            let noun = claimableCount == 1 ? "reward" : "rewards"
+            return "Weekly quests: \(snapshot.completedCount) of \(snapshot.quests.count) completed, \(claimableCount) \(noun) ready to claim"
+        case .completed:
+            return "Weekly quests: all \(snapshot.quests.count) quests completed and claimed"
+        case .inProgress:
+            return "Weekly quests: \(snapshot.completedCount) of \(snapshot.quests.count) completed"
+        }
+    }
+
+    public var accessibilityHint: String {
+        switch visualState {
+        case .claimable:
+            return "Use Claim to collect completed weekly quest rewards"
+        case .completed:
+            return "Return next week for new weekly quests"
+        case .inProgress:
+            return "Complete weekly quest targets to earn coin rewards"
+        }
     }
 
     public var body: some View {
@@ -374,8 +417,18 @@ public struct WeeklyQuestCardView: View {
             }
         }
         .padding(12)
-        .background(Color.secondary.opacity(0.08))
+        .background(visualState == .claimable ? Color.green.opacity(0.08) : Color.secondary.opacity(0.08))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(
+                    visualState == .claimable ? Color.green.opacity(0.35) : Color.clear,
+                    lineWidth: 1
+                )
+        )
         .cornerRadius(12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 
@@ -387,6 +440,14 @@ public struct WeeklyQuestErrorBannerView: View {
     public init(error: WeeklyQuestError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Weekly quests error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore weekly quests"
     }
 
     public var body: some View {
@@ -423,6 +484,9 @@ public struct WeeklyQuestErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

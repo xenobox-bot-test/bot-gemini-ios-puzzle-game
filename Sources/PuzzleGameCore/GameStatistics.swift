@@ -483,6 +483,14 @@ public struct GameHistorySummaryView: View {
         filteredEntries.map(\.summaryLine)
     }
 
+    public var hiddenEntryCountText: String? {
+        guard filteredEntries.isEmpty, !entries.isEmpty else {
+            return nil
+        }
+        let noun = entries.count == 1 ? "game" : "games"
+        return "\(entries.count) \(noun) hidden by filters"
+    }
+
     public var hasActiveFilters: Bool {
         selectedFilter != .all || selectedBoardSizeFilter != .all || selectedSortOrder != .newest
     }
@@ -556,6 +564,11 @@ public struct GameHistorySummaryView: View {
                 Text(emptyStateText)
                     .font(.caption)
                     .foregroundColor(.secondary)
+                if let hiddenEntryCountText {
+                    Text(hiddenEntryCountText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
             } else {
                 ForEach(filteredEntries) { entry in
                     Text(entry.summaryLine)

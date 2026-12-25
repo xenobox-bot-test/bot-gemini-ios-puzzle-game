@@ -45,5 +45,18 @@ final class PuzzleBoardAccessibilityTests: XCTestCase {
             _ = boardView.body
         }
     }
+    @available(macOS 11.0, iOS 14.0, *)
+    func testGameOverlayViewStatusIconsAndFormattedScore() {
+        let hidden = GameOverlayView(state: .hidden, onRestart: {})
+        let won = GameOverlayView(state: .won(finalScore: 123456), onRestart: {})
+        let gameOver = GameOverlayView(state: .gameOver(finalScore: -20), onRestart: {})
+
+        XCTAssertEqual(hidden.statusSystemImage, "")
+        XCTAssertEqual(hidden.formattedScoreText, "")
+        XCTAssertEqual(won.statusSystemImage, "trophy.fill")
+        XCTAssertEqual(won.formattedScoreText, "Score: 123,456")
+        XCTAssertEqual(gameOver.statusSystemImage, "xmark.octagon.fill")
+        XCTAssertEqual(gameOver.formattedScoreText, "Score: 0")
+    }
     #endif
 }

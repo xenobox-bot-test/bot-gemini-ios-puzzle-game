@@ -4,19 +4,71 @@ import SwiftUI
 @available(macOS 11.0, iOS 14.0, *)
 public struct TileCellView: View {
     public let style: TileStyle
+    public let isHighestTile: Bool
 
-    public init(value: Int, palette: PuzzleThemePalette = .forTheme(.classic)) {
-        self.style = palette.tileStyle(for: value)
+    public init(
+        value: Int,
+        palette: PuzzleThemePalette = .forTheme(.classic),
+        isHighestTile: Bool = false
+    ) {
+        let resolvedStyle = palette.tileStyle(for: value)
+        self.style = resolvedStyle
+        self.isHighestTile = !resolvedStyle.isEmpty && isHighestTile
+    }
+
+    public var isMilestoneTile: Bool {
+        !style.isEmpty && style.value >= 2048
+    }
+
+    public var isHighlighted: Bool {
+        isHighestTile || isMilestoneTile
+    }
+
+    public var borderWidth: CGFloat {
+        if isMilestoneTile {
+            return 3
+        }
+        if isHighestTile {
+            return 2
+        }
+        return 0
+    }
+
+    public var borderColor: Color {
+        if isMilestoneTile {
+            return Color.yellow
+        }
+        if isHighestTile {
+            return Color.accentColor
+        }
+        return Color.clear
     }
 
     public var accessibilityLabel: String {
         style.isEmpty ? "Empty tile" : "Tile \(style.displayText)"
     }
 
+    public var accessibilityValue: String {
+        if isMilestoneTile && isHighestTile {
+            return "Highest milestone tile"
+        }
+        if isMilestoneTile {
+            return "Milestone tile"
+        }
+        if isHighestTile {
+            return "Highest tile"
+        }
+        return ""
+    }
+
     public var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 8)
                 .fill(Color(red: style.background.red, green: style.background.green, blue: style.background.blue))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(borderColor, lineWidth: borderWidth)
+                )
             if !style.isEmpty {
                 Text(style.displayText)
                     .font(.system(size: fontSize, weight: .bold))
@@ -26,8 +78,15 @@ public struct TileCellView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
+        .shadow(
+            color: isMilestoneTile ? Color.yellow.opacity(0.35) : (isHighestTile ? Color.black.opacity(0.16) : Color.clear),
+            radius: isHighlighted ? 4 : 0,
+            x: 0,
+            y: isHighlighted ? 2 : 0
+        )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(accessibilityValue)
     }
 
     private var fontSize: CGFloat {
@@ -169,6 +228,15 @@ public struct PuzzleBoardView: View {
         self.onRestart = onRestart
     }
 
+    public var highestTileValue: Int {
+        board.cells.flatMap { $0 }.max() ?? 0
+    }
+
+    public func isHighestTile(row: Int, column: Int) -> Bool {
+        let value = board.cells[row][column]
+        return value > 0 && value == highestTileValue
+    }
+
     public var accessibilityLabel: String {
         "Game board, \(board.size) by \(board.size)"
     }
@@ -179,7 +247,11 @@ public struct PuzzleBoardView: View {
                 ForEach(0..<board.size, id: \.self) { row in
                     HStack(spacing: 8) {
                         ForEach(0..<board.size, id: \.self) { column in
-                            TileCellView(value: board.cells[row][column], palette: palette)
+                            TileCellView(
+                                value: board.cells[row][column],
+                                palette: palette,
+                                isHighestTile: isHighestTile(row: row, column: column)
+                            )
                         }
                     }
                 }
@@ -193,6 +265,10 @@ public struct PuzzleBoardView: View {
                 )
             )
             .cornerRadius(12)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(Color.black.opacity(0.12), lineWidth: 1)
+            )
             .accessibilityElement(children: .contain)
             .accessibilityLabel(accessibilityLabel)
 

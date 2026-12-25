@@ -1,0 +1,99 @@
+import XCTest
+@testable import PuzzleGameCore
+
+#if canImport(SwiftUI)
+@available(macOS 11.0, iOS 14.0, *)
+final class InsightAndReplayAccessibilityTests: XCTestCase {
+    func testGameOverInsightCardAccessibilityStates() {
+        let emptyCard = GameOverInsightSummaryCardView(snapshot: GameOverInsightSnapshot())
+        XCTAssertNil(emptyCard.goalProgressText)
+        XCTAssertEqual(emptyCard.accessibilitySummary, "No game insights yet")
+        XCTAssertEqual(emptyCard.accessibilityHint, "Finish a game to record insights")
+
+        let entry = GameOverInsightEntry(
+            score: 1200,
+            highestTile: 1024,
+            totalMerges: 40,
+            scoreDeltaFromPrevious: 300
+        )
+        let populatedCard = GameOverInsightSummaryCardView(
+            snapshot: GameOverInsightSnapshot(entries: [entry])
+        )
+        XCTAssertEqual(populatedCard.goalProgressText, "Goal 50%")
+        XCTAssertEqual(populatedCard.accessibilitySummary, "Max 1024, +300 vs prev, 50% of 2048 goal")
+        XCTAssertEqual(populatedCard.accessibilityHint, "Shows your latest score delta and progress toward 2048")
+
+        let errorCard = GameOverInsightSummaryCardView(
+            snapshot: GameOverInsightSnapshot(),
+            error: .corruptedData
+        )
+        XCTAssertEqual(errorCard.accessibilitySummary, "Game over insights could not be loaded")
+        XCTAssertEqual(errorCard.accessibilityHint, "Clear to reset game over insight history")
+    }
+
+    func testMoveReplayTimelineCardAccessibilityStates() {
+        let emptyCard = MoveReplayTimelineCardView(snapshot: MoveReplayTimelineSnapshot())
+        XCTAssertEqual(emptyCard.playbackStatusText, "Empty")
+        XCTAssertEqual(emptyCard.accessibilitySummary, "Replay: 0 steps, Empty")
+        XCTAssertEqual(emptyCard.accessibilityHint, "Make a move to record replay history")
+
+        let step = MoveReplayStep(
+            id: 1,
+            direction: .left,
+            scoreAfter: 16,
+            scoreDelta: 8,
+            highestTile: 8,
+            cells: [[8, 0], [0, 0]]
+        )
+        let pausedCard = MoveReplayTimelineCardView(
+            snapshot: MoveReplayTimelineSnapshot(steps: [step], currentIndex: 0, isPlaying: false)
+        )
+        XCTAssertEqual(pausedCard.playbackStatusText, "Paused")
+        XCTAssertEqual(pausedCard.accessibilitySummary, "Replay: 1/1, Paused, Score 16, Max 8")
+        XCTAssertEqual(pausedCard.accessibilityHint, "Use Play, Prev, or Next to inspect recorded moves")
+
+        let playingCard = MoveReplayTimelineCardView(
+            snapshot: MoveReplayTimelineSnapshot(steps: [step], currentIndex: 0, isPlaying: true)
+        )
+        XCTAssertEqual(playingCard.playbackStatusText, "Playing")
+        XCTAssertEqual(playingCard.accessibilitySummary, "Replay: 1/1, Playing, Score 16, Max 8")
+        XCTAssertEqual(playingCard.accessibilityHint, "Use Pause or step controls to inspect moves")
+
+        let errorCard = MoveReplayTimelineCardView(
+            snapshot: MoveReplayTimelineSnapshot(),
+            error: .corruptedData
+        )
+        XCTAssertEqual(errorCard.playbackStatusText, "Error")
+        XCTAssertEqual(errorCard.accessibilitySummary, "Replay timeline could not be loaded")
+        XCTAssertEqual(errorCard.accessibilityHint, "Clear to reset replay timeline")
+    }
+
+    func testContrastBadgeVisualStateTransitions() {
+        let pref = TileLabelContrastPreference(standard: .aa, autoBoostLowContrast: true)
+        let normal = TileLabelContrastBadgeView(preference: pref, measuredMinRatio: 7.2)
+        XCTAssertEqual(normal.visualState, .normal)
+        XCTAssertFalse(normal.badgeText.contains("Low contrast"))
+
+        let warning = TileLabelContrastBadgeView(
+            preference: pref,
+            measuredMinRatio: 3.1,
+            isBelowThreshold: true,
+            failingTileValues: [2, 8]
+        )
+        XCTAssertEqual(warning.visualState, .warning)
+        XCTAssertTrue(warning.badgeText.contains("Low contrast"))
+        XCTAssertTrue(warning.accessibilityHint.contains("2, 8"))
+
+        let errorOverWarning = TileLabelContrastBadgeView(
+            preference: pref,
+            error: .corruptedData,
+            measuredMinRatio: 3.1,
+            isBelowThreshold: true,
+            failingTileValues: [2, 8]
+        )
+        XCTAssertEqual(errorOverWarning.visualState, .error)
+        XCTAssertEqual(errorOverWarning.badgeText, "Contrast Error")
+        XCTAssertEqual(errorOverWarning.accessibilityHint, "Tile label contrast preference could not be loaded")
+    }
+}
+#endif

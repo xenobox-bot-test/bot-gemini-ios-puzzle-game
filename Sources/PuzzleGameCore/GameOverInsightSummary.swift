@@ -231,6 +231,35 @@ public struct GameOverInsightSummaryCardView: View {
         return "Max \(latest.highestTile) · \(latest.improvementText)"
     }
 
+    public var goalProgressText: String? {
+        guard let latest = snapshot.latest else {
+            return nil
+        }
+        let percent = Int((latest.goalProgress(targetTile: 2048) * 100.0).rounded())
+        return "Goal \(percent)%"
+    }
+
+    public var accessibilitySummary: String {
+        if error != nil {
+            return "Game over insights could not be loaded"
+        }
+        guard let latest = snapshot.latest else {
+            return "No game insights yet"
+        }
+        let percent = Int((latest.goalProgress(targetTile: 2048) * 100.0).rounded())
+        return "Max \(latest.highestTile), \(latest.improvementText), \(percent)% of 2048 goal"
+    }
+
+    public var accessibilityHint: String {
+        if error != nil {
+            return "Clear to reset game over insight history"
+        }
+        if snapshot.isEmpty {
+            return "Finish a game to record insights"
+        }
+        return "Shows your latest score delta and progress toward 2048"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
@@ -250,13 +279,19 @@ public struct GameOverInsightSummaryCardView: View {
                 Text(headlineText)
                     .font(.caption2)
                     .foregroundColor(.secondary)
+                if let goalProgressText {
+                    Text(goalProgressText)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
             }
         }
         .padding(10)
         .background(Color.secondary.opacity(0.08))
         .cornerRadius(10)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(headlineText)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

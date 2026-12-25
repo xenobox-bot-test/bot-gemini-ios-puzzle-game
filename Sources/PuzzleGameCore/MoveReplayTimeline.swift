@@ -297,6 +297,38 @@ public struct MoveReplayTimelineCardView: View {
         return "Replay: \(snapshot.currentIndex + 1)/\(snapshot.steps.count)"
     }
 
+    public var playbackStatusText: String {
+        if error != nil {
+            return "Error"
+        }
+        if snapshot.steps.isEmpty {
+            return "Empty"
+        }
+        return snapshot.isPlaying ? "Playing" : "Paused"
+    }
+
+    public var accessibilitySummary: String {
+        if error != nil {
+            return "Replay timeline could not be loaded"
+        }
+        guard let step = snapshot.currentStep else {
+            return "Replay: 0 steps, Empty"
+        }
+        return "\(progressLabel), \(playbackStatusText), Score \(step.scoreAfter), Max \(step.highestTile)"
+    }
+
+    public var accessibilityHint: String {
+        if error != nil {
+            return "Clear to reset replay timeline"
+        }
+        if snapshot.steps.isEmpty {
+            return "Make a move to record replay history"
+        }
+        return snapshot.isPlaying
+            ? "Use Pause or step controls to inspect moves"
+            : "Use Play, Prev, or Next to inspect recorded moves"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
@@ -319,9 +351,12 @@ public struct MoveReplayTimelineCardView: View {
                 HStack(spacing: 12) {
                     Button("Prev") { onStepBackward?() }
                         .disabled(!snapshot.canStepBackward)
+                        .accessibilityLabel("Previous replay step")
                     Button(snapshot.isPlaying ? "Pause" : "Play") { onTogglePlayback?() }
+                        .accessibilityLabel(snapshot.isPlaying ? "Pause replay" : "Play replay")
                     Button("Next") { onStepForward?() }
                         .disabled(!snapshot.canStepForward)
+                        .accessibilityLabel("Next replay step")
                 }
                 .font(.caption2.weight(.semibold))
             } else {
@@ -334,7 +369,8 @@ public struct MoveReplayTimelineCardView: View {
         .background(Color.secondary.opacity(0.08))
         .cornerRadius(10)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(progressLabel)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

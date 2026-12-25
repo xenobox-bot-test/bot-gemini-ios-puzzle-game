@@ -1374,17 +1374,78 @@ public struct GameHistorySummaryView: View {
         return summary
     }
 
+    public var historyCountBadgeText: String {
+        "\(filteredEntries.count) shown"
+    }
+
+    public func isSelectedFilter(_ filter: GameHistoryFilter) -> Bool {
+        selectedFilter == filter
+    }
+
+    public func isSelectedBoardSizeFilter(_ sizeFilter: GameHistoryBoardSizeFilter) -> Bool {
+        selectedBoardSizeFilter == sizeFilter
+    }
+
+    public func isSelectedSortOrder(_ order: GameHistorySortOrder) -> Bool {
+        selectedSortOrder == order
+    }
+
+    public func isSelectedHighestTileBreakdownSort(_ sort: GameHistoryHighestTileBreakdownSort) -> Bool {
+        highestTileBreakdownSort == sort
+    }
+
+    public func entryStatusSystemImage(for entry: GameHistoryEntry) -> String {
+        entry.didWin ? "trophy.fill" : "circle.fill"
+    }
+
+    public func entryStatusAccentColor(for entry: GameHistoryEntry) -> Color {
+        entry.didWin ? .orange : .secondary
+    }
+
+    private func filterPillColor(isSelected: Bool) -> Color {
+        isSelected ? Color.accentColor.opacity(0.18) : Color.secondary.opacity(0.12)
+    }
+
+    private func filterPillTextColor(isSelected: Bool) -> Color {
+        isSelected ? Color.accentColor : Color.secondary
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Recent Games")
-                .font(.headline)
+            HStack(spacing: 6) {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.accentColor)
+                    .accessibilityHidden(true)
+                Text("Recent Games")
+                    .font(.headline)
+                Spacer()
+                Text(historyCountBadgeText)
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Color.secondary.opacity(0.14))
+                    .foregroundColor(.secondary)
+                    .clipShape(Capsule())
+                    .accessibilityHidden(true)
+            }
             if onSelectFilter != nil {
                 HStack(spacing: 6) {
                     ForEach(GameHistoryFilter.allCases, id: \.self) { filter in
+                        let isSelected = isSelectedFilter(filter)
                         Button(filter.displayName) {
                             selectFilter(filter)
                         }
-                        .font(.caption)
+                        .font(isSelected ? .caption.weight(.semibold) : .caption)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(filterPillColor(isSelected: isSelected))
+                        .foregroundColor(filterPillTextColor(isSelected: isSelected))
+                        .clipShape(Capsule())
                         .accessibilityLabel(Text("\(filter.displayName) history filter"))
                     }
                 }
@@ -1392,10 +1453,18 @@ public struct GameHistorySummaryView: View {
             if onSelectBoardSizeFilter != nil {
                 HStack(spacing: 6) {
                     ForEach(GameHistoryBoardSizeFilter.allCases, id: \.self) { sizeFilter in
+                        let isSelected = isSelectedBoardSizeFilter(sizeFilter)
                         Button(sizeFilter.displayName) {
                             selectBoardSizeFilter(sizeFilter)
                         }
-                        .font(.caption)
+                        .font(isSelected ? .caption.weight(.semibold) : .caption)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(filterPillColor(isSelected: isSelected))
+                        .foregroundColor(filterPillTextColor(isSelected: isSelected))
+                        .clipShape(Capsule())
                         .accessibilityLabel(Text("\(sizeFilter.displayName) history size filter"))
                     }
                 }
@@ -1403,10 +1472,18 @@ public struct GameHistorySummaryView: View {
             if shouldShowSortControls {
                 HStack(spacing: 6) {
                     ForEach(GameHistorySortOrder.allCases, id: \.self) { order in
+                        let isSelected = isSelectedSortOrder(order)
                         Button(order.displayName) {
                             selectSortOrder(order)
                         }
-                        .font(.caption)
+                        .font(isSelected ? .caption.weight(.semibold) : .caption)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(filterPillColor(isSelected: isSelected))
+                        .foregroundColor(filterPillTextColor(isSelected: isSelected))
+                        .clipShape(Capsule())
                         .accessibilityLabel(Text("\(order.displayName) history sort"))
                     }
                 }
@@ -1415,7 +1492,8 @@ public struct GameHistorySummaryView: View {
                 Button("Reset Filters") {
                     resetFilters()
                 }
-                .font(.caption)
+                .font(.caption.weight(.medium))
+                .foregroundColor(.accentColor)
                 .accessibilityLabel(Text("Reset history filters"))
             }
             if filteredEntries.isEmpty {
@@ -1477,10 +1555,18 @@ public struct GameHistorySummaryView: View {
                 if shouldShowHighestTileBreakdownSortControls {
                     HStack(spacing: 6) {
                         ForEach(GameHistoryHighestTileBreakdownSort.allCases, id: \.self) { sort in
+                            let isSelected = isSelectedHighestTileBreakdownSort(sort)
                             Button(sort.displayName) {
                                 selectHighestTileBreakdownSort(sort)
                             }
-                            .font(.caption)
+                            .font(isSelected ? .caption.weight(.semibold) : .caption)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(filterPillColor(isSelected: isSelected))
+                            .foregroundColor(filterPillTextColor(isSelected: isSelected))
+                            .clipShape(Capsule())
                             .accessibilityLabel(Text(highestTileBreakdownSortButtonAccessibilityLabel(for: sort)))
                         }
                     }
@@ -1491,23 +1577,37 @@ public struct GameHistorySummaryView: View {
                     Button(highestTileBreakdownToggleTitle) {
                         toggleHighestTileBreakdownExpanded()
                     }
-                    .font(.caption)
+                    .font(.caption.weight(.medium))
+                    .foregroundColor(.accentColor)
                     .accessibilityLabel(Text(highestTileBreakdownToggleAccessibilityLabel))
                 }
                 if shouldShowShareSummaryButton {
                     Button(shareButtonTitle) {
                         triggerShareSummary()
                     }
-                    .font(.caption)
+                    .font(.caption.weight(.medium))
+                    .foregroundColor(.accentColor)
                     .accessibilityLabel(Text(shareButtonAccessibilityLabel))
                 }
                 ForEach(filteredEntries) { entry in
-                    Text(entry.summaryLine)
-                        .font(.caption)
+                    HStack(spacing: 6) {
+                        Image(systemName: entryStatusSystemImage(for: entry))
+                            .font(entry.didWin ? .caption2 : .system(size: 6))
+                            .foregroundColor(entryStatusAccentColor(for: entry))
+                            .accessibilityHidden(true)
+                        Text(entry.summaryLine)
+                            .font(.caption)
+                    }
                 }
             }
         }
         .padding()
+        .background(Color.secondary.opacity(0.08))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(Color.secondary.opacity(0.2), lineWidth: 1)
+        )
+        .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(accessibilitySummary))
     }

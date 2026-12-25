@@ -57,6 +57,30 @@ final class GameStatisticsRecentDailySummaryTests: XCTestCase {
         XCTAssertEqual(zeroWins.recentDailyGamesCount, 2)
         XCTAssertEqual(zeroWins.recentDailyWinsCount, 0)
         XCTAssertEqual(zeroWins.recentDailyWinPercentage, 0)
+
+        let clampedDaily = GameStatisticsSnapshot(
+            totalGamesPlayed: 1,
+            totalWins: 1,
+            dailyCompletions: 4,
+            recentGames: [
+                makeEntry(mode: .daily, didWin: true, secondsAgo: 10),
+                makeEntry(mode: .daily, didWin: true, secondsAgo: 20)
+            ]
+        )
+        XCTAssertEqual(clampedDaily.dailyCompletions, 1)
+        XCTAssertEqual(clampedDaily.recentDailyGamesCount, 1)
+        XCTAssertEqual(clampedDaily.recentDailyWinsCount, 1)
+        XCTAssertEqual(clampedDaily.recentDailyWinPercentage, 100)
+
+        let zeroDailyCompletions = GameStatisticsSnapshot(
+            totalGamesPlayed: 2,
+            totalWins: 2,
+            dailyCompletions: 0,
+            recentGames: [makeEntry(mode: .daily, didWin: true, secondsAgo: 10)]
+        )
+        XCTAssertEqual(zeroDailyCompletions.recentDailyGamesCount, 0)
+        XCTAssertEqual(zeroDailyCompletions.recentDailyWinsCount, 0)
+        XCTAssertNil(zeroDailyCompletions.recentDailyWinPercentage)
     }
 
     #if canImport(SwiftUI)
@@ -114,6 +138,25 @@ final class GameStatisticsRecentDailySummaryTests: XCTestCase {
         XCTAssertEqual(mixedDailyView.recentDailySummaryText, "Daily Recent: 1/2 won (50%)")
         XCTAssertEqual(mixedDailyView.recentDailyAccessibilityLabel, "Recent daily challenge, 1 of 2 games won, 50%")
         XCTAssertTrue(mixedDailyView.shareSummaryText.hasSuffix("Daily Won 1/2 (50%)"))
+
+        let zeroWinDailyView = GameStatisticsSummaryView(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 2,
+                totalWins: 0,
+                bestScore: 1024,
+                highestTile: 512,
+                bestCombo: 3,
+                dailyCompletions: 2,
+                recentGames: [
+                    makeEntry(mode: .daily, didWin: false, secondsAgo: 10),
+                    makeEntry(mode: .daily, didWin: false, secondsAgo: 20)
+                ]
+            )
+        )
+        XCTAssertEqual(zeroWinDailyView.recentDailySummaryText, "Daily Recent: 2 played, 0 won")
+        XCTAssertEqual(zeroWinDailyView.recentDailyAccessibilityLabel, "Recent daily challenge, 2 games played, no wins yet")
+        XCTAssertTrue(zeroWinDailyView.accessibilitySummary.hasSuffix(", recent daily challenge, 2 games played, no wins yet"))
+        XCTAssertTrue(zeroWinDailyView.shareSummaryText.hasSuffix("· Daily Played 2 (0 won)"))
     }
     #endif
 }

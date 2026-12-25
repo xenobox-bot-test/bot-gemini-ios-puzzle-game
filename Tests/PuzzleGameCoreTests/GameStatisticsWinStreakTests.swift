@@ -53,7 +53,8 @@ final class GameStatisticsWinStreakTests: XCTestCase {
 
     func testTrackerSummaryTextIncludesWinStreakVariants() {
         let emptyTracker = GameStatisticsTracker()
-        XCTAssertEqual(emptyTracker.summaryText, "0 Games")
+        XCTAssertEqual(emptyTracker.summaryText, "No games played yet")
+        XCTAssertEqual(emptyTracker.summaryText, GameStatisticsSummaryView(snapshot: emptyTracker.snapshot).shareSummaryText)
 
         let singleLoss = GameStatisticsTracker(
             snapshot: GameStatisticsSnapshot(

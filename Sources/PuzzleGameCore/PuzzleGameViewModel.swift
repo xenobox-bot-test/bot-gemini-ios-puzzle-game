@@ -1347,6 +1347,7 @@ public struct PuzzleGameScreen: View {
             PuzzleSettingsView(
                 viewModel: settingsViewModel,
                 dailyBadgeSummary: resolvedDailyBadgeSummary,
+                accessibilityMode: viewModel.tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard,
                 onResetDailyStats: viewModel.dailyStatsController == nil
                     ? nil
                     : { viewModel.resetDailyChallengeStats() }

@@ -33,15 +33,18 @@ public final class PuzzleSettingsViewModel: ObservableObject {
 public struct PuzzleSettingsView: View {
     @ObservedObject private var viewModel: PuzzleSettingsViewModel
     public let dailyBadgeSummary: DailyChallengeBadgeSummary?
+    public let accessibilityMode: TilePaletteMode
     public let onResetDailyStats: (() -> Void)?
 
     public init(
         viewModel: PuzzleSettingsViewModel,
         dailyBadgeSummary: DailyChallengeBadgeSummary? = nil,
+        accessibilityMode: TilePaletteMode = .standard,
         onResetDailyStats: (() -> Void)? = nil
     ) {
         self.viewModel = viewModel
         self.dailyBadgeSummary = dailyBadgeSummary
+        self.accessibilityMode = accessibilityMode
         self.onResetDailyStats = onResetDailyStats
     }
 
@@ -127,6 +130,10 @@ public struct PuzzleSettingsView: View {
 
     public var themePreviewValues: [Int] {
         [2, 4, 8, 16, 2048]
+    }
+
+    public func previewTileStyle(for value: Int) -> TileStyle {
+        activePalette.tileStyle(for: value, accessibilityMode: accessibilityMode)
     }
 
     public var themePreviewAccessibilityLabel: String {
@@ -293,7 +300,7 @@ public struct PuzzleSettingsView: View {
             }
             HStack(spacing: 6) {
                 ForEach(themePreviewValues, id: \.self) { value in
-                    let style = activePalette.tileStyle(for: value)
+                    let style = previewTileStyle(for: value)
                     RoundedRectangle(cornerRadius: 6)
                         .fill(Color(red: style.background.red, green: style.background.green, blue: style.background.blue))
                         .frame(width: 36, height: 32)

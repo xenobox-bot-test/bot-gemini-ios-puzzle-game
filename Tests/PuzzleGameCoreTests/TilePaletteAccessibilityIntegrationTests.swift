@@ -85,6 +85,20 @@ final class TilePaletteAccessibilityIntegrationTests: XCTestCase {
         XCTAssertEqual(classic.resolvedPalette(for: .deuteranopia), classic)
     }
 
+    func testSettingsPreviewTilesApplyAccessibilityMode() {
+        let controller = PuzzleSettingsController(store: InMemoryPuzzleSettingsStore())
+        let settingsViewModel = PuzzleSettingsViewModel(controller: controller)
+        let standardView = PuzzleSettingsView(viewModel: settingsViewModel)
+        XCTAssertEqual(standardView.accessibilityMode, .standard)
+        XCTAssertEqual(standardView.previewTileStyle(for: 8), standardView.activePalette.tileStyle(for: 8))
+
+        for mode in [TilePaletteMode.deuteranopia, .protanopia, .tritanopia, .highContrast] {
+            let view = PuzzleSettingsView(viewModel: settingsViewModel, accessibilityMode: mode)
+            XCTAssertEqual(view.previewTileStyle(for: 8), view.activePalette.tileStyle(for: 8, accessibilityMode: mode))
+            XCTAssertNotEqual(view.previewTileStyle(for: 8).background, standardView.previewTileStyle(for: 8).background)
+        }
+    }
+
     func testFileBackedAssemblyPersistsPaletteAndRecoversFromCorruptedStore() {
         let suiteName = "TilePaletteAccessibilityIntegrationTests.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suiteName) else {

@@ -299,6 +299,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct BoardPowerUpBarView: View {
+    public enum VisualState: Equatable {
+        case available
+        case exhausted
+        case disabled
+    }
+
     public let snapshot: BoardPowerUpInventorySnapshot
     public let isBoardFinished: Bool
     public let onSelectPowerUp: (BoardPowerUpType) -> Void
@@ -311,6 +317,35 @@ public struct BoardPowerUpBarView: View {
         self.snapshot = snapshot
         self.isBoardFinished = isBoardFinished
         self.onSelectPowerUp = onSelectPowerUp
+    }
+
+    public var visualState: VisualState {
+        if isBoardFinished {
+            return .disabled
+        }
+        return snapshot.totalCount > 0 ? .available : .exhausted
+    }
+
+    public var accessibilitySummary: String {
+        switch visualState {
+        case .disabled:
+            return "Power-ups unavailable while game is finished"
+        case .exhausted:
+            return "Power-ups: none remaining"
+        case .available:
+            return "Power-ups: \(snapshot.totalCount) remaining"
+        }
+    }
+
+    public var accessibilityHint: String {
+        switch visualState {
+        case .disabled:
+            return "Start a new game to use power-ups"
+        case .exhausted:
+            return "Earn or reset power-ups to use them again"
+        case .available:
+            return "Select a power-up to help with the current board"
+        }
     }
 
     public func isEnabled(_ type: BoardPowerUpType) -> Bool {
@@ -354,6 +389,9 @@ public struct BoardPowerUpBarView: View {
                 .accessibilityHint(type.accessibilityHint)
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 
@@ -365,6 +403,16 @@ public struct BoardPowerUpErrorBannerView: View {
     public init(message: String, onReset: (() -> Void)? = nil) {
         self.message = message
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Power-up error: \(message)"
+    }
+
+    public var accessibilityHint: String {
+        onReset != nil
+            ? "Reset to restore saved power-ups"
+            : "Dismiss or adjust the board to continue"
     }
 
     public var body: some View {
@@ -401,6 +449,9 @@ public struct BoardPowerUpErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

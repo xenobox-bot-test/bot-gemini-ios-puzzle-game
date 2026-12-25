@@ -284,8 +284,11 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     public func send(_ action: PuzzleGameAction) {
         if quickPauseController?.snapshot.isPaused == true {
-            if case .move = action {
+            switch action {
+            case .move, .undo:
                 return
+            default:
+                break
             }
         }
         let previousBoard = rootState.board
@@ -474,6 +477,9 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     @discardableResult
     public func consumeHint(at date: Date = Date()) -> Bool {
+        if quickPauseController?.snapshot.isPaused == true {
+            return false
+        }
         guard let hintQuotaController else {
             return true
         }
@@ -519,6 +525,9 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     @discardableResult
     public func usePowerUp(_ type: BoardPowerUpType) -> Bool {
+        if quickPauseController?.snapshot.isPaused == true {
+            return false
+        }
         guard let powerUpController else {
             return false
         }

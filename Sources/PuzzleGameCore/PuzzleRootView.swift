@@ -84,6 +84,12 @@ public struct PuzzleRootView: View {
     public let dailyStreakShieldError: DailyStreakShieldError?
     public let onUseDailyStreakShield: (() -> Void)?
     public let onResetDailyStreakShield: (() -> Void)?
+    public let moveReplayTimelineSnapshot: MoveReplayTimelineSnapshot?
+    public let moveReplayTimelineError: MoveReplayTimelineError?
+    public let onStepReplayBackward: (() -> Void)?
+    public let onToggleReplayPlayback: (() -> Void)?
+    public let onStepReplayForward: (() -> Void)?
+    public let onResetMoveReplayTimeline: (() -> Void)?
     public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
     public let onToggleBoldTileLabels: (() -> Void)?
     public let onToggleReducedMotion: (() -> Void)?
@@ -179,6 +185,12 @@ public struct PuzzleRootView: View {
         dailyStreakShieldError: DailyStreakShieldError? = nil,
         onUseDailyStreakShield: (() -> Void)? = nil,
         onResetDailyStreakShield: (() -> Void)? = nil,
+        moveReplayTimelineSnapshot: MoveReplayTimelineSnapshot? = nil,
+        moveReplayTimelineError: MoveReplayTimelineError? = nil,
+        onStepReplayBackward: (() -> Void)? = nil,
+        onToggleReplayPlayback: (() -> Void)? = nil,
+        onStepReplayForward: (() -> Void)? = nil,
+        onResetMoveReplayTimeline: (() -> Void)? = nil,
         onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
         onToggleBoldTileLabels: (() -> Void)? = nil,
         onToggleReducedTileMotion: (() -> Void)? = nil,
@@ -272,6 +284,12 @@ public struct PuzzleRootView: View {
         self.dailyStreakShieldError = dailyStreakShieldError
         self.onUseDailyStreakShield = onUseDailyStreakShield
         self.onResetDailyStreakShield = onResetDailyStreakShield
+        self.moveReplayTimelineSnapshot = moveReplayTimelineSnapshot
+        self.moveReplayTimelineError = moveReplayTimelineError
+        self.onStepReplayBackward = onStepReplayBackward
+        self.onToggleReplayPlayback = onToggleReplayPlayback
+        self.onStepReplayForward = onStepReplayForward
+        self.onResetMoveReplayTimeline = onResetMoveReplayTimeline
         self.onSelectTilePaletteMode = onSelectTilePaletteMode
         self.onToggleBoldTileLabels = onToggleBoldTileLabels
         self.onToggleReducedMotion = onToggleReducedTileMotion
@@ -431,6 +449,10 @@ public struct PuzzleRootView: View {
 
     public var shouldShowDailyStreakShieldCard: Bool {
         dailyStreakShieldSnapshot != nil || dailyStreakShieldError != nil
+    }
+
+    public var shouldShowMoveReplayTimelineCard: Bool {
+        moveReplayTimelineSnapshot != nil || moveReplayTimelineError != nil
     }
 
     public var shouldShowQuickPauseCard: Bool {
@@ -938,6 +960,17 @@ public struct PuzzleRootView: View {
                     error: dailyStreakShieldError,
                     onUseShield: onUseDailyStreakShield,
                     onReset: onResetDailyStreakShield
+                )
+            }
+
+            if let moveReplayTimelineSnapshot {
+                MoveReplayTimelineCardView(
+                    snapshot: moveReplayTimelineSnapshot,
+                    error: moveReplayTimelineError,
+                    onStepBackward: onStepReplayBackward,
+                    onTogglePlayback: onToggleReplayPlayback,
+                    onStepForward: onStepReplayForward,
+                    onReset: onResetMoveReplayTimeline
                 )
             }
 

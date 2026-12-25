@@ -50,6 +50,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileLabelContrastError: TileLabelContrastError?
     @Published public private(set) var dailyStreakShieldSnapshot: DailyStreakShieldSnapshot?
     @Published public private(set) var lastDailyStreakShieldError: DailyStreakShieldError?
+    @Published public private(set) var moveReplayTimelineSnapshot: MoveReplayTimelineSnapshot?
+    @Published public private(set) var lastMoveReplayTimelineError: MoveReplayTimelineError?
     @Published public private(set) var quickPauseSnapshot: QuickPauseResumeSnapshot?
     @Published public private(set) var lastQuickPauseError: QuickPauseResumeError?
     @Published public private(set) var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
@@ -80,6 +82,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardSnapshotGalleryController: BoardSnapshotGalleryController?
     public let tileLabelContrastController: TileLabelContrastController?
     public let dailyStreakShieldController: DailyStreakShieldController?
+    public let moveReplayTimelineController: MoveReplayTimelineController?
     public let quickPauseController: QuickPauseResumeController?
     public let tutorialOnboardingController: TutorialOnboardingController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
@@ -220,6 +223,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardSnapshotGalleryController: BoardSnapshotGalleryController? = nil,
         tileLabelContrastController: TileLabelContrastController? = nil,
         dailyStreakShieldController: DailyStreakShieldController? = nil,
+        moveReplayTimelineController: MoveReplayTimelineController? = nil,
         quickPauseController: QuickPauseResumeController? = nil,
         tutorialOnboardingController: TutorialOnboardingController? = nil
     ) {
@@ -279,6 +283,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.dailyStreakShieldController = dailyStreakShieldController
         self.dailyStreakShieldSnapshot = dailyStreakShieldController?.snapshot
         self.lastDailyStreakShieldError = dailyStreakShieldController?.lastError
+        self.moveReplayTimelineController = moveReplayTimelineController
+        self.moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        self.lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
         self.quickPauseController = quickPauseController
         self.quickPauseSnapshot = quickPauseController?.snapshot
         self.lastQuickPauseError = quickPauseController?.lastError
@@ -895,6 +902,42 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastDailyStreakShieldError = dailyStreakShieldController?.lastError
     }
 
+    public func appendReplayStep(direction: MoveDirection, scoreDelta: Int) {
+        moveReplayTimelineController?.append(
+            direction: direction,
+            scoreAfter: rootState.currentScore,
+            scoreDelta: scoreDelta,
+            highestTile: rootState.board.highestTile(),
+            cells: rootState.board.cells
+        )
+        moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
+    public func stepReplayBackward() {
+        moveReplayTimelineController?.stepBackward()
+        moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
+    public func stepReplayForward() {
+        moveReplayTimelineController?.stepForward()
+        moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
+    public func toggleReplayPlayback() {
+        moveReplayTimelineController?.togglePlayback()
+        moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
+    public func resetMoveReplayTimeline() {
+        moveReplayTimelineController?.reset()
+        moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
+        lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+    }
+
     @discardableResult
     public func pauseGame(reason: GamePauseReason = .userRequested, at date: Date = Date()) -> Bool {
         guard let quickPauseController else {
@@ -1381,6 +1424,12 @@ public struct PuzzleGameScreen: View {
                 _ = viewModel.useDailyStreakShield(for: formatter.string(from: Date()))
             },
             onResetDailyStreakShield: { viewModel.resetDailyStreakShield() },
+            moveReplayTimelineSnapshot: viewModel.moveReplayTimelineSnapshot,
+            moveReplayTimelineError: viewModel.lastMoveReplayTimelineError,
+            onStepReplayBackward: { viewModel.stepReplayBackward() },
+            onToggleReplayPlayback: { viewModel.toggleReplayPlayback() },
+            onStepReplayForward: { viewModel.stepReplayForward() },
+            onResetMoveReplayTimeline: { viewModel.resetMoveReplayTimeline() },
             onSelectTilePaletteMode: { viewModel.selectTilePaletteMode($0) },
             onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },
             onToggleReducedTileMotion: { viewModel.toggleReducedTileMotion() },

@@ -483,6 +483,28 @@ public struct GameHistorySummaryView: View {
         filteredEntries.map(\.summaryLine)
     }
 
+    public var filteredBestScore: Int {
+        filteredEntries.map(\.score).max() ?? 0
+    }
+
+    public var filteredWinCount: Int {
+        filteredEntries.filter(\.didWin).count
+    }
+
+    public var filteredWinPercentage: Int {
+        guard !filteredEntries.isEmpty else {
+            return 0
+        }
+        return Int((Double(filteredWinCount) / Double(filteredEntries.count) * 100.0).rounded())
+    }
+
+    public var filteredSummaryText: String? {
+        guard !filteredEntries.isEmpty else {
+            return nil
+        }
+        return "Best \(filteredBestScore) pts · \(filteredWinPercentage)% Win Rate"
+    }
+
     public var hiddenEntryCountText: String? {
         guard filteredEntries.isEmpty, !entries.isEmpty else {
             return nil
@@ -570,6 +592,12 @@ public struct GameHistorySummaryView: View {
                         .foregroundColor(.secondary)
                 }
             } else {
+                if let filteredSummaryText {
+                    Text(filteredSummaryText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .accessibilityLabel(Text("Filtered history summary, \(filteredSummaryText)"))
+                }
                 ForEach(filteredEntries) { entry in
                     Text(entry.summaryLine)
                         .font(.caption)

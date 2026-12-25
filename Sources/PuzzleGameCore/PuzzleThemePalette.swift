@@ -137,16 +137,26 @@ public struct PuzzleThemePalette: Equatable, Sendable {
 }
 
 public extension PuzzleThemePalette {
+    func resolvedPalette(for accessibilityMode: TilePaletteMode) -> PuzzleThemePalette {
+        switch accessibilityMode {
+        case .highContrast:
+            return PuzzleThemePalette.forTheme(.highContrast)
+        case .standard, .deuteranopia, .protanopia, .tritanopia:
+            return self
+        }
+    }
+
     func tileStyle(for value: Int, accessibilityMode: TilePaletteMode) -> TileStyle {
+        if accessibilityMode == .highContrast {
+            return PuzzleThemePalette.forTheme(.highContrast).tileStyle(for: value)
+        }
         let base = tileStyle(for: value)
         guard !base.isEmpty else {
             return base
         }
         switch accessibilityMode {
-        case .standard:
+        case .standard, .highContrast:
             return base
-        case .highContrast:
-            return PuzzleThemePalette.forTheme(.highContrast).tileStyle(for: value)
         case .deuteranopia:
             return accessibleStyle(base: base, background: deuteranopiaColor(for: value))
         case .protanopia:

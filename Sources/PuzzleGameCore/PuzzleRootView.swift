@@ -37,6 +37,7 @@ public struct PuzzleRootView: View {
     public let coinWalletError: CoinWalletError?
     public let onResetCoinWallet: (() -> Void)?
     public let hintQuotaSnapshot: HintQuotaSnapshot?
+    public let hintQuotaCountdownSeconds: Int
     public let hintQuotaError: HintQuotaError?
     public let onResetHintQuota: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
@@ -75,6 +76,7 @@ public struct PuzzleRootView: View {
         coinWalletError: CoinWalletError? = nil,
         onResetCoinWallet: (() -> Void)? = nil,
         hintQuotaSnapshot: HintQuotaSnapshot? = nil,
+        hintQuotaCountdownSeconds: Int = 0,
         hintQuotaError: HintQuotaError? = nil,
         onResetHintQuota: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
@@ -111,6 +113,7 @@ public struct PuzzleRootView: View {
         self.coinWalletError = coinWalletError
         self.onResetCoinWallet = onResetCoinWallet
         self.hintQuotaSnapshot = hintQuotaSnapshot
+        self.hintQuotaCountdownSeconds = max(0, hintQuotaCountdownSeconds)
         self.hintQuotaError = hintQuotaError
         self.onResetHintQuota = onResetHintQuota
         self.statisticsSnapshot = statisticsSnapshot
@@ -503,7 +506,7 @@ public struct PuzzleRootView: View {
             }
 
             if let hintQuotaSnapshot {
-                HintQuotaBadgeView(snapshot: hintQuotaSnapshot)
+                HintQuotaBadgeView(snapshot: hintQuotaSnapshot, countdownSeconds: hintQuotaCountdownSeconds)
             }
 
             if let statisticsSnapshot {

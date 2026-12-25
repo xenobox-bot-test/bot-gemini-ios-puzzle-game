@@ -324,6 +324,16 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastHintQuotaError = hintQuotaController.lastError
     }
 
+    public func hintQuotaCountdownSeconds(at date: Date = Date()) -> Int {
+        guard let hintQuotaController else {
+            return 0
+        }
+        return hintQuotaController.snapshot.secondsUntilNextHint(
+            at: date,
+            config: hintQuotaController.config
+        )
+    }
+
     public func resetHintQuota(at date: Date = Date()) {
         hintQuotaController?.reset(at: date)
         hintQuotaSnapshot = hintQuotaController?.snapshot
@@ -711,6 +721,7 @@ public struct PuzzleGameScreen: View {
             coinWalletError: viewModel.lastCoinWalletError,
             onResetCoinWallet: { viewModel.resetCoinWallet() },
             hintQuotaSnapshot: viewModel.hintQuotaSnapshot,
+            hintQuotaCountdownSeconds: viewModel.hintQuotaCountdownSeconds(),
             hintQuotaError: viewModel.lastHintQuotaError,
             onResetHintQuota: { viewModel.resetHintQuota() },
             statisticsSnapshot: viewModel.statisticsSnapshot,

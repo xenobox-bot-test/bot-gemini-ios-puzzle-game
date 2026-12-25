@@ -299,10 +299,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     }
 
     public func recordSharedHistorySummary(_ text: String) {
-        let normalized = text
-            .replacingOccurrences(of: "\r\n", with: "\n")
-            .replacingOccurrences(of: "\r", with: "\n")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalized = GameHistoryTextNormalization.normalizedSummaryText(text)
         guard !normalized.isEmpty else {
             return
         }

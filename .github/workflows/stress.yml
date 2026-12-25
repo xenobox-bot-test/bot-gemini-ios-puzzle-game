@@ -46,5 +46,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Intentional failure marker
         run: |
-          echo "INTENTIONAL_FAIL_MARKER=step-2"
+          echo "INTENTIONAL_FAIL_MARKER=step-3"
           exit 1

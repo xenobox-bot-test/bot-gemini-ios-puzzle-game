@@ -134,4 +134,25 @@ final class GameStatusBannerTests: XCTestCase {
         _ = daily.body
     }
     #endif
+
+    #if canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testBannerViewTrimsMessageAndHidesBlankBody() {
+        let blank = GameStatusBannerView(
+            banner: GameStatusBanner(kind: .saveError, message: "   \n\t  "),
+            onDismiss: {}
+        )
+        let padded = GameStatusBannerView(
+            banner: GameStatusBanner(kind: .restoreFallback, message: "  Recovered previous board  "),
+            onDismiss: {}
+        )
+
+        XCTAssertFalse(blank.hasMessage)
+        XCTAssertEqual(blank.trimmedMessage, "")
+        XCTAssertTrue(padded.hasMessage)
+        XCTAssertEqual(padded.trimmedMessage, "Recovered previous board")
+        _ = blank.body
+        _ = padded.body
+    }
+    #endif
 }

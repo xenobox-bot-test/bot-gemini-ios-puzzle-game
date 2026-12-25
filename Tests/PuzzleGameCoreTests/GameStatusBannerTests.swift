@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
 import XCTest
 @testable import PuzzleGameCore
 
@@ -101,6 +104,34 @@ final class GameStatusBannerTests: XCTestCase {
             GameStatusBannerView(banner: daily, onDismiss: {}).systemImageName,
             "calendar.badge.clock"
         )
+    }
+    #endif
+
+    #if canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testBannerViewTitleTextAndBorderColorMatchKind() {
+        let saveError = GameStatusBannerView(
+            banner: GameStatusBanner(kind: .saveError, message: "Disk full"),
+            onDismiss: {}
+        )
+        let restore = GameStatusBannerView(
+            banner: GameStatusBanner(kind: .restoreFallback, message: "Started fresh"),
+            onDismiss: {}
+        )
+        let daily = GameStatusBannerView(
+            banner: GameStatusBanner(kind: .dailyChallenge(dateIdentifier: "2026-12-25"), message: "New seed ready"),
+            onDismiss: {}
+        )
+
+        XCTAssertEqual(saveError.titleText, "Save Error")
+        XCTAssertEqual(saveError.borderColor, Color.red.opacity(0.35))
+        XCTAssertEqual(restore.titleText, "Restore Notice")
+        XCTAssertEqual(restore.borderColor, Color.orange.opacity(0.35))
+        XCTAssertEqual(daily.titleText, "Daily Challenge")
+        XCTAssertEqual(daily.borderColor, Color.blue.opacity(0.35))
+        _ = saveError.body
+        _ = restore.body
+        _ = daily.body
     }
     #endif
 }

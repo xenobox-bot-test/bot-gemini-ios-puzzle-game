@@ -1,0 +1,68 @@
+import XCTest
+@testable import PuzzleGameCore
+
+final class GameHistoryHighestTileBreakdownSortTests: XCTestCase {
+    #if canImport(SwiftUI)
+    private func sampleEntries() -> [GameHistoryEntry] {
+        [
+            GameHistoryEntry(score: 400, highestTile: 512, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 500, highestTile: 512, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 600, highestTile: 512, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 1200, highestTile: 1024, boardSize: 5, mode: .daily, didWin: false),
+            GameHistoryEntry(score: 1300, highestTile: 1024, boardSize: 5, mode: .daily, didWin: false),
+            GameHistoryEntry(score: 2400, highestTile: 2048, boardSize: 5, mode: .endless, didWin: true)
+        ]
+    }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testFrequencySortOrdersByCountDescendingThenTileValueDescending() {
+        let view = GameHistorySummaryView(
+            entries: sampleEntries(),
+            highestTileBreakdownSort: .frequencyDescending
+        )
+
+        XCTAssertEqual(view.filteredHighestTileBreakdownText, "512 ×3 · 1024 ×2 · 2048 ×1")
+        XCTAssertEqual(
+            view.filteredHighestTileBreakdownAccessibilityText,
+            "Filtered highest tiles by frequency, 512 3 games, 1024 2 games, 2048 1 game"
+        )
+        XCTAssertTrue(
+            view.shareFilteredSummaryText?.contains("Tiles: 512 ×3 · 1024 ×2 · 2048 ×1") == true
+        )
+    }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testFrequencySortBreaksTiesByHigherTileAndRespectsTruncationLimit() {
+        let entries = [
+            GameHistoryEntry(score: 200, highestTile: 256, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 300, highestTile: 256, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 900, highestTile: 1024, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 1000, highestTile: 1024, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 2200, highestTile: 2048, boardSize: 5, mode: .endless, didWin: true)
+        ]
+
+        let view = GameHistorySummaryView(
+            entries: entries,
+            maxDisplayedHighestTileBuckets: 2,
+            highestTileBreakdownSort: .frequencyDescending
+        )
+
+        XCTAssertEqual(view.filteredHighestTileBreakdownText, "1024 ×2 · 256 ×2 · +1 more")
+        XCTAssertEqual(
+            view.filteredHighestTileBreakdownAccessibilityText,
+            "Filtered highest tiles by frequency, 1024 2 games, 256 2 games, and 1 more tile"
+        )
+        XCTAssertTrue(
+            view.shareFilteredSummaryText?.contains("Tiles: 1024 ×2 · 256 ×2 · 2048 ×1") == true
+        )
+    }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testSortEnumDisplayAndAccessibilityNames() {
+        XCTAssertEqual(GameHistoryHighestTileBreakdownSort.tileValueDescending.displayName, "Tile")
+        XCTAssertEqual(GameHistoryHighestTileBreakdownSort.frequencyDescending.displayName, "Count")
+        XCTAssertEqual(GameHistoryHighestTileBreakdownSort.tileValueDescending.accessibilityName, "highest tile value")
+        XCTAssertEqual(GameHistoryHighestTileBreakdownSort.frequencyDescending.accessibilityName, "frequency")
+    }
+    #endif
+}

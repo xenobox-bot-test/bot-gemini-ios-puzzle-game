@@ -30,6 +30,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let dailyStatsController: DailyChallengeStatsController?
     public let tileMilestoneController: TileMilestoneController?
     public let dailyPlayGoalController: DailyPlayGoalController?
+    private var hasCountedCurrentGameInDailyGoal: Bool = false
 
     public var isDailyChallengeActive: Bool {
         activeDailyDateIdentifier != nil
@@ -159,6 +160,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.dailyPlayGoalController = dailyPlayGoalController
         self.dailyPlayGoalSnapshot = dailyPlayGoalController?.snapshot
         self.lastDailyPlayGoalStoreError = dailyPlayGoalController?.lastStoreError
+        self.hasCountedCurrentGameInDailyGoal = coordinator.currentRootState.isBoardFinished
         self.rootState = coordinator.currentRootState
         self.activeDailyDateIdentifier = coordinator.activeDailyDateIdentifier
         self.lastRestoreError = coordinator.lastRestoreError
@@ -194,6 +196,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         case .startNewGame, .startDailyChallenge, .selectBoardSize:
             lastSharedResultText = nil
             tileMilestoneController?.dismissUnlockNotice()
+            hasCountedCurrentGameInDailyGoal = false
         case .continuePlayingEndless, .undo:
             if rootState.isBoardPlaying {
                 lastSharedResultText = nil
@@ -214,7 +217,11 @@ public final class PuzzleGameViewModel: ObservableObject {
             if case .move = action {
                 let scoreDelta = max(0, rootState.currentScore - previousScore)
                 let mergesDelta = max(0, rootState.comboSnapshot.totalMerges - previousMerges)
-                let gamesDelta = (!previousWasFinished && rootState.isBoardFinished) ? 1 : 0
+                let shouldCountGame = !previousWasFinished && rootState.isBoardFinished && !hasCountedCurrentGameInDailyGoal
+                let gamesDelta = shouldCountGame ? 1 : 0
+                if shouldCountGame {
+                    hasCountedCurrentGameInDailyGoal = true
+                }
                 if scoreDelta > 0 || mergesDelta > 0 || gamesDelta > 0 {
                     _ = dailyPlayGoalController.recordProgress(
                         gamesDelta: gamesDelta,
@@ -243,6 +250,7 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     public func resetDailyPlayGoal() {
         dailyPlayGoalController?.reset()
+        hasCountedCurrentGameInDailyGoal = rootState.isBoardFinished
         dailyPlayGoalSnapshot = dailyPlayGoalController?.snapshot
         lastDailyPlayGoalStoreError = dailyPlayGoalController?.lastStoreError
     }

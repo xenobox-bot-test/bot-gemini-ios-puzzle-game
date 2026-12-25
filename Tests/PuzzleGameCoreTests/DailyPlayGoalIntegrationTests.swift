@@ -119,5 +119,38 @@ final class DailyPlayGoalIntegrationTests: XCTestCase {
         XCTAssertEqual(viewModel.dailyPlayGoalSnapshot?.currentDay.scoreEarned, 0)
         XCTAssertEqual(viewModel.dailyPlayGoalSnapshot?.currentDay.mergesMade, 0)
     }
+
+    func testWinningThenUndoAndRewinCountsGameOnlyOnce() {
+        let gameStore = InMemoryGameStateStore()
+        let board = GameBoard(cells: [
+            [1024, 1024, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ], score: 10_000)
+        try? gameStore.save(GameSession(board: board, bestScore: 10_000))
+
+        let goalStore = InMemoryDailyPlayGoalStore()
+        let goalController = DailyPlayGoalController(store: goalStore)
+        let coordinator = PuzzleGameCoordinator(store: gameStore, generator: SeededGenerator(seed: 311))
+        let viewModel = PuzzleGameViewModel(
+            coordinator: coordinator,
+            dailyPlayGoalController: goalController
+        )
+
+        viewModel.send(.move(.left))
+        XCTAssertTrue(viewModel.rootState.isBoardWon)
+        XCTAssertEqual(viewModel.dailyPlayGoalSnapshot?.currentDay.gamesPlayed, 1)
+
+        viewModel.send(.undo)
+        XCTAssertTrue(viewModel.rootState.isBoardPlaying)
+
+        viewModel.send(.move(.left))
+        XCTAssertTrue(viewModel.rootState.isBoardWon)
+        XCTAssertEqual(viewModel.dailyPlayGoalSnapshot?.currentDay.gamesPlayed, 1)
+
+        viewModel.send(.startNewGame)
+        XCTAssertEqual(viewModel.dailyPlayGoalSnapshot?.currentDay.gamesPlayed, 1)
+    }
 }
 #endif

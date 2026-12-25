@@ -368,11 +368,17 @@ public struct DailyPlayGoalCardView: View {
         snapshot.currentStreak == 1 ? "1d streak" : "\(snapshot.currentStreak)d streak"
     }
 
+    public var hasAnyProgress: Bool {
+        snapshot.currentDay.gamesPlayed > 0
+            || snapshot.currentDay.scoreEarned > 0
+            || snapshot.currentDay.mergesMade > 0
+    }
+
     public var accentColor: Color {
         if snapshot.currentDay.isCompleted {
             return .green
         }
-        return completionPercentage > 0 ? .blue : .secondary
+        return hasAnyProgress ? .blue : .secondary
     }
 
     public var cardBorderWidth: CGFloat {
@@ -387,7 +393,7 @@ public struct DailyPlayGoalCardView: View {
         if snapshot.currentDay.isCompleted {
             return .completed
         }
-        if completionPercentage > 0 {
+        if hasAnyProgress {
             return .inProgress
         }
         return .idle

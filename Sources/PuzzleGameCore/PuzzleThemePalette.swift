@@ -164,8 +164,9 @@ public extension PuzzleThemePalette {
         return TileStyle(
             value: base.value,
             displayText: base.displayText,
-            backgroundColor: background,
-            foregroundColor: foreground,
+            background: background,
+            foreground: foreground,
+            fontScale: base.fontScale,
             isEmpty: false
         )
     }

@@ -42,9 +42,9 @@ final class TilePaletteAccessibilityIntegrationTests: XCTestCase {
         let tritanopia = basePalette.tileStyle(for: 8, accessibilityMode: .tritanopia)
 
         XCTAssertEqual(standard, basePalette.tileStyle(for: 8))
-        XCTAssertNotEqual(deuteranopia.backgroundColor, standard.backgroundColor)
-        XCTAssertNotEqual(protanopia.backgroundColor, standard.backgroundColor)
-        XCTAssertNotEqual(tritanopia.backgroundColor, standard.backgroundColor)
+        XCTAssertNotEqual(deuteranopia.background, standard.background)
+        XCTAssertNotEqual(protanopia.background, standard.background)
+        XCTAssertNotEqual(tritanopia.background, standard.background)
     }
 
     func testFileBackedAssemblyPersistsPaletteAndRecoversFromCorruptedStore() {

@@ -198,6 +198,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct DailyStreakShieldCardView: View {
+    public enum VisualState: Equatable, Sendable {
+        case normal
+        case warning
+        case error
+    }
+
     public let snapshot: DailyStreakShieldSnapshot
     public let error: DailyStreakShieldError?
     public let onUseShield: (() -> Void)?
@@ -215,19 +221,78 @@ public struct DailyStreakShieldCardView: View {
         self.onReset = onReset
     }
 
+    public var visualState: VisualState {
+        if error != nil {
+            return .error
+        }
+        if !snapshot.canUseShield {
+            return .warning
+        }
+        return .normal
+    }
+
+    public var errorDetailText: String? {
+        guard let error else { return nil }
+        switch error {
+        case .corruptedData:
+            return "Shield data could not be loaded."
+        case .saveFailed:
+            return "Shield changes could not be saved."
+        case .noShieldsAvailable:
+            return "No streak shields remaining."
+        case .inventoryFull:
+            return "Shield inventory is full."
+        case .alreadyProtectedToday:
+            return "Streak is already protected today."
+        }
+    }
+
     public var statusText: String {
         "Streak Shields: \(snapshot.availableShields)/\(snapshot.maxShields)"
     }
 
+    public var accessibilitySummary: String {
+        if let errorDetailText {
+            return "\(statusText), \(errorDetailText)"
+        }
+        if !snapshot.canUseShield {
+            return "\(statusText), none remaining, used total \(snapshot.totalShieldsUsed)"
+        }
+        return "\(statusText), used total \(snapshot.totalShieldsUsed)"
+    }
+
+    public var accessibilityHint: String {
+        if error == .corruptedData || error == .saveFailed {
+            return "Reset to recover streak shield data"
+        }
+        if !snapshot.canUseShield {
+            return "Earn a new shield to protect future streaks"
+        }
+        return "Activate Protect to preserve today's streak"
+    }
+
     public var body: some View {
-        HStack(spacing: 8) {
+        let backgroundColor: Color
+        switch visualState {
+        case .error:
+            backgroundColor = Color.red.opacity(0.12)
+        case .warning:
+            backgroundColor = Color.orange.opacity(0.14)
+        case .normal:
+            backgroundColor = Color.secondary.opacity(0.08)
+        }
+        return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(statusText)
                     .font(.caption.weight(.semibold))
-                if error == .corruptedData {
-                    Text("Shield data could not be loaded.")
+                if let errorDetailText {
+                    Text(errorDetailText)
                         .font(.caption2)
                         .foregroundColor(.red)
+                } else if !snapshot.canUseShield {
+                    Text("No shields remaining · Used total: \(snapshot.totalShieldsUsed)")
+                        .font(.caption2)
+                        .foregroundColor(.orange)
                 } else {
                     Text("Used total: \(snapshot.totalShieldsUsed)")
                         .font(.caption2)
@@ -235,19 +300,22 @@ public struct DailyStreakShieldCardView: View {
                 }
             }
             Spacer()
-            if error == .corruptedData, let onReset {
+            if (error == .corruptedData || error == .saveFailed), let onReset {
                 Button("Reset", action: onReset)
                     .font(.caption2.weight(.semibold))
+                    .accessibilityLabel("Reset streak shields")
             } else if snapshot.canUseShield, let onUseShield {
                 Button("Protect", action: onUseShield)
                     .font(.caption2.weight(.semibold))
+                    .accessibilityLabel("Use streak shield")
             }
         }
         .padding(10)
-        .background(Color.secondary.opacity(0.08))
+        .background(backgroundColor)
         .cornerRadius(10)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(statusText)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

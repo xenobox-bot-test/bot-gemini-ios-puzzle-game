@@ -78,16 +78,33 @@ public struct GameStatusBannerView: View {
         !trimmedMessage.isEmpty
     }
 
+    public var iconChipBackgroundColor: Color {
+        foregroundColor.opacity(0.14)
+    }
+
+    public var dismissButtonBackgroundColor: Color {
+        foregroundColor.opacity(0.14)
+    }
+
     public var body: some View {
         HStack(spacing: 12) {
             Image(systemName: systemImageName)
+                .font(.caption.weight(.semibold))
                 .foregroundColor(foregroundColor)
+                .padding(6)
+                .background(iconChipBackgroundColor)
+                .clipShape(Circle())
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(titleText)
-                    .font(.caption2)
-                    .fontWeight(.bold)
+                    .font(.caption2.weight(.bold))
                     .foregroundColor(foregroundColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(foregroundColor.opacity(0.12))
+                    .clipShape(Capsule())
                 if hasMessage {
                     Text(trimmedMessage)
                         .font(.footnote)
@@ -97,10 +114,18 @@ public struct GameStatusBannerView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer()
+            Spacer(minLength: 4)
             if banner.isDismissible {
                 Button("Dismiss", action: onDismiss)
-                    .font(.caption)
+                    .buttonStyle(PlainButtonStyle())
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(dismissButtonBackgroundColor)
+                    .foregroundColor(foregroundColor)
+                    .clipShape(Capsule())
                     .accessibilityLabel(dismissButtonAccessibilityLabel)
                     .accessibilityHint(dismissButtonAccessibilityHint)
             }
@@ -109,10 +134,10 @@ public struct GameStatusBannerView: View {
         .padding(.vertical, 8)
         .background(backgroundColor)
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(borderColor, lineWidth: 1)
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(borderColor, lineWidth: 1)
         )
-        .cornerRadius(8)
+        .cornerRadius(10)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityLabel)
     }

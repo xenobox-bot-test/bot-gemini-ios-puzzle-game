@@ -220,22 +220,59 @@ public struct GameResultSummaryCardView: View {
         max(0.0, min(1.0, Double(summary.mergeRatePercentage) / 100.0))
     }
 
+    public var outcomeBadgeText: String {
+        switch summary.outcome {
+        case .won:
+            return "Victory"
+        case .gameOver:
+            return "Game Over"
+        case .inProgress:
+            return "In Progress"
+        }
+    }
+
+    public var cardBorderColor: Color {
+        summary.isNewBestScore ? Color.orange.opacity(0.6) : outcomeAccentColor.opacity(0.25)
+    }
+
+    public var cardBorderWidth: CGFloat {
+        summary.isNewBestScore ? 1.5 : 1.0
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: outcomeSystemImage)
+                    .font(.caption.weight(.semibold))
                     .foregroundColor(outcomeAccentColor)
+                    .padding(5)
+                    .background(outcomeAccentColor.opacity(0.14))
+                    .clipShape(Circle())
                     .accessibilityHidden(true)
                 Text(summary.title)
                     .font(.headline)
-                Spacer()
+                Spacer(minLength: 4)
                 if summary.isNewBestScore {
                     Text("NEW BEST")
                         .font(.caption2.weight(.bold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.orange.opacity(0.25))
-                        .cornerRadius(4)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.orange.opacity(0.22))
+                        .foregroundColor(.orange)
+                        .clipShape(Capsule())
+                } else {
+                    Text(outcomeBadgeText)
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(outcomeAccentColor.opacity(0.14))
+                        .foregroundColor(outcomeAccentColor)
+                        .clipShape(Capsule())
+                        .accessibilityHidden(true)
                 }
             }
 
@@ -262,6 +299,7 @@ public struct GameResultSummaryCardView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                     ProgressView(value: mergeRateProgress)
+                        .accentColor(outcomeAccentColor)
                         .accessibilityHidden(true)
                 }
             }
@@ -272,12 +310,30 @@ public struct GameResultSummaryCardView: View {
                         Button("Continue Playing") {
                             onContinueEndless()
                         }
+                        .buttonStyle(PlainButtonStyle())
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(outcomeAccentColor.opacity(0.16))
+                        .foregroundColor(outcomeAccentColor)
+                        .clipShape(Capsule())
                         .accessibilityLabel("Continue playing in endless mode")
                     }
                     if let onShare {
                         Button("Share Result") {
                             onShare()
                         }
+                        .buttonStyle(PlainButtonStyle())
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.secondary.opacity(0.14))
+                        .foregroundColor(.primary)
+                        .clipShape(Capsule())
                         .accessibilityLabel("Share game result")
                     }
                 }
@@ -288,7 +344,7 @@ public struct GameResultSummaryCardView: View {
         .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(summary.isNewBestScore ? Color.orange.opacity(0.6) : Color.clear, lineWidth: 1.5)
+                .strokeBorder(cardBorderColor, lineWidth: cardBorderWidth)
         )
         .cornerRadius(12)
         .accessibilityElement(children: .contain)

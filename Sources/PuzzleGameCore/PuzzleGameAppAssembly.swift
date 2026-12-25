@@ -35,6 +35,8 @@ public final class PuzzleGameAppAssembly {
     public let comboStreakController: ComboStreakController
     public let playtimeSessionStore: PlaytimeSessionStore
     public let playtimeSessionController: PlaytimeSessionController
+    public let tilePaletteAccessibilityStore: TilePaletteAccessibilityStore
+    public let tilePaletteAccessibilityController: TilePaletteAccessibilityController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -59,6 +61,7 @@ public final class PuzzleGameAppAssembly {
         moveUndoQuotaStore: MoveUndoQuotaStore = InMemoryMoveUndoQuotaStore(),
         comboStreakStore: ComboStreakStore = InMemoryComboStreakStore(),
         playtimeSessionStore: PlaytimeSessionStore = InMemoryPlaytimeSessionStore(),
+        tilePaletteAccessibilityStore: TilePaletteAccessibilityStore = InMemoryTilePaletteAccessibilityStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -79,6 +82,7 @@ public final class PuzzleGameAppAssembly {
         let moveUndoQuotaController = MoveUndoQuotaController(store: moveUndoQuotaStore)
         let comboStreakController = ComboStreakController(store: comboStreakStore)
         let playtimeSessionController = PlaytimeSessionController(store: playtimeSessionStore)
+        let tilePaletteAccessibilityController = TilePaletteAccessibilityController(store: tilePaletteAccessibilityStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -121,6 +125,8 @@ public final class PuzzleGameAppAssembly {
         self.comboStreakController = comboStreakController
         self.playtimeSessionStore = playtimeSessionStore
         self.playtimeSessionController = playtimeSessionController
+        self.tilePaletteAccessibilityStore = tilePaletteAccessibilityStore
+        self.tilePaletteAccessibilityController = tilePaletteAccessibilityController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -139,7 +145,8 @@ public final class PuzzleGameAppAssembly {
             soundHapticsProfileController: soundHapticsProfileController,
             moveUndoQuotaController: moveUndoQuotaController,
             comboStreakController: comboStreakController,
-            playtimeSessionController: playtimeSessionController
+            playtimeSessionController: playtimeSessionController,
+            tilePaletteAccessibilityController: tilePaletteAccessibilityController
         )
     }
 
@@ -167,6 +174,7 @@ public final class PuzzleGameAppAssembly {
         moveUndoQuotaKey: String = "puzzle_game.undo_quota.v1",
         comboStreakKey: String = "puzzle_game.combo_streak.v1",
         playtimeSessionKey: String = "puzzle_game.playtime_session.v1",
+        tilePaletteAccessibilityKey: String = "puzzle_game.tile_palette_accessibility.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -242,6 +250,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: playtimeSessionKey
         )
+        let tilePaletteAccessibilityStore = UserDefaultsTilePaletteAccessibilityStore(
+            userDefaults: userDefaults,
+            key: tilePaletteAccessibilityKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -261,6 +273,7 @@ public final class PuzzleGameAppAssembly {
             moveUndoQuotaStore: moveUndoQuotaStore,
             comboStreakStore: comboStreakStore,
             playtimeSessionStore: playtimeSessionStore,
+            tilePaletteAccessibilityStore: tilePaletteAccessibilityStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -635,6 +648,30 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetPlaytimeSession(referenceDate: referenceDate)
     }
 
+    public var tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot? {
+        gameViewModel.tilePaletteAccessibilitySnapshot
+    }
+
+    public var lastTilePaletteAccessibilityError: TilePaletteAccessibilityError? {
+        gameViewModel.lastTilePaletteAccessibilityError
+    }
+
+    public func selectTilePaletteMode(_ mode: TilePaletteMode) {
+        gameViewModel.selectTilePaletteMode(mode)
+    }
+
+    public func toggleBoldTileLabels() {
+        gameViewModel.toggleBoldTileLabels()
+    }
+
+    public func toggleReducedTileMotion() {
+        gameViewModel.toggleReducedTileMotion()
+    }
+
+    public func resetTilePaletteAccessibility() {
+        gameViewModel.resetTilePaletteAccessibility()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -653,6 +690,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMoveUndoQuota()
         gameViewModel.resetComboStreak()
         gameViewModel.resetPlaytimeSession()
+        gameViewModel.resetTilePaletteAccessibility()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

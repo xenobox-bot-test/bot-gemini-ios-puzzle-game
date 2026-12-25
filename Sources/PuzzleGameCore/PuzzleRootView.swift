@@ -73,6 +73,12 @@ public struct PuzzleRootView: View {
     public let playtimeSessionSnapshot: PlaytimeSessionSnapshot?
     public let playtimeSessionError: PlaytimeSessionError?
     public let onResetPlaytimeSession: (() -> Void)?
+    public let tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot?
+    public let tilePaletteAccessibilityError: TilePaletteAccessibilityError?
+    public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
+    public let onToggleBoldTileLabels: (() -> Void)?
+    public let onToggleReducedMotion: (() -> Void)?
+    public let onResetTilePaletteAccessibility: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -145,6 +151,12 @@ public struct PuzzleRootView: View {
         playtimeSessionSnapshot: PlaytimeSessionSnapshot? = nil,
         playtimeSessionError: PlaytimeSessionError? = nil,
         onResetPlaytimeSession: (() -> Void)? = nil,
+        tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot? = nil,
+        tilePaletteAccessibilityError: TilePaletteAccessibilityError? = nil,
+        onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
+        onToggleBoldTileLabels: (() -> Void)? = nil,
+        onToggleReducedTileMotion: (() -> Void)? = nil,
+        onResetTilePaletteAccessibility: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -215,6 +227,12 @@ public struct PuzzleRootView: View {
         self.playtimeSessionSnapshot = playtimeSessionSnapshot
         self.playtimeSessionError = playtimeSessionError
         self.onResetPlaytimeSession = onResetPlaytimeSession
+        self.tilePaletteAccessibilitySnapshot = tilePaletteAccessibilitySnapshot
+        self.tilePaletteAccessibilityError = tilePaletteAccessibilityError
+        self.onSelectTilePaletteMode = onSelectTilePaletteMode
+        self.onToggleBoldTileLabels = onToggleBoldTileLabels
+        self.onToggleReducedMotion = onToggleReducedTileMotion
+        self.onResetTilePaletteAccessibility = onResetTilePaletteAccessibility
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -342,6 +360,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowPlaytimeSessionError: Bool {
         playtimeSessionError != nil
+    }
+
+    public var shouldShowTilePaletteAccessibilityCard: Bool {
+        tilePaletteAccessibilitySnapshot != nil
+    }
+
+    public var shouldShowTilePaletteAccessibilityError: Bool {
+        tilePaletteAccessibilityError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -794,6 +820,22 @@ public struct PuzzleRootView: View {
 
             if let playtimeSessionSnapshot {
                 PlaytimeSummaryCardView(snapshot: playtimeSessionSnapshot)
+            }
+
+            if let tilePaletteAccessibilityError {
+                TilePaletteAccessibilityErrorBannerView(
+                    error: tilePaletteAccessibilityError,
+                    onReset: onResetTilePaletteAccessibility
+                )
+            }
+
+            if let tilePaletteAccessibilitySnapshot {
+                TilePaletteAccessibilityCardView(
+                    snapshot: tilePaletteAccessibilitySnapshot,
+                    onSelectMode: onSelectTilePaletteMode,
+                    onToggleBoldLabels: onToggleBoldTileLabels,
+                    onToggleReducedMotion: onToggleReducedMotion
+                )
             }
 
             if let statisticsSnapshot {

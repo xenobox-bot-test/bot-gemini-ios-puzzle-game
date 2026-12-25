@@ -42,6 +42,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastComboStreakError: ComboStreakError?
     @Published public private(set) var playtimeSessionSnapshot: PlaytimeSessionSnapshot?
     @Published public private(set) var lastPlaytimeSessionError: PlaytimeSessionError?
+    @Published public private(set) var tilePaletteAccessibilitySnapshot: TilePaletteAccessibilitySnapshot?
+    @Published public private(set) var lastTilePaletteAccessibilityError: TilePaletteAccessibilityError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -64,6 +66,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let moveUndoQuotaController: MoveUndoQuotaController?
     public let comboStreakController: ComboStreakController?
     public let playtimeSessionController: PlaytimeSessionController?
+    public let tilePaletteAccessibilityController: TilePaletteAccessibilityController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -197,7 +200,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         soundHapticsProfileController: SoundAndHapticsProfileController? = nil,
         moveUndoQuotaController: MoveUndoQuotaController? = nil,
         comboStreakController: ComboStreakController? = nil,
-        playtimeSessionController: PlaytimeSessionController? = nil
+        playtimeSessionController: PlaytimeSessionController? = nil,
+        tilePaletteAccessibilityController: TilePaletteAccessibilityController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -243,6 +247,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.playtimeSessionController = playtimeSessionController
         self.playtimeSessionSnapshot = playtimeSessionController?.snapshot
         self.lastPlaytimeSessionError = playtimeSessionController?.lastError
+        self.tilePaletteAccessibilityController = tilePaletteAccessibilityController
+        self.tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
+        self.lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -691,6 +698,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastPlaytimeSessionError = playtimeSessionController?.lastError
     }
 
+    public func selectTilePaletteMode(_ mode: TilePaletteMode) {
+        tilePaletteAccessibilityController?.selectPaletteMode(mode)
+        tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
+        lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
+    }
+
+    public func toggleBoldTileLabels() {
+        guard let tilePaletteAccessibilityController else {
+            return
+        }
+        tilePaletteAccessibilityController.setUsesBoldLabels(!tilePaletteAccessibilityController.snapshot.usesBoldLabels)
+        tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController.snapshot
+        lastTilePaletteAccessibilityError = tilePaletteAccessibilityController.lastError
+    }
+
+    public func toggleReducedTileMotion() {
+        guard let tilePaletteAccessibilityController else {
+            return
+        }
+        tilePaletteAccessibilityController.setReducesMotion(!tilePaletteAccessibilityController.snapshot.reducesMotion)
+        tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController.snapshot
+        lastTilePaletteAccessibilityError = tilePaletteAccessibilityController.lastError
+    }
+
+    public func resetTilePaletteAccessibility() {
+        tilePaletteAccessibilityController?.reset()
+        tilePaletteAccessibilitySnapshot = tilePaletteAccessibilityController?.snapshot
+        lastTilePaletteAccessibilityError = tilePaletteAccessibilityController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1108,6 +1145,12 @@ public struct PuzzleGameScreen: View {
             playtimeSessionSnapshot: viewModel.playtimeSessionSnapshot,
             playtimeSessionError: viewModel.lastPlaytimeSessionError,
             onResetPlaytimeSession: { viewModel.resetPlaytimeSession() },
+            tilePaletteAccessibilitySnapshot: viewModel.tilePaletteAccessibilitySnapshot,
+            tilePaletteAccessibilityError: viewModel.lastTilePaletteAccessibilityError,
+            onSelectTilePaletteMode: { viewModel.selectTilePaletteMode($0) },
+            onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },
+            onToggleReducedTileMotion: { viewModel.toggleReducedTileMotion() },
+            onResetTilePaletteAccessibility: { viewModel.resetTilePaletteAccessibility() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

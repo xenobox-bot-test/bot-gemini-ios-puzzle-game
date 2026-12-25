@@ -33,6 +33,9 @@ public struct PuzzleRootView: View {
     public let dailyPlayGoalSnapshot: DailyPlayGoalSnapshot?
     public let dailyPlayGoalStoreError: DailyPlayGoalStoreError?
     public let onResetDailyPlayGoal: (() -> Void)?
+    public let coinWalletSnapshot: CoinWalletSnapshot?
+    public let coinWalletError: CoinWalletError?
+    public let onResetCoinWallet: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -65,6 +68,9 @@ public struct PuzzleRootView: View {
         dailyPlayGoalSnapshot: DailyPlayGoalSnapshot? = nil,
         dailyPlayGoalStoreError: DailyPlayGoalStoreError? = nil,
         onResetDailyPlayGoal: (() -> Void)? = nil,
+        coinWalletSnapshot: CoinWalletSnapshot? = nil,
+        coinWalletError: CoinWalletError? = nil,
+        onResetCoinWallet: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -95,6 +101,9 @@ public struct PuzzleRootView: View {
         self.dailyPlayGoalSnapshot = dailyPlayGoalSnapshot
         self.dailyPlayGoalStoreError = dailyPlayGoalStoreError
         self.onResetDailyPlayGoal = onResetDailyPlayGoal
+        self.coinWalletSnapshot = coinWalletSnapshot
+        self.coinWalletError = coinWalletError
+        self.onResetCoinWallet = onResetCoinWallet
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -134,6 +143,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowDailyPlayGoalStoreError: Bool {
         dailyPlayGoalStoreError != nil
+    }
+
+    public var shouldShowCoinWallet: Bool {
+        coinWalletSnapshot != nil
+    }
+
+    public var shouldShowCoinWalletError: Bool {
+        coinWalletError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -448,6 +465,17 @@ public struct PuzzleRootView: View {
 
             if let dailyPlayGoalSnapshot {
                 DailyPlayGoalCardView(snapshot: dailyPlayGoalSnapshot)
+            }
+
+            if let coinWalletError {
+                CoinWalletErrorBannerView(
+                    error: coinWalletError,
+                    onReset: onResetCoinWallet
+                )
+            }
+
+            if let coinWalletSnapshot {
+                CoinWalletBadgeView(snapshot: coinWalletSnapshot)
             }
 
             if let statisticsSnapshot {

@@ -46,6 +46,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTilePaletteAccessibilityError: TilePaletteAccessibilityError?
     @Published public private(set) var boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot?
     @Published public private(set) var lastBoardSnapshotGalleryError: BoardSnapshotGalleryError?
+    @Published public private(set) var tileLabelContrastPreference: TileLabelContrastPreference?
+    @Published public private(set) var lastTileLabelContrastError: TileLabelContrastError?
     @Published public private(set) var quickPauseSnapshot: QuickPauseResumeSnapshot?
     @Published public private(set) var lastQuickPauseError: QuickPauseResumeError?
     @Published public private(set) var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
@@ -74,6 +76,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let playtimeSessionController: PlaytimeSessionController?
     public let tilePaletteAccessibilityController: TilePaletteAccessibilityController?
     public let boardSnapshotGalleryController: BoardSnapshotGalleryController?
+    public let tileLabelContrastController: TileLabelContrastController?
     public let quickPauseController: QuickPauseResumeController?
     public let tutorialOnboardingController: TutorialOnboardingController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
@@ -212,6 +215,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         playtimeSessionController: PlaytimeSessionController? = nil,
         tilePaletteAccessibilityController: TilePaletteAccessibilityController? = nil,
         boardSnapshotGalleryController: BoardSnapshotGalleryController? = nil,
+        tileLabelContrastController: TileLabelContrastController? = nil,
         quickPauseController: QuickPauseResumeController? = nil,
         tutorialOnboardingController: TutorialOnboardingController? = nil
     ) {
@@ -265,6 +269,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardSnapshotGalleryController = boardSnapshotGalleryController
         self.boardSnapshotGallerySnapshot = boardSnapshotGalleryController?.snapshot
         self.lastBoardSnapshotGalleryError = boardSnapshotGalleryController?.lastError
+        self.tileLabelContrastController = tileLabelContrastController
+        self.tileLabelContrastPreference = tileLabelContrastController?.preference
+        self.lastTileLabelContrastError = tileLabelContrastController?.lastError
         self.quickPauseController = quickPauseController
         self.quickPauseSnapshot = quickPauseController?.snapshot
         self.lastQuickPauseError = quickPauseController?.lastError
@@ -841,6 +848,24 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardSnapshotGalleryError = boardSnapshotGalleryController?.lastError
     }
 
+    public func selectTileContrastStandard(_ standard: TileContrastStandard) {
+        tileLabelContrastController?.selectStandard(standard)
+        tileLabelContrastPreference = tileLabelContrastController?.preference
+        lastTileLabelContrastError = tileLabelContrastController?.lastError
+    }
+
+    public func toggleTileContrastAutoBoost() {
+        tileLabelContrastController?.toggleAutoBoost()
+        tileLabelContrastPreference = tileLabelContrastController?.preference
+        lastTileLabelContrastError = tileLabelContrastController?.lastError
+    }
+
+    public func resetTileLabelContrast() {
+        tileLabelContrastController?.reset()
+        tileLabelContrastPreference = tileLabelContrastController?.preference
+        lastTileLabelContrastError = tileLabelContrastController?.lastError
+    }
+
     @discardableResult
     public func pauseGame(reason: GamePauseReason = .userRequested, at date: Date = Date()) -> Bool {
         guard let quickPauseController else {
@@ -1314,6 +1339,8 @@ public struct PuzzleGameScreen: View {
             boardSnapshotGallerySnapshot: viewModel.boardSnapshotGallerySnapshot,
             boardSnapshotGalleryError: viewModel.lastBoardSnapshotGalleryError,
             onResetBoardSnapshotGallery: { viewModel.resetBoardSnapshotGallery() },
+            tileLabelContrastPreference: viewModel.tileLabelContrastPreference,
+            tileLabelContrastError: viewModel.lastTileLabelContrastError,
             onSelectTilePaletteMode: { viewModel.selectTilePaletteMode($0) },
             onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },
             onToggleReducedTileMotion: { viewModel.toggleReducedTileMotion() },
@@ -1396,6 +1423,8 @@ public struct PuzzleGameScreen: View {
                 viewModel: settingsViewModel,
                 dailyBadgeSummary: resolvedDailyBadgeSummary,
                 accessibilityMode: viewModel.tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard,
+                contrastPreference: viewModel.tileLabelContrastPreference,
+                contrastError: viewModel.lastTileLabelContrastError,
                 onResetDailyStats: viewModel.dailyStatsController == nil
                     ? nil
                     : { viewModel.resetDailyChallengeStats() }

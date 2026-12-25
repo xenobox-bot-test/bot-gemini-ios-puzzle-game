@@ -78,6 +78,8 @@ public struct PuzzleRootView: View {
     public let boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot?
     public let boardSnapshotGalleryError: BoardSnapshotGalleryError?
     public let onResetBoardSnapshotGallery: (() -> Void)?
+    public let tileLabelContrastPreference: TileLabelContrastPreference?
+    public let tileLabelContrastError: TileLabelContrastError?
     public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
     public let onToggleBoldTileLabels: (() -> Void)?
     public let onToggleReducedMotion: (() -> Void)?
@@ -167,6 +169,8 @@ public struct PuzzleRootView: View {
         boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot? = nil,
         boardSnapshotGalleryError: BoardSnapshotGalleryError? = nil,
         onResetBoardSnapshotGallery: (() -> Void)? = nil,
+        tileLabelContrastPreference: TileLabelContrastPreference? = nil,
+        tileLabelContrastError: TileLabelContrastError? = nil,
         onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
         onToggleBoldTileLabels: (() -> Void)? = nil,
         onToggleReducedTileMotion: (() -> Void)? = nil,
@@ -254,6 +258,8 @@ public struct PuzzleRootView: View {
         self.boardSnapshotGallerySnapshot = boardSnapshotGallerySnapshot
         self.boardSnapshotGalleryError = boardSnapshotGalleryError
         self.onResetBoardSnapshotGallery = onResetBoardSnapshotGallery
+        self.tileLabelContrastPreference = tileLabelContrastPreference
+        self.tileLabelContrastError = tileLabelContrastError
         self.onSelectTilePaletteMode = onSelectTilePaletteMode
         self.onToggleBoldTileLabels = onToggleBoldTileLabels
         self.onToggleReducedMotion = onToggleReducedTileMotion
@@ -405,6 +411,10 @@ public struct PuzzleRootView: View {
 
     public var shouldShowBoardSnapshotGalleryCard: Bool {
         boardSnapshotGallerySnapshot != nil || boardSnapshotGalleryError != nil
+    }
+
+    public var shouldShowTileLabelContrastBadge: Bool {
+        tileLabelContrastPreference != nil || tileLabelContrastError != nil
     }
 
     public var shouldShowQuickPauseCard: Bool {
@@ -896,6 +906,13 @@ public struct PuzzleRootView: View {
                     snapshot: boardSnapshotGallerySnapshot,
                     error: boardSnapshotGalleryError,
                     onReset: onResetBoardSnapshotGallery
+                )
+            }
+
+            if let tileLabelContrastPreference {
+                TileLabelContrastBadgeView(
+                    preference: tileLabelContrastPreference,
+                    error: tileLabelContrastError
                 )
             }
 

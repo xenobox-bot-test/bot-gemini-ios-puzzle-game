@@ -775,7 +775,8 @@ public struct GameHistorySummaryView: View {
     }
 
     private var showsFrequencyTileBreakdownSortLabel: Bool {
-        highestTileBreakdownSort == .frequencyDescending && filteredHighestTileCounts.count > 1
+        highestTileBreakdownSort == .frequencyDescending
+            && Set(filteredHighestTileCounts.map(\.count)).count > 1
     }
 
     private var fullFilteredHighestTileBreakdownText: String? {

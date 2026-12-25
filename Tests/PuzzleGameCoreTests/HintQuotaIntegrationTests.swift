@@ -90,5 +90,32 @@ final class HintQuotaIntegrationTests: XCTestCase {
         XCTAssertNil(brokenAssembly.lastHintQuotaError)
         XCTAssertEqual(brokenAssembly.hintQuotaSnapshot?.availableHints, HintQuotaConfig.standard.maxHints)
     }
+
+    func testRootViewReceivesHintQuotaCountdownSeconds() {
+        let gameStore = InMemoryGameStateStore()
+        let quotaStore = InMemoryHintQuotaStore()
+        let config = HintQuotaConfig(maxHints: 2, rechargeIntervalSeconds: 120)
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let quotaController = HintQuotaController(store: quotaStore, config: config, referenceDate: start)
+        let coordinator = PuzzleGameCoordinator(store: gameStore, generator: SeededGenerator(seed: 23))
+        let viewModel = PuzzleGameViewModel(
+            coordinator: coordinator,
+            hintQuotaController: quotaController
+        )
+
+        XCTAssertTrue(viewModel.consumeHint(at: start))
+        XCTAssertEqual(viewModel.hintQuotaCountdownSeconds(at: start.addingTimeInterval(30)), 90)
+        XCTAssertEqual(viewModel.hintQuotaCountdownSeconds(at: start.addingTimeInterval(120)), 0)
+
+        let rootView = PuzzleRootView(
+            state: viewModel.rootState,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in },
+            hintQuotaSnapshot: viewModel.hintQuotaSnapshot,
+            hintQuotaCountdownSeconds: viewModel.hintQuotaCountdownSeconds(at: start.addingTimeInterval(30))
+        )
+        XCTAssertEqual(rootView.hintQuotaCountdownSeconds, 90)
+    }
 }
 #endif

@@ -672,28 +672,40 @@ public struct GameHistorySummaryView: View {
     }
 
     public func selectFilter(_ filter: GameHistoryFilter) {
-        onSelectFilter?(filter)
+        guard let onSelectFilter else {
+            return
+        }
+        onSelectFilter(filter)
         if filter != selectedFilter {
             collapseHighestTileBreakdownIfNeeded()
         }
     }
 
     public func selectBoardSizeFilter(_ sizeFilter: GameHistoryBoardSizeFilter) {
-        onSelectBoardSizeFilter?(sizeFilter)
+        guard let onSelectBoardSizeFilter else {
+            return
+        }
+        onSelectBoardSizeFilter(sizeFilter)
         if sizeFilter != selectedBoardSizeFilter {
             collapseHighestTileBreakdownIfNeeded()
         }
     }
 
     public func selectSortOrder(_ order: GameHistorySortOrder) {
-        onSelectSortOrder?(order)
+        guard let onSelectSortOrder else {
+            return
+        }
+        onSelectSortOrder(order)
         if order != selectedSortOrder {
             collapseHighestTileBreakdownIfNeeded()
         }
     }
 
     public func resetFilters() {
-        onResetFilters?()
+        guard let onResetFilters else {
+            return
+        }
+        onResetFilters()
         collapseHighestTileBreakdownIfNeeded()
     }
 

@@ -73,5 +73,23 @@ final class GameHistoryBreakdownCollapseOnFilterChangeTests: XCTestCase {
 
         XCTAssertTrue(expandedEvents.isEmpty)
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testMissingActionHandlersDoNotCollapseExpandedBreakdown() {
+        var expandedEvents: [Bool] = []
+        let view = GameHistorySummaryView(
+            entries: sampleEntries(),
+            maxDisplayedHighestTileBuckets: 3,
+            isHighestTileBreakdownExpanded: true,
+            onToggleHighestTileBreakdownExpanded: { expandedEvents.append($0) }
+        )
+
+        view.selectFilter(.classic)
+        view.selectBoardSizeFilter(.fiveByFive)
+        view.selectSortOrder(.highestScore)
+        view.resetFilters()
+
+        XCTAssertTrue(expandedEvents.isEmpty)
+    }
     #endif
 }

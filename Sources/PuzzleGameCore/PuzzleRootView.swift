@@ -6,6 +6,13 @@ public enum StatusBarLayoutMode: String, Equatable, Sendable {
     case regularSingleRow
 }
 
+private struct StatusBarWidthPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
 @available(macOS 11.0, iOS 14.0, *)
 public struct PuzzleRootView: View {
     public let state: PuzzleRootState
@@ -29,6 +36,7 @@ public struct PuzzleRootView: View {
     public let onResetHistoryFilters: (() -> Void)?
     public let lastSharedHistorySummaryText: String?
     public let onShareHistorySummary: ((String) -> Void)?
+    @State private var measuredStatusBarWidth: CGFloat = 0
 
     public init(
         state: PuzzleRootState,
@@ -269,6 +277,22 @@ public struct PuzzleRootView: View {
         "Next \(nextTargetTile)"
     }
 
+    public var nextTargetProgressRatio: Double {
+        min(1.0, max(0.0, state.boardSummary.progressToNextTarget))
+    }
+
+    public var nextTargetProgressPercentage: Int {
+        Int((nextTargetProgressRatio * 100.0).rounded())
+    }
+
+    public var nextTargetProgressAccentColor: Color {
+        state.boardSummary.highestTile >= 2048 ? .green : .blue
+    }
+
+    public var nextTargetProgressAccessibilityLabel: String {
+        "Progress toward \(nextTargetTile) tile, \(nextTargetProgressPercentage) percent"
+    }
+
     public func statusBarLayoutMode(forWidth availableWidth: CGFloat) -> StatusBarLayoutMode {
         availableWidth >= 420 ? .regularSingleRow : .compactTwoRow
     }
@@ -390,68 +414,49 @@ public struct PuzzleRootView: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 8) {
-                    Image(systemName: statusSystemImage)
-                        .font(.footnote)
-                        .foregroundColor(statusAnnouncementColor)
-                        .accessibilityHidden(true)
-                    Text(state.statusAnnouncement)
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
-                        .accessibilityLabel(statusAnnouncementAccessibilityLabel)
-                    if onHint != nil {
-                        Spacer(minLength: 8)
-                        Button(action: { triggerHint() }) {
-                            Label(hintButtonTitle, systemImage: suggestedMoveDirection != nil ? "lightbulb.fill" : "lightbulb")
-                                .font(.caption.weight(.semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
+                if statusBarLayoutMode(forWidth: measuredStatusBarWidth) == .regularSingleRow {
+                    HStack(spacing: 8) {
+                        statusAnnouncementHeader
+                        statusBadgePills
+                        if onHint != nil {
+                            Spacer(minLength: 8)
+                            hintCapsuleButton
                         }
-                        .buttonStyle(PlainButtonStyle())
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background((suggestedMoveDirection != nil ? Color.accentColor : Color.secondary).opacity(suggestedMoveDirection != nil ? 0.16 : 0.1))
-                        .foregroundColor(suggestedMoveDirection != nil ? .accentColor : .secondary)
-                        .clipShape(Capsule())
-                        .disabled(suggestedMoveDirection == nil)
-                        .accessibilityLabel(moveHintAccessibilityLabel)
-                        .accessibilityHint(moveHintButtonAccessibilityHint)
+                    }
+                } else {
+                    HStack(spacing: 8) {
+                        statusAnnouncementHeader
+                        if onHint != nil {
+                            Spacer(minLength: 8)
+                            hintCapsuleButton
+                        }
+                    }
+                    HStack(spacing: 6) {
+                        statusBadgePills
+                        Spacer(minLength: 0)
                     }
                 }
                 HStack(spacing: 6) {
-                    Text(emptyCellsBadgeText)
+                    ProgressView(value: nextTargetProgressRatio)
+                        .accentColor(nextTargetProgressAccentColor)
+                        .accessibilityLabel(nextTargetProgressAccessibilityLabel)
+                    Text("\(nextTargetProgressPercentage)%")
                         .font(.caption2.weight(.semibold))
+                        .foregroundColor(nextTargetProgressAccentColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background((isBoardSpaceLow ? Color.orange : Color.secondary).opacity(0.15))
-                        .foregroundColor(isBoardSpaceLow ? .orange : .secondary)
-                        .clipShape(Capsule())
                         .accessibilityHidden(true)
-                    Text(mergeablePairsBadgeText)
-                        .font(.caption2.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(mergePairsBadgeColor.opacity(0.15))
-                        .foregroundColor(mergePairsBadgeColor)
-                        .clipShape(Capsule())
-                        .accessibilityLabel(mergePairsBadgeAccessibilityLabel)
-                    Text(nextTargetBadgeText)
-                        .font(.caption2.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.blue.opacity(0.14))
-                        .foregroundColor(.blue)
-                        .clipShape(Capsule())
-                        .accessibilityHidden(true)
-                    Spacer(minLength: 0)
+                }
+            }
+            .background(
+                GeometryReader { proxy in
+                    Color.clear
+                        .preference(key: StatusBarWidthPreferenceKey.self, value: proxy.size.width)
+                }
+            )
+            .onPreferenceChange(StatusBarWidthPreferenceKey.self) { width in
+                if width > 0 && abs(width - measuredStatusBarWidth) > 0.5 {
+                    measuredStatusBarWidth = width
                 }
             }
         }
@@ -460,6 +465,72 @@ public struct PuzzleRootView: View {
         .accessibilityLabel(rootAccessibilitySummary)
         .accessibilityValue(boardSummaryAccessibilityLabel)
         .accessibilityHint(moveHintAccessibilityLabel)
+    }
+
+    @ViewBuilder
+    private var statusAnnouncementHeader: some View {
+        Image(systemName: statusSystemImage)
+            .font(.footnote)
+            .foregroundColor(statusAnnouncementColor)
+            .accessibilityHidden(true)
+        Text(state.statusAnnouncement)
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .lineLimit(2)
+            .minimumScaleFactor(0.85)
+            .accessibilityLabel(statusAnnouncementAccessibilityLabel)
+    }
+
+    @ViewBuilder
+    private var statusBadgePills: some View {
+        Text(emptyCellsBadgeText)
+            .font(.caption2.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background((isBoardSpaceLow ? Color.orange : Color.secondary).opacity(0.15))
+            .foregroundColor(isBoardSpaceLow ? .orange : .secondary)
+            .clipShape(Capsule())
+            .accessibilityHidden(true)
+        Text(mergeablePairsBadgeText)
+            .font(.caption2.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(mergePairsBadgeColor.opacity(0.15))
+            .foregroundColor(mergePairsBadgeColor)
+            .clipShape(Capsule())
+            .accessibilityLabel(mergePairsBadgeAccessibilityLabel)
+        Text(nextTargetBadgeText)
+            .font(.caption2.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(nextTargetProgressAccentColor.opacity(0.14))
+            .foregroundColor(nextTargetProgressAccentColor)
+            .clipShape(Capsule())
+            .accessibilityHidden(true)
+    }
+
+    private var hintCapsuleButton: some View {
+        Button(action: { triggerHint() }) {
+            Label(hintButtonTitle, systemImage: suggestedMoveDirection != nil ? "lightbulb.fill" : "lightbulb")
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+        }
+        .buttonStyle(PlainButtonStyle())
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background((suggestedMoveDirection != nil ? Color.accentColor : Color.secondary).opacity(suggestedMoveDirection != nil ? 0.16 : 0.1))
+        .foregroundColor(suggestedMoveDirection != nil ? .accentColor : .secondary)
+        .clipShape(Capsule())
+        .disabled(suggestedMoveDirection == nil)
+        .accessibilityLabel(moveHintAccessibilityLabel)
+        .accessibilityHint(moveHintButtonAccessibilityHint)
     }
 }
 #endif

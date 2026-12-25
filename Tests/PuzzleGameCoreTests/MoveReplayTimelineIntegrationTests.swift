@@ -59,5 +59,36 @@ final class MoveReplayTimelineIntegrationTests: XCTestCase {
         broken.resetMoveReplayTimeline()
         XCTAssertNil(broken.lastMoveReplayTimelineError)
     }
+
+    func testAutoRecordsMoveAndSwipeAndResetsOnNewGame() {
+        let store = InMemoryGameStateStore()
+        let coordinator = PuzzleGameCoordinator(store: store, generator: SeededGenerator(seed: 908))
+        let replayController = MoveReplayTimelineController(store: InMemoryMoveReplayTimelineStore())
+        let sensitivityController = SwipeSensitivityController(store: InMemorySwipeSensitivityStore())
+        let viewModel = PuzzleGameViewModel(
+            coordinator: coordinator,
+            moveReplayTimelineController: replayController,
+            swipeSensitivityController: sensitivityController
+        )
+
+        XCTAssertEqual(viewModel.moveReplayTimelineSnapshot?.steps.count, 0)
+
+        var madeMove = false
+        for direction in MoveDirection.allCases {
+            let before = viewModel.rootState.board
+            viewModel.send(.move(direction))
+            if viewModel.rootState.board != before {
+                madeMove = true
+                XCTAssertEqual(viewModel.moveReplayTimelineSnapshot?.steps.last?.direction, direction)
+                break
+            }
+        }
+        XCTAssertTrue(madeMove)
+        let countAfterMove = viewModel.moveReplayTimelineSnapshot?.steps.count ?? 0
+        XCTAssertGreaterThanOrEqual(countAfterMove, 1)
+
+        viewModel.send(.startNewGame)
+        XCTAssertEqual(viewModel.moveReplayTimelineSnapshot?.steps.count, 0)
+    }
 }
 #endif

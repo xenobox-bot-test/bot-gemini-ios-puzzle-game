@@ -476,6 +476,7 @@ public struct GameHistorySummaryView: View {
     public let isHighestTileBreakdownExpanded: Bool
     public let onToggleHighestTileBreakdownExpanded: ((Bool) -> Void)?
     public let highestTileBreakdownSort: GameHistoryHighestTileBreakdownSort
+    public let onSelectHighestTileBreakdownSort: ((GameHistoryHighestTileBreakdownSort) -> Void)?
 
     public init(
         entries: [GameHistoryEntry],
@@ -491,7 +492,8 @@ public struct GameHistorySummaryView: View {
         maxDisplayedHighestTileBuckets: Int? = nil,
         isHighestTileBreakdownExpanded: Bool = false,
         onToggleHighestTileBreakdownExpanded: ((Bool) -> Void)? = nil,
-        highestTileBreakdownSort: GameHistoryHighestTileBreakdownSort = .tileValueDescending
+        highestTileBreakdownSort: GameHistoryHighestTileBreakdownSort = .tileValueDescending,
+        onSelectHighestTileBreakdownSort: ((GameHistoryHighestTileBreakdownSort) -> Void)? = nil
     ) {
         self.entries = entries
         self.selectedFilter = selectedFilter
@@ -507,6 +509,7 @@ public struct GameHistorySummaryView: View {
         self.isHighestTileBreakdownExpanded = isHighestTileBreakdownExpanded
         self.onToggleHighestTileBreakdownExpanded = onToggleHighestTileBreakdownExpanded
         self.highestTileBreakdownSort = highestTileBreakdownSort
+        self.onSelectHighestTileBreakdownSort = onSelectHighestTileBreakdownSort
     }
 
     public var filteredEntries: [GameHistoryEntry] {
@@ -745,6 +748,27 @@ public struct GameHistorySummaryView: View {
         }
         onResetFilters()
         collapseHighestTileBreakdownIfNeeded()
+    }
+
+    public var shouldShowHighestTileBreakdownSortControls: Bool {
+        onSelectHighestTileBreakdownSort != nil && filteredHighestTileCounts.count > 1
+    }
+
+    public func highestTileBreakdownSortButtonAccessibilityLabel(
+        for sort: GameHistoryHighestTileBreakdownSort
+    ) -> String {
+        let suffix = sort == highestTileBreakdownSort ? ", selected" : ""
+        return "Sort highest tiles by \(sort.accessibilityName)\(suffix)"
+    }
+
+    public func selectHighestTileBreakdownSort(_ sort: GameHistoryHighestTileBreakdownSort) {
+        guard let onSelectHighestTileBreakdownSort else {
+            return
+        }
+        onSelectHighestTileBreakdownSort(sort)
+        if sort != highestTileBreakdownSort {
+            collapseHighestTileBreakdownIfNeeded()
+        }
     }
 
     private var showsFrequencyTileBreakdownSortLabel: Bool {
@@ -1089,6 +1113,17 @@ public struct GameHistorySummaryView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .accessibilityLabel(Text(filteredHighestTileBreakdownAccessibilityText))
+                }
+                if shouldShowHighestTileBreakdownSortControls {
+                    HStack(spacing: 6) {
+                        ForEach(GameHistoryHighestTileBreakdownSort.allCases, id: \.self) { sort in
+                            Button(sort.displayName) {
+                                selectHighestTileBreakdownSort(sort)
+                            }
+                            .font(.caption)
+                            .accessibilityLabel(Text(highestTileBreakdownSortButtonAccessibilityLabel(for: sort)))
+                        }
+                    }
                 }
                 if shouldShowHighestTileBreakdownToggleButton,
                    let highestTileBreakdownToggleTitle,

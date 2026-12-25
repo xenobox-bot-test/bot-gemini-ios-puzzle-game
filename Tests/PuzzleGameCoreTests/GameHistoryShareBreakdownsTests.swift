@@ -19,7 +19,8 @@ final class GameHistoryShareBreakdownsTests: XCTestCase {
             "Best: 900 pts · Avg: 900 pts · Range 900 pts",
             "Max Tile: 512 · Best Combo: 2 · Avg Combo: 2",
             "Modes: Endless 1",
-            "Sizes: 6×6 1"
+            "Sizes: 6×6 1",
+            "Tiles: 512 ×1"
         ].joined(separator: "\n")
         XCTAssertEqual(view.shareFilteredSummaryText, expected)
     }
@@ -40,7 +41,8 @@ final class GameHistoryShareBreakdownsTests: XCTestCase {
             "Best: 1800 pts · Avg: 1100 pts · Range 400–1800 pts",
             "Max Tile: 2048 · Best Combo: 5 · Avg Combo: 3",
             "Modes: Classic 2 · Daily 1 · Endless 1",
-            "Sizes: 3×3 1 · 4×4 1 · 6×6 2"
+            "Sizes: 3×3 1 · 4×4 1 · 6×6 2",
+            "Tiles: 2048 ×2 · 1024 ×1 · 256 ×1"
         ].joined(separator: "\n")
         XCTAssertEqual(allView.shareFilteredSummaryText, expectedAll)
 

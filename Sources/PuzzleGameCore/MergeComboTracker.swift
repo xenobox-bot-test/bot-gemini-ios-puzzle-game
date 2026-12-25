@@ -244,17 +244,33 @@ public struct MergeComboBadgeView: View {
         snapshot.isComboActive ? 1.5 : 0
     }
 
+    public var showsMultiplierPill: Bool {
+        snapshot.isComboActive && !snapshot.tier.bonusMultiplierText.isEmpty
+    }
+
+    public var accessibilityValue: String {
+        guard showsMultiplierPill else {
+            return ""
+        }
+        return "\(snapshot.tier.displayTitle), \(snapshot.tier.bonusMultiplierText)"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Image(systemName: statusSystemImage)
                     .font(.caption.weight(.bold))
                     .foregroundColor(tierAccentColor)
+                    .accessibilityHidden(true)
                 Text(snapshot.badgeText)
                     .font(.caption.weight(.bold))
-                if snapshot.isComboActive {
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                if showsMultiplierPill {
                     Text(snapshot.tier.bonusMultiplierText)
                         .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(tierAccentColor.opacity(0.18))
@@ -264,6 +280,7 @@ public struct MergeComboBadgeView: View {
             }
             Text(snapshot.summaryText)
                 .font(.caption2)
+                .lineLimit(2)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -276,6 +293,7 @@ public struct MergeComboBadgeView: View {
         .cornerRadius(8)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(snapshot.accessibilityDescription)
+        .accessibilityValue(accessibilityValue)
     }
 }
 #endif

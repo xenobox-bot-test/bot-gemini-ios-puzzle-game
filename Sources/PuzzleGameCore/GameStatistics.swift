@@ -485,6 +485,40 @@ public struct GameStatisticsSummaryView: View {
         return nil
     }
 
+    public var accessibilitySummary: String {
+        if !snapshot.hasPlayedGames {
+            return "Statistics, no games played yet"
+        }
+        let gamesNoun = snapshot.totalGamesPlayed == 1 ? "game" : "games"
+        let winsNoun = snapshot.totalWins == 1 ? "win" : "wins"
+        let dailyNoun = snapshot.dailyCompletions == 1 ? "daily completion" : "daily completions"
+        var parts = [
+            "Statistics",
+            "\(snapshot.totalGamesPlayed) \(gamesNoun)",
+            "\(snapshot.totalWins) \(winsNoun)",
+            "\(snapshot.winPercentage)% win rate",
+            "best score \(snapshot.bestScore)",
+            "highest tile \(snapshot.highestTile)",
+            "best combo \(snapshot.bestCombo)",
+            "\(snapshot.dailyCompletions) \(dailyNoun)"
+        ]
+        if let winStreakAccessibilityLabel {
+            parts.append(winStreakAccessibilityLabel)
+            if snapshot.currentWinStreak > 0 && snapshot.longestRecentWinStreak > snapshot.currentWinStreak {
+                parts.append("best recent win streak, \(snapshot.longestRecentWinStreak) wins")
+            }
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    public var shareSummaryText: String {
+        guard snapshot.hasPlayedGames else {
+            return "No games played yet"
+        }
+        let trackerSummary = GameStatisticsTracker(snapshot: snapshot).summaryText
+        return "\(trackerSummary) · Highest Tile \(snapshot.highestTile) · Best Combo \(snapshot.bestCombo) · Daily \(snapshot.dailyCompletions)"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Statistics")
@@ -507,6 +541,8 @@ public struct GameStatisticsSummaryView: View {
             }
         }
         .padding()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(accessibilitySummary))
     }
 }
 

@@ -163,6 +163,85 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         XCTAssertNil(noBadgeView.winStreakAccessibilityLabel)
     }
 
+    @available(macOS 11.0, iOS 14.0, *)
+    func testSummaryViewAccessibilityAndShareSummariesIncludeWinStreaks() {
+        let emptyView = GameStatisticsSummaryView(snapshot: GameStatisticsSnapshot())
+        XCTAssertEqual(emptyView.accessibilitySummary, "Statistics, no games played yet")
+        XCTAssertEqual(emptyView.shareSummaryText, "No games played yet")
+
+        let singleWinView = GameStatisticsSummaryView(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 1,
+                totalWins: 1,
+                bestScore: 2048,
+                highestTile: 2048,
+                bestCombo: 4,
+                dailyCompletions: 1,
+                recentGames: [entry(didWin: true, secondsAgo: 10)]
+            )
+        )
+        XCTAssertEqual(
+            singleWinView.accessibilitySummary,
+            "Statistics, 1 game, 1 win, 100% win rate, best score 2048, highest tile 2048, best combo 4, 1 daily completion, Current win streak, 1 win"
+        )
+        XCTAssertEqual(
+            singleWinView.shareSummaryText,
+            "1 Games · 100% Win Rate · Best 2048 · Streak 1 · Highest Tile 2048 · Best Combo 4 · Daily 1"
+        )
+
+        let activeBelowBestView = GameStatisticsSummaryView(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 6,
+                totalWins: 5,
+                bestScore: 5120,
+                highestTile: 2048,
+                bestCombo: 6,
+                dailyCompletions: 2,
+                recentGames: [
+                    entry(didWin: true, secondsAgo: 10),
+                    entry(didWin: true, secondsAgo: 20),
+                    entry(didWin: false, secondsAgo: 30),
+                    entry(didWin: true, secondsAgo: 40),
+                    entry(didWin: true, secondsAgo: 50),
+                    entry(didWin: true, secondsAgo: 60)
+                ]
+            )
+        )
+        XCTAssertEqual(
+            activeBelowBestView.accessibilitySummary,
+            "Statistics, 6 games, 5 wins, 83% win rate, best score 5120, highest tile 2048, best combo 6, 2 daily completions, Current win streak, 2 wins, best recent win streak, 3 wins"
+        )
+        XCTAssertEqual(
+            activeBelowBestView.shareSummaryText,
+            "6 Games · 83% Win Rate · Best 5120 · Streak 2 (Best 3) · Highest Tile 2048 · Best Combo 6 · Daily 2"
+        )
+
+        let pastStreakView = GameStatisticsSummaryView(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 4,
+                totalWins: 3,
+                bestScore: 3072,
+                highestTile: 1024,
+                bestCombo: 5,
+                dailyCompletions: 0,
+                recentGames: [
+                    entry(didWin: false, secondsAgo: 10),
+                    entry(didWin: true, secondsAgo: 20),
+                    entry(didWin: true, secondsAgo: 30),
+                    entry(didWin: true, secondsAgo: 40)
+                ]
+            )
+        )
+        XCTAssertEqual(
+            pastStreakView.accessibilitySummary,
+            "Statistics, 4 games, 3 wins, 75% win rate, best score 3072, highest tile 1024, best combo 5, 0 daily completions, Best recent win streak, 3 wins"
+        )
+        XCTAssertEqual(
+            pastStreakView.shareSummaryText,
+            "4 Games · 75% Win Rate · Best 3072 · Best Recent Streak 3 · Highest Tile 1024 · Best Combo 5 · Daily 0"
+        )
+    }
+
     func testWinStreaksRespectTotalWinsInvariantAndEqualTimestampOrder() {
         let zeroWins = GameStatisticsSnapshot(
             totalGamesPlayed: 2,

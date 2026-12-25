@@ -130,4 +130,51 @@ final class DailyChallengeBadgeTests: XCTestCase {
         XCTAssertEqual(DailyChallengeBadgeView(summary: zeroDays).statusSystemImageName, "circle")
     }
     #endif
+
+    #if canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testBadgeHighlightsCompletedAndStreakAtRiskStates() {
+        let idle = DailyChallengeBadgeView(
+            summary: DailyChallengeBadgeSummary(
+                activeStreak: 0,
+                longestStreak: 0,
+                totalCompletedDays: 0,
+                highestDailyScore: 0,
+                isCompletedToday: false
+            )
+        )
+        XCTAssertFalse(idle.isStreakAtRisk)
+        XCTAssertEqual(idle.statusTintColor, .secondary)
+        XCTAssertEqual(idle.statusBorderOpacity, 0.0, accuracy: 0.0001)
+
+        let atRisk = DailyChallengeBadgeView(
+            summary: DailyChallengeBadgeSummary(
+                activeStreak: 4,
+                longestStreak: 6,
+                totalCompletedDays: 10,
+                highestDailyScore: 2048,
+                isCompletedToday: false
+            )
+        )
+        XCTAssertTrue(atRisk.isStreakAtRisk)
+        XCTAssertEqual(atRisk.statusTintColor, .orange)
+        XCTAssertEqual(atRisk.statusBorderOpacity, 0.65, accuracy: 0.0001)
+
+        let cleared = DailyChallengeBadgeView(
+            summary: DailyChallengeBadgeSummary(
+                activeStreak: 5,
+                longestStreak: 6,
+                totalCompletedDays: 11,
+                highestDailyScore: 4096,
+                isCompletedToday: true
+            )
+        )
+        XCTAssertFalse(cleared.isStreakAtRisk)
+        XCTAssertEqual(cleared.statusTintColor, .green)
+        XCTAssertEqual(cleared.statusBorderOpacity, 0.5, accuracy: 0.0001)
+        _ = idle.body
+        _ = atRisk.body
+        _ = cleared.body
+    }
+    #endif
 }

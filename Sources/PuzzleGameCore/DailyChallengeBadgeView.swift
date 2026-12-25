@@ -75,20 +75,59 @@ public struct DailyChallengeBadgeView: View {
         summary.isCompletedToday ? "checkmark.circle.fill" : "circle"
     }
 
+    public var isStreakAtRisk: Bool {
+        summary.activeStreak > 0 && !summary.isCompletedToday
+    }
+
+    public var statusTintColor: Color {
+        if summary.isCompletedToday {
+            return .green
+        }
+        if isStreakAtRisk {
+            return .orange
+        }
+        return .secondary
+    }
+
+    public var statusBorderOpacity: Double {
+        if summary.isCompletedToday {
+            return 0.5
+        }
+        if isStreakAtRisk {
+            return 0.65
+        }
+        return 0.0
+    }
+
     public var body: some View {
         HStack(spacing: 8) {
             Image(systemName: statusSystemImageName)
                 .font(.caption)
+                .foregroundColor(statusTintColor)
                 .accessibilityHidden(true)
-            Text(summary.badgeText)
-                .font(.caption.weight(.semibold))
-            Text(summary.statusText)
-                .font(.caption2)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 6) {
+                    Text(summary.badgeText)
+                        .font(.caption.weight(.semibold))
+                    Text(summary.statusText)
+                        .font(.caption2)
+                        .foregroundColor(isStreakAtRisk ? .orange : .secondary)
+                }
+                if summary.totalCompletedDays > 0 {
+                    Text(summary.detailText)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+            }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .foregroundColor(Color(red: palette.primaryText.red, green: palette.primaryText.green, blue: palette.primaryText.blue))
         .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(statusTintColor.opacity(statusBorderOpacity), lineWidth: 1)
+        )
         .cornerRadius(8)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)

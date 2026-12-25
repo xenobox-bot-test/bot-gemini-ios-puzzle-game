@@ -81,5 +81,46 @@ final class DailyChallengeVisualConsistencyTests: XCTestCase {
         XCTAssertEqual(clearedBadge.iconChipBackgroundColor, Color.green.opacity(0.14))
         XCTAssertEqual(clearedBadge.statusPillBackgroundColor, Color.green.opacity(0.14))
     }
+
+    func testStatsCardIconTintAndBadgeAccessibilityHintMatchState() {
+        let idleSummary = DailyChallengeBadgeSummary(
+            activeStreak: 0,
+            longestStreak: 0,
+            totalCompletedDays: 0,
+            highestDailyScore: 0,
+            isCompletedToday: false
+        )
+        XCTAssertEqual(DailyChallengeStatsCardView(summary: idleSummary).streakIconTintColor, .secondary)
+        XCTAssertEqual(
+            DailyChallengeBadgeView(summary: idleSummary).statusAccessibilityHint,
+            "Play today's daily challenge to start a streak"
+        )
+
+        let atRiskSummary = DailyChallengeBadgeSummary(
+            activeStreak: 3,
+            longestStreak: 5,
+            totalCompletedDays: 8,
+            highestDailyScore: 2048,
+            isCompletedToday: false
+        )
+        XCTAssertEqual(DailyChallengeStatsCardView(summary: atRiskSummary).streakIconTintColor, .orange)
+        XCTAssertEqual(
+            DailyChallengeBadgeView(summary: atRiskSummary).statusAccessibilityHint,
+            "Complete today's daily challenge to keep your streak alive"
+        )
+
+        let clearedSummary = DailyChallengeBadgeSummary(
+            activeStreak: 4,
+            longestStreak: 5,
+            totalCompletedDays: 9,
+            highestDailyScore: 2048,
+            isCompletedToday: true
+        )
+        XCTAssertEqual(DailyChallengeStatsCardView(summary: clearedSummary).streakIconTintColor, .green)
+        XCTAssertEqual(
+            DailyChallengeBadgeView(summary: clearedSummary).statusAccessibilityHint,
+            "Today's daily challenge is already cleared"
+        )
+    }
 }
 #endif

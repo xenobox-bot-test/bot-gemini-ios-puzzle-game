@@ -107,6 +107,16 @@ public struct DailyChallengeBadgeView: View {
         statusTintColor.opacity(0.14)
     }
 
+    public var statusAccessibilityHint: String {
+        if summary.isCompletedToday {
+            return "Today's daily challenge is already cleared"
+        }
+        if isStreakAtRisk {
+            return "Complete today's daily challenge to keep your streak alive"
+        }
+        return "Play today's daily challenge to start a streak"
+    }
+
     public var body: some View {
         HStack(spacing: 8) {
             Image(systemName: statusSystemImageName)
@@ -120,6 +130,8 @@ public struct DailyChallengeBadgeView: View {
                 HStack(spacing: 6) {
                     Text(summary.badgeText)
                         .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     Text(summary.statusText)
                         .font(.caption2.weight(.semibold))
                         .lineLimit(1)
@@ -148,6 +160,7 @@ public struct DailyChallengeBadgeView: View {
         .cornerRadius(10)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
+        .accessibilityHint(statusAccessibilityHint)
     }
 }
 #endif

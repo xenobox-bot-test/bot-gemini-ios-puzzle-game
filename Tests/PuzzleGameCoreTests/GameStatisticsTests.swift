@@ -144,5 +144,36 @@ final class GameStatisticsTests: XCTestCase {
         let decoded = try JSONDecoder().decode(GameStatisticsSnapshot.self, from: Data(malformedJSON.utf8))
         XCTAssertEqual(decoded, GameStatisticsSnapshot())
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testSummaryViewEmptyStateAndNormalizedAccessibilitySegments() {
+        let emptyView = GameStatisticsSummaryView(snapshot: GameStatisticsSnapshot())
+        XCTAssertEqual(emptyView.emptyStateText, "No games played yet")
+        XCTAssertEqual(emptyView.shareSummaryText, GameStatisticsTracker().summaryText)
+        XCTAssertEqual(emptyView.accessibilitySummary, "Statistics, no games played yet")
+
+        let dailyWin = GameHistoryEntry(
+            score: 2048,
+            highestTile: 512,
+            boardSize: 4,
+            mode: .daily,
+            didWin: true,
+            bestCombo: 4,
+            finishedAt: Date(timeIntervalSince1970: 1_700_000_000)
+        )
+        let activeSnapshot = GameStatisticsSnapshot(
+            totalGamesPlayed: 1,
+            totalWins: 1,
+            bestScore: 2048,
+            highestTile: 512,
+            bestCombo: 4,
+            dailyCompletions: 1,
+            recentGames: [dailyWin]
+        )
+        let activeView = GameStatisticsSummaryView(snapshot: activeSnapshot)
+        XCTAssertNil(activeView.emptyStateText)
+        XCTAssertTrue(activeView.accessibilitySummary.contains("current win streak, 1 win"))
+        XCTAssertTrue(activeView.accessibilitySummary.contains("recent daily challenge, 1 of 1 game won, 100%"))
+    }
     #endif
 }

@@ -551,6 +551,17 @@ public struct GameStatisticsSummaryView: View {
         return "Recent daily challenge, \(wins) of \(games) \(noun) won, \(percentage)%"
     }
 
+    public var emptyStateText: String? {
+        snapshot.hasPlayedGames ? nil : "No games played yet"
+    }
+
+    private func lowercasedFirst(_ text: String) -> String {
+        guard let first = text.first else {
+            return text
+        }
+        return first.lowercased() + text.dropFirst()
+    }
+
     public var accessibilitySummary: String {
         if !snapshot.hasPlayedGames {
             return "Statistics, no games played yet"
@@ -579,24 +590,22 @@ public struct GameStatisticsSummaryView: View {
             parts.append("\(snapshot.dailyCompletions) \(dailyNoun)")
         }
         if let winStreakAccessibilityLabel {
-            let normalizedStreakLabel = winStreakAccessibilityLabel.prefix(1).lowercased() + winStreakAccessibilityLabel.dropFirst()
-            parts.append(normalizedStreakLabel)
+            parts.append(lowercasedFirst(winStreakAccessibilityLabel))
             if snapshot.currentWinStreak > 0 && snapshot.longestRecentWinStreak > snapshot.currentWinStreak {
                 parts.append("best recent win streak, \(snapshot.longestRecentWinStreak) wins")
             }
         }
         if let recentDailyAccessibilityLabel {
-            let normalizedDailyLabel = recentDailyAccessibilityLabel.prefix(1).lowercased() + recentDailyAccessibilityLabel.dropFirst()
-            parts.append(normalizedDailyLabel)
+            parts.append(lowercasedFirst(recentDailyAccessibilityLabel))
         }
         return parts.joined(separator: ", ")
     }
 
     public var shareSummaryText: String {
-        guard snapshot.hasPlayedGames else {
-            return "No games played yet"
-        }
         let trackerSummary = GameStatisticsTracker(snapshot: snapshot).summaryText
+        guard snapshot.hasPlayedGames else {
+            return trackerSummary
+        }
         var summary = trackerSummary
         if snapshot.highestTile > 0 {
             summary += " · Highest Tile \(snapshot.highestTile)"
@@ -623,6 +632,11 @@ public struct GameStatisticsSummaryView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Statistics")
                 .font(.headline)
+            if let emptyStateText {
+                Text(emptyStateText)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
             if let winStreakBadgeText, let winStreakAccessibilityLabel {
                 Text(winStreakBadgeText)
                     .font(.caption)

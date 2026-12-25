@@ -1,0 +1,50 @@
+name: Runner Stress Check
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test project
+        run: |
+          set -euo pipefail
+          swift build
+          swift test
+
+  cache-check:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore test cache
+        id: cache-test
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache
+          key: stress-cache-v1
+      - name: Populate or verify cache directory
+        run: |
+          mkdir -p .stress-cache
+          if [ "${{ steps.cache-test.outputs.cache-hit }}" = "true" ]; then
+            echo "STRESS_CACHE_HIT=true"
+            cat .stress-cache/marker.txt
+          else
+            echo "STRESS_CACHE_HIT=false"
+            echo "marker-v1" > .stress-cache/marker.txt
+            echo "created marker-v1"
+          fi
+
+  intentional-fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Intentional failure marker
+        run: |
+          echo "INTENTIONAL_FAIL_MARKER=step-1"
+          exit 1

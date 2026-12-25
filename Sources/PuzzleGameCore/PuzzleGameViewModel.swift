@@ -278,7 +278,11 @@ public final class PuzzleGameViewModel: ObservableObject {
     }
 
     public func selectHistorySortOrder(_ sortOrder: GameHistorySortOrder) {
+        guard selectedHistorySortOrder != sortOrder else {
+            return
+        }
         selectedHistorySortOrder = sortOrder
+        lastSharedHistorySummaryText = nil
     }
 
     public var hasActiveHistoryFilters: Bool {
@@ -286,7 +290,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     }
 
     public func resetHistoryFilters() {
-        if selectedHistoryFilter != .all || selectedHistoryBoardSizeFilter != .all {
+        if hasActiveHistoryFilters {
             lastSharedHistorySummaryText = nil
         }
         selectedHistoryFilter = .all

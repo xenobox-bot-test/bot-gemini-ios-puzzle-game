@@ -55,6 +55,10 @@ public struct PuzzleRootView: View {
     public let weeklyQuestError: WeeklyQuestError?
     public let onClaimWeeklyQuest: ((String) -> Void)?
     public let onResetWeeklyQuests: (() -> Void)?
+    public let boardSkinSnapshot: BoardSkinUnlockSnapshot?
+    public let boardSkinError: BoardSkinUnlockError?
+    public let onSelectBoardSkin: ((BoardSkinID) -> Void)?
+    public let onResetBoardSkins: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -109,6 +113,10 @@ public struct PuzzleRootView: View {
         weeklyQuestError: WeeklyQuestError? = nil,
         onClaimWeeklyQuest: ((String) -> Void)? = nil,
         onResetWeeklyQuests: (() -> Void)? = nil,
+        boardSkinSnapshot: BoardSkinUnlockSnapshot? = nil,
+        boardSkinError: BoardSkinUnlockError? = nil,
+        onSelectBoardSkin: ((BoardSkinID) -> Void)? = nil,
+        onResetBoardSkins: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -161,6 +169,10 @@ public struct PuzzleRootView: View {
         self.weeklyQuestError = weeklyQuestError
         self.onClaimWeeklyQuest = onClaimWeeklyQuest
         self.onResetWeeklyQuests = onResetWeeklyQuests
+        self.boardSkinSnapshot = boardSkinSnapshot
+        self.boardSkinError = boardSkinError
+        self.onSelectBoardSkin = onSelectBoardSkin
+        self.onResetBoardSkins = onResetBoardSkins
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -248,6 +260,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowWeeklyQuestError: Bool {
         weeklyQuestError != nil
+    }
+
+    public var shouldShowBoardSkinGalleryCard: Bool {
+        boardSkinSnapshot != nil
+    }
+
+    public var shouldShowBoardSkinError: Bool {
+        boardSkinError != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -637,6 +657,20 @@ public struct PuzzleRootView: View {
                 WeeklyQuestCardView(
                     snapshot: weeklyQuestSnapshot,
                     onClaim: onClaimWeeklyQuest
+                )
+            }
+
+            if let boardSkinError {
+                BoardSkinUnlockErrorBannerView(
+                    error: boardSkinError,
+                    onReset: onResetBoardSkins
+                )
+            }
+
+            if let boardSkinSnapshot {
+                BoardSkinGalleryCardView(
+                    snapshot: boardSkinSnapshot,
+                    onSelect: onSelectBoardSkin
                 )
             }
 

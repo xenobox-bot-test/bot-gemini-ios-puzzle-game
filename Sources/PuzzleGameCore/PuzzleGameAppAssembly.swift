@@ -25,6 +25,8 @@ public final class PuzzleGameAppAssembly {
     public let loginStreakController: LoginStreakRewardController
     public let weeklyQuestStore: WeeklyQuestStore
     public let weeklyQuestController: WeeklyQuestController
+    public let boardSkinStore: BoardSkinUnlockStore
+    public let boardSkinController: BoardSkinUnlockController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -44,6 +46,7 @@ public final class PuzzleGameAppAssembly {
         weeklyLeaderboardStore: WeeklyLeaderboardStore = InMemoryWeeklyLeaderboardStore(),
         loginStreakStore: LoginStreakRewardStore = InMemoryLoginStreakRewardStore(),
         weeklyQuestStore: WeeklyQuestStore = InMemoryWeeklyQuestStore(),
+        boardSkinStore: BoardSkinUnlockStore = InMemoryBoardSkinUnlockStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -59,6 +62,7 @@ public final class PuzzleGameAppAssembly {
         let weeklyLeaderboardController = WeeklyLeaderboardController(store: weeklyLeaderboardStore)
         let loginStreakController = LoginStreakRewardController(store: loginStreakStore)
         let weeklyQuestController = WeeklyQuestController(store: weeklyQuestStore)
+        let boardSkinController = BoardSkinUnlockController(store: boardSkinStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -91,6 +95,8 @@ public final class PuzzleGameAppAssembly {
         self.loginStreakController = loginStreakController
         self.weeklyQuestStore = weeklyQuestStore
         self.weeklyQuestController = weeklyQuestController
+        self.boardSkinStore = boardSkinStore
+        self.boardSkinController = boardSkinController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -104,7 +110,8 @@ public final class PuzzleGameAppAssembly {
             powerUpController: powerUpController,
             weeklyLeaderboardController: weeklyLeaderboardController,
             loginStreakController: loginStreakController,
-            weeklyQuestController: weeklyQuestController
+            weeklyQuestController: weeklyQuestController,
+            boardSkinController: boardSkinController
         )
     }
 
@@ -127,6 +134,7 @@ public final class PuzzleGameAppAssembly {
         weeklyLeaderboardKey: String = "puzzle_game.weekly_leaderboard.v1",
         loginStreakKey: String = "puzzle_game.login_streak.v1",
         weeklyQuestKey: String = "puzzle_game.weekly_quests.v1",
+        boardSkinKey: String = "puzzle_game.board_skins.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -182,6 +190,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: weeklyQuestKey
         )
+        let boardSkinStore = UserDefaultsBoardSkinUnlockStore(
+            userDefaults: userDefaults,
+            key: boardSkinKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -196,6 +208,7 @@ public final class PuzzleGameAppAssembly {
             weeklyLeaderboardStore: weeklyLeaderboardStore,
             loginStreakStore: loginStreakStore,
             weeklyQuestStore: weeklyQuestStore,
+            boardSkinStore: boardSkinStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -469,6 +482,28 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetWeeklyQuests(referenceDate: referenceDate)
     }
 
+    public var boardSkinSnapshot: BoardSkinUnlockSnapshot? {
+        gameViewModel.boardSkinSnapshot
+    }
+
+    public var lastBoardSkinError: BoardSkinUnlockError? {
+        gameViewModel.lastBoardSkinError
+    }
+
+    @discardableResult
+    public func unlockBoardSkin(_ skin: BoardSkinID, at date: Date = Date()) -> Bool {
+        gameViewModel.unlockBoardSkin(skin, at: date)
+    }
+
+    @discardableResult
+    public func selectBoardSkin(_ skin: BoardSkinID) -> Bool {
+        gameViewModel.selectBoardSkin(skin)
+    }
+
+    public func resetBoardSkins() {
+        gameViewModel.resetBoardSkins()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -482,6 +517,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetWeeklyLeaderboard()
         gameViewModel.resetLoginStreak()
         gameViewModel.resetWeeklyQuests()
+        gameViewModel.resetBoardSkins()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

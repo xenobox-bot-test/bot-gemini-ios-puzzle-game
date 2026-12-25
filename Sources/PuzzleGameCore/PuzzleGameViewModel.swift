@@ -32,6 +32,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastLoginStreakError: LoginStreakRewardError?
     @Published public private(set) var weeklyQuestSnapshot: WeeklyQuestSnapshot?
     @Published public private(set) var lastWeeklyQuestError: WeeklyQuestError?
+    @Published public private(set) var boardSkinSnapshot: BoardSkinUnlockSnapshot?
+    @Published public private(set) var lastBoardSkinError: BoardSkinUnlockError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -49,6 +51,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let weeklyLeaderboardController: WeeklyLeaderboardController?
     public let loginStreakController: LoginStreakRewardController?
     public let weeklyQuestController: WeeklyQuestController?
+    public let boardSkinController: BoardSkinUnlockController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -177,7 +180,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         powerUpController: BoardPowerUpController? = nil,
         weeklyLeaderboardController: WeeklyLeaderboardController? = nil,
         loginStreakController: LoginStreakRewardController? = nil,
-        weeklyQuestController: WeeklyQuestController? = nil
+        weeklyQuestController: WeeklyQuestController? = nil,
+        boardSkinController: BoardSkinUnlockController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -208,6 +212,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.weeklyQuestController = weeklyQuestController
         self.weeklyQuestSnapshot = weeklyQuestController?.snapshot
         self.lastWeeklyQuestError = weeklyQuestController?.lastError
+        self.boardSkinController = boardSkinController
+        self.boardSkinSnapshot = boardSkinController?.snapshot
+        self.lastBoardSkinError = boardSkinController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -501,6 +508,48 @@ public final class PuzzleGameViewModel: ObservableObject {
         hasCountedCurrentGameInWeeklyQuest = rootState.isBoardFinished
         weeklyQuestSnapshot = weeklyQuestController?.snapshot
         lastWeeklyQuestError = weeklyQuestController?.lastError
+    }
+
+    @discardableResult
+    public func unlockBoardSkin(_ skin: BoardSkinID, at date: Date = Date()) -> Bool {
+        guard let boardSkinController else {
+            return false
+        }
+        if boardSkinController.snapshot.isUnlocked(skin) {
+            _ = boardSkinController.unlockSkin(skin)
+            boardSkinSnapshot = boardSkinController.snapshot
+            lastBoardSkinError = boardSkinController.lastError
+            return false
+        }
+        if skin.unlockCostCoins > 0, let coinWalletController {
+            let paid = coinWalletController.spend(skin.unlockCostCoins, kind: .adjustment, at: date)
+            coinWalletSnapshot = coinWalletController.snapshot
+            lastCoinWalletError = coinWalletController.lastError
+            guard paid else {
+                return false
+            }
+        }
+        let unlocked = boardSkinController.unlockSkin(skin)
+        boardSkinSnapshot = boardSkinController.snapshot
+        lastBoardSkinError = boardSkinController.lastError
+        return unlocked
+    }
+
+    @discardableResult
+    public func selectBoardSkin(_ skin: BoardSkinID) -> Bool {
+        guard let boardSkinController else {
+            return false
+        }
+        let selected = boardSkinController.selectSkin(skin)
+        boardSkinSnapshot = boardSkinController.snapshot
+        lastBoardSkinError = boardSkinController.lastError
+        return selected
+    }
+
+    public func resetBoardSkins() {
+        boardSkinController?.reset()
+        boardSkinSnapshot = boardSkinController?.snapshot
+        lastBoardSkinError = boardSkinController?.lastError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -902,6 +951,10 @@ public struct PuzzleGameScreen: View {
             weeklyQuestError: viewModel.lastWeeklyQuestError,
             onClaimWeeklyQuest: { _ = viewModel.claimWeeklyQuestReward(questID: $0) },
             onResetWeeklyQuests: { viewModel.resetWeeklyQuests() },
+            boardSkinSnapshot: viewModel.boardSkinSnapshot,
+            boardSkinError: viewModel.lastBoardSkinError,
+            onSelectBoardSkin: { _ = viewModel.selectBoardSkin($0) },
+            onResetBoardSkins: { viewModel.resetBoardSkins() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

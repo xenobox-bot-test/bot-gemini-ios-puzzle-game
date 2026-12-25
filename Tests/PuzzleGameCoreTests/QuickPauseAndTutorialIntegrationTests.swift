@@ -86,6 +86,43 @@ final class QuickPauseAndTutorialIntegrationTests: XCTestCase {
         XCTAssertNil(viewModel.lastTutorialOnboardingError)
     }
 
+
+    func testPausedUndoHintAndPowerUpAreBlockedWithoutConsumingResources() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let gameStore = InMemoryGameStateStore()
+        let coordinator = PuzzleGameCoordinator(store: gameStore, generator: SeededGenerator(seed: 904))
+        let pauseController = QuickPauseResumeController(store: InMemoryQuickPauseResumeStore())
+        let hintController = HintQuotaController(store: InMemoryHintQuotaStore())
+        let powerUpController = BoardPowerUpController(store: InMemoryBoardPowerUpStore())
+
+        let viewModel = PuzzleGameViewModel(
+            coordinator: coordinator,
+            hintQuotaController: hintController,
+            powerUpController: powerUpController,
+            quickPauseController: pauseController
+        )
+
+        for direction in [MoveDirection.left, .right, .up, .down] {
+            viewModel.send(.move(direction))
+        }
+        let boardBeforePause = viewModel.rootState.board
+        let hintsBeforePause = viewModel.hintQuotaSnapshot?.availableHints
+        let undoCountBeforePause = viewModel.powerUpSnapshot?.count(for: .extraUndo)
+
+        XCTAssertTrue(viewModel.pauseGame(reason: .userRequested, at: start))
+        viewModel.send(.undo)
+        XCTAssertEqual(viewModel.rootState.board, boardBeforePause)
+
+        XCTAssertFalse(viewModel.consumeHint(at: start))
+        XCTAssertEqual(viewModel.hintQuotaSnapshot?.availableHints, hintsBeforePause)
+
+        XCTAssertFalse(viewModel.usePowerUp(.extraUndo))
+        XCTAssertEqual(viewModel.powerUpSnapshot?.count(for: .extraUndo), undoCountBeforePause)
+
+        XCTAssertEqual(viewModel.resumeGame(at: start.addingTimeInterval(5)), 5)
+        XCTAssertTrue(viewModel.consumeHint(at: start.addingTimeInterval(5)))
+    }
+
     func testFileBackedAssemblyPersistsAndRecoversBothStores() {
         let suiteName = "QuickPauseAndTutorialIntegrationTests.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suiteName) else {

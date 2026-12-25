@@ -135,3 +135,75 @@ public struct PuzzleThemePalette: Equatable, Sendable {
         }
     }
 }
+
+public extension PuzzleThemePalette {
+    func tileStyle(for value: Int, accessibilityMode: TilePaletteMode) -> TileStyle {
+        let base = tileStyle(for: value)
+        guard !base.isEmpty else {
+            return base
+        }
+        switch accessibilityMode {
+        case .standard:
+            return base
+        case .highContrast:
+            return PuzzleThemePalette.forTheme(.highContrast).tileStyle(for: value)
+        case .deuteranopia:
+            return accessibleStyle(base: base, background: deuteranopiaColor(for: value))
+        case .protanopia:
+            return accessibleStyle(base: base, background: protanopiaColor(for: value))
+        case .tritanopia:
+            return accessibleStyle(base: base, background: tritanopiaColor(for: value))
+        }
+    }
+
+    private func accessibleStyle(base: TileStyle, background: TileColorRGB) -> TileStyle {
+        let luminance = (0.299 * background.red) + (0.587 * background.green) + (0.114 * background.blue)
+        let foreground = luminance > 0.55
+            ? TileColorRGB(red: 0.08, green: 0.08, blue: 0.10)
+            : TileColorRGB(red: 0.99, green: 0.99, blue: 1.00)
+        return TileStyle(
+            value: base.value,
+            displayText: base.displayText,
+            background: background,
+            foreground: foreground,
+            fontScale: base.fontScale,
+            isEmpty: false
+        )
+    }
+
+    private func deuteranopiaColor(for value: Int) -> TileColorRGB {
+        switch value {
+        case 2: return TileColorRGB(red: 0.90, green: 0.93, blue: 0.98)
+        case 4: return TileColorRGB(red: 0.72, green: 0.83, blue: 0.96)
+        case 8: return TileColorRGB(red: 0.34, green: 0.60, blue: 0.89)
+        case 16: return TileColorRGB(red: 0.12, green: 0.41, blue: 0.78)
+        case 32: return TileColorRGB(red: 0.96, green: 0.80, blue: 0.35)
+        case 64: return TileColorRGB(red: 0.88, green: 0.62, blue: 0.10)
+        default: return TileColorRGB(red: 0.58, green: 0.36, blue: 0.04)
+        }
+    }
+
+    private func protanopiaColor(for value: Int) -> TileColorRGB {
+        switch value {
+        case 2: return TileColorRGB(red: 0.92, green: 0.94, blue: 0.98)
+        case 4: return TileColorRGB(red: 0.70, green: 0.82, blue: 0.96)
+        case 8: return TileColorRGB(red: 0.25, green: 0.52, blue: 0.86)
+        case 16: return TileColorRGB(red: 0.09, green: 0.33, blue: 0.68)
+        case 32: return TileColorRGB(red: 0.95, green: 0.84, blue: 0.28)
+        case 64: return TileColorRGB(red: 0.83, green: 0.68, blue: 0.09)
+        default: return TileColorRGB(red: 0.46, green: 0.38, blue: 0.05)
+        }
+    }
+
+    private func tritanopiaColor(for value: Int) -> TileColorRGB {
+        switch value {
+        case 2: return TileColorRGB(red: 0.97, green: 0.91, blue: 0.91)
+        case 4: return TileColorRGB(red: 0.94, green: 0.74, blue: 0.76)
+        case 8: return TileColorRGB(red: 0.86, green: 0.36, blue: 0.42)
+        case 16: return TileColorRGB(red: 0.72, green: 0.16, blue: 0.24)
+        case 32: return TileColorRGB(red: 0.34, green: 0.76, blue: 0.78)
+        case 64: return TileColorRGB(red: 0.12, green: 0.56, blue: 0.60)
+        default: return TileColorRGB(red: 0.06, green: 0.34, blue: 0.38)
+        }
+    }
+}

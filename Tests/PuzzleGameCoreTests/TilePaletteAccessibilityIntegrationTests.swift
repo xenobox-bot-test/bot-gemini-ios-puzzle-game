@@ -33,6 +33,20 @@ final class TilePaletteAccessibilityIntegrationTests: XCTestCase {
         XCTAssertEqual(viewModel.tilePaletteAccessibilitySnapshot?.isDefault, true)
     }
 
+
+    func testThemePaletteAppliesAccessibilityModesToTileStyles() {
+        let basePalette = PuzzleThemePalette.forTheme(.classic)
+        let standard = basePalette.tileStyle(for: 8, accessibilityMode: .standard)
+        let deuteranopia = basePalette.tileStyle(for: 8, accessibilityMode: .deuteranopia)
+        let protanopia = basePalette.tileStyle(for: 8, accessibilityMode: .protanopia)
+        let tritanopia = basePalette.tileStyle(for: 8, accessibilityMode: .tritanopia)
+
+        XCTAssertEqual(standard, basePalette.tileStyle(for: 8))
+        XCTAssertNotEqual(deuteranopia.background, standard.background)
+        XCTAssertNotEqual(protanopia.background, standard.background)
+        XCTAssertNotEqual(tritanopia.background, standard.background)
+    }
+
     func testFileBackedAssemblyPersistsPaletteAndRecoversFromCorruptedStore() {
         let suiteName = "TilePaletteAccessibilityIntegrationTests.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suiteName) else {

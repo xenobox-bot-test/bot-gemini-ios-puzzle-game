@@ -90,5 +90,30 @@ final class PlayerAchievementTests: XCTestCase {
         let view = PlayerAchievementSummaryView(snapshot: snapshot)
         XCTAssertEqual(view.headerText, "2/7 Unlocked")
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testSummaryViewCompletionPercentageAndAccessibilityLabels() {
+        let emptyView = PlayerAchievementSummaryView(snapshot: PlayerAchievementSnapshot())
+        XCTAssertEqual(emptyView.completionPercentage, 0)
+        XCTAssertEqual(emptyView.accessibilitySummary, "Achievements, 0 of 7 unlocked, no achievements unlocked yet")
+        XCTAssertTrue(emptyView.accessibilityLabel(for: .tile512).contains("locked"))
+
+        var partial = PlayerAchievementSnapshot()
+        partial.unlock(.tile512, at: Date(timeIntervalSince1970: 1_700_000_000))
+        partial.unlock(.firstEndless, at: Date(timeIntervalSince1970: 1_700_000_100))
+        let partialView = PlayerAchievementSummaryView(snapshot: partial)
+        XCTAssertEqual(partialView.completionPercentage, 29)
+        XCTAssertEqual(partialView.accessibilitySummary, "Achievements, 2 of 7 unlocked, 29%")
+        XCTAssertTrue(partialView.accessibilityLabel(for: .tile512).contains("unlocked"))
+        XCTAssertTrue(partialView.accessibilityLabel(for: .tile1024).contains("locked"))
+
+        var allUnlocked = PlayerAchievementSnapshot()
+        for id in PlayerAchievementID.allCases {
+            allUnlocked.unlock(id, at: Date(timeIntervalSince1970: 1_700_000_200))
+        }
+        let completeView = PlayerAchievementSummaryView(snapshot: allUnlocked)
+        XCTAssertEqual(completeView.completionPercentage, 100)
+        XCTAssertEqual(completeView.accessibilitySummary, "Achievements, all 7 unlocked")
+    }
     #endif
 }

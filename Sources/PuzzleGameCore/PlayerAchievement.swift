@@ -231,6 +231,25 @@ public struct PlayerAchievementSummaryView: View {
         "\(snapshot.unlockedCount)/\(snapshot.totalCount) Unlocked"
     }
 
+    public var completionPercentage: Int {
+        Int((snapshot.progressRatio * 100.0).rounded())
+    }
+
+    public var accessibilitySummary: String {
+        if snapshot.unlockedCount == 0 {
+            return "Achievements, 0 of \(snapshot.totalCount) unlocked, no achievements unlocked yet"
+        }
+        if snapshot.unlockedCount == snapshot.totalCount {
+            return "Achievements, all \(snapshot.totalCount) unlocked"
+        }
+        return "Achievements, \(snapshot.unlockedCount) of \(snapshot.totalCount) unlocked, \(completionPercentage)%"
+    }
+
+    public func accessibilityLabel(for id: PlayerAchievementID) -> String {
+        let status = snapshot.isUnlocked(id) ? "unlocked" : "locked"
+        return "\(id.title), \(status). \(id.subtitle)"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -240,6 +259,8 @@ public struct PlayerAchievementSummaryView: View {
                 Text(headerText)
                     .font(.subheadline)
             }
+            ProgressView(value: snapshot.progressRatio)
+                .accessibilityHidden(true)
             ForEach(PlayerAchievementID.allCases, id: \.self) { id in
                 HStack(spacing: 10) {
                     Image(systemName: snapshot.isUnlocked(id) ? "checkmark.seal.fill" : "lock")
@@ -252,9 +273,13 @@ public struct PlayerAchievementSummaryView: View {
                     }
                     Spacer()
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text(accessibilityLabel(for: id)))
             }
         }
         .padding()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(accessibilitySummary))
     }
 }
 #endif

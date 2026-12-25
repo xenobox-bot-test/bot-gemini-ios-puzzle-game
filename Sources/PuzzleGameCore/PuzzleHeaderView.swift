@@ -170,40 +170,100 @@ public struct PuzzleHeaderView: View {
         "Score: \(currentScore), Best: \(bestScore), Board size: \(selectedSize.label)"
     }
 
+    public var bestScorePercentageText: String {
+        guard bestScore > 0 else { return "0%" }
+        let percent = Int((bestScoreProgress * 100.0).rounded())
+        return "\(percent)%"
+    }
+
+    public var bestScoreProgressSystemImage: String {
+        isNewBestScore ? "star.fill" : "flag.fill"
+    }
+
+    public var bestScoreAccentColor: Color {
+        isNewBestScore ? .orange : .accentColor
+    }
+
+    public var undoButtonBackgroundColor: Color {
+        canUndo ? Color.secondary.opacity(0.16) : Color.secondary.opacity(0.08)
+    }
+
+    public var undoButtonForegroundColor: Color {
+        canUndo ? .primary : .secondary
+    }
+
     public var body: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 ScoreBadgeView(title: "SCORE", value: currentScore)
                 ScoreBadgeView(title: "BEST", value: bestScore, isHighlighted: isNewBestScore)
-                Spacer()
+                Spacer(minLength: 4)
                 Button(action: onUndo) {
                     Label("Undo", systemImage: "arrow.uturn.backward")
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(undoButtonBackgroundColor)
+                        .foregroundColor(undoButtonForegroundColor)
+                        .clipShape(Capsule())
                 }
+                .buttonStyle(PlainButtonStyle())
                 .disabled(!canUndo)
                 .accessibilityLabel(undoButtonAccessibilityLabel)
                 .accessibilityHint(undoButtonAccessibilityHint)
                 Button(action: onReset) {
                     Label("New Game", systemImage: "arrow.counterclockwise")
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Color.accentColor.opacity(0.16))
+                        .foregroundColor(.accentColor)
+                        .clipShape(Capsule())
                 }
+                .buttonStyle(PlainButtonStyle())
                 .accessibilityLabel(resetButtonAccessibilityLabel)
                 .accessibilityHint(resetButtonAccessibilityHint)
             }
 
             if shouldShowBestProgress {
-                VStack(spacing: 4) {
-                    HStack {
+                VStack(spacing: 5) {
+                    HStack(spacing: 6) {
+                        Image(systemName: bestScoreProgressSystemImage)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(isNewBestScore ? .orange : .secondary)
+                            .accessibilityHidden(true)
                         Text(bestScoreProgressLabel)
                             .font(.caption)
                             .fontWeight(isNewBestScore ? .semibold : .regular)
                             .foregroundColor(isNewBestScore ? .orange : .secondary)
-                        Spacer()
-                        Text("\(Int((bestScoreProgress * 100.0).rounded()))%")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Spacer(minLength: 4)
+                        Text(bestScorePercentageText)
+                            .font(.caption2.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(bestScoreAccentColor.opacity(0.14))
+                            .foregroundColor(isNewBestScore ? .orange : .secondary)
+                            .clipShape(Capsule())
                     }
                     ProgressView(value: bestScoreProgress, total: 1.0)
-                        .accentColor(isNewBestScore ? .orange : .accentColor)
+                        .accentColor(bestScoreAccentColor)
                 }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Color.secondary.opacity(0.08))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(bestScoreAccentColor.opacity(isNewBestScore ? 0.35 : 0.16), lineWidth: 1)
+                )
+                .cornerRadius(10)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Best score progress")
                 .accessibilityValue(bestScoreProgressAccessibilityValue)

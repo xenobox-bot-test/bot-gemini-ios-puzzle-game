@@ -238,6 +238,9 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
     }
 
     public var currentWinStreak: Int {
+        guard totalWins > 0 else {
+            return 0
+        }
         var streak = 0
         for entry in orderedRecentGamesNewestFirst {
             if entry.didWin {
@@ -246,10 +249,13 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
                 break
             }
         }
-        return streak
+        return min(streak, totalWins)
     }
 
     public var longestRecentWinStreak: Int {
+        guard totalWins > 0 else {
+            return 0
+        }
         var longest = 0
         var current = 0
         for entry in orderedRecentGamesNewestFirst {
@@ -260,7 +266,7 @@ public struct GameStatisticsSnapshot: Equatable, Codable, Sendable {
                 current = 0
             }
         }
-        return longest
+        return min(longest, totalWins)
     }
 
     public mutating func apply(

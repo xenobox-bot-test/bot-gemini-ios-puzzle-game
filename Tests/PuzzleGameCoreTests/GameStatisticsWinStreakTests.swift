@@ -101,5 +101,41 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         XCTAssertNil(noBadgeView.winStreakBadgeText)
         XCTAssertNil(noBadgeView.winStreakAccessibilityLabel)
     }
+
+    func testWinStreaksRespectTotalWinsInvariantAndEqualTimestampOrder() {
+        let zeroWins = GameStatisticsSnapshot(
+            totalGamesPlayed: 2,
+            totalWins: 0,
+            recentGames: [entry(didWin: true, secondsAgo: 10), entry(didWin: true, secondsAgo: 20)]
+        )
+        XCTAssertEqual(zeroWins.currentWinStreak, 0)
+        XCTAssertEqual(zeroWins.longestRecentWinStreak, 0)
+
+        let cappedToOneWin = GameStatisticsSnapshot(
+            totalGamesPlayed: 3,
+            totalWins: 1,
+            recentGames: [
+                entry(didWin: true, secondsAgo: 10),
+                entry(didWin: true, secondsAgo: 20),
+                entry(didWin: true, secondsAgo: 30)
+            ]
+        )
+        XCTAssertEqual(cappedToOneWin.currentWinStreak, 1)
+        XCTAssertEqual(cappedToOneWin.longestRecentWinStreak, 1)
+
+        let sameDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let tiedEntries = [
+            GameHistoryEntry(score: 2048, highestTile: 2048, didWin: true, finishedAt: sameDate),
+            GameHistoryEntry(score: 512, highestTile: 512, didWin: false, finishedAt: sameDate),
+            GameHistoryEntry(score: 2048, highestTile: 2048, didWin: true, finishedAt: sameDate)
+        ]
+        let tiedSnapshot = GameStatisticsSnapshot(
+            totalGamesPlayed: 3,
+            totalWins: 2,
+            recentGames: tiedEntries
+        )
+        XCTAssertEqual(tiedSnapshot.currentWinStreak, 1)
+        XCTAssertEqual(tiedSnapshot.longestRecentWinStreak, 1)
+    }
     #endif
 }

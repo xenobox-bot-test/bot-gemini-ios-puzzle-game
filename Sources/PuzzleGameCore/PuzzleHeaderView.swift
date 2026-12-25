@@ -36,6 +36,14 @@ public struct ScoreBadgeView: View {
         isHighlighted ? 1.5 : 0
     }
 
+    public var badgeCornerRadius: CGFloat {
+        10
+    }
+
+    public var badgeAccessibilityHint: String {
+        isHighlighted ? "Current personal best score" : "Current game score"
+    }
+
     public var body: some View {
         VStack(spacing: 2) {
             HStack(spacing: 4) {
@@ -43,26 +51,30 @@ public struct ScoreBadgeView: View {
                     Image(systemName: "star.fill")
                         .font(.caption2)
                         .foregroundColor(.orange)
+                        .accessibilityHidden(true)
                 }
                 Text(title)
-                    .font(.caption)
-                    .fontWeight(.semibold)
+                    .font(.caption.weight(.semibold))
                     .foregroundColor(isHighlighted ? .orange : .secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             Text(displayValue)
-                .font(.title3)
-                .fontWeight(.bold)
+                .font(.title3.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(isHighlighted ? Color.orange.opacity(0.22) : Color.secondary.opacity(0.12))
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(isHighlighted ? Color.orange.opacity(0.75) : Color.clear, lineWidth: borderWidth)
+            RoundedRectangle(cornerRadius: badgeCornerRadius)
+                .strokeBorder(isHighlighted ? Color.orange.opacity(0.75) : Color.secondary.opacity(0.2), lineWidth: isHighlighted ? borderWidth : 1)
         )
-        .cornerRadius(8)
+        .cornerRadius(badgeCornerRadius)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
+        .accessibilityHint(badgeAccessibilityHint)
     }
 }
 

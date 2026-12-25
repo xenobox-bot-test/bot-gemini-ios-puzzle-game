@@ -206,4 +206,54 @@ final class GameResultSummaryTests: XCTestCase {
         XCTAssertTrue(plural.accessibilitySummary.contains("merge rate 50%"))
         XCTAssertTrue(plural.accessibilitySummary.contains("26 points per move"))
     }
+
+    #if canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testResultSummaryCardOutcomeIconsAndMergeRateProgress() {
+        let won = GameResultSummary(
+            outcome: .won,
+            score: 4096,
+            bestScore: 4096,
+            highestTile: 2048,
+            boardSizeLabel: "4x4",
+            bestCombo: 4,
+            totalMoves: 40,
+            totalMerges: 20
+        )
+        let wonCard = GameResultSummaryCardView(summary: won)
+        XCTAssertEqual(wonCard.outcomeSystemImage, "trophy.fill")
+        XCTAssertEqual(wonCard.mergeRateProgress, 0.5, accuracy: 0.0001)
+
+        let lost = GameResultSummary(
+            outcome: .gameOver,
+            score: 512,
+            bestScore: 1024,
+            highestTile: 128,
+            boardSizeLabel: "4x4",
+            bestCombo: 2,
+            totalMoves: 0,
+            totalMerges: 0
+        )
+        let lostCard = GameResultSummaryCardView(summary: lost)
+        XCTAssertEqual(lostCard.outcomeSystemImage, "flag.checkered")
+        XCTAssertEqual(lostCard.mergeRateProgress, 0.0, accuracy: 0.0001)
+
+        let active = GameResultSummary(
+            outcome: .inProgress,
+            score: 64,
+            bestScore: 1024,
+            highestTile: 32,
+            boardSizeLabel: "5x5",
+            bestCombo: 1,
+            totalMoves: 10,
+            totalMerges: 10
+        )
+        let activeCard = GameResultSummaryCardView(summary: active)
+        XCTAssertEqual(activeCard.outcomeSystemImage, "play.circle.fill")
+        XCTAssertEqual(activeCard.mergeRateProgress, 1.0, accuracy: 0.0001)
+        _ = wonCard.body
+        _ = lostCard.body
+        _ = activeCard.body
+    }
+    #endif
 }

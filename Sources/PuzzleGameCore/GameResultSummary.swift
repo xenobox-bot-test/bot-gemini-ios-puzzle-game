@@ -194,9 +194,38 @@ public struct GameResultSummaryCardView: View {
         self.onShare = onShare
     }
 
+    public var outcomeSystemImage: String {
+        switch summary.outcome {
+        case .won:
+            return "trophy.fill"
+        case .gameOver:
+            return "flag.checkered"
+        case .inProgress:
+            return "play.circle.fill"
+        }
+    }
+
+    public var outcomeAccentColor: Color {
+        switch summary.outcome {
+        case .won:
+            return .orange
+        case .gameOver:
+            return .red
+        case .inProgress:
+            return .blue
+        }
+    }
+
+    public var mergeRateProgress: Double {
+        max(0.0, min(1.0, Double(summary.mergeRatePercentage) / 100.0))
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            HStack(spacing: 6) {
+                Image(systemName: outcomeSystemImage)
+                    .foregroundColor(outcomeAccentColor)
+                    .accessibilityHidden(true)
                 Text(summary.title)
                     .font(.headline)
                 Spacer()
@@ -228,9 +257,13 @@ public struct GameResultSummaryCardView: View {
                 .foregroundColor(.secondary)
 
             if let efficiencyStatsText = summary.efficiencyStatsText {
-                Text(efficiencyStatsText)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(efficiencyStatsText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    ProgressView(value: mergeRateProgress)
+                        .accessibilityHidden(true)
+                }
             }
 
             if onShare != nil || onContinueEndless != nil {
@@ -253,6 +286,10 @@ public struct GameResultSummaryCardView: View {
         .padding(12)
         .foregroundColor(Color(red: palette.primaryText.red, green: palette.primaryText.green, blue: palette.primaryText.blue))
         .background(Color(red: palette.emptyTileBackground.red, green: palette.emptyTileBackground.green, blue: palette.emptyTileBackground.blue))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(summary.isNewBestScore ? Color.orange.opacity(0.6) : Color.clear, lineWidth: 1.5)
+        )
         .cornerRadius(12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(summary.accessibilitySummary)

@@ -61,5 +61,61 @@ final class GameHistoryShareButtonAccessibilityTests: XCTestCase {
         )
         XCTAssertEqual(onlySortSingle.shareButtonAccessibilityLabel, "Share filtered history summary")
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testShareButtonAccessibilityLabelIncludesFrequencyTileBreakdownSortWhenMultiBucket() {
+        let multiBucketEntries = [
+            GameHistoryEntry(score: 400, highestTile: 512, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 500, highestTile: 512, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 1200, highestTile: 1024, boardSize: 4, mode: .classic, didWin: false)
+        ]
+
+        let frequencyMulti = GameHistorySummaryView(
+            entries: multiBucketEntries,
+            selectedFilter: .classic,
+            onShareSummary: { _ in },
+            highestTileBreakdownSort: .frequencyDescending
+        )
+        XCTAssertEqual(
+            frequencyMulti.shareButtonAccessibilityLabel,
+            "Share filtered history summary, Classic, tiles sorted by frequency"
+        )
+
+        let copiedFrequencyMulti = GameHistorySummaryView(
+            entries: multiBucketEntries,
+            selectedFilter: .classic,
+            lastSharedSummaryText: frequencyMulti.shareFilteredSummaryText,
+            onShareSummary: { _ in },
+            highestTileBreakdownSort: .frequencyDescending
+        )
+        XCTAssertEqual(
+            copiedFrequencyMulti.shareButtonAccessibilityLabel,
+            "Filtered history summary copied, Classic, tiles sorted by frequency"
+        )
+
+        let defaultSortMulti = GameHistorySummaryView(
+            entries: multiBucketEntries,
+            onShareSummary: { _ in },
+            highestTileBreakdownSort: .tileValueDescending
+        )
+        XCTAssertEqual(
+            defaultSortMulti.shareButtonAccessibilityLabel,
+            "Share filtered history summary"
+        )
+
+        let singleBucketEntries = [
+            GameHistoryEntry(score: 1200, highestTile: 1024, boardSize: 4, mode: .classic, didWin: false),
+            GameHistoryEntry(score: 1500, highestTile: 1024, boardSize: 4, mode: .classic, didWin: false)
+        ]
+        let frequencySingle = GameHistorySummaryView(
+            entries: singleBucketEntries,
+            onShareSummary: { _ in },
+            highestTileBreakdownSort: .frequencyDescending
+        )
+        XCTAssertEqual(
+            frequencySingle.shareButtonAccessibilityLabel,
+            "Share filtered history summary"
+        )
+    }
     #endif
 }

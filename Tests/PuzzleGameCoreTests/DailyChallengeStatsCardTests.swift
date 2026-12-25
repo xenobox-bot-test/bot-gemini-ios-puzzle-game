@@ -58,4 +58,48 @@ final class DailyChallengeStatsCardTests: XCTestCase {
         XCTAssertEqual(settingsWithCard.activePalette, .forTheme(.highContrast))
     }
     #endif
+
+    func testStreakMilestoneProgressAndIconScaleAcrossRanges() {
+        let empty = DailyChallengeStatsCardContent(
+            summary: DailyChallengeBadgeSummary(
+                activeStreak: 0,
+                longestStreak: 0,
+                totalCompletedDays: 0,
+                highestDailyScore: 0,
+                isCompletedToday: false
+            )
+        )
+        XCTAssertEqual(empty.streakMilestoneTarget, 3)
+        XCTAssertEqual(empty.streakMilestoneProgress, 0.0, accuracy: 0.0001)
+        XCTAssertEqual(empty.streakMilestoneLabel, "0 / 3d to next streak badge")
+        XCTAssertEqual(empty.streakSystemImage, "calendar")
+
+        let week = DailyChallengeStatsCardContent(
+            summary: DailyChallengeBadgeSummary(
+                activeStreak: 7,
+                longestStreak: 7,
+                totalCompletedDays: 7,
+                highestDailyScore: 2048,
+                isCompletedToday: true
+            )
+        )
+        XCTAssertEqual(week.streakMilestoneTarget, 14)
+        XCTAssertEqual(week.streakMilestoneProgress, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(week.streakMilestoneLabel, "7 / 14d to next streak badge")
+        XCTAssertEqual(week.streakSystemImage, "flame.fill")
+
+        let century = DailyChallengeStatsCardContent(
+            summary: DailyChallengeBadgeSummary(
+                activeStreak: 120,
+                longestStreak: 120,
+                totalCompletedDays: 120,
+                highestDailyScore: 32768,
+                isCompletedToday: true
+            )
+        )
+        XCTAssertEqual(century.streakMilestoneTarget, 200)
+        XCTAssertEqual(century.streakMilestoneProgress, 0.6, accuracy: 0.0001)
+        XCTAssertEqual(century.streakMilestoneLabel, "120 / 200d to next streak badge")
+        XCTAssertEqual(century.streakSystemImage, "flame.fill")
+    }
 }

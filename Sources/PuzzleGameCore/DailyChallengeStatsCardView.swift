@@ -6,13 +6,32 @@ public struct DailyChallengeStatsCardContent: Equatable, Sendable {
     public let completedDaysText: String
     public let highestScoreText: String
     public let todayStatusText: String
+    public let streakMilestoneTarget: Int
+    public let streakMilestoneProgress: Double
+    public let streakMilestoneLabel: String
+    public let streakSystemImage: String
 
     public init(summary: DailyChallengeBadgeSummary) {
+        let clampedStreak = max(0, summary.activeStreak)
+        let target = Self.nextStreakMilestone(for: clampedStreak)
         self.activeStreakText = "\(summary.activeStreak)d"
         self.longestStreakText = "\(summary.longestStreak)d"
         self.completedDaysText = "\(summary.totalCompletedDays)"
         self.highestScoreText = "\(summary.highestDailyScore)"
         self.todayStatusText = summary.statusText
+        self.streakMilestoneTarget = target
+        self.streakMilestoneProgress = min(1.0, Double(clampedStreak) / Double(target))
+        self.streakMilestoneLabel = "\(clampedStreak) / \(target)d to next streak badge"
+        self.streakSystemImage = clampedStreak > 0 ? "flame.fill" : "calendar"
+    }
+
+    public static func nextStreakMilestone(for streak: Int) -> Int {
+        let clamped = max(0, streak)
+        let milestones = [3, 7, 14, 30, 60, 100]
+        if let next = milestones.first(where: { clamped < $0 }) {
+            return next
+        }
+        return ((clamped / 100) + 1) * 100
     }
 
     public var accessibilityLabel: String {
@@ -44,7 +63,9 @@ public struct DailyChallengeStatsCardView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            HStack(spacing: 6) {
+                Image(systemName: content.streakSystemImage)
+                    .foregroundColor(summary.activeStreak > 0 ? .orange : .secondary)
                 Text("Daily Challenge Stats")
                     .font(.headline)
                 Spacer()
@@ -76,6 +97,12 @@ public struct DailyChallengeStatsCardView: View {
                     Text(content.highestScoreText)
                         .font(.subheadline.weight(.semibold))
                 }
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                ProgressView(value: content.streakMilestoneProgress)
+                Text(content.streakMilestoneLabel)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
             }
         }
         .padding(12)

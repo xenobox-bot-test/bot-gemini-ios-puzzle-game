@@ -49,10 +49,12 @@ final class RootViewErrorCardVisibilityTests: XCTestCase {
         let corrupted = GameOverInsightSummaryCardView(snapshot: GameOverInsightSnapshot(), error: .corruptedData)
         XCTAssertEqual(corrupted.visualState, .error)
         XCTAssertEqual(corrupted.errorDetailText, "Insight history could not be loaded.")
+        XCTAssertEqual(corrupted.accessibilitySummary, "Game over insights could not be loaded")
 
         let saveFailed = GameOverInsightSummaryCardView(snapshot: GameOverInsightSnapshot(), error: .saveFailed)
         XCTAssertEqual(saveFailed.visualState, .error)
         XCTAssertEqual(saveFailed.errorDetailText, "Insight history changes could not be saved.")
+        XCTAssertEqual(saveFailed.accessibilitySummary, "Game over insight changes could not be saved")
     }
 }
 #endif

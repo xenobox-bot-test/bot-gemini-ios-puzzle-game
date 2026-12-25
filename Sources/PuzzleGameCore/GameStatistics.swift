@@ -374,7 +374,8 @@ public struct GameStatisticsTracker: Equatable, Sendable {
     }
 
     public var summaryText: String {
-        let base = "\(snapshot.totalGamesPlayed) Games · \(snapshot.winPercentage)% Win Rate · Best \(snapshot.bestScore)"
+        let gamesLabel = snapshot.totalGamesPlayed == 1 ? "Game" : "Games"
+        let base = "\(snapshot.totalGamesPlayed) \(gamesLabel) · \(snapshot.winPercentage)% Win Rate · Best \(snapshot.bestScore)"
         let current = snapshot.currentWinStreak
         let longest = snapshot.longestRecentWinStreak
         if current > 0 {

@@ -50,7 +50,7 @@ final class PuzzleGameAppAssemblyPersistenceTests: XCTestCase {
         XCTAssertEqual(restartedAssembly.statisticsSnapshot.totalWins, 1)
         XCTAssertEqual(restartedAssembly.statisticsSnapshot.bestScore, 2560)
         XCTAssertEqual(restartedAssembly.achievementSummaryText, "4/7 Achievements Unlocked")
-        XCTAssertEqual(restartedAssembly.statisticsSummaryText, "1 Games · 100% Win Rate · Best 2560 · Streak 1")
+        XCTAssertEqual(restartedAssembly.statisticsSummaryText, "1 Game · 100% Win Rate · Best 2560 · Streak 1")
 
         let rootView = restartedAssembly.makeScreen().makeRootView()
         XCTAssertTrue(rootView.shouldShowAchievementSummary)

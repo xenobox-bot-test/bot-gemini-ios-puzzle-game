@@ -928,6 +928,7 @@ public struct PuzzleRootView: View {
             PuzzleBoardView(
                 board: state.board,
                 palette: palette,
+                accessibilityMode: tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard,
                 onRestart: onReset
             )
             .accessibilityElement(children: .contain)

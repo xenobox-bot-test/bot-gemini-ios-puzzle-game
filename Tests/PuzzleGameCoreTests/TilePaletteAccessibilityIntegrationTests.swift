@@ -47,6 +47,26 @@ final class TilePaletteAccessibilityIntegrationTests: XCTestCase {
         XCTAssertNotEqual(tritanopia.background, standard.background)
     }
 
+
+    func testBoardAndTileCellViewApplyAccessibilityMode() {
+        let palette = PuzzleThemePalette.forTheme(.classic)
+        let standardCell = TileCellView(value: 16, palette: palette, accessibilityMode: .standard)
+        let deuteranopiaCell = TileCellView(value: 16, palette: palette, accessibilityMode: .deuteranopia)
+        let highContrastCell = TileCellView(value: 16, palette: palette, accessibilityMode: .highContrast)
+
+        XCTAssertNotEqual(deuteranopiaCell.style.background, standardCell.style.background)
+        XCTAssertNotEqual(highContrastCell.style.background, standardCell.style.background)
+
+        let board = GameBoard(size: 4)
+        let boardView = PuzzleBoardView(
+            board: board,
+            palette: palette,
+            accessibilityMode: .protanopia,
+            onRestart: {}
+        )
+        XCTAssertEqual(boardView.accessibilityMode, .protanopia)
+    }
+
     func testFileBackedAssemblyPersistsPaletteAndRecoversFromCorruptedStore() {
         let suiteName = "TilePaletteAccessibilityIntegrationTests.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suiteName) else {

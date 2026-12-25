@@ -9,9 +9,10 @@ public struct TileCellView: View {
     public init(
         value: Int,
         palette: PuzzleThemePalette = .forTheme(.classic),
+        accessibilityMode: TilePaletteMode = .standard,
         isHighestTile: Bool = false
     ) {
-        let resolvedStyle = palette.tileStyle(for: value)
+        let resolvedStyle = palette.tileStyle(for: value, accessibilityMode: accessibilityMode)
         self.style = resolvedStyle
         self.isHighestTile = !resolvedStyle.isEmpty && isHighestTile
     }
@@ -256,15 +257,18 @@ public struct GameOverlayView: View {
 public struct PuzzleBoardView: View {
     public let board: GameBoard
     public let palette: PuzzleThemePalette
+    public let accessibilityMode: TilePaletteMode
     public let onRestart: () -> Void
 
     public init(
         board: GameBoard,
         palette: PuzzleThemePalette = .forTheme(.classic),
+        accessibilityMode: TilePaletteMode = .standard,
         onRestart: @escaping () -> Void
     ) {
         self.board = board
         self.palette = palette
+        self.accessibilityMode = accessibilityMode
         self.onRestart = onRestart
     }
 
@@ -297,6 +301,7 @@ public struct PuzzleBoardView: View {
                             TileCellView(
                                 value: board.cells[row][column],
                                 palette: palette,
+                                accessibilityMode: accessibilityMode,
                                 isHighestTile: isHighestTile(row: row, column: column)
                             )
                         }

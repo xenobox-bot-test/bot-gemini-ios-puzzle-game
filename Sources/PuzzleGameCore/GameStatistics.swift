@@ -448,6 +448,7 @@ public struct GameHistorySummaryView: View {
     public let onResetFilters: (() -> Void)?
     public let lastSharedSummaryText: String?
     public let onShareSummary: ((String) -> Void)?
+    public let maxDisplayedHighestTileBuckets: Int?
 
     public init(
         entries: [GameHistoryEntry],
@@ -459,7 +460,8 @@ public struct GameHistorySummaryView: View {
         onSelectSortOrder: ((GameHistorySortOrder) -> Void)? = nil,
         onResetFilters: (() -> Void)? = nil,
         lastSharedSummaryText: String? = nil,
-        onShareSummary: ((String) -> Void)? = nil
+        onShareSummary: ((String) -> Void)? = nil,
+        maxDisplayedHighestTileBuckets: Int? = nil
     ) {
         self.entries = entries
         self.selectedFilter = selectedFilter
@@ -471,6 +473,7 @@ public struct GameHistorySummaryView: View {
         self.onResetFilters = onResetFilters
         self.lastSharedSummaryText = lastSharedSummaryText
         self.onShareSummary = onShareSummary
+        self.maxDisplayedHighestTileBuckets = maxDisplayedHighestTileBuckets
     }
 
     public var filteredEntries: [GameHistoryEntry] {
@@ -609,23 +612,46 @@ public struct GameHistorySummaryView: View {
         return counts.keys.sorted(by: >).map { (tile: $0, count: counts[$0] ?? 0) }
     }
 
+    private var displayedHighestTileCounts: (visible: [(tile: Int, count: Int)], hiddenCount: Int) {
+        let all = filteredHighestTileCounts
+        guard let limit = maxDisplayedHighestTileBuckets, limit > 0, all.count > limit else {
+            return (visible: all, hiddenCount: 0)
+        }
+        return (visible: Array(all.prefix(limit)), hiddenCount: all.count - limit)
+    }
+
     public var filteredHighestTileBreakdownText: String? {
         guard !filteredEntries.isEmpty else {
             return nil
         }
-        let parts = filteredHighestTileCounts.map { "\($0.tile) ×\($0.count)" }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        let displayed = displayedHighestTileCounts
+        guard !displayed.visible.isEmpty else {
+            return nil
+        }
+        var parts = displayed.visible.map { "\($0.tile) ×\($0.count)" }
+        if displayed.hiddenCount > 0 {
+            parts.append("+\(displayed.hiddenCount) more")
+        }
+        return parts.joined(separator: " · ")
     }
 
     public var filteredHighestTileBreakdownAccessibilityText: String? {
         guard !filteredEntries.isEmpty else {
             return nil
         }
-        let parts = filteredHighestTileCounts.map { item -> String in
+        let displayed = displayedHighestTileCounts
+        guard !displayed.visible.isEmpty else {
+            return nil
+        }
+        var parts = displayed.visible.map { item -> String in
             let noun = item.count == 1 ? "game" : "games"
             return "\(item.tile) \(item.count) \(noun)"
         }
-        return parts.isEmpty ? nil : "Filtered highest tiles, \(parts.joined(separator: ", "))"
+        if displayed.hiddenCount > 0 {
+            let noun = displayed.hiddenCount == 1 ? "tile" : "tiles"
+            parts.append("and \(displayed.hiddenCount) more \(noun)")
+        }
+        return "Filtered highest tiles, \(parts.joined(separator: ", "))"
     }
 
     public var filteredBestCombo: Int {

@@ -12,6 +12,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var activeBanner: GameStatusBanner?
     @Published public private(set) var dailyBadgeSummary: DailyChallengeBadgeSummary?
     @Published public private(set) var lastSharedResultText: String?
+    @Published public private(set) var lastSharedHistorySummaryText: String?
     @Published public private(set) var achievementSnapshot: PlayerAchievementSnapshot
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
@@ -278,9 +279,14 @@ public final class PuzzleGameViewModel: ObservableObject {
         selectedHistorySortOrder = .newest
     }
 
+    public func recordSharedHistorySummary(_ text: String) {
+        lastSharedHistorySummaryText = text
+    }
+
     public func resetGameStatistics() {
         dispatcher.coordinator.resetGameStatistics()
         statisticsSnapshot = dispatcher.coordinator.statisticsSnapshot
+        lastSharedHistorySummaryText = nil
         resetHistoryFilters()
     }
 
@@ -319,6 +325,7 @@ public struct PuzzleGameScreen: View {
     public let dailyBadgeSummary: DailyChallengeBadgeSummary?
     public let dailyReferenceDate: Date
     public let onShareResult: ((String) -> Void)?
+    public let onShareHistorySummary: ((String) -> Void)?
 
     public init(
         viewModel: PuzzleGameViewModel,
@@ -327,6 +334,7 @@ public struct PuzzleGameScreen: View {
         ),
         dailyBadgeSummary: DailyChallengeBadgeSummary? = nil,
         dailyReferenceDate: Date = Date(),
+        onShareHistorySummary: ((String) -> Void)? = nil,
         onShareResult: ((String) -> Void)? = nil
     ) {
         self.viewModel = viewModel
@@ -334,6 +342,7 @@ public struct PuzzleGameScreen: View {
         self.dailyBadgeSummary = dailyBadgeSummary
         self.dailyReferenceDate = dailyReferenceDate
         self.onShareResult = onShareResult
+        self.onShareHistorySummary = onShareHistorySummary
     }
 
     public var activePalette: PuzzleThemePalette {
@@ -529,7 +538,11 @@ public struct PuzzleGameScreen: View {
             onSelectHistoryFilter: { viewModel.selectHistoryFilter($0) },
             onSelectHistoryBoardSizeFilter: { viewModel.selectHistoryBoardSizeFilter($0) },
             onSelectHistorySortOrder: { viewModel.selectHistorySortOrder($0) },
-            onResetHistoryFilters: { viewModel.resetHistoryFilters() }
+            onResetHistoryFilters: { viewModel.resetHistoryFilters() },
+            onShareHistorySummary: { text in
+                viewModel.recordSharedHistorySummary(text)
+                onShareHistorySummary?(text)
+            }
         )
     }
 

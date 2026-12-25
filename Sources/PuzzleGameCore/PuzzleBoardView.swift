@@ -185,28 +185,68 @@ public struct GameOverlayView: View {
         }
     }
 
+    public var statusBadgeText: String {
+        switch state {
+        case .hidden:
+            return ""
+        case .won:
+            return "Victory"
+        case .gameOver:
+            return "Game Over"
+        }
+    }
+
+    public var overlayBorderColor: Color {
+        statusAccentColor.opacity(0.35)
+    }
+
     private func overlayCard(title: String) -> some View {
         VStack(spacing: 12) {
             Image(systemName: statusSystemImage)
-                .font(.system(size: 36))
+                .font(.system(size: 32, weight: .semibold))
                 .foregroundColor(statusAccentColor)
+                .padding(14)
+                .background(statusAccentColor.opacity(0.14))
+                .clipShape(Circle())
+                .accessibilityHidden(true)
+            Text(statusBadgeText)
+                .font(.caption2.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(statusAccentColor.opacity(0.14))
+                .foregroundColor(statusAccentColor)
+                .clipShape(Capsule())
+                .accessibilityHidden(true)
             Text(title)
-                .font(.title2)
-                .fontWeight(.bold)
+                .font(.title2.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
             Text(formattedScoreText)
                 .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
             Button("New Game", action: onRestart)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .buttonStyle(PlainButtonStyle())
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 9)
                 .background(Color.accentColor)
                 .foregroundColor(.white)
-                .cornerRadius(8)
+                .clipShape(Capsule())
                 .accessibilityLabel(restartButtonAccessibilityLabel)
                 .accessibilityHint(restartButtonAccessibilityHint)
         }
         .padding(24)
-        .background(Color.white.opacity(0.92))
-        .cornerRadius(12)
+        .background(Color.white.opacity(0.94))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(overlayBorderColor, lineWidth: 1.5)
+        )
+        .cornerRadius(16)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityLabel)
     }

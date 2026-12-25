@@ -761,11 +761,6 @@ public final class PuzzleGameAppAssembly {
 
     public func resetTilePaletteAccessibility() {
         gameViewModel.resetTilePaletteAccessibility()
-        gameViewModel.resetBoardSnapshotGallery()
-        gameViewModel.resetTileLabelContrast()
-        gameViewModel.resetDailyStreakShield()
-        gameViewModel.resetMoveReplayTimeline()
-        gameViewModel.resetGameOverInsights()
     }
 
     public var boardSnapshotGallerySnapshot: BoardSnapshotGallerySnapshot? {
@@ -934,6 +929,11 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTilePaletteAccessibility()
         gameViewModel.resetQuickPause()
         gameViewModel.restartTutorialOnboarding()
+        gameViewModel.resetBoardSnapshotGallery()
+        gameViewModel.resetTileLabelContrast()
+        gameViewModel.resetDailyStreakShield()
+        gameViewModel.resetMoveReplayTimeline()
+        gameViewModel.resetGameOverInsights()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

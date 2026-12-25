@@ -449,6 +449,8 @@ public struct GameHistorySummaryView: View {
     public let lastSharedSummaryText: String?
     public let onShareSummary: ((String) -> Void)?
     public let maxDisplayedHighestTileBuckets: Int?
+    public let isHighestTileBreakdownExpanded: Bool
+    public let onToggleHighestTileBreakdownExpanded: ((Bool) -> Void)?
 
     public init(
         entries: [GameHistoryEntry],
@@ -461,7 +463,9 @@ public struct GameHistorySummaryView: View {
         onResetFilters: (() -> Void)? = nil,
         lastSharedSummaryText: String? = nil,
         onShareSummary: ((String) -> Void)? = nil,
-        maxDisplayedHighestTileBuckets: Int? = nil
+        maxDisplayedHighestTileBuckets: Int? = nil,
+        isHighestTileBreakdownExpanded: Bool = false,
+        onToggleHighestTileBreakdownExpanded: ((Bool) -> Void)? = nil
     ) {
         self.entries = entries
         self.selectedFilter = selectedFilter
@@ -474,6 +478,8 @@ public struct GameHistorySummaryView: View {
         self.lastSharedSummaryText = lastSharedSummaryText
         self.onShareSummary = onShareSummary
         self.maxDisplayedHighestTileBuckets = maxDisplayedHighestTileBuckets
+        self.isHighestTileBreakdownExpanded = isHighestTileBreakdownExpanded
+        self.onToggleHighestTileBreakdownExpanded = onToggleHighestTileBreakdownExpanded
     }
 
     public var filteredEntries: [GameHistoryEntry] {
@@ -614,10 +620,49 @@ public struct GameHistorySummaryView: View {
 
     private var displayedHighestTileCounts: (visible: [(tile: Int, count: Int)], hiddenCount: Int) {
         let all = filteredHighestTileCounts
-        guard let limit = maxDisplayedHighestTileBuckets, limit > 0, all.count > limit else {
+        guard !isHighestTileBreakdownExpanded, let limit = maxDisplayedHighestTileBuckets, limit > 0, all.count > limit else {
             return (visible: all, hiddenCount: 0)
         }
         return (visible: Array(all.prefix(limit)), hiddenCount: all.count - limit)
+    }
+
+    public var canToggleHighestTileBreakdownExpansion: Bool {
+        guard let limit = maxDisplayedHighestTileBuckets, limit > 0 else {
+            return false
+        }
+        return filteredHighestTileCounts.count > limit
+    }
+
+    public var shouldShowHighestTileBreakdownToggleButton: Bool {
+        onToggleHighestTileBreakdownExpanded != nil && canToggleHighestTileBreakdownExpansion
+    }
+
+    public var highestTileBreakdownToggleTitle: String? {
+        guard let limit = maxDisplayedHighestTileBuckets, limit > 0, filteredHighestTileCounts.count > limit else {
+            return nil
+        }
+        if isHighestTileBreakdownExpanded {
+            return "Show top \(limit)"
+        }
+        return "Show all \(filteredHighestTileCounts.count) tiles"
+    }
+
+    public var highestTileBreakdownToggleAccessibilityLabel: String? {
+        guard let limit = maxDisplayedHighestTileBuckets, limit > 0, filteredHighestTileCounts.count > limit else {
+            return nil
+        }
+        if isHighestTileBreakdownExpanded {
+            let noun = limit == 1 ? "tile" : "tiles"
+            return "Collapse highest tile breakdown to top \(limit) \(noun)"
+        }
+        return "Expand highest tile breakdown to show all \(filteredHighestTileCounts.count) tiles"
+    }
+
+    public func toggleHighestTileBreakdownExpanded() {
+        guard canToggleHighestTileBreakdownExpansion, let onToggleHighestTileBreakdownExpanded else {
+            return
+        }
+        onToggleHighestTileBreakdownExpanded(!isHighestTileBreakdownExpanded)
     }
 
     private var fullFilteredHighestTileBreakdownText: String? {
@@ -951,6 +996,15 @@ public struct GameHistorySummaryView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .accessibilityLabel(Text(filteredHighestTileBreakdownAccessibilityText))
+                }
+                if shouldShowHighestTileBreakdownToggleButton,
+                   let highestTileBreakdownToggleTitle,
+                   let highestTileBreakdownToggleAccessibilityLabel {
+                    Button(highestTileBreakdownToggleTitle) {
+                        toggleHighestTileBreakdownExpanded()
+                    }
+                    .font(.caption)
+                    .accessibilityLabel(Text(highestTileBreakdownToggleAccessibilityLabel))
                 }
                 if shouldShowShareSummaryButton {
                     Button(shareButtonTitle) {

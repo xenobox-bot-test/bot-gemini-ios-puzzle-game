@@ -53,7 +53,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
 
     func testTrackerSummaryTextIncludesWinStreakVariants() {
         let emptyTracker = GameStatisticsTracker()
-        XCTAssertEqual(emptyTracker.summaryText, "0 Games · 0% Win Rate · Best 0")
+        XCTAssertEqual(emptyTracker.summaryText, "0 Games")
 
         let singleLoss = GameStatisticsTracker(
             snapshot: GameStatisticsSnapshot(
@@ -63,7 +63,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
                 recentGames: [entry(didWin: false, secondsAgo: 10)]
             )
         )
-        XCTAssertEqual(singleLoss.summaryText, "1 Game · 0% Win Rate · Best 512")
+        XCTAssertEqual(singleLoss.summaryText, "1 Game · Best 512")
 
         let singlePastWin = GameStatisticsTracker(
             snapshot: GameStatisticsSnapshot(
@@ -269,7 +269,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         )
         XCTAssertEqual(
             view.shareSummaryText,
-            "2 Games · 0% Win Rate · Best 1024"
+            "2 Games · Best 1024"
         )
 
         let tileOnlyView = GameStatisticsSummaryView(
@@ -287,7 +287,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         )
         XCTAssertEqual(
             tileOnlyView.shareSummaryText,
-            "1 Game · 0% Win Rate · Best 512 · Highest Tile 256"
+            "1 Game · Best 512 · Highest Tile 256"
         )
 
         let zeroScoreView = GameStatisticsSummaryView(
@@ -298,6 +298,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
             )
         )
         XCTAssertEqual(zeroScoreView.accessibilitySummary, "Statistics, 1 game, 0 wins")
+        XCTAssertEqual(zeroScoreView.shareSummaryText, "1 Game")
     }
 
     func testWinStreaksRespectTotalWinsInvariantAndEqualTimestampOrder() {

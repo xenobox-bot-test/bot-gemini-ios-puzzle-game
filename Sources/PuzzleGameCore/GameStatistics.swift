@@ -539,7 +539,6 @@ public struct GameStatisticsSummaryView: View {
         }
         let gamesNoun = snapshot.totalGamesPlayed == 1 ? "game" : "games"
         let winsNoun = snapshot.totalWins == 1 ? "win" : "wins"
-        let dailyNoun = snapshot.dailyCompletions == 1 ? "daily completion" : "daily completions"
         var parts = [
             "Statistics",
             "\(snapshot.totalGamesPlayed) \(gamesNoun)",
@@ -547,9 +546,12 @@ public struct GameStatisticsSummaryView: View {
             "\(snapshot.winPercentage)% win rate",
             "best score \(snapshot.bestScore)",
             "highest tile \(snapshot.highestTile)",
-            "best combo \(snapshot.bestCombo)",
-            "\(snapshot.dailyCompletions) \(dailyNoun)"
+            "best combo \(snapshot.bestCombo)"
         ]
+        if snapshot.dailyCompletions > 0 {
+            let dailyNoun = snapshot.dailyCompletions == 1 ? "daily completion" : "daily completions"
+            parts.append("\(snapshot.dailyCompletions) \(dailyNoun)")
+        }
         if let winStreakAccessibilityLabel {
             let normalizedStreakLabel = winStreakAccessibilityLabel.prefix(1).lowercased() + winStreakAccessibilityLabel.dropFirst()
             parts.append(normalizedStreakLabel)

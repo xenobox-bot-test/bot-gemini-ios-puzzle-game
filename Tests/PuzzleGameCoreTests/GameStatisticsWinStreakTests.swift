@@ -248,7 +248,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         )
         XCTAssertEqual(
             pastStreakView.shareSummaryText,
-            "4 Games · 75% Win Rate · Best 3072 · Best Recent Streak 3 · Highest Tile 1024 · Best Combo 5 · Daily 0"
+            "4 Games · 75% Win Rate · Best 3072 · Best Recent Streak 3 · Highest Tile 1024 · Best Combo 5"
         )
     }
 
@@ -269,7 +269,7 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         )
         XCTAssertEqual(
             view.shareSummaryText,
-            "2 Games · 0% Win Rate · Best 1024 · Highest Tile 0 · Best Combo 0 · Daily 0"
+            "2 Games · 0% Win Rate · Best 1024 · Highest Tile 0 · Best Combo 0"
         )
     }
 

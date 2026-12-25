@@ -569,7 +569,10 @@ public struct GameStatisticsSummaryView: View {
             return "No games played yet"
         }
         let trackerSummary = GameStatisticsTracker(snapshot: snapshot).summaryText
-        var summary = "\(trackerSummary) · Highest Tile \(snapshot.highestTile) · Best Combo \(snapshot.bestCombo) · Daily \(snapshot.dailyCompletions)"
+        var summary = "\(trackerSummary) · Highest Tile \(snapshot.highestTile) · Best Combo \(snapshot.bestCombo)"
+        if snapshot.dailyCompletions > 0 {
+            summary += " · Daily \(snapshot.dailyCompletions)"
+        }
         if let percentage = snapshot.recentDailyWinPercentage {
             let wins = snapshot.recentDailyWinsCount
             let games = snapshot.recentDailyGamesCount

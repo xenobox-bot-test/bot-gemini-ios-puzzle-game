@@ -21,6 +21,7 @@ public struct PuzzleRootView: View {
     public let onSelectHistoryFilter: ((GameHistoryFilter) -> Void)?
     public let onSelectHistoryBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)?
     public let onSelectHistorySortOrder: ((GameHistorySortOrder) -> Void)?
+    public let onResetHistoryFilters: (() -> Void)?
 
     public init(
         state: PuzzleRootState,
@@ -40,7 +41,8 @@ public struct PuzzleRootView: View {
         selectedHistorySortOrder: GameHistorySortOrder = .newest,
         onSelectHistoryFilter: ((GameHistoryFilter) -> Void)? = nil,
         onSelectHistoryBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)? = nil,
-        onSelectHistorySortOrder: ((GameHistorySortOrder) -> Void)? = nil
+        onSelectHistorySortOrder: ((GameHistorySortOrder) -> Void)? = nil,
+        onResetHistoryFilters: (() -> Void)? = nil
     ) {
         self.state = state
         self.palette = palette
@@ -60,6 +62,7 @@ public struct PuzzleRootView: View {
         self.onSelectHistoryFilter = onSelectHistoryFilter
         self.onSelectHistoryBoardSizeFilter = onSelectHistoryBoardSizeFilter
         self.onSelectHistorySortOrder = onSelectHistorySortOrder
+        self.onResetHistoryFilters = onResetHistoryFilters
     }
 
     public var shouldShowStatisticsSummary: Bool {
@@ -72,6 +75,10 @@ public struct PuzzleRootView: View {
 
     public var shouldShowGameHistory: Bool {
         recentGames != nil
+    }
+
+    public var hasActiveHistoryFilters: Bool {
+        selectedHistoryFilter != .all || selectedHistoryBoardSizeFilter != .all || selectedHistorySortOrder != .newest
     }
 
     public var filteredRecentGames: [GameHistoryEntry] {
@@ -261,7 +268,8 @@ public struct PuzzleRootView: View {
                     selectedSortOrder: selectedHistorySortOrder,
                     onSelectFilter: onSelectHistoryFilter,
                     onSelectBoardSizeFilter: onSelectHistoryBoardSizeFilter,
-                    onSelectSortOrder: onSelectHistorySortOrder
+                    onSelectSortOrder: onSelectHistorySortOrder,
+                    onResetFilters: onResetHistoryFilters
                 )
             }
 

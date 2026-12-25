@@ -268,12 +268,20 @@ public final class PuzzleGameViewModel: ObservableObject {
         selectedHistorySortOrder = sortOrder
     }
 
-    public func resetGameStatistics() {
-        dispatcher.coordinator.resetGameStatistics()
-        statisticsSnapshot = dispatcher.coordinator.statisticsSnapshot
+    public var hasActiveHistoryFilters: Bool {
+        selectedHistoryFilter != .all || selectedHistoryBoardSizeFilter != .all || selectedHistorySortOrder != .newest
+    }
+
+    public func resetHistoryFilters() {
         selectedHistoryFilter = .all
         selectedHistoryBoardSizeFilter = .all
         selectedHistorySortOrder = .newest
+    }
+
+    public func resetGameStatistics() {
+        dispatcher.coordinator.resetGameStatistics()
+        statisticsSnapshot = dispatcher.coordinator.statisticsSnapshot
+        resetHistoryFilters()
     }
 
     public func resetAchievements() {
@@ -520,7 +528,8 @@ public struct PuzzleGameScreen: View {
             selectedHistorySortOrder: viewModel.selectedHistorySortOrder,
             onSelectHistoryFilter: { viewModel.selectHistoryFilter($0) },
             onSelectHistoryBoardSizeFilter: { viewModel.selectHistoryBoardSizeFilter($0) },
-            onSelectHistorySortOrder: { viewModel.selectHistorySortOrder($0) }
+            onSelectHistorySortOrder: { viewModel.selectHistorySortOrder($0) },
+            onResetHistoryFilters: { viewModel.resetHistoryFilters() }
         )
     }
 

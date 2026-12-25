@@ -436,6 +436,7 @@ public struct GameHistorySummaryView: View {
     public let onSelectFilter: ((GameHistoryFilter) -> Void)?
     public let onSelectBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)?
     public let onSelectSortOrder: ((GameHistorySortOrder) -> Void)?
+    public let onResetFilters: (() -> Void)?
 
     public init(
         entries: [GameHistoryEntry],
@@ -444,7 +445,8 @@ public struct GameHistorySummaryView: View {
         selectedSortOrder: GameHistorySortOrder = .newest,
         onSelectFilter: ((GameHistoryFilter) -> Void)? = nil,
         onSelectBoardSizeFilter: ((GameHistoryBoardSizeFilter) -> Void)? = nil,
-        onSelectSortOrder: ((GameHistorySortOrder) -> Void)? = nil
+        onSelectSortOrder: ((GameHistorySortOrder) -> Void)? = nil,
+        onResetFilters: (() -> Void)? = nil
     ) {
         self.entries = entries
         self.selectedFilter = selectedFilter
@@ -453,6 +455,7 @@ public struct GameHistorySummaryView: View {
         self.onSelectFilter = onSelectFilter
         self.onSelectBoardSizeFilter = onSelectBoardSizeFilter
         self.onSelectSortOrder = onSelectSortOrder
+        self.onResetFilters = onResetFilters
     }
 
     public var filteredEntries: [GameHistoryEntry] {
@@ -478,6 +481,14 @@ public struct GameHistorySummaryView: View {
 
     public var displayedLines: [String] {
         filteredEntries.map(\.summaryLine)
+    }
+
+    public var hasActiveFilters: Bool {
+        selectedFilter != .all || selectedBoardSizeFilter != .all || selectedSortOrder != .newest
+    }
+
+    public var shouldShowResetFiltersButton: Bool {
+        onResetFilters != nil && hasActiveFilters
     }
 
     public var shouldShowSortControls: Bool {
@@ -533,6 +544,13 @@ public struct GameHistorySummaryView: View {
                         .accessibilityLabel(Text("\(order.displayName) history sort"))
                     }
                 }
+            }
+            if shouldShowResetFiltersButton {
+                Button("Reset Filters") {
+                    onResetFilters?()
+                }
+                .font(.caption)
+                .accessibilityLabel(Text("Reset history filters"))
             }
             if filteredEntries.isEmpty {
                 Text(emptyStateText)

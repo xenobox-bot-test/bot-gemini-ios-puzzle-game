@@ -25,6 +25,9 @@ public struct PuzzleRootView: View {
     public let onShareResult: ((String) -> Void)?
     public let onContinueEndless: (() -> Void)?
     public let achievementSnapshot: PlayerAchievementSnapshot?
+    public let milestoneSnapshot: TileMilestoneSnapshot?
+    public let milestoneUnlockNotice: TileMilestoneUnlockNotice?
+    public let onDismissMilestoneNotice: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -49,6 +52,9 @@ public struct PuzzleRootView: View {
         onShareResult: ((String) -> Void)? = nil,
         onContinueEndless: (() -> Void)? = nil,
         achievementSnapshot: PlayerAchievementSnapshot? = nil,
+        milestoneSnapshot: TileMilestoneSnapshot? = nil,
+        milestoneUnlockNotice: TileMilestoneUnlockNotice? = nil,
+        onDismissMilestoneNotice: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -71,6 +77,9 @@ public struct PuzzleRootView: View {
         self.onShareResult = onShareResult
         self.onContinueEndless = onContinueEndless
         self.achievementSnapshot = achievementSnapshot
+        self.milestoneSnapshot = milestoneSnapshot
+        self.milestoneUnlockNotice = milestoneUnlockNotice
+        self.onDismissMilestoneNotice = onDismissMilestoneNotice
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -90,6 +99,14 @@ public struct PuzzleRootView: View {
 
     public var shouldShowAchievementSummary: Bool {
         achievementSnapshot != nil
+    }
+
+    public var shouldShowMilestoneSummary: Bool {
+        milestoneSnapshot != nil
+    }
+
+    public var shouldShowMilestoneUnlockNotice: Bool {
+        milestoneUnlockNotice != nil
     }
 
     public var shouldShowGameHistory: Bool {
@@ -373,8 +390,19 @@ public struct PuzzleRootView: View {
 
             MergeComboBadgeView(snapshot: state.comboSnapshot, palette: palette)
 
+            if let milestoneUnlockNotice {
+                TileMilestoneUnlockBannerView(
+                    notice: milestoneUnlockNotice,
+                    onDismiss: onDismissMilestoneNotice
+                )
+            }
+
             if let achievementSnapshot {
                 PlayerAchievementSummaryView(snapshot: achievementSnapshot)
+            }
+
+            if let milestoneSnapshot {
+                TileMilestoneSummaryView(snapshot: milestoneSnapshot)
             }
 
             if let statisticsSnapshot {

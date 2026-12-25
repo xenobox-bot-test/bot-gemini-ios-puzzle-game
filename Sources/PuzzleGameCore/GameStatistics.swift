@@ -542,10 +542,14 @@ public struct GameStatisticsSummaryView: View {
         var parts = [
             "Statistics",
             "\(snapshot.totalGamesPlayed) \(gamesNoun)",
-            "\(snapshot.totalWins) \(winsNoun)",
-            "\(snapshot.winPercentage)% win rate",
-            "best score \(snapshot.bestScore)"
+            "\(snapshot.totalWins) \(winsNoun)"
         ]
+        if snapshot.totalWins > 0 {
+            parts.append("\(snapshot.winPercentage)% win rate")
+        }
+        if snapshot.bestScore > 0 {
+            parts.append("best score \(snapshot.bestScore)")
+        }
         if snapshot.highestTile > 0 {
             parts.append("highest tile \(snapshot.highestTile)")
         }

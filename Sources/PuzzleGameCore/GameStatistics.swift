@@ -544,10 +544,14 @@ public struct GameStatisticsSummaryView: View {
             "\(snapshot.totalGamesPlayed) \(gamesNoun)",
             "\(snapshot.totalWins) \(winsNoun)",
             "\(snapshot.winPercentage)% win rate",
-            "best score \(snapshot.bestScore)",
-            "highest tile \(snapshot.highestTile)",
-            "best combo \(snapshot.bestCombo)"
+            "best score \(snapshot.bestScore)"
         ]
+        if snapshot.highestTile > 0 {
+            parts.append("highest tile \(snapshot.highestTile)")
+        }
+        if snapshot.bestCombo > 0 {
+            parts.append("best combo \(snapshot.bestCombo)")
+        }
         if snapshot.dailyCompletions > 0 {
             let dailyNoun = snapshot.dailyCompletions == 1 ? "daily completion" : "daily completions"
             parts.append("\(snapshot.dailyCompletions) \(dailyNoun)")
@@ -571,7 +575,13 @@ public struct GameStatisticsSummaryView: View {
             return "No games played yet"
         }
         let trackerSummary = GameStatisticsTracker(snapshot: snapshot).summaryText
-        var summary = "\(trackerSummary) · Highest Tile \(snapshot.highestTile) · Best Combo \(snapshot.bestCombo)"
+        var summary = trackerSummary
+        if snapshot.highestTile > 0 {
+            summary += " · Highest Tile \(snapshot.highestTile)"
+        }
+        if snapshot.bestCombo > 0 {
+            summary += " · Best Combo \(snapshot.bestCombo)"
+        }
         if snapshot.dailyCompletions > 0 {
             summary += " · Daily \(snapshot.dailyCompletions)"
         }

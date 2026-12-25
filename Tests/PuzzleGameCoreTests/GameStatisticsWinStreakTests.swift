@@ -265,11 +265,29 @@ final class GameStatisticsWinStreakTests: XCTestCase {
         let view = GameStatisticsSummaryView(snapshot: decoded)
         XCTAssertEqual(
             view.accessibilitySummary,
-            "Statistics, 2 games, 0 wins, 0% win rate, best score 1024, highest tile 0, best combo 0"
+            "Statistics, 2 games, 0 wins, 0% win rate, best score 1024"
         )
         XCTAssertEqual(
             view.shareSummaryText,
-            "2 Games · 0% Win Rate · Best 1024 · Highest Tile 0 · Best Combo 0"
+            "2 Games · 0% Win Rate · Best 1024"
+        )
+
+        let tileOnlyView = GameStatisticsSummaryView(
+            snapshot: GameStatisticsSnapshot(
+                totalGamesPlayed: 1,
+                totalWins: 0,
+                bestScore: 512,
+                highestTile: 256,
+                bestCombo: 0
+            )
+        )
+        XCTAssertEqual(
+            tileOnlyView.accessibilitySummary,
+            "Statistics, 1 game, 0 wins, 0% win rate, best score 512, highest tile 256"
+        )
+        XCTAssertEqual(
+            tileOnlyView.shareSummaryText,
+            "1 Game · 0% Win Rate · Best 512 · Highest Tile 256"
         )
     }
 

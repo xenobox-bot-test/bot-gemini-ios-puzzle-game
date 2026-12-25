@@ -80,6 +80,10 @@ public struct PuzzleRootView: View {
     public let onResetBoardSnapshotGallery: (() -> Void)?
     public let tileLabelContrastPreference: TileLabelContrastPreference?
     public let tileLabelContrastError: TileLabelContrastError?
+    public let dailyStreakShieldSnapshot: DailyStreakShieldSnapshot?
+    public let dailyStreakShieldError: DailyStreakShieldError?
+    public let onUseDailyStreakShield: (() -> Void)?
+    public let onResetDailyStreakShield: (() -> Void)?
     public let onSelectTilePaletteMode: ((TilePaletteMode) -> Void)?
     public let onToggleBoldTileLabels: (() -> Void)?
     public let onToggleReducedMotion: (() -> Void)?
@@ -171,6 +175,10 @@ public struct PuzzleRootView: View {
         onResetBoardSnapshotGallery: (() -> Void)? = nil,
         tileLabelContrastPreference: TileLabelContrastPreference? = nil,
         tileLabelContrastError: TileLabelContrastError? = nil,
+        dailyStreakShieldSnapshot: DailyStreakShieldSnapshot? = nil,
+        dailyStreakShieldError: DailyStreakShieldError? = nil,
+        onUseDailyStreakShield: (() -> Void)? = nil,
+        onResetDailyStreakShield: (() -> Void)? = nil,
         onSelectTilePaletteMode: ((TilePaletteMode) -> Void)? = nil,
         onToggleBoldTileLabels: (() -> Void)? = nil,
         onToggleReducedTileMotion: (() -> Void)? = nil,
@@ -260,6 +268,10 @@ public struct PuzzleRootView: View {
         self.onResetBoardSnapshotGallery = onResetBoardSnapshotGallery
         self.tileLabelContrastPreference = tileLabelContrastPreference
         self.tileLabelContrastError = tileLabelContrastError
+        self.dailyStreakShieldSnapshot = dailyStreakShieldSnapshot
+        self.dailyStreakShieldError = dailyStreakShieldError
+        self.onUseDailyStreakShield = onUseDailyStreakShield
+        self.onResetDailyStreakShield = onResetDailyStreakShield
         self.onSelectTilePaletteMode = onSelectTilePaletteMode
         self.onToggleBoldTileLabels = onToggleBoldTileLabels
         self.onToggleReducedMotion = onToggleReducedTileMotion
@@ -415,6 +427,10 @@ public struct PuzzleRootView: View {
 
     public var shouldShowTileLabelContrastBadge: Bool {
         tileLabelContrastPreference != nil || tileLabelContrastError != nil
+    }
+
+    public var shouldShowDailyStreakShieldCard: Bool {
+        dailyStreakShieldSnapshot != nil || dailyStreakShieldError != nil
     }
 
     public var shouldShowQuickPauseCard: Bool {
@@ -913,6 +929,15 @@ public struct PuzzleRootView: View {
                 TileLabelContrastBadgeView(
                     preference: tileLabelContrastPreference,
                     error: tileLabelContrastError
+                )
+            }
+
+            if let dailyStreakShieldSnapshot {
+                DailyStreakShieldCardView(
+                    snapshot: dailyStreakShieldSnapshot,
+                    error: dailyStreakShieldError,
+                    onUseShield: onUseDailyStreakShield,
+                    onReset: onResetDailyStreakShield
                 )
             }
 

@@ -48,6 +48,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardSnapshotGalleryError: BoardSnapshotGalleryError?
     @Published public private(set) var tileLabelContrastPreference: TileLabelContrastPreference?
     @Published public private(set) var lastTileLabelContrastError: TileLabelContrastError?
+    @Published public private(set) var dailyStreakShieldSnapshot: DailyStreakShieldSnapshot?
+    @Published public private(set) var lastDailyStreakShieldError: DailyStreakShieldError?
     @Published public private(set) var quickPauseSnapshot: QuickPauseResumeSnapshot?
     @Published public private(set) var lastQuickPauseError: QuickPauseResumeError?
     @Published public private(set) var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
@@ -77,6 +79,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tilePaletteAccessibilityController: TilePaletteAccessibilityController?
     public let boardSnapshotGalleryController: BoardSnapshotGalleryController?
     public let tileLabelContrastController: TileLabelContrastController?
+    public let dailyStreakShieldController: DailyStreakShieldController?
     public let quickPauseController: QuickPauseResumeController?
     public let tutorialOnboardingController: TutorialOnboardingController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
@@ -216,6 +219,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         tilePaletteAccessibilityController: TilePaletteAccessibilityController? = nil,
         boardSnapshotGalleryController: BoardSnapshotGalleryController? = nil,
         tileLabelContrastController: TileLabelContrastController? = nil,
+        dailyStreakShieldController: DailyStreakShieldController? = nil,
         quickPauseController: QuickPauseResumeController? = nil,
         tutorialOnboardingController: TutorialOnboardingController? = nil
     ) {
@@ -272,6 +276,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileLabelContrastController = tileLabelContrastController
         self.tileLabelContrastPreference = tileLabelContrastController?.preference
         self.lastTileLabelContrastError = tileLabelContrastController?.lastError
+        self.dailyStreakShieldController = dailyStreakShieldController
+        self.dailyStreakShieldSnapshot = dailyStreakShieldController?.snapshot
+        self.lastDailyStreakShieldError = dailyStreakShieldController?.lastError
         self.quickPauseController = quickPauseController
         self.quickPauseSnapshot = quickPauseController?.snapshot
         self.lastQuickPauseError = quickPauseController?.lastError
@@ -867,6 +874,28 @@ public final class PuzzleGameViewModel: ObservableObject {
     }
 
     @discardableResult
+    public func earnDailyStreakShield() -> Bool {
+        let earned = dailyStreakShieldController?.earnShield() ?? false
+        dailyStreakShieldSnapshot = dailyStreakShieldController?.snapshot
+        lastDailyStreakShieldError = dailyStreakShieldController?.lastError
+        return earned
+    }
+
+    @discardableResult
+    public func useDailyStreakShield(for dateKey: String) -> Bool {
+        let used = dailyStreakShieldController?.consumeShield(for: dateKey) ?? false
+        dailyStreakShieldSnapshot = dailyStreakShieldController?.snapshot
+        lastDailyStreakShieldError = dailyStreakShieldController?.lastError
+        return used
+    }
+
+    public func resetDailyStreakShield() {
+        dailyStreakShieldController?.reset()
+        dailyStreakShieldSnapshot = dailyStreakShieldController?.snapshot
+        lastDailyStreakShieldError = dailyStreakShieldController?.lastError
+    }
+
+    @discardableResult
     public func pauseGame(reason: GamePauseReason = .userRequested, at date: Date = Date()) -> Bool {
         guard let quickPauseController else {
             return false
@@ -1341,6 +1370,17 @@ public struct PuzzleGameScreen: View {
             onResetBoardSnapshotGallery: { viewModel.resetBoardSnapshotGallery() },
             tileLabelContrastPreference: viewModel.tileLabelContrastPreference,
             tileLabelContrastError: viewModel.lastTileLabelContrastError,
+            dailyStreakShieldSnapshot: viewModel.dailyStreakShieldSnapshot,
+            dailyStreakShieldError: viewModel.lastDailyStreakShieldError,
+            onUseDailyStreakShield: {
+                let formatter = DateFormatter()
+                formatter.calendar = Calendar(identifier: .gregorian)
+                formatter.locale = Locale(identifier: "en_US_POSIX")
+                formatter.timeZone = TimeZone(secondsFromGMT: 0)
+                formatter.dateFormat = "yyyy-MM-dd"
+                _ = viewModel.useDailyStreakShield(for: formatter.string(from: Date()))
+            },
+            onResetDailyStreakShield: { viewModel.resetDailyStreakShield() },
             onSelectTilePaletteMode: { viewModel.selectTilePaletteMode($0) },
             onToggleBoldTileLabels: { viewModel.toggleBoldTileLabels() },
             onToggleReducedTileMotion: { viewModel.toggleReducedTileMotion() },

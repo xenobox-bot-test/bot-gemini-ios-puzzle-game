@@ -1071,6 +1071,7 @@ public struct PuzzleRootView: View {
                 board: state.board,
                 palette: palette,
                 accessibilityMode: tilePaletteAccessibilitySnapshot?.paletteMode ?? .standard,
+                contrastPreference: tileLabelContrastPreference,
                 onRestart: onReset
             )
             .accessibilityElement(children: .contain)

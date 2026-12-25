@@ -10,9 +10,27 @@ public struct TileCellView: View {
         value: Int,
         palette: PuzzleThemePalette = .forTheme(.classic),
         accessibilityMode: TilePaletteMode = .standard,
+        contrastPreference: TileLabelContrastPreference? = nil,
         isHighestTile: Bool = false
     ) {
-        let resolvedStyle = palette.tileStyle(for: value, accessibilityMode: accessibilityMode)
+        let baseStyle = palette.tileStyle(for: value, accessibilityMode: accessibilityMode)
+        let resolvedStyle: TileStyle
+        if let contrastPreference {
+            let adjustedForeground = TileLabelContrastAdvisor.resolvedForeground(
+                for: baseStyle,
+                preference: contrastPreference
+            )
+            resolvedStyle = TileStyle(
+                value: baseStyle.value,
+                displayText: baseStyle.displayText,
+                background: baseStyle.background,
+                foreground: adjustedForeground,
+                fontScale: baseStyle.fontScale,
+                isEmpty: baseStyle.isEmpty
+            )
+        } else {
+            resolvedStyle = baseStyle
+        }
         self.style = resolvedStyle
         self.isHighestTile = !resolvedStyle.isEmpty && isHighestTile
     }
@@ -258,17 +276,20 @@ public struct PuzzleBoardView: View {
     public let board: GameBoard
     public let palette: PuzzleThemePalette
     public let accessibilityMode: TilePaletteMode
+    public let contrastPreference: TileLabelContrastPreference?
     public let onRestart: () -> Void
 
     public init(
         board: GameBoard,
         palette: PuzzleThemePalette = .forTheme(.classic),
         accessibilityMode: TilePaletteMode = .standard,
+        contrastPreference: TileLabelContrastPreference? = nil,
         onRestart: @escaping () -> Void
     ) {
         self.board = board
         self.palette = palette
         self.accessibilityMode = accessibilityMode
+        self.contrastPreference = contrastPreference
         self.onRestart = onRestart
     }
 
@@ -302,6 +323,7 @@ public struct PuzzleBoardView: View {
                                 value: board.cells[row][column],
                                 palette: palette,
                                 accessibilityMode: accessibilityMode,
+                                contrastPreference: contrastPreference,
                                 isHighestTile: isHighestTile(row: row, column: column)
                             )
                         }

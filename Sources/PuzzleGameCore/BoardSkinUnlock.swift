@@ -249,6 +249,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct BoardSkinGalleryCardView: View {
+    public enum VisualState: Equatable {
+        case starter
+        case collecting
+        case allUnlocked
+    }
+
     public let snapshot: BoardSkinUnlockSnapshot
     public let onSelect: ((BoardSkinID) -> Void)?
 
@@ -260,8 +266,33 @@ public struct BoardSkinGalleryCardView: View {
         self.onSelect = onSelect
     }
 
+    public var visualState: VisualState {
+        if snapshot.unlockedCount >= BoardSkinID.allCases.count {
+            return .allUnlocked
+        }
+        if snapshot.unlockedCount > 1 {
+            return .collecting
+        }
+        return .starter
+    }
+
     public var progressText: String {
         "\(snapshot.unlockedCount)/\(BoardSkinID.allCases.count) unlocked"
+    }
+
+    public var accessibilitySummary: String {
+        "Board skins: \(snapshot.selectedSkin.displayName) selected, \(snapshot.unlockedCount) of \(BoardSkinID.allCases.count) unlocked"
+    }
+
+    public var accessibilityHint: String {
+        switch visualState {
+        case .allUnlocked:
+            return "All board skins unlocked. Choose any skin to apply it"
+        case .collecting:
+            return "Select an unlocked skin or earn coins to unlock more"
+        case .starter:
+            return "Classic skin active. Earn coins to unlock additional skins"
+        }
     }
 
     public var body: some View {
@@ -298,8 +329,18 @@ public struct BoardSkinGalleryCardView: View {
             }
         }
         .padding(12)
-        .background(Color.secondary.opacity(0.08))
+        .background(visualState == .allUnlocked ? Color.green.opacity(0.08) : Color.secondary.opacity(0.08))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(
+                    visualState == .allUnlocked ? Color.green.opacity(0.35) : Color.clear,
+                    lineWidth: 1
+                )
+        )
         .cornerRadius(12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 
@@ -311,6 +352,14 @@ public struct BoardSkinUnlockErrorBannerView: View {
     public init(error: BoardSkinUnlockError, onReset: (() -> Void)? = nil) {
         self.error = error
         self.onReset = onReset
+    }
+
+    public var accessibilitySummary: String {
+        "Board skins error: \(error.userFacingMessage)"
+    }
+
+    public var accessibilityHint: String {
+        "Reset to restore board skin settings"
     }
 
     public var body: some View {
@@ -347,6 +396,9 @@ public struct BoardSkinUnlockErrorBannerView: View {
                 .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1)
         )
         .cornerRadius(10)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilitySummary)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

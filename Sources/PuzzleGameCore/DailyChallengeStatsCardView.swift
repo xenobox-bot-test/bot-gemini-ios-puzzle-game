@@ -46,6 +46,13 @@ public struct DailyChallengeStatsCardContent: Equatable, Sendable {
     public var accessibilityValue: String {
         streakMilestoneLabel
     }
+
+    public var accessibilityHint: String {
+        if todayStatusText == "Today cleared" {
+            return "Today's daily challenge is complete. Return tomorrow to extend your streak"
+        }
+        return "Complete today's daily challenge to build your streak"
+    }
 }
 
 #if canImport(SwiftUI)
@@ -53,6 +60,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct DailyChallengeStatsCardView: View {
+    public enum VisualState: Equatable {
+        case idle
+        case streakActive
+        case completedToday
+    }
+
     public let summary: DailyChallengeBadgeSummary
     public let content: DailyChallengeStatsCardContent
     public let palette: PuzzleThemePalette
@@ -70,8 +83,29 @@ public struct DailyChallengeStatsCardView: View {
         content.accessibilityLabel
     }
 
+    public var visualState: VisualState {
+        if summary.isCompletedToday {
+            return .completedToday
+        }
+        if summary.activeStreak > 0 {
+            return .streakActive
+        }
+        return .idle
+    }
+
     public var accessibilityValue: String {
         content.accessibilityValue
+    }
+
+    public var accessibilityHint: String {
+        switch visualState {
+        case .completedToday:
+            return "Today's daily challenge is complete. Return tomorrow to extend your streak"
+        case .streakActive:
+            return "Play today's daily challenge to keep your streak active"
+        case .idle:
+            return "Complete today's daily challenge to start a streak"
+        }
     }
 
     public var statusAccentColor: Color {
@@ -183,6 +217,7 @@ public struct DailyChallengeStatsCardView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityValue(accessibilityValue)
+        .accessibilityHint(accessibilityHint)
     }
 }
 #endif

@@ -69,5 +69,47 @@ final class PuzzleHeaderAccessibilityTests: XCTestCase {
             _ = header.body
         }
     }
+
+    func testScoreBadgeFormatsGroupedValuesAndClampsNegatives() {
+        XCTAssertEqual(ScoreBadgeView(title: "SCORE", value: -50).displayValue, "0")
+        XCTAssertEqual(ScoreBadgeView(title: "SCORE", value: 999).displayValue, "999")
+        XCTAssertEqual(ScoreBadgeView(title: "SCORE", value: 2048).displayValue, "2,048")
+        XCTAssertEqual(ScoreBadgeView(title: "BEST", value: 1_048_576, isHighlighted: true).displayValue, "1,048,576")
+    }
+
+    func testHeaderFlagsNewBestScoreOnlyWhenPositiveAndMatchingBest() {
+        let emptyHeader = PuzzleHeaderView(
+            currentScore: 0,
+            bestScore: 0,
+            canUndo: false,
+            selectedSize: .fourByFour,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in }
+        )
+        XCTAssertFalse(emptyHeader.isNewBestScore)
+
+        let trailingHeader = PuzzleHeaderView(
+            currentScore: 1024,
+            bestScore: 2048,
+            canUndo: true,
+            selectedSize: .fourByFour,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in }
+        )
+        XCTAssertFalse(trailingHeader.isNewBestScore)
+
+        let recordHeader = PuzzleHeaderView(
+            currentScore: 2048,
+            bestScore: 2048,
+            canUndo: true,
+            selectedSize: .fourByFour,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in }
+        )
+        XCTAssertTrue(recordHeader.isNewBestScore)
+    }
     #endif
 }

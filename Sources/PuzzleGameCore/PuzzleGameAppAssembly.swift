@@ -9,6 +9,10 @@ public final class PuzzleGameAppAssembly {
     public let dailyStatsController: DailyChallengeStatsController
     public let achievementStore: PlayerAchievementStore
     public let statisticsStore: GameStatisticsStore
+    public let tileMilestoneStore: TileMilestoneStore
+    public let tileMilestoneController: TileMilestoneController
+    public let dailyPlayGoalStore: DailyPlayGoalStore
+    public let dailyPlayGoalController: DailyPlayGoalController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -20,6 +24,8 @@ public final class PuzzleGameAppAssembly {
         dailyStatsStore: DailyChallengeStatsStore = InMemoryDailyChallengeStatsStore(),
         achievementStore: PlayerAchievementStore = InMemoryPlayerAchievementStore(),
         statisticsStore: GameStatisticsStore = InMemoryGameStatisticsStore(),
+        tileMilestoneStore: TileMilestoneStore = InMemoryTileMilestoneStore(),
+        dailyPlayGoalStore: DailyPlayGoalStore = InMemoryDailyPlayGoalStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -27,6 +33,8 @@ public final class PuzzleGameAppAssembly {
     ) {
         let settingsController = PuzzleSettingsController(store: settingsStore)
         let dailyStatsController = DailyChallengeStatsController(store: dailyStatsStore)
+        let tileMilestoneController = TileMilestoneController(store: tileMilestoneStore)
+        let dailyPlayGoalController = DailyPlayGoalController(store: dailyPlayGoalStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -43,12 +51,18 @@ public final class PuzzleGameAppAssembly {
         self.dailyStatsController = dailyStatsController
         self.achievementStore = achievementStore
         self.statisticsStore = statisticsStore
+        self.tileMilestoneStore = tileMilestoneStore
+        self.tileMilestoneController = tileMilestoneController
+        self.dailyPlayGoalStore = dailyPlayGoalStore
+        self.dailyPlayGoalController = dailyPlayGoalController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
         self.gameViewModel = PuzzleGameViewModel(
             coordinator: coordinator,
-            dailyStatsController: dailyStatsController
+            dailyStatsController: dailyStatsController,
+            tileMilestoneController: tileMilestoneController,
+            dailyPlayGoalController: dailyPlayGoalController
         )
     }
 
@@ -63,6 +77,8 @@ public final class PuzzleGameAppAssembly {
         userDefaults: UserDefaults = .standard,
         achievementsKey: String = "puzzle_game.player_achievements.v1",
         statisticsKey: String = "puzzle_game.statistics.v1",
+        tileMilestonesKey: String = "puzzle_game.tile_milestones.v1",
+        dailyPlayGoalKey: String = "puzzle_game.daily_play_goal.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -86,12 +102,22 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: statisticsKey
         )
+        let tileMilestoneStore = UserDefaultsTileMilestoneStore(
+            userDefaults: userDefaults,
+            key: tileMilestonesKey
+        )
+        let dailyPlayGoalStore = UserDefaultsDailyPlayGoalStore(
+            userDefaults: userDefaults,
+            key: dailyPlayGoalKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
             dailyStatsStore: dailyStatsStore,
             achievementStore: achievementStore,
             statisticsStore: statisticsStore,
+            tileMilestoneStore: tileMilestoneStore,
+            dailyPlayGoalStore: dailyPlayGoalStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -231,11 +257,61 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetGameStatistics()
     }
 
+    public var tileMilestoneSnapshot: TileMilestoneSnapshot? {
+        gameViewModel.milestoneSnapshot
+    }
+
+    public var tileMilestoneUnlockNotice: TileMilestoneUnlockNotice? {
+        gameViewModel.milestoneUnlockNotice
+    }
+
+    public var lastTileMilestoneStoreError: TileMilestoneStoreError? {
+        gameViewModel.lastMilestoneStoreError
+    }
+
+    public var tileMilestoneSummaryText: String {
+        let reached = tileMilestoneSnapshot?.reachedCount ?? 0
+        let total = tileMilestoneSnapshot?.totalCount ?? TileMilestoneID.allCases.count
+        return "\(reached)/\(total) Tile Milestones Reached"
+    }
+
+    public func dismissTileMilestoneUnlockNotice() {
+        gameViewModel.dismissMilestoneUnlockNotice()
+    }
+
+    public func resetTileMilestones() {
+        gameViewModel.resetTileMilestones()
+    }
+
+    public var dailyPlayGoalSnapshot: DailyPlayGoalSnapshot? {
+        gameViewModel.dailyPlayGoalSnapshot
+    }
+
+    public var lastDailyPlayGoalStoreError: DailyPlayGoalStoreError? {
+        gameViewModel.lastDailyPlayGoalStoreError
+    }
+
+    public var dailyPlayGoalSummaryText: String {
+        guard let goal = dailyPlayGoalSnapshot else {
+            return "Daily Goal Unavailable"
+        }
+        let percentage = Int((min(1.0, max(0.0, goal.completionRatio)) * 100.0).rounded())
+        return goal.currentDay.isCompleted
+            ? "Daily Goal Complete (\(goal.currentStreak)d streak)"
+            : "Daily Goal \(percentage)% (\(goal.currentStreak)d streak)"
+    }
+
+    public func resetDailyPlayGoal() {
+        gameViewModel.resetDailyPlayGoal()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
         gameViewModel.resetGameStatistics()
         gameViewModel.resetDailyChallengeStats()
+        gameViewModel.resetTileMilestones()
+        gameViewModel.resetDailyPlayGoal()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

@@ -1,0 +1,81 @@
+import Foundation
+import XCTest
+@testable import PuzzleGameCore
+
+final class MoveUndoQuotaTests: XCTestCase {
+    func testConsumeRefillAndBonusCharges() {
+        var snapshot = MoveUndoQuotaSnapshot(maxCharges: 2)
+        XCTAssertTrue(snapshot.isFull)
+        XCTAssertTrue(snapshot.consumeUndo())
+        XCTAssertTrue(snapshot.consumeUndo())
+        XCTAssertFalse(snapshot.consumeUndo())
+        XCTAssertEqual(snapshot.remainingCharges, 0)
+        XCTAssertEqual(snapshot.totalUndosUsed, 2)
+
+        snapshot.grantBonusCharges(1)
+        XCTAssertEqual(snapshot.remainingCharges, 1)
+
+        snapshot.refillForNewGame()
+        XCTAssertEqual(snapshot.remainingCharges, 2)
+        XCTAssertTrue(snapshot.isFull)
+    }
+
+    func testUserDefaultsStoreRoundTripAndErrors() throws {
+        let suiteName = "MoveUndoQuotaTests.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: suiteName) else {
+            XCTFail("Failed to create isolated UserDefaults suite")
+            return
+        }
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let key = "test.undo_quota.v1"
+        let store = UserDefaultsMoveUndoQuotaStore(userDefaults: defaults, key: key)
+        XCTAssertNil(try store.load())
+
+        let snapshot = MoveUndoQuotaSnapshot(remainingCharges: 1, maxCharges: 3, totalUndosUsed: 2)
+        try store.save(snapshot)
+        XCTAssertEqual(try store.load(), snapshot)
+
+        defaults.set(Data("oops".utf8), forKey: key)
+        XCTAssertThrowsError(try store.load()) { error in
+            XCTAssertEqual(error as? MoveUndoQuotaError, .corruptedData)
+        }
+
+        let future = MoveUndoQuotaSnapshot(schemaVersion: 7, maxCharges: 3)
+        try store.save(future)
+        XCTAssertThrowsError(try store.load()) { error in
+            XCTAssertEqual(error as? MoveUndoQuotaError, .unsupportedSchemaVersion(7))
+        }
+
+        store.clear()
+        XCTAssertNil(try store.load())
+    }
+
+    func testControllerExhaustionAndRecovery() {
+        let store = InMemoryMoveUndoQuotaStore()
+        let controller = MoveUndoQuotaController(store: store, maxCharges: 1)
+
+        XCTAssertTrue(controller.consumeUndo())
+        XCTAssertFalse(controller.consumeUndo())
+        XCTAssertEqual(controller.lastError, .exhausted)
+
+        controller.grantBonusCharges(1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot.remainingCharges, 1)
+
+        controller.refillForNewGame()
+        XCTAssertEqual(controller.snapshot.remainingCharges, 1)
+    }
+
+    #if canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testMoveUndoQuotaBadgeViewText() {
+        let snapshot = MoveUndoQuotaSnapshot(remainingCharges: 2, maxCharges: 3)
+        let badge = MoveUndoQuotaBadgeView(snapshot: snapshot)
+        XCTAssertEqual(badge.quotaText, "2/3")
+        XCTAssertEqual(badge.accessibilityLabel, "2 of 3 undo charges remaining")
+    }
+    #endif
+}

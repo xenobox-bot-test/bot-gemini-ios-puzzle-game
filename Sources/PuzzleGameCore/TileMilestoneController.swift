@@ -171,4 +171,75 @@ public struct TileMilestoneUnlockBannerView: View {
         .accessibilityLabel(Text(notice.accessibilityLabel))
     }
 }
+
+@available(macOS 11.0, iOS 14.0, *)
+public struct TileMilestoneStoreErrorBannerView: View {
+    public let error: TileMilestoneStoreError
+    public let onReset: (() -> Void)?
+
+    public init(
+        error: TileMilestoneStoreError,
+        onReset: (() -> Void)? = nil
+    ) {
+        self.error = error
+        self.onReset = onReset
+    }
+
+    public var accessibilityLabel: String {
+        "Tile milestone storage error. \(error.userFacingMessage)"
+    }
+
+    public var resetButtonTitle: String {
+        "Reset"
+    }
+
+    public var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.orange)
+                .padding(7)
+                .background(Color.orange.opacity(0.16))
+                .clipShape(Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Milestone Data Issue")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Text(error.userFacingMessage)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+            }
+            Spacer(minLength: 4)
+            if let onReset {
+                Button(action: onReset) {
+                    Text(resetButtonTitle)
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                }
+                .buttonStyle(PlainButtonStyle())
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Color.orange.opacity(0.18))
+                .foregroundColor(.orange)
+                .clipShape(Capsule())
+                .accessibilityLabel("Reset saved tile milestones")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color.orange.opacity(0.10))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(Color.orange.opacity(0.45), lineWidth: 1.5)
+        )
+        .cornerRadius(12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(accessibilityLabel))
+    }
+}
 #endif

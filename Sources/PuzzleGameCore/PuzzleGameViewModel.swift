@@ -17,6 +17,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var milestoneSnapshot: TileMilestoneSnapshot?
     @Published public private(set) var milestoneUnlockNotice: TileMilestoneUnlockNotice?
     @Published public private(set) var lastMilestoneStoreError: TileMilestoneStoreError?
+    @Published public private(set) var dailyPlayGoalSnapshot: DailyPlayGoalSnapshot?
+    @Published public private(set) var lastDailyPlayGoalStoreError: DailyPlayGoalStoreError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -27,6 +29,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let dispatcher: PuzzleGameActionDispatcher
     public let dailyStatsController: DailyChallengeStatsController?
     public let tileMilestoneController: TileMilestoneController?
+    public let dailyPlayGoalController: DailyPlayGoalController?
+    private var hasCountedCurrentGameInDailyGoal: Bool = false
 
     public var isDailyChallengeActive: Bool {
         activeDailyDateIdentifier != nil
@@ -144,7 +148,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         coordinator: PuzzleGameCoordinator,
         isSettingsPresented: Bool = false,
         dailyStatsController: DailyChallengeStatsController? = nil,
-        tileMilestoneController: TileMilestoneController? = nil
+        tileMilestoneController: TileMilestoneController? = nil,
+        dailyPlayGoalController: DailyPlayGoalController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -152,6 +157,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.milestoneSnapshot = tileMilestoneController?.snapshot
         self.milestoneUnlockNotice = tileMilestoneController?.latestUnlockNotice
         self.lastMilestoneStoreError = tileMilestoneController?.lastStoreError
+        self.dailyPlayGoalController = dailyPlayGoalController
+        self.dailyPlayGoalSnapshot = dailyPlayGoalController?.snapshot
+        self.lastDailyPlayGoalStoreError = dailyPlayGoalController?.lastStoreError
+        self.hasCountedCurrentGameInDailyGoal = coordinator.currentRootState.isBoardFinished
         self.rootState = coordinator.currentRootState
         self.activeDailyDateIdentifier = coordinator.activeDailyDateIdentifier
         self.lastRestoreError = coordinator.lastRestoreError
@@ -168,6 +177,9 @@ public final class PuzzleGameViewModel: ObservableObject {
     }
 
     public func send(_ action: PuzzleGameAction) {
+        let previousScore = rootState.currentScore
+        let previousMerges = rootState.comboSnapshot.totalMerges
+        let previousWasFinished = rootState.isBoardFinished
         rootState = dispatcher.dispatch(action)
         activeDailyDateIdentifier = dispatcher.coordinator.activeDailyDateIdentifier
         lastRestoreError = dispatcher.coordinator.lastRestoreError
@@ -184,6 +196,7 @@ public final class PuzzleGameViewModel: ObservableObject {
         case .startNewGame, .startDailyChallenge, .selectBoardSize:
             lastSharedResultText = nil
             tileMilestoneController?.dismissUnlockNotice()
+            hasCountedCurrentGameInDailyGoal = false
         case .continuePlayingEndless, .undo:
             if rootState.isBoardPlaying {
                 lastSharedResultText = nil
@@ -200,6 +213,26 @@ public final class PuzzleGameViewModel: ObservableObject {
             milestoneUnlockNotice = tileMilestoneController.latestUnlockNotice
             lastMilestoneStoreError = tileMilestoneController.lastStoreError
         }
+        if let dailyPlayGoalController {
+            if case .move = action {
+                let scoreDelta = max(0, rootState.currentScore - previousScore)
+                let mergesDelta = max(0, rootState.comboSnapshot.totalMerges - previousMerges)
+                let shouldCountGame = !previousWasFinished && rootState.isBoardFinished && !hasCountedCurrentGameInDailyGoal
+                let gamesDelta = shouldCountGame ? 1 : 0
+                if shouldCountGame {
+                    hasCountedCurrentGameInDailyGoal = true
+                }
+                if scoreDelta > 0 || mergesDelta > 0 || gamesDelta > 0 {
+                    _ = dailyPlayGoalController.recordProgress(
+                        gamesDelta: gamesDelta,
+                        scoreDelta: scoreDelta,
+                        mergesDelta: mergesDelta
+                    )
+                }
+            }
+            dailyPlayGoalSnapshot = dailyPlayGoalController.snapshot
+            lastDailyPlayGoalStoreError = dailyPlayGoalController.lastStoreError
+        }
         refreshDailyBadgeSummary()
     }
 
@@ -213,6 +246,13 @@ public final class PuzzleGameViewModel: ObservableObject {
         milestoneSnapshot = tileMilestoneController?.snapshot
         milestoneUnlockNotice = tileMilestoneController?.latestUnlockNotice
         lastMilestoneStoreError = tileMilestoneController?.lastStoreError
+    }
+
+    public func resetDailyPlayGoal() {
+        dailyPlayGoalController?.reset()
+        hasCountedCurrentGameInDailyGoal = rootState.isBoardFinished
+        dailyPlayGoalSnapshot = dailyPlayGoalController?.snapshot
+        lastDailyPlayGoalStoreError = dailyPlayGoalController?.lastStoreError
     }
 
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
@@ -587,6 +627,11 @@ public struct PuzzleGameScreen: View {
             milestoneSnapshot: viewModel.milestoneSnapshot,
             milestoneUnlockNotice: viewModel.milestoneUnlockNotice,
             onDismissMilestoneNotice: { viewModel.dismissMilestoneUnlockNotice() },
+            milestoneStoreError: viewModel.lastMilestoneStoreError,
+            onResetMilestones: { viewModel.resetTileMilestones() },
+            dailyPlayGoalSnapshot: viewModel.dailyPlayGoalSnapshot,
+            dailyPlayGoalStoreError: viewModel.lastDailyPlayGoalStoreError,
+            onResetDailyPlayGoal: { viewModel.resetDailyPlayGoal() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

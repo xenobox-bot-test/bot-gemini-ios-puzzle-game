@@ -197,6 +197,15 @@ public struct TileMilestoneTracker: Equatable, Sendable {
 public enum TileMilestoneStoreError: Error, Equatable, Sendable {
     case unsupportedSchemaVersion(Int)
     case corruptedData
+
+    public var userFacingMessage: String {
+        switch self {
+        case .unsupportedSchemaVersion(let version):
+            return "Saved tile milestones use an unsupported format (v\(version))."
+        case .corruptedData:
+            return "Saved tile milestones could not be read."
+        }
+    }
 }
 
 public protocol TileMilestoneStore {
@@ -233,7 +242,7 @@ public final class UserDefaultsTileMilestoneStore: TileMilestoneStore {
 
     public init(
         userDefaults: UserDefaults = .standard,
-        key: String = "puzzle_game_tile_milestones_v1"
+        key: String = "puzzle_game.tile_milestones.v1"
     ) {
         self.userDefaults = userDefaults
         self.key = key

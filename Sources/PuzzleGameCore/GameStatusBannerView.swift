@@ -55,15 +55,36 @@ public struct GameStatusBannerView: View {
         }
     }
 
+    public var titleText: String {
+        switch banner.kind {
+        case .saveError:
+            return "Save Error"
+        case .restoreFallback:
+            return "Restore Notice"
+        case .dailyChallenge:
+            return "Daily Challenge"
+        }
+    }
+
+    public var borderColor: Color {
+        foregroundColor.opacity(0.35)
+    }
+
     public var body: some View {
         HStack(spacing: 12) {
             Image(systemName: systemImageName)
                 .foregroundColor(foregroundColor)
                 .accessibilityHidden(true)
-            Text(banner.message)
-                .font(.footnote)
-                .fontWeight(.medium)
-                .foregroundColor(foregroundColor)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titleText)
+                    .font(.caption2)
+                    .fontWeight(.bold)
+                    .foregroundColor(foregroundColor)
+                Text(banner.message)
+                    .font(.footnote)
+                    .fontWeight(.medium)
+                    .foregroundColor(foregroundColor)
+            }
             Spacer()
             if banner.isDismissible {
                 Button("Dismiss", action: onDismiss)
@@ -75,6 +96,10 @@ public struct GameStatusBannerView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(backgroundColor)
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(borderColor, lineWidth: 1)
+        )
         .cornerRadius(8)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityLabel)

@@ -139,6 +139,9 @@ public final class TileGoalTargetController {
 
     @discardableResult
     public func selectTarget(_ target: TileGoalOption) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = TileGoalTargetSnapshot(
             targetTile: target,
             bestReachedTile: snapshot.bestReachedTile,
@@ -151,6 +154,9 @@ public final class TileGoalTargetController {
     public func recordReachedTile(_ tileValue: Int) -> Bool {
         guard tileValue >= 0 else {
             lastError = .invalidTileValue
+            return false
+        }
+        guard lastError != .corruptedData else {
             return false
         }
         let wasReached = snapshot.isReached
@@ -171,6 +177,9 @@ public final class TileGoalTargetController {
     }
 
     private func persist(_ updated: TileGoalTargetSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
             try store.save(updated)
             snapshot = updated

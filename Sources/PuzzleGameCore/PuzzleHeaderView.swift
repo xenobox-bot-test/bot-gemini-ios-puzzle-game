@@ -87,6 +87,7 @@ public struct PuzzleHeaderView: View {
     public let onUndo: () -> Void
     public let onReset: () -> Void
     public let onSelectSize: (BoardSizeOption) -> Void
+    public let isScoreHidden: Bool
 
     public init(
         currentScore: Int,
@@ -95,7 +96,8 @@ public struct PuzzleHeaderView: View {
         selectedSize: BoardSizeOption,
         onUndo: @escaping () -> Void,
         onReset: @escaping () -> Void,
-        onSelectSize: @escaping (BoardSizeOption) -> Void
+        onSelectSize: @escaping (BoardSizeOption) -> Void,
+        isScoreHidden: Bool = false
     ) {
         self.currentScore = currentScore
         self.bestScore = bestScore
@@ -104,6 +106,7 @@ public struct PuzzleHeaderView: View {
         self.onUndo = onUndo
         self.onReset = onReset
         self.onSelectSize = onSelectSize
+        self.isScoreHidden = isScoreHidden
     }
 
     public var undoButtonAccessibilityLabel: String {
@@ -135,7 +138,7 @@ public struct PuzzleHeaderView: View {
     }
 
     public var shouldShowBestProgress: Bool {
-        bestScore > 0
+        !isScoreHidden && bestScore > 0
     }
 
     public var bestScoreProgress: Double {
@@ -167,7 +170,10 @@ public struct PuzzleHeaderView: View {
     }
 
     public var headerAccessibilitySummary: String {
-        "Score: \(currentScore), Best: \(bestScore), Board size: \(selectedSize.label)"
+        if isScoreHidden {
+            return "Score hidden in focus mode, Board size: \(selectedSize.label)"
+        }
+        return "Score: \(currentScore), Best: \(bestScore), Board size: \(selectedSize.label)"
     }
 
     public var bestScorePercentageText: String {
@@ -195,8 +201,19 @@ public struct PuzzleHeaderView: View {
     public var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 10) {
-                ScoreBadgeView(title: "SCORE", value: currentScore)
-                ScoreBadgeView(title: "BEST", value: bestScore, isHighlighted: isNewBestScore)
+                if isScoreHidden {
+                    Label("Score hidden", systemImage: "eye.slash")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(Color.secondary.opacity(0.12))
+                        .cornerRadius(8)
+                        .accessibilityLabel(Text("Score hidden in focus mode"))
+                } else {
+                    ScoreBadgeView(title: "SCORE", value: currentScore)
+                    ScoreBadgeView(title: "BEST", value: bestScore, isHighlighted: isNewBestScore)
+                }
                 Spacer(minLength: 4)
                 Button(action: onUndo) {
                     Label("Undo", systemImage: "arrow.uturn.backward")

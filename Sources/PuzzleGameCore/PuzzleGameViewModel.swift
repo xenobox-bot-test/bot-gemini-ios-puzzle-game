@@ -117,6 +117,14 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileGoalTargetController: TileGoalTargetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
+    private static let utcDayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
     private var hasRewardedCurrentGameCoins: Bool = false
@@ -559,12 +567,7 @@ public final class PuzzleGameViewModel: ObservableObject {
                 lastPersonalBestArchiveError = personalBestArchiveController.lastError
             }
             if let warmupDrillController {
-                let dateFormatter = DateFormatter()
-                dateFormatter.calendar = Calendar(identifier: .gregorian)
-                dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-                dateFormatter.timeZone = TimeZone(secondsFromGMT: 0)
-                dateFormatter.dateFormat = "yyyy-MM-dd"
-                let dateKey = dateFormatter.string(from: now)
+                let dateKey = Self.utcDayFormatter.string(from: now)
                 let mergesDelta = max(0, rootState.comboSnapshot.totalMerges - previousMerges)
                 if mergesDelta > 0 {
                     _ = warmupDrillController.completeStep(.mergeCombo, dateIdentifier: dateKey)

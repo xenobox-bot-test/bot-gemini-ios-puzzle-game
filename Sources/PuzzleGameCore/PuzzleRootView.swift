@@ -203,6 +203,7 @@ public struct PuzzleRootView: View {
     public let sessionTimerModeError: SessionTimerModeError?
     public let onSelectSessionTimerStyle: ((SessionTimerStyle) -> Void)?
     public let onSelectSessionTimerCountdownMinutes: ((Int) -> Void)?
+    public let onToggleSessionTimerShowSeconds: (() -> Void)?
     public let onResetSessionTimerMode: (() -> Void)?
     public let quickRestartGuardSnapshot: QuickRestartGuardSnapshot?
     public let quickRestartGuardError: QuickRestartGuardError?
@@ -405,6 +406,7 @@ public struct PuzzleRootView: View {
         sessionTimerModeError: SessionTimerModeError? = nil,
         onSelectSessionTimerStyle: ((SessionTimerStyle) -> Void)? = nil,
         onSelectSessionTimerCountdownMinutes: ((Int) -> Void)? = nil,
+        onToggleSessionTimerShowSeconds: (() -> Void)? = nil,
         onResetSessionTimerMode: (() -> Void)? = nil,
         quickRestartGuardSnapshot: QuickRestartGuardSnapshot? = nil,
         quickRestartGuardError: QuickRestartGuardError? = nil,
@@ -605,6 +607,7 @@ public struct PuzzleRootView: View {
         self.sessionTimerModeError = sessionTimerModeError
         self.onSelectSessionTimerStyle = onSelectSessionTimerStyle
         self.onSelectSessionTimerCountdownMinutes = onSelectSessionTimerCountdownMinutes
+        self.onToggleSessionTimerShowSeconds = onToggleSessionTimerShowSeconds
         self.onResetSessionTimerMode = onResetSessionTimerMode
         self.quickRestartGuardSnapshot = quickRestartGuardSnapshot
         self.quickRestartGuardError = quickRestartGuardError
@@ -1764,7 +1767,8 @@ public struct PuzzleRootView: View {
                 SessionTimerModeCardView(
                     snapshot: sessionTimerModeSnapshot,
                     onSelectStyle: onSelectSessionTimerStyle,
-                    onSelectCountdownMinutes: onSelectSessionTimerCountdownMinutes
+                    onSelectCountdownMinutes: onSelectSessionTimerCountdownMinutes,
+                    onToggleShowSeconds: onToggleSessionTimerShowSeconds
                 )
                 .opacity(secondaryChromeOpacity)
             }

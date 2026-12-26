@@ -2467,6 +2467,7 @@ public struct PuzzleGameScreen: View {
             sessionTimerModeError: viewModel.lastSessionTimerModeError,
             onSelectSessionTimerStyle: { _ = viewModel.selectSessionTimerStyle($0) },
             onSelectSessionTimerCountdownMinutes: { _ = viewModel.setSessionTimerCountdownMinutes($0) },
+            onToggleSessionTimerShowSeconds: { let current = viewModel.sessionTimerModeSnapshot?.showSeconds ?? true; _ = viewModel.setSessionTimerShowSeconds(!current) },
             onResetSessionTimerMode: { viewModel.resetSessionTimerMode() },
             quickRestartGuardSnapshot: viewModel.quickRestartGuardSnapshot,
             quickRestartGuardError: viewModel.lastQuickRestartGuardError,

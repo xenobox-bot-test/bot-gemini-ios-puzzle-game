@@ -242,15 +242,18 @@ public struct SessionTimerModeCardView: View {
     public let snapshot: SessionTimerModeSnapshot
     public let onSelectStyle: ((SessionTimerStyle) -> Void)?
     public let onSelectCountdownMinutes: ((Int) -> Void)?
+    public let onToggleShowSeconds: (() -> Void)?
 
     public init(
         snapshot: SessionTimerModeSnapshot,
         onSelectStyle: ((SessionTimerStyle) -> Void)? = nil,
-        onSelectCountdownMinutes: ((Int) -> Void)? = nil
+        onSelectCountdownMinutes: ((Int) -> Void)? = nil,
+        onToggleShowSeconds: (() -> Void)? = nil
     ) {
         self.snapshot = snapshot
         self.onSelectStyle = onSelectStyle
         self.onSelectCountdownMinutes = onSelectCountdownMinutes
+        self.onToggleShowSeconds = onToggleShowSeconds
     }
 
     public var visualState: SessionTimerModeVisualState {
@@ -283,6 +286,10 @@ public struct SessionTimerModeCardView: View {
                 Text(snapshot.statusLabel)
                     .font(.caption.weight(.semibold))
                 Spacer()
+                if snapshot.style == .elapsed, let onToggleShowSeconds {
+                    Button(snapshot.showSeconds ? "Hide sec" : "Show sec", action: onToggleShowSeconds)
+                        .font(.caption2.weight(.semibold))
+                }
             }
             if let onSelectStyle {
                 HStack(spacing: 6) {

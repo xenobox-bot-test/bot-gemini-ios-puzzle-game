@@ -30,14 +30,33 @@ final class PuzzleGameAppAssemblyErrorRecoveryIntegrationTests: XCTestCase {
         let tempDir = try makeTempDirectory()
         let (defaults, _) = makeIsolatedDefaults()
         let corrupted = Data("corrupted-json".utf8)
-
-        defaults.set(corrupted, forKey: "puzzle_game.daily_play_goal.v1")
-        defaults.set(corrupted, forKey: "puzzle_game.coin_wallet.v1")
-        defaults.set(corrupted, forKey: "puzzle_game.hint_quota.v1")
-        defaults.set(corrupted, forKey: "puzzle_game.power_ups.v1")
-        defaults.set(corrupted, forKey: "puzzle_game.weekly_leaderboard.v1")
-        defaults.set(corrupted, forKey: "puzzle_game.combo_streak.v1")
-        defaults.set(corrupted, forKey: "puzzle_game.board_snapshot_gallery.v1")
+        let keys = [
+            "puzzle_game.tile_milestones.v1",
+            "puzzle_game.daily_play_goal.v1",
+            "puzzle_game.coin_wallet.v1",
+            "puzzle_game.hint_quota.v1",
+            "puzzle_game.power_ups.v1",
+            "puzzle_game.weekly_leaderboard.v1",
+            "puzzle_game.login_streak.v1",
+            "puzzle_game.weekly_quests.v1",
+            "puzzle_game.board_skins.v1",
+            "puzzle_game.sound_haptics_profile.v1",
+            "puzzle_game.undo_quota.v1",
+            "puzzle_game.combo_streak.v1",
+            "puzzle_game.playtime_session.v1",
+            "puzzle_game.tile_palette_accessibility.v1",
+            "puzzle_game.board_snapshot_gallery.v1",
+            "puzzle_game.tile_label_contrast.v1",
+            "puzzle_game.daily_streak_shield.v1",
+            "puzzle_game.move_replay_timeline.v1",
+            "puzzle_game.game_over_insight.v1",
+            "puzzle_game.swipe_sensitivity.v1",
+            "puzzle_game.quick_pause.v1",
+            "puzzle_game.tutorial_onboarding.v1"
+        ]
+        for key in keys {
+            defaults.set(corrupted, forKey: key)
+        }
 
         let assembly = PuzzleGameAppAssembly.makeFileBacked(
             directoryURL: tempDir,
@@ -46,9 +65,10 @@ final class PuzzleGameAppAssemblyErrorRecoveryIntegrationTests: XCTestCase {
         )
         let rootView = assembly.makeScreen().makeRootView()
 
-        XCTAssertEqual(rootView.activeStoreErrorCount, 7)
+        XCTAssertEqual(rootView.activeStoreErrorCount, 22)
         XCTAssertTrue(rootView.hasActiveStoreErrors)
-        XCTAssertEqual(rootView.storeErrorRecoverySummary, "7 features need attention")
+        XCTAssertEqual(rootView.storeErrorRecoverySeverity, .multiple)
+        XCTAssertEqual(rootView.storeErrorRecoverySummary, "22 features need attention")
         XCTAssertEqual(rootView.storeErrorRecoveryHint, "Review the highlighted error banners below to reset or retry.")
 
         assembly.resetAllPlayerProgress()
@@ -56,6 +76,7 @@ final class PuzzleGameAppAssemblyErrorRecoveryIntegrationTests: XCTestCase {
 
         XCTAssertEqual(recoveredRootView.activeStoreErrorCount, 0)
         XCTAssertFalse(recoveredRootView.hasActiveStoreErrors)
+        XCTAssertEqual(recoveredRootView.storeErrorRecoverySeverity, .none)
         XCTAssertNil(recoveredRootView.storeErrorRecoverySummary)
         XCTAssertNil(recoveredRootView.storeErrorRecoveryHint)
     }
@@ -75,6 +96,7 @@ final class PuzzleGameAppAssemblyErrorRecoveryIntegrationTests: XCTestCase {
 
         XCTAssertEqual(rootView.activeStoreErrorCount, 1)
         XCTAssertTrue(rootView.hasActiveStoreErrors)
+        XCTAssertEqual(rootView.storeErrorRecoverySeverity, .single)
         XCTAssertEqual(rootView.storeErrorRecoverySummary, "1 feature needs attention")
         XCTAssertEqual(rootView.storeErrorRecoveryHint, "Review the highlighted error banner below to reset or retry.")
         XCTAssertNotNil(rootView.onResetWeeklyLeaderboard)
@@ -84,6 +106,7 @@ final class PuzzleGameAppAssemblyErrorRecoveryIntegrationTests: XCTestCase {
 
         XCTAssertEqual(recoveredRootView.activeStoreErrorCount, 0)
         XCTAssertFalse(recoveredRootView.hasActiveStoreErrors)
+        XCTAssertEqual(recoveredRootView.storeErrorRecoverySeverity, .none)
         XCTAssertNil(recoveredRootView.storeErrorRecoverySummary)
         XCTAssertNil(recoveredRootView.storeErrorRecoveryHint)
     }

@@ -65,6 +65,74 @@ final class PlaytimeSessionTrackerTests: XCTestCase {
         XCTAssertEqual(brokenController.snapshot.todaySeconds, 0)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingPlaytimeSessionStore: PlaytimeSessionStore {
+            var stored: PlaytimeSessionSnapshot?
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> PlaytimeSessionSnapshot? {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: PlaytimeSessionSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let day1 = Date(timeIntervalSince1970: 1_700_000_000)
+
+        let corruptedStore = FailingPlaytimeSessionStore()
+        corruptedStore.loadError = PlaytimeSessionError.corruptedData
+        let corruptedController = PlaytimeSessionController(
+            store: corruptedStore,
+            dailyLimitSeconds: 600,
+            referenceDate: day1
+        )
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.recordDuration(seconds: 120, on: day1))
+        corruptedController.startSession(at: day1)
+        XCTAssertNil(corruptedController.endSession(at: day1.addingTimeInterval(60)))
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot.todaySeconds, 0)
+        XCTAssertEqual(corruptedController.snapshot.sessionCount, 0)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset(referenceDate: day1)
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.recordDuration(seconds: 120, on: day1))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingPlaytimeSessionStore()
+        let saveFailController = PlaytimeSessionController(
+            store: saveFailStore,
+            dailyLimitSeconds: 600,
+            referenceDate: day1
+        )
+        XCTAssertTrue(saveFailController.recordDuration(seconds: 180, on: day1))
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = NSError(domain: "PlaytimeSessionTrackerTests", code: 1)
+        XCTAssertFalse(saveFailController.recordDuration(seconds: 60, on: day1))
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testSummaryCardTextFormatting() {

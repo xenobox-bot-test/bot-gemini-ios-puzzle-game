@@ -213,13 +213,16 @@ public final class PlaytimeSessionController {
 
     @discardableResult
     public func recordDuration(seconds: Int, on date: Date = Date()) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard seconds > 0 else {
             lastError = .invalidDuration
             return false
         }
-        snapshot.recordDuration(seconds: seconds, on: date)
-        persist()
-        return true
+        var next = snapshot
+        next.recordDuration(seconds: seconds, on: date)
+        return persist(next)
     }
 
     public func clearError() {
@@ -236,14 +239,22 @@ public final class PlaytimeSessionController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: PlaytimeSessionSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as PlaytimeSessionError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

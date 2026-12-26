@@ -644,6 +644,18 @@ public struct PuzzleRootView: View {
     public let onToggleBoardShadowDepthSoftenInDarkMode: (() -> Void)?
     public let onToggleBoardShadowDepthFlattenInLowPowerMode: (() -> Void)?
     public let onResetBoardShadowDepthPreset: (() -> Void)?
+    public let tileSpecularSheenPresetSnapshot: TileSpecularSheenPresetSnapshot?
+    public let tileSpecularSheenPresetError: TileSpecularSheenPresetError?
+    public let onSelectTileSpecularSheenStyle: ((TileSpecularSheenStyle) -> Void)?
+    public let onToggleTileSpecularSheenFollowTileValue: (() -> Void)?
+    public let onToggleTileSpecularSheenSoftenInDarkMode: (() -> Void)?
+    public let onResetTileSpecularSheenPreset: (() -> Void)?
+    public let boardMatteFinishPresetSnapshot: BoardMatteFinishPresetSnapshot?
+    public let boardMatteFinishPresetError: BoardMatteFinishPresetError?
+    public let onSelectBoardMatteFinishLevel: ((BoardMatteFinishLevel) -> Void)?
+    public let onToggleBoardMatteFinishWarmInDarkMode: (() -> Void)?
+    public let onToggleBoardMatteFinishReduceInLowPowerMode: (() -> Void)?
+    public let onResetBoardMatteFinishPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1281,6 +1293,18 @@ public struct PuzzleRootView: View {
         onToggleBoardShadowDepthSoftenInDarkMode: (() -> Void)? = nil,
         onToggleBoardShadowDepthFlattenInLowPowerMode: (() -> Void)? = nil,
         onResetBoardShadowDepthPreset: (() -> Void)? = nil,
+        tileSpecularSheenPresetSnapshot: TileSpecularSheenPresetSnapshot? = nil,
+        tileSpecularSheenPresetError: TileSpecularSheenPresetError? = nil,
+        onSelectTileSpecularSheenStyle: ((TileSpecularSheenStyle) -> Void)? = nil,
+        onToggleTileSpecularSheenFollowTileValue: (() -> Void)? = nil,
+        onToggleTileSpecularSheenSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileSpecularSheenPreset: (() -> Void)? = nil,
+        boardMatteFinishPresetSnapshot: BoardMatteFinishPresetSnapshot? = nil,
+        boardMatteFinishPresetError: BoardMatteFinishPresetError? = nil,
+        onSelectBoardMatteFinishLevel: ((BoardMatteFinishLevel) -> Void)? = nil,
+        onToggleBoardMatteFinishWarmInDarkMode: (() -> Void)? = nil,
+        onToggleBoardMatteFinishReduceInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardMatteFinishPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1916,6 +1940,18 @@ public struct PuzzleRootView: View {
         self.onToggleBoardShadowDepthSoftenInDarkMode = onToggleBoardShadowDepthSoftenInDarkMode
         self.onToggleBoardShadowDepthFlattenInLowPowerMode = onToggleBoardShadowDepthFlattenInLowPowerMode
         self.onResetBoardShadowDepthPreset = onResetBoardShadowDepthPreset
+        self.tileSpecularSheenPresetSnapshot = tileSpecularSheenPresetSnapshot
+        self.tileSpecularSheenPresetError = tileSpecularSheenPresetError
+        self.onSelectTileSpecularSheenStyle = onSelectTileSpecularSheenStyle
+        self.onToggleTileSpecularSheenFollowTileValue = onToggleTileSpecularSheenFollowTileValue
+        self.onToggleTileSpecularSheenSoftenInDarkMode = onToggleTileSpecularSheenSoftenInDarkMode
+        self.onResetTileSpecularSheenPreset = onResetTileSpecularSheenPreset
+        self.boardMatteFinishPresetSnapshot = boardMatteFinishPresetSnapshot
+        self.boardMatteFinishPresetError = boardMatteFinishPresetError
+        self.onSelectBoardMatteFinishLevel = onSelectBoardMatteFinishLevel
+        self.onToggleBoardMatteFinishWarmInDarkMode = onToggleBoardMatteFinishWarmInDarkMode
+        self.onToggleBoardMatteFinishReduceInLowPowerMode = onToggleBoardMatteFinishReduceInLowPowerMode
+        self.onResetBoardMatteFinishPreset = onResetBoardMatteFinishPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2234,6 +2270,8 @@ public struct PuzzleRootView: View {
         if boardEdgeGlowPresetError != nil { count += 1 }
         if tileRimLightPresetError != nil { count += 1 }
         if boardShadowDepthPresetError != nil { count += 1 }
+        if tileSpecularSheenPresetError != nil { count += 1 }
+        if boardMatteFinishPresetError != nil { count += 1 }
         return count
     }
 
@@ -4256,6 +4294,38 @@ public struct PuzzleRootView: View {
                     onSelectDepth: onSelectBoardShadowDepth,
                     onToggleSoftenInDarkMode: onToggleBoardShadowDepthSoftenInDarkMode,
                     onToggleFlattenInLowPowerMode: onToggleBoardShadowDepthFlattenInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSpecularSheenPresetError {
+                TileSpecularSheenPresetErrorBannerView(
+                    error: tileSpecularSheenPresetError,
+                    onReset: onResetTileSpecularSheenPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSpecularSheenPresetSnapshot {
+                TileSpecularSheenPresetCardView(
+                    snapshot: tileSpecularSheenPresetSnapshot,
+                    onSelectStyle: onSelectTileSpecularSheenStyle,
+                    onToggleFollowTileValue: onToggleTileSpecularSheenFollowTileValue,
+                    onToggleSoftenInDarkMode: onToggleTileSpecularSheenSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardMatteFinishPresetError {
+                BoardMatteFinishPresetErrorBannerView(
+                    error: boardMatteFinishPresetError,
+                    onReset: onResetBoardMatteFinishPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardMatteFinishPresetSnapshot {
+                BoardMatteFinishPresetCardView(
+                    snapshot: boardMatteFinishPresetSnapshot,
+                    onSelectLevel: onSelectBoardMatteFinishLevel,
+                    onToggleWarmInDarkMode: onToggleBoardMatteFinishWarmInDarkMode,
+                    onToggleReduceInLowPowerMode: onToggleBoardMatteFinishReduceInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

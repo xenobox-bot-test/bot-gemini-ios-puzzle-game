@@ -78,6 +78,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileGoalTargetError: TileGoalTargetError?
     @Published public private(set) var restReminderSnapshot: RestReminderSnapshot?
     @Published public private(set) var lastRestReminderError: RestReminderError?
+    @Published public private(set) var boardPresetFavoritesSnapshot: BoardPresetFavoritesSnapshot?
+    @Published public private(set) var lastBoardPresetFavoritesError: BoardPresetFavoritesError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -118,6 +120,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let mergeEfficiencyController: MergeEfficiencyController?
     public let tileGoalTargetController: TileGoalTargetController?
     public let restReminderController: RestReminderController?
+    public let boardPresetFavoritesController: BoardPresetFavoritesController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -278,7 +281,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         cornerAnchorController: CornerAnchorController? = nil,
         mergeEfficiencyController: MergeEfficiencyController? = nil,
         tileGoalTargetController: TileGoalTargetController? = nil,
-        restReminderController: RestReminderController? = nil
+        restReminderController: RestReminderController? = nil,
+        boardPresetFavoritesController: BoardPresetFavoritesController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -378,6 +382,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.restReminderController = restReminderController
         self.restReminderSnapshot = restReminderController?.snapshot
         self.lastRestReminderError = restReminderController?.lastError
+        self.boardPresetFavoritesController = boardPresetFavoritesController
+        self.boardPresetFavoritesSnapshot = boardPresetFavoritesController?.snapshot
+        self.lastBoardPresetFavoritesError = boardPresetFavoritesController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1428,6 +1435,38 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastRestReminderError = restReminderController?.lastError
     }
 
+    @discardableResult
+    public func addBoardPresetFavorite(
+        name: String,
+        boardSize: Int,
+        focusPreset: FocusModePreset = .standard
+    ) -> Bool {
+        guard let boardPresetFavoritesController else { return false }
+        let added = boardPresetFavoritesController.addPreset(
+            name: name,
+            boardSize: boardSize,
+            focusPreset: focusPreset
+        )
+        boardPresetFavoritesSnapshot = boardPresetFavoritesController.snapshot
+        lastBoardPresetFavoritesError = boardPresetFavoritesController.lastError
+        return added
+    }
+
+    @discardableResult
+    public func removeBoardPresetFavorite(id: String) -> Bool {
+        guard let boardPresetFavoritesController else { return false }
+        let removed = boardPresetFavoritesController.removePreset(id: id)
+        boardPresetFavoritesSnapshot = boardPresetFavoritesController.snapshot
+        lastBoardPresetFavoritesError = boardPresetFavoritesController.lastError
+        return removed
+    }
+
+    public func resetBoardPresetFavorites() {
+        boardPresetFavoritesController?.reset()
+        boardPresetFavoritesSnapshot = boardPresetFavoritesController?.snapshot
+        lastBoardPresetFavoritesError = boardPresetFavoritesController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1924,6 +1963,15 @@ public struct PuzzleGameScreen: View {
             restReminderError: viewModel.lastRestReminderError,
             onAcknowledgeRestReminderBreak: { _ = viewModel.acknowledgeRestReminderBreak() },
             onResetRestReminder: { viewModel.resetRestReminder() },
+            boardPresetFavoritesSnapshot: viewModel.boardPresetFavoritesSnapshot,
+            boardPresetFavoritesError: viewModel.lastBoardPresetFavoritesError,
+            onSelectBoardPresetFavorite: { preset in
+                if let size = BoardSizeOption(rawValue: preset.boardSize) {
+                    viewModel.send(.selectBoardSize(size))
+                }
+                _ = viewModel.selectFocusModePreset(preset.focusPreset)
+            },
+            onResetBoardPresetFavorites: { viewModel.resetBoardPresetFavorites() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

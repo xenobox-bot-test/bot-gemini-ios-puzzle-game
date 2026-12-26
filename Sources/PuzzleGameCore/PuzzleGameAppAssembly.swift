@@ -71,6 +71,8 @@ public final class PuzzleGameAppAssembly {
     public let tileGoalTargetController: TileGoalTargetController
     public let restReminderStore: RestReminderStore
     public let restReminderController: RestReminderController
+    public let boardPresetFavoritesStore: BoardPresetFavoritesStore
+    public let boardPresetFavoritesController: BoardPresetFavoritesController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -113,6 +115,7 @@ public final class PuzzleGameAppAssembly {
         mergeEfficiencyStore: MergeEfficiencyStore = InMemoryMergeEfficiencyStore(),
         tileGoalTargetStore: TileGoalTargetStore = InMemoryTileGoalTargetStore(),
         restReminderStore: RestReminderStore = InMemoryRestReminderStore(),
+        boardPresetFavoritesStore: BoardPresetFavoritesStore = InMemoryBoardPresetFavoritesStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -151,6 +154,7 @@ public final class PuzzleGameAppAssembly {
         let mergeEfficiencyController = MergeEfficiencyController(store: mergeEfficiencyStore)
         let tileGoalTargetController = TileGoalTargetController(store: tileGoalTargetStore)
         let restReminderController = RestReminderController(store: restReminderStore)
+        let boardPresetFavoritesController = BoardPresetFavoritesController(store: boardPresetFavoritesStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -229,6 +233,8 @@ public final class PuzzleGameAppAssembly {
         self.tileGoalTargetController = tileGoalTargetController
         self.restReminderStore = restReminderStore
         self.restReminderController = restReminderController
+        self.boardPresetFavoritesStore = boardPresetFavoritesStore
+        self.boardPresetFavoritesController = boardPresetFavoritesController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -265,7 +271,8 @@ public final class PuzzleGameAppAssembly {
             cornerAnchorController: cornerAnchorController,
             mergeEfficiencyController: mergeEfficiencyController,
             tileGoalTargetController: tileGoalTargetController,
-            restReminderController: restReminderController
+            restReminderController: restReminderController,
+            boardPresetFavoritesController: boardPresetFavoritesController
         )
     }
 
@@ -311,6 +318,7 @@ public final class PuzzleGameAppAssembly {
         mergeEfficiencyKey: String = "puzzle_game.merge_efficiency.v1",
         tileGoalTargetKey: String = "puzzle_game.tile_goal_target.v1",
         restReminderKey: String = "puzzle_game.rest_reminder.v1",
+        boardPresetFavoritesKey: String = "puzzle_game.board_preset_favorites.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -458,6 +466,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: restReminderKey
         )
+        let boardPresetFavoritesStore = UserDefaultsBoardPresetFavoritesStore(
+            userDefaults: userDefaults,
+            key: boardPresetFavoritesKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -495,6 +507,7 @@ public final class PuzzleGameAppAssembly {
             mergeEfficiencyStore: mergeEfficiencyStore,
             tileGoalTargetStore: tileGoalTargetStore,
             restReminderStore: restReminderStore,
+            boardPresetFavoritesStore: boardPresetFavoritesStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1240,6 +1253,32 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetRestReminder()
     }
 
+    public var boardPresetFavoritesSnapshot: BoardPresetFavoritesSnapshot? {
+        gameViewModel.boardPresetFavoritesSnapshot
+    }
+
+    public var lastBoardPresetFavoritesError: BoardPresetFavoritesError? {
+        gameViewModel.lastBoardPresetFavoritesError
+    }
+
+    @discardableResult
+    public func addBoardPresetFavorite(
+        name: String,
+        boardSize: Int,
+        focusPreset: FocusModePreset = .standard
+    ) -> Bool {
+        gameViewModel.addBoardPresetFavorite(name: name, boardSize: boardSize, focusPreset: focusPreset)
+    }
+
+    @discardableResult
+    public func removeBoardPresetFavorite(id: String) -> Bool {
+        gameViewModel.removeBoardPresetFavorite(id: id)
+    }
+
+    public func resetBoardPresetFavorites() {
+        gameViewModel.resetBoardPresetFavorites()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1276,6 +1315,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMergeEfficiency()
         gameViewModel.resetTileGoalTarget()
         gameViewModel.resetRestReminder()
+        gameViewModel.resetBoardPresetFavorites()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

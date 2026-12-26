@@ -179,22 +179,28 @@ public final class QuickPauseResumeController {
 
     @discardableResult
     public func pause(reason: GamePauseReason = .userRequested, at date: Date = Date()) -> Bool {
-        guard snapshot.pause(reason: reason, at: date) else {
+        guard lastError != .corruptedData else {
+            return false
+        }
+        var next = snapshot
+        guard next.pause(reason: reason, at: date) else {
             lastError = .alreadyPaused
             return false
         }
-        persist()
-        return true
+        return persist(next)
     }
 
     @discardableResult
     public func resume(at date: Date = Date()) -> Int? {
-        guard let elapsed = snapshot.resume(at: date) else {
+        guard lastError != .corruptedData else {
+            return nil
+        }
+        var next = snapshot
+        guard let elapsed = next.resume(at: date) else {
             lastError = .notPaused
             return nil
         }
-        persist()
-        return elapsed
+        return persist(next) ? elapsed : nil
     }
 
     public func clearError() {
@@ -207,14 +213,22 @@ public final class QuickPauseResumeController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: QuickPauseResumeSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as QuickPauseResumeError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

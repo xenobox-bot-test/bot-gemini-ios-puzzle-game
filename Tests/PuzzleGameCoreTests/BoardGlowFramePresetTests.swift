@@ -111,6 +111,8 @@ final class BoardGlowFramePresetTests: XCTestCase {
             snapshot: BoardGlowFramePresetSnapshot(style: .off, pulseOnCombo: true, dimInLowPowerMode: true)
         )
         XCTAssertEqual(offCard.visualState, .hidden)
+        XCTAssertEqual(offCard.comboPulseButtonLabel, "Combo Pulse: Disabled")
+        XCTAssertEqual(offCard.ecoDimButtonLabel, "Eco Dim: Disabled")
         XCTAssertEqual(offCard.accessibilitySummary, "Board glow frame: Off")
         _ = offCard.body
 
@@ -118,6 +120,8 @@ final class BoardGlowFramePresetTests: XCTestCase {
             snapshot: BoardGlowFramePresetSnapshot(style: .soft)
         )
         XCTAssertEqual(calmCard.visualState, .calm)
+        XCTAssertEqual(calmCard.comboPulseButtonLabel, "Combo Pulse: On")
+        XCTAssertEqual(calmCard.ecoDimButtonLabel, "Eco Dim: On")
         _ = calmCard.body
 
         var selectedStyle: BoardGlowFrameOption?
@@ -130,6 +134,8 @@ final class BoardGlowFramePresetTests: XCTestCase {
             onToggleDimInLowPowerMode: { toggledDim = true }
         )
         XCTAssertEqual(auroraCard.visualState, .radiant)
+        XCTAssertEqual(auroraCard.comboPulseButtonLabel, "Combo Pulse: On")
+        XCTAssertEqual(auroraCard.ecoDimButtonLabel, "Eco Dim: On")
         XCTAssertTrue(auroraCard.accessibilitySummary.contains("Combo pulse enabled"))
         XCTAssertTrue(auroraCard.accessibilitySummary.contains("Low power dimming enabled"))
         auroraCard.onSelectStyle?(.neon)

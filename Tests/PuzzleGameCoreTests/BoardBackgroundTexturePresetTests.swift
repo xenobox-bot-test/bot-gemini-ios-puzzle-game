@@ -109,6 +109,8 @@ final class BoardBackgroundTexturePresetTests: XCTestCase {
             snapshot: BoardBackgroundTexturePresetSnapshot(texture: .solid)
         )
         XCTAssertEqual(solidCard.visualState, .solid)
+        XCTAssertEqual(solidCard.contrastSafeButtonLabel, "Contrast Safe: Disabled")
+        XCTAssertEqual(solidCard.autoMatchButtonLabel, "Auto Match: Disabled")
         XCTAssertEqual(solidCard.accessibilitySummary, "Board background texture: Solid")
         _ = solidCard.body
 
@@ -116,6 +118,8 @@ final class BoardBackgroundTexturePresetTests: XCTestCase {
             snapshot: BoardBackgroundTexturePresetSnapshot(texture: .linen)
         )
         XCTAssertEqual(texturedCard.visualState, .textured)
+        XCTAssertEqual(texturedCard.contrastSafeButtonLabel, "Contrast Safe: On")
+        XCTAssertEqual(texturedCard.autoMatchButtonLabel, "Auto Match: On")
         _ = texturedCard.body
 
         var selectedTexture: BoardBackgroundTexture?
@@ -128,6 +132,8 @@ final class BoardBackgroundTexturePresetTests: XCTestCase {
             onToggleMatchSystemAppearance: { toggledAuto = true }
         )
         XCTAssertEqual(brushedCard.visualState, .pronounced)
+        XCTAssertEqual(brushedCard.contrastSafeButtonLabel, "Contrast Safe: On")
+        XCTAssertEqual(brushedCard.autoMatchButtonLabel, "Auto Match: On")
         XCTAssertTrue(brushedCard.accessibilitySummary.contains("High-contrast softening enabled"))
         XCTAssertTrue(brushedCard.accessibilitySummary.contains("System appearance matching enabled"))
         brushedCard.onSelectTexture?(.linen)

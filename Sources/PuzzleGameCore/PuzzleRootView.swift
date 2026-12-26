@@ -169,6 +169,10 @@ public struct PuzzleRootView: View {
     public let sessionGoalChecklistSnapshot: SessionGoalChecklistSnapshot?
     public let sessionGoalChecklistError: SessionGoalChecklistError?
     public let onResetSessionGoalChecklist: (() -> Void)?
+    public let scoreTargetAlertSnapshot: ScoreTargetAlertSnapshot?
+    public let scoreTargetAlertError: ScoreTargetAlertError?
+    public let onDismissScoreTargetAlert: (() -> Void)?
+    public let onResetScoreTargetAlert: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -331,6 +335,10 @@ public struct PuzzleRootView: View {
         sessionGoalChecklistSnapshot: SessionGoalChecklistSnapshot? = nil,
         sessionGoalChecklistError: SessionGoalChecklistError? = nil,
         onResetSessionGoalChecklist: (() -> Void)? = nil,
+        scoreTargetAlertSnapshot: ScoreTargetAlertSnapshot? = nil,
+        scoreTargetAlertError: ScoreTargetAlertError? = nil,
+        onDismissScoreTargetAlert: (() -> Void)? = nil,
+        onResetScoreTargetAlert: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -491,6 +499,10 @@ public struct PuzzleRootView: View {
         self.sessionGoalChecklistSnapshot = sessionGoalChecklistSnapshot
         self.sessionGoalChecklistError = sessionGoalChecklistError
         self.onResetSessionGoalChecklist = onResetSessionGoalChecklist
+        self.scoreTargetAlertSnapshot = scoreTargetAlertSnapshot
+        self.scoreTargetAlertError = scoreTargetAlertError
+        self.onDismissScoreTargetAlert = onDismissScoreTargetAlert
+        self.onResetScoreTargetAlert = onResetScoreTargetAlert
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -728,6 +740,7 @@ public struct PuzzleRootView: View {
         if milestoneCelebrationError != nil { count += 1 }
         if tileDiscoveryLogError != nil { count += 1 }
         if sessionGoalChecklistError != nil { count += 1 }
+        if scoreTargetAlertError != nil { count += 1 }
         return count
     }
 
@@ -1540,6 +1553,20 @@ public struct PuzzleRootView: View {
             if let sessionGoalChecklistSnapshot {
                 SessionGoalChecklistCardView(snapshot: sessionGoalChecklistSnapshot)
                     .opacity(secondaryChromeOpacity)
+            }
+            if let scoreTargetAlertError {
+                ScoreTargetAlertErrorBannerView(
+                    error: scoreTargetAlertError,
+                    onReset: onResetScoreTargetAlert
+                )
+            }
+            if let scoreTargetAlertSnapshot {
+                ScoreTargetAlertCardView(
+                    snapshot: scoreTargetAlertSnapshot,
+                    currentScore: state.currentScore,
+                    onDismiss: onDismissScoreTargetAlert
+                )
+                .opacity(secondaryChromeOpacity)
             }
 
             if let statisticsSnapshot {

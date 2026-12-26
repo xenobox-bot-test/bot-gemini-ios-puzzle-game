@@ -90,6 +90,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileDiscoveryLogError: TileDiscoveryLogError?
     @Published public private(set) var sessionGoalChecklistSnapshot: SessionGoalChecklistSnapshot?
     @Published public private(set) var lastSessionGoalChecklistError: SessionGoalChecklistError?
+    @Published public private(set) var scoreTargetAlertSnapshot: ScoreTargetAlertSnapshot?
+    @Published public private(set) var lastScoreTargetAlertError: ScoreTargetAlertError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -136,6 +138,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let milestoneCelebrationController: MilestoneCelebrationController?
     public let tileDiscoveryLogController: TileDiscoveryLogController?
     public let sessionGoalChecklistController: SessionGoalChecklistController?
+    public let scoreTargetAlertController: ScoreTargetAlertController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -302,7 +305,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         undoStreakController: UndoStreakController? = nil,
         milestoneCelebrationController: MilestoneCelebrationController? = nil,
         tileDiscoveryLogController: TileDiscoveryLogController? = nil,
-        sessionGoalChecklistController: SessionGoalChecklistController? = nil
+        sessionGoalChecklistController: SessionGoalChecklistController? = nil,
+        scoreTargetAlertController: ScoreTargetAlertController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -420,6 +424,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.sessionGoalChecklistController = sessionGoalChecklistController
         self.sessionGoalChecklistSnapshot = sessionGoalChecklistController?.snapshot
         self.lastSessionGoalChecklistError = sessionGoalChecklistController?.lastError
+        self.scoreTargetAlertController = scoreTargetAlertController
+        self.scoreTargetAlertSnapshot = scoreTargetAlertController?.snapshot
+        self.lastScoreTargetAlertError = scoreTargetAlertController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -485,6 +492,11 @@ public final class PuzzleGameViewModel: ObservableObject {
                 sessionGoalChecklistController.reset()
                 sessionGoalChecklistSnapshot = sessionGoalChecklistController.snapshot
                 lastSessionGoalChecklistError = sessionGoalChecklistController.lastError
+            }
+            if let scoreTargetAlertController, scoreTargetAlertController.lastError == nil {
+                _ = scoreTargetAlertController.resetForNewSession()
+                scoreTargetAlertSnapshot = scoreTargetAlertController.snapshot
+                lastScoreTargetAlertError = scoreTargetAlertController.lastError
             }
             if quickPauseController?.snapshot.isPaused == true {
                 _ = quickPauseController?.resume()
@@ -660,6 +672,11 @@ public final class PuzzleGameViewModel: ObservableObject {
                 }
                 sessionGoalChecklistSnapshot = sessionGoalChecklistController.snapshot
                 lastSessionGoalChecklistError = sessionGoalChecklistController.lastError
+            }
+            if let scoreTargetAlertController, scoreTargetAlertController.lastError != .corruptedData {
+                _ = scoreTargetAlertController.evaluateScore(rootState.currentScore)
+                scoreTargetAlertSnapshot = scoreTargetAlertController.snapshot
+                lastScoreTargetAlertError = scoreTargetAlertController.lastError
             }
             if let personalBestArchiveController,
                !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0 {
@@ -1616,6 +1633,20 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastSessionGoalChecklistError = sessionGoalChecklistController?.lastError
     }
 
+    @discardableResult
+    public func dismissScoreTargetAlert() -> Bool {
+        let didDismiss = scoreTargetAlertController?.dismissAlert() ?? false
+        scoreTargetAlertSnapshot = scoreTargetAlertController?.snapshot
+        lastScoreTargetAlertError = scoreTargetAlertController?.lastError
+        return didDismiss
+    }
+
+    public func resetScoreTargetAlert() {
+        scoreTargetAlertController?.reset()
+        scoreTargetAlertSnapshot = scoreTargetAlertController?.snapshot
+        lastScoreTargetAlertError = scoreTargetAlertController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2138,6 +2169,10 @@ public struct PuzzleGameScreen: View {
             sessionGoalChecklistSnapshot: viewModel.sessionGoalChecklistSnapshot,
             sessionGoalChecklistError: viewModel.lastSessionGoalChecklistError,
             onResetSessionGoalChecklist: { viewModel.resetSessionGoalChecklist() },
+            scoreTargetAlertSnapshot: viewModel.scoreTargetAlertSnapshot,
+            scoreTargetAlertError: viewModel.lastScoreTargetAlertError,
+            onDismissScoreTargetAlert: { _ = viewModel.dismissScoreTargetAlert() },
+            onResetScoreTargetAlert: { viewModel.resetScoreTargetAlert() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

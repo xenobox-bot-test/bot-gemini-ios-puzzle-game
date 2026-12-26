@@ -350,6 +350,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileFontWeightAutoShrinkLargeValues: (() -> Void)?
     public let onToggleTileFontWeightTabularDigits: (() -> Void)?
     public let onResetTileFontWeightPreset: (() -> Void)?
+    public let swipeTrailStylePresetSnapshot: SwipeTrailStylePresetSnapshot?
+    public let swipeTrailStylePresetError: SwipeTrailStylePresetError?
+    public let onSelectSwipeTrailStyle: ((SwipeTrailStyleOption) -> Void)?
+    public let onToggleSwipeTrailScaleWithVelocity: (() -> Void)?
+    public let onToggleSwipeTrailFadeOnRelease: (() -> Void)?
+    public let onResetSwipeTrailStylePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -693,6 +699,12 @@ public struct PuzzleRootView: View {
         onToggleTileFontWeightAutoShrinkLargeValues: (() -> Void)? = nil,
         onToggleTileFontWeightTabularDigits: (() -> Void)? = nil,
         onResetTileFontWeightPreset: (() -> Void)? = nil,
+        swipeTrailStylePresetSnapshot: SwipeTrailStylePresetSnapshot? = nil,
+        swipeTrailStylePresetError: SwipeTrailStylePresetError? = nil,
+        onSelectSwipeTrailStyle: ((SwipeTrailStyleOption) -> Void)? = nil,
+        onToggleSwipeTrailScaleWithVelocity: (() -> Void)? = nil,
+        onToggleSwipeTrailFadeOnRelease: (() -> Void)? = nil,
+        onResetSwipeTrailStylePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1034,6 +1046,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileFontWeightAutoShrinkLargeValues = onToggleTileFontWeightAutoShrinkLargeValues
         self.onToggleTileFontWeightTabularDigits = onToggleTileFontWeightTabularDigits
         self.onResetTileFontWeightPreset = onResetTileFontWeightPreset
+        self.swipeTrailStylePresetSnapshot = swipeTrailStylePresetSnapshot
+        self.swipeTrailStylePresetError = swipeTrailStylePresetError
+        self.onSelectSwipeTrailStyle = onSelectSwipeTrailStyle
+        self.onToggleSwipeTrailScaleWithVelocity = onToggleSwipeTrailScaleWithVelocity
+        self.onToggleSwipeTrailFadeOnRelease = onToggleSwipeTrailFadeOnRelease
+        self.onResetSwipeTrailStylePreset = onResetSwipeTrailStylePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1303,6 +1321,7 @@ public struct PuzzleRootView: View {
         if boardBackgroundTexturePresetError != nil { count += 1 }
         if moveSoundPitchPresetError != nil { count += 1 }
         if tileFontWeightPresetError != nil { count += 1 }
+        if swipeTrailStylePresetError != nil { count += 1 }
         return count
     }
 
@@ -2583,6 +2602,21 @@ public struct PuzzleRootView: View {
                     onSelectWeight: onSelectTileFontWeight,
                     onToggleAutoShrinkLargeValues: onToggleTileFontWeightAutoShrinkLargeValues,
                     onToggleTabularDigits: onToggleTileFontWeightTabularDigits
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let swipeTrailStylePresetError {
+                SwipeTrailStylePresetErrorBannerView(
+                    error: swipeTrailStylePresetError,
+                    onReset: onResetSwipeTrailStylePreset
+                )
+            }
+            if let swipeTrailStylePresetSnapshot {
+                SwipeTrailStylePresetCardView(
+                    snapshot: swipeTrailStylePresetSnapshot,
+                    onSelectStyle: onSelectSwipeTrailStyle,
+                    onToggleScaleWithVelocity: onToggleSwipeTrailScaleWithVelocity,
+                    onToggleFadeOnRelease: onToggleSwipeTrailFadeOnRelease
                 )
                 .opacity(secondaryChromeOpacity)
             }

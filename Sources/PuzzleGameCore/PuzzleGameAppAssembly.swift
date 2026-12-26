@@ -139,6 +139,8 @@ public final class PuzzleGameAppAssembly {
     public let tileShadowDepthController: TileShadowDepthController
     public let boardPaddingPresetStore: BoardPaddingPresetStore
     public let boardPaddingPresetController: BoardPaddingPresetController
+    public let tileCornerRadiusPresetStore: TileCornerRadiusPresetStore
+    public let tileCornerRadiusPresetController: TileCornerRadiusPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -215,6 +217,7 @@ public final class PuzzleGameAppAssembly {
         moveHistoryDensityStore: MoveHistoryDensityStore = InMemoryMoveHistoryDensityStore(),
         tileShadowDepthStore: TileShadowDepthStore = InMemoryTileShadowDepthStore(),
         boardPaddingPresetStore: BoardPaddingPresetStore = InMemoryBoardPaddingPresetStore(),
+        tileCornerRadiusPresetStore: TileCornerRadiusPresetStore = InMemoryTileCornerRadiusPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -287,6 +290,7 @@ public final class PuzzleGameAppAssembly {
         let moveHistoryDensityController = MoveHistoryDensityController(store: moveHistoryDensityStore)
         let tileShadowDepthController = TileShadowDepthController(store: tileShadowDepthStore)
         let boardPaddingPresetController = BoardPaddingPresetController(store: boardPaddingPresetStore)
+        let tileCornerRadiusPresetController = TileCornerRadiusPresetController(store: tileCornerRadiusPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -433,6 +437,8 @@ public final class PuzzleGameAppAssembly {
         self.tileShadowDepthController = tileShadowDepthController
         self.boardPaddingPresetStore = boardPaddingPresetStore
         self.boardPaddingPresetController = boardPaddingPresetController
+        self.tileCornerRadiusPresetStore = tileCornerRadiusPresetStore
+        self.tileCornerRadiusPresetController = tileCornerRadiusPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -503,7 +509,8 @@ public final class PuzzleGameAppAssembly {
             pauseOverlayStyleController: pauseOverlayStyleController,
             moveHistoryDensityController: moveHistoryDensityController,
             tileShadowDepthController: tileShadowDepthController,
-            boardPaddingPresetController: boardPaddingPresetController
+            boardPaddingPresetController: boardPaddingPresetController,
+            tileCornerRadiusPresetController: tileCornerRadiusPresetController
         )
     }
 
@@ -583,6 +590,7 @@ public final class PuzzleGameAppAssembly {
         moveHistoryDensityKey: String = "puzzle_game.move_history_density.v1",
         tileShadowDepthKey: String = "puzzle_game.tile_shadow_depth.v1",
         boardPaddingPresetKey: String = "puzzle_game.board_padding_preset.v1",
+        tileCornerRadiusPresetKey: String = "puzzle_game.tile_corner_radius_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -866,6 +874,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardPaddingPresetKey
         )
+        let tileCornerRadiusPresetStore = UserDefaultsTileCornerRadiusPresetStore(
+            userDefaults: userDefaults,
+            key: tileCornerRadiusPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -937,6 +949,7 @@ public final class PuzzleGameAppAssembly {
             moveHistoryDensityStore: moveHistoryDensityStore,
             tileShadowDepthStore: tileShadowDepthStore,
             boardPaddingPresetStore: boardPaddingPresetStore,
+            tileCornerRadiusPresetStore: tileCornerRadiusPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -2526,6 +2539,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardPaddingPreset()
     }
 
+    public var tileCornerRadiusPresetSnapshot: TileCornerRadiusPresetSnapshot? {
+        gameViewModel.tileCornerRadiusPresetSnapshot
+    }
+
+    public var lastTileCornerRadiusPresetError: TileCornerRadiusPresetError? {
+        gameViewModel.lastTileCornerRadiusPresetError
+    }
+
+    @discardableResult
+    public func selectTileCornerRadiusOption(_ option: TileCornerRadiusOption) -> Bool {
+        gameViewModel.selectTileCornerRadiusOption(option)
+    }
+
+    @discardableResult
+    public func setTileCornerRadiusScaleWithTileSize(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileCornerRadiusScaleWithTileSize(enabled)
+    }
+
+    @discardableResult
+    public func setTileCornerRadiusMatchBoardCorner(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileCornerRadiusMatchBoardCorner(enabled)
+    }
+
+    public func resetTileCornerRadiusPreset() {
+        gameViewModel.resetTileCornerRadiusPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2596,6 +2636,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMoveHistoryDensity()
         gameViewModel.resetTileShadowDepth()
         gameViewModel.resetBoardPaddingPreset()
+        gameViewModel.resetTileCornerRadiusPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

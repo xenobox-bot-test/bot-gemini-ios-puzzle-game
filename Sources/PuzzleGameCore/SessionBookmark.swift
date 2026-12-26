@@ -161,6 +161,9 @@ public final class SessionBookmarkController {
         boardSize: Int,
         savedAt: Date = Date()
     ) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             lastError = .emptyLabel
@@ -185,6 +188,9 @@ public final class SessionBookmarkController {
 
     @discardableResult
     public func removeBookmark(id: String) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let remaining = snapshot.entries.filter { $0.id != id }
         let updated = SessionBookmarkSnapshot(entries: remaining, maxEntries: snapshot.maxEntries)
         return persist(updated)
@@ -197,6 +203,9 @@ public final class SessionBookmarkController {
     }
 
     private func persist(_ updated: SessionBookmarkSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
             try store.save(updated)
             snapshot = updated

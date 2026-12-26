@@ -70,6 +70,62 @@ final class SessionBookmarkTests: XCTestCase {
         XCTAssertNil(defaults.data(forKey: key))
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingSessionBookmarkStore: SessionBookmarkStore {
+            var stored = SessionBookmarkSnapshot()
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> SessionBookmarkSnapshot {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: SessionBookmarkSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = SessionBookmarkSnapshot(maxEntries: stored.maxEntries)
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let corruptedStore = FailingSessionBookmarkStore()
+        corruptedStore.loadError = SessionBookmarkError.corruptedData
+        let corruptedController = SessionBookmarkController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.addBookmark(label: "Run", score: 500, highestTile: 64, boardSize: 4))
+        XCTAssertFalse(corruptedController.removeBookmark(id: "missing"))
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertTrue(corruptedController.snapshot.entries.isEmpty)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.addBookmark(label: "Run", score: 500, highestTile: 64, boardSize: 4))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingSessionBookmarkStore()
+        let saveFailController = SessionBookmarkController(store: saveFailStore)
+        XCTAssertTrue(saveFailController.addBookmark(label: "Saved", score: 800, highestTile: 128, boardSize: 4))
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = SessionBookmarkError.saveFailed
+        XCTAssertFalse(saveFailController.addBookmark(label: "Fail", score: 1000, highestTile: 256, boardSize: 4))
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardVisualStatesAndAccessibilityStrings() {

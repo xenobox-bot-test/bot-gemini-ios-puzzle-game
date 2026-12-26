@@ -94,4 +94,68 @@ final class HintQuotaTests: XCTestCase {
         XCTAssertEqual(snapshot.secondsUntilNextHint(at: start.addingTimeInterval(60), config: config), 0)
         XCTAssertEqual(snapshot.secondsUntilNextHint(at: start.addingTimeInterval(130), config: config), 0)
     }
+
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        let suiteName = "HintQuotaTests.guards.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: suiteName) else {
+            XCTFail("Failed to create isolated UserDefaults suite")
+            return
+        }
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let config = HintQuotaConfig(maxHints: 3, rechargeIntervalSeconds: 60)
+        let key = "test.hint_quota.corrupt.v1"
+        defaults.set(Data("oops".utf8), forKey: key)
+        let corruptStore = UserDefaultsHintQuotaStore(userDefaults: defaults, key: key)
+        let corruptController = HintQuotaController(store: corruptStore, config: config, referenceDate: start)
+        XCTAssertEqual(corruptController.lastError, .corruptedData)
+
+        corruptController.refresh(at: start.addingTimeInterval(120))
+        XCTAssertFalse(corruptController.consumeHint(at: start.addingTimeInterval(120)))
+        corruptController.grantBonusHints(2, at: start.addingTimeInterval(120))
+        XCTAssertEqual(corruptController.lastError, .corruptedData)
+        XCTAssertEqual(corruptController.snapshot.availableHints, 3)
+        XCTAssertEqual(defaults.data(forKey: key), Data("oops".utf8))
+
+        final class FailingSaveStore: HintQuotaStore {
+            enum SimulatedError: Error {
+                case diskFull
+            }
+
+            var shouldFail = false
+            var stored: HintQuotaSnapshot?
+
+            func load() throws -> HintQuotaSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: HintQuotaSnapshot) throws {
+                if shouldFail {
+                    throw SimulatedError.diskFull
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let failingStore = FailingSaveStore()
+        let controller = HintQuotaController(store: failingStore, config: config, referenceDate: start)
+        XCTAssertTrue(controller.consumeHint(at: start))
+        XCTAssertEqual(controller.snapshot.availableHints, 2)
+
+        failingStore.shouldFail = true
+        XCTAssertFalse(controller.consumeHint(at: start))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(controller.snapshot.availableHints, 2)
+        controller.grantBonusHints(1, at: start)
+        XCTAssertEqual(controller.snapshot.availableHints, 2)
+        controller.refresh(at: start.addingTimeInterval(120))
+        XCTAssertEqual(controller.snapshot.availableHints, 2)
+    }
 }

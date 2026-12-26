@@ -232,30 +232,41 @@ public final class HintQuotaController {
     }
 
     public func refresh(at date: Date = Date()) {
-        let before = snapshot
-        snapshot.refresh(at: date, config: config)
-        if snapshot != before {
-            persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.refresh(at: date, config: config)
+        if next != snapshot {
+            persist(next)
         }
     }
 
     @discardableResult
     public func consumeHint(at date: Date = Date()) -> Bool {
-        guard snapshot.consume(at: date, config: config) else {
+        guard lastError != .corruptedData else {
+            return false
+        }
+        var next = snapshot
+        guard next.consume(at: date, config: config) else {
             lastError = .exhausted
             return false
         }
-        lastError = nil
-        persist()
-        return true
+        return persist(next)
     }
 
     public func grantBonusHints(_ amount: Int, at date: Date = Date()) {
-        snapshot.grantBonus(amount, at: date)
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.grantBonus(amount, at: date)
+        guard persist(next) else {
+            return
+        }
         if snapshot.canConsume && lastError == .exhausted {
             lastError = nil
         }
-        persist()
     }
 
     public func reset(at date: Date = Date()) {
@@ -264,14 +275,19 @@ public final class HintQuotaController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: HintQuotaSnapshot) -> Bool {
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as HintQuotaError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

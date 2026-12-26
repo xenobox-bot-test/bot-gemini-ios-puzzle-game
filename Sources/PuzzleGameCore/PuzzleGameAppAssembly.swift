@@ -63,6 +63,8 @@ public final class PuzzleGameAppAssembly {
     public let personalBestArchiveController: PersonalBestArchiveController
     public let warmupDrillStore: WarmupDrillStore
     public let warmupDrillController: WarmupDrillController
+    public let cornerAnchorStore: CornerAnchorStore
+    public let cornerAnchorController: CornerAnchorController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -101,6 +103,7 @@ public final class PuzzleGameAppAssembly {
         focusModeStore: FocusModeStore = InMemoryFocusModeStore(),
         personalBestArchiveStore: PersonalBestArchiveStore = InMemoryPersonalBestArchiveStore(),
         warmupDrillStore: WarmupDrillStore = InMemoryWarmupDrillStore(),
+        cornerAnchorStore: CornerAnchorStore = InMemoryCornerAnchorStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -135,6 +138,7 @@ public final class PuzzleGameAppAssembly {
         let focusModeController = FocusModeController(store: focusModeStore)
         let personalBestArchiveController = PersonalBestArchiveController(store: personalBestArchiveStore)
         let warmupDrillController = WarmupDrillController(store: warmupDrillStore)
+        let cornerAnchorController = CornerAnchorController(store: cornerAnchorStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -205,6 +209,8 @@ public final class PuzzleGameAppAssembly {
         self.personalBestArchiveController = personalBestArchiveController
         self.warmupDrillStore = warmupDrillStore
         self.warmupDrillController = warmupDrillController
+        self.cornerAnchorStore = cornerAnchorStore
+        self.cornerAnchorController = cornerAnchorController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -237,7 +243,8 @@ public final class PuzzleGameAppAssembly {
             movePaceController: movePaceController,
             focusModeController: focusModeController,
             personalBestArchiveController: personalBestArchiveController,
-            warmupDrillController: warmupDrillController
+            warmupDrillController: warmupDrillController,
+            cornerAnchorController: cornerAnchorController
         )
     }
 
@@ -279,6 +286,7 @@ public final class PuzzleGameAppAssembly {
         focusModeKey: String = "puzzle_game.focus_mode.v1",
         personalBestArchiveKey: String = "puzzle_game.personal_best_archive.v1",
         warmupDrillKey: String = "puzzle_game.warmup_drill.v1",
+        cornerAnchorKey: String = "puzzle_game.corner_anchor.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -410,6 +418,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: warmupDrillKey
         )
+        let cornerAnchorStore = UserDefaultsCornerAnchorStore(
+            userDefaults: userDefaults,
+            key: cornerAnchorKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -443,6 +455,7 @@ public final class PuzzleGameAppAssembly {
             focusModeStore: focusModeStore,
             personalBestArchiveStore: personalBestArchiveStore,
             warmupDrillStore: warmupDrillStore,
+            cornerAnchorStore: cornerAnchorStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1095,6 +1108,28 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetWarmupDrill()
     }
 
+    public var cornerAnchorSnapshot: CornerAnchorSnapshot? {
+        gameViewModel.cornerAnchorSnapshot
+    }
+
+    public var lastCornerAnchorError: CornerAnchorError? {
+        gameViewModel.lastCornerAnchorError
+    }
+
+    @discardableResult
+    public func selectPreferredCornerAnchor(_ corner: BoardCornerAnchor) -> Bool {
+        gameViewModel.selectPreferredCornerAnchor(corner)
+    }
+
+    @discardableResult
+    public func recordCornerAnchorCheck(isHighestTileAnchored: Bool) -> Bool {
+        gameViewModel.recordCornerAnchorCheck(isHighestTileAnchored: isHighestTileAnchored)
+    }
+
+    public func resetCornerAnchor() {
+        gameViewModel.resetCornerAnchor()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1127,6 +1162,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetFocusMode()
         gameViewModel.resetPersonalBestArchive()
         gameViewModel.resetWarmupDrill()
+        gameViewModel.resetCornerAnchor()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

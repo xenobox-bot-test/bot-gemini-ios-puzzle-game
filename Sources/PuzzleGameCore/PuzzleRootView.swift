@@ -133,6 +133,10 @@ public struct PuzzleRootView: View {
     public let warmupDrillSnapshot: WarmupDrillSnapshot?
     public let warmupDrillError: WarmupDrillError?
     public let onResetWarmupDrill: (() -> Void)?
+    public let cornerAnchorSnapshot: CornerAnchorSnapshot?
+    public let cornerAnchorError: CornerAnchorError?
+    public let onSelectCornerAnchor: ((BoardCornerAnchor) -> Void)?
+    public let onResetCornerAnchor: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -259,6 +263,10 @@ public struct PuzzleRootView: View {
         warmupDrillSnapshot: WarmupDrillSnapshot? = nil,
         warmupDrillError: WarmupDrillError? = nil,
         onResetWarmupDrill: (() -> Void)? = nil,
+        cornerAnchorSnapshot: CornerAnchorSnapshot? = nil,
+        cornerAnchorError: CornerAnchorError? = nil,
+        onSelectCornerAnchor: ((BoardCornerAnchor) -> Void)? = nil,
+        onResetCornerAnchor: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -383,6 +391,10 @@ public struct PuzzleRootView: View {
         self.warmupDrillSnapshot = warmupDrillSnapshot
         self.warmupDrillError = warmupDrillError
         self.onResetWarmupDrill = onResetWarmupDrill
+        self.cornerAnchorSnapshot = cornerAnchorSnapshot
+        self.cornerAnchorError = cornerAnchorError
+        self.onSelectCornerAnchor = onSelectCornerAnchor
+        self.onResetCornerAnchor = onResetCornerAnchor
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -610,6 +622,7 @@ public struct PuzzleRootView: View {
         if focusModeError != nil { count += 1 }
         if personalBestArchiveError != nil { count += 1 }
         if warmupDrillError != nil { count += 1 }
+        if cornerAnchorError != nil { count += 1 }
         return count
     }
 
@@ -1262,6 +1275,20 @@ public struct PuzzleRootView: View {
 
             if let warmupDrillSnapshot {
                 WarmupDrillCardView(snapshot: warmupDrillSnapshot)
+            }
+
+            if let cornerAnchorError {
+                CornerAnchorErrorBannerView(
+                    error: cornerAnchorError,
+                    onReset: onResetCornerAnchor
+                )
+            }
+
+            if let cornerAnchorSnapshot {
+                CornerAnchorCardView(
+                    snapshot: cornerAnchorSnapshot,
+                    onSelectCorner: onSelectCornerAnchor
+                )
             }
 
             if let statisticsSnapshot {

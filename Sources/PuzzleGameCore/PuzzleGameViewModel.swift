@@ -70,6 +70,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastPersonalBestArchiveError: PersonalBestArchiveError?
     @Published public private(set) var warmupDrillSnapshot: WarmupDrillSnapshot?
     @Published public private(set) var lastWarmupDrillError: WarmupDrillError?
+    @Published public private(set) var cornerAnchorSnapshot: CornerAnchorSnapshot?
+    @Published public private(set) var lastCornerAnchorError: CornerAnchorError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -106,6 +108,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let focusModeController: FocusModeController?
     public let personalBestArchiveController: PersonalBestArchiveController?
     public let warmupDrillController: WarmupDrillController?
+    public let cornerAnchorController: CornerAnchorController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -253,7 +256,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         movePaceController: MovePaceController? = nil,
         focusModeController: FocusModeController? = nil,
         personalBestArchiveController: PersonalBestArchiveController? = nil,
-        warmupDrillController: WarmupDrillController? = nil
+        warmupDrillController: WarmupDrillController? = nil,
+        cornerAnchorController: CornerAnchorController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -341,6 +345,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.warmupDrillController = warmupDrillController
         self.warmupDrillSnapshot = warmupDrillController?.snapshot
         self.lastWarmupDrillError = warmupDrillController?.lastError
+        self.cornerAnchorController = cornerAnchorController
+        self.cornerAnchorSnapshot = cornerAnchorController?.snapshot
+        self.lastCornerAnchorError = cornerAnchorController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1213,6 +1220,30 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastWarmupDrillError = warmupDrillController?.lastError
     }
 
+    @discardableResult
+    public func selectPreferredCornerAnchor(_ corner: BoardCornerAnchor) -> Bool {
+        guard let cornerAnchorController else { return false }
+        let updated = cornerAnchorController.selectPreferredCorner(corner)
+        cornerAnchorSnapshot = cornerAnchorController.snapshot
+        lastCornerAnchorError = cornerAnchorController.lastError
+        return updated
+    }
+
+    @discardableResult
+    public func recordCornerAnchorCheck(isHighestTileAnchored: Bool) -> Bool {
+        guard let cornerAnchorController else { return false }
+        let recorded = cornerAnchorController.recordCheck(isHighestTileAnchored: isHighestTileAnchored)
+        cornerAnchorSnapshot = cornerAnchorController.snapshot
+        lastCornerAnchorError = cornerAnchorController.lastError
+        return recorded
+    }
+
+    public func resetCornerAnchor() {
+        cornerAnchorController?.reset()
+        cornerAnchorSnapshot = cornerAnchorController?.snapshot
+        lastCornerAnchorError = cornerAnchorController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1699,6 +1730,10 @@ public struct PuzzleGameScreen: View {
             warmupDrillSnapshot: viewModel.warmupDrillSnapshot,
             warmupDrillError: viewModel.lastWarmupDrillError,
             onResetWarmupDrill: { viewModel.resetWarmupDrill() },
+            cornerAnchorSnapshot: viewModel.cornerAnchorSnapshot,
+            cornerAnchorError: viewModel.lastCornerAnchorError,
+            onSelectCornerAnchor: { _ = viewModel.selectPreferredCornerAnchor($0) },
+            onResetCornerAnchor: { viewModel.resetCornerAnchor() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -296,6 +296,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileInnerGlowPresetError: TileInnerGlowPresetError?
     @Published public private(set) var boardSurfaceSheenPresetSnapshot: BoardSurfaceSheenPresetSnapshot?
     @Published public private(set) var lastBoardSurfaceSheenPresetError: BoardSurfaceSheenPresetError?
+    @Published public private(set) var tileMatteFinishPresetSnapshot: TileMatteFinishPresetSnapshot?
+    @Published public private(set) var lastTileMatteFinishPresetError: TileMatteFinishPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -445,6 +447,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardInnerFramePresetController: BoardInnerFramePresetController?
     public let tileInnerGlowPresetController: TileInnerGlowPresetController?
     public let boardSurfaceSheenPresetController: BoardSurfaceSheenPresetController?
+    public let tileMatteFinishPresetController: TileMatteFinishPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -714,7 +717,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileSatinSheenPresetController: TileSatinSheenPresetController? = nil,
         boardInnerFramePresetController: BoardInnerFramePresetController? = nil,
         tileInnerGlowPresetController: TileInnerGlowPresetController? = nil,
-        boardSurfaceSheenPresetController: BoardSurfaceSheenPresetController? = nil
+        boardSurfaceSheenPresetController: BoardSurfaceSheenPresetController? = nil,
+        tileMatteFinishPresetController: TileMatteFinishPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1141,6 +1145,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardSurfaceSheenPresetController = boardSurfaceSheenPresetController
         self.boardSurfaceSheenPresetSnapshot = boardSurfaceSheenPresetController?.snapshot
         self.lastBoardSurfaceSheenPresetError = boardSurfaceSheenPresetController?.lastError
+        self.tileMatteFinishPresetController = tileMatteFinishPresetController
+        self.tileMatteFinishPresetSnapshot = tileMatteFinishPresetController?.snapshot
+        self.lastTileMatteFinishPresetError = tileMatteFinishPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -5430,6 +5437,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardSurfaceSheenPresetError = boardSurfaceSheenPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileMatteFinishStyle(_ style: TileMatteFinishStyle) -> Bool {
+        let didSelect = tileMatteFinishPresetController?.selectStyle(style) ?? false
+        tileMatteFinishPresetSnapshot = tileMatteFinishPresetController?.snapshot
+        lastTileMatteFinishPresetError = tileMatteFinishPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileMatteFinishEnhanceLowTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileMatteFinishPresetController?.setEnhanceLowTiles(enabled) ?? false
+        tileMatteFinishPresetSnapshot = tileMatteFinishPresetController?.snapshot
+        lastTileMatteFinishPresetError = tileMatteFinishPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileMatteFinishReduceWhenPaused(_ enabled: Bool) -> Bool {
+        let didUpdate = tileMatteFinishPresetController?.setReduceWhenPaused(enabled) ?? false
+        tileMatteFinishPresetSnapshot = tileMatteFinishPresetController?.snapshot
+        lastTileMatteFinishPresetError = tileMatteFinishPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileMatteFinishPreset() {
+        tileMatteFinishPresetController?.reset()
+        tileMatteFinishPresetSnapshot = tileMatteFinishPresetController?.snapshot
+        lastTileMatteFinishPresetError = tileMatteFinishPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -6559,6 +6596,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardSurfaceSheenShiftWithTheme: { let current = viewModel.boardSurfaceSheenPresetSnapshot?.shiftWithTheme ?? true; _ = viewModel.setBoardSurfaceSheenShiftWithTheme(!current) },
             onToggleBoardSurfaceSheenDimInLowPowerMode: { let current = viewModel.boardSurfaceSheenPresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardSurfaceSheenDimInLowPowerMode(!current) },
             onResetBoardSurfaceSheenPreset: { viewModel.resetBoardSurfaceSheenPreset() },
+            tileMatteFinishPresetSnapshot: viewModel.tileMatteFinishPresetSnapshot,
+            tileMatteFinishPresetError: viewModel.lastTileMatteFinishPresetError,
+            onSelectTileMatteFinishStyle: { _ = viewModel.selectTileMatteFinishStyle($0) },
+            onToggleTileMatteFinishEnhanceLowTiles: { let current = viewModel.tileMatteFinishPresetSnapshot?.enhanceLowTiles ?? true; _ = viewModel.setTileMatteFinishEnhanceLowTiles(!current) },
+            onToggleTileMatteFinishReduceWhenPaused: { let current = viewModel.tileMatteFinishPresetSnapshot?.reduceWhenPaused ?? true; _ = viewModel.setTileMatteFinishReduceWhenPaused(!current) },
+            onResetTileMatteFinishPreset: { viewModel.resetTileMatteFinishPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -776,6 +776,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardSurfaceSheenShiftWithTheme: (() -> Void)?
     public let onToggleBoardSurfaceSheenDimInLowPowerMode: (() -> Void)?
     public let onResetBoardSurfaceSheenPreset: (() -> Void)?
+    public let tileMatteFinishPresetSnapshot: TileMatteFinishPresetSnapshot?
+    public let tileMatteFinishPresetError: TileMatteFinishPresetError?
+    public let onSelectTileMatteFinishStyle: ((TileMatteFinishStyle) -> Void)?
+    public let onToggleTileMatteFinishEnhanceLowTiles: (() -> Void)?
+    public let onToggleTileMatteFinishReduceWhenPaused: (() -> Void)?
+    public let onResetTileMatteFinishPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1545,6 +1551,12 @@ public struct PuzzleRootView: View {
         onToggleBoardSurfaceSheenShiftWithTheme: (() -> Void)? = nil,
         onToggleBoardSurfaceSheenDimInLowPowerMode: (() -> Void)? = nil,
         onResetBoardSurfaceSheenPreset: (() -> Void)? = nil,
+        tileMatteFinishPresetSnapshot: TileMatteFinishPresetSnapshot? = nil,
+        tileMatteFinishPresetError: TileMatteFinishPresetError? = nil,
+        onSelectTileMatteFinishStyle: ((TileMatteFinishStyle) -> Void)? = nil,
+        onToggleTileMatteFinishEnhanceLowTiles: (() -> Void)? = nil,
+        onToggleTileMatteFinishReduceWhenPaused: (() -> Void)? = nil,
+        onResetTileMatteFinishPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2312,6 +2324,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardSurfaceSheenShiftWithTheme = onToggleBoardSurfaceSheenShiftWithTheme
         self.onToggleBoardSurfaceSheenDimInLowPowerMode = onToggleBoardSurfaceSheenDimInLowPowerMode
         self.onResetBoardSurfaceSheenPreset = onResetBoardSurfaceSheenPreset
+        self.tileMatteFinishPresetSnapshot = tileMatteFinishPresetSnapshot
+        self.tileMatteFinishPresetError = tileMatteFinishPresetError
+        self.onSelectTileMatteFinishStyle = onSelectTileMatteFinishStyle
+        self.onToggleTileMatteFinishEnhanceLowTiles = onToggleTileMatteFinishEnhanceLowTiles
+        self.onToggleTileMatteFinishReduceWhenPaused = onToggleTileMatteFinishReduceWhenPaused
+        self.onResetTileMatteFinishPreset = onResetTileMatteFinishPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2652,6 +2670,7 @@ public struct PuzzleRootView: View {
         if boardInnerFramePresetError != nil { count += 1 }
         if tileInnerGlowPresetError != nil { count += 1 }
         if boardSurfaceSheenPresetError != nil { count += 1 }
+        if tileMatteFinishPresetError != nil { count += 1 }
         return count
     }
 
@@ -5026,6 +5045,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardSurfaceSheenStyle,
                     onToggleShiftWithTheme: onToggleBoardSurfaceSheenShiftWithTheme,
                     onToggleDimInLowPowerMode: onToggleBoardSurfaceSheenDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileMatteFinishPresetError {
+                TileMatteFinishPresetErrorBannerView(
+                    error: tileMatteFinishPresetError,
+                    onReset: onResetTileMatteFinishPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileMatteFinishPresetSnapshot {
+                TileMatteFinishPresetCardView(
+                    snapshot: tileMatteFinishPresetSnapshot,
+                    onSelectStyle: onSelectTileMatteFinishStyle,
+                    onToggleEnhanceLowTiles: onToggleTileMatteFinishEnhanceLowTiles,
+                    onToggleReduceWhenPaused: onToggleTileMatteFinishReduceWhenPaused
                 )
                 .opacity(secondaryChromeOpacity)
             }

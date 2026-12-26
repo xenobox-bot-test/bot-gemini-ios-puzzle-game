@@ -156,6 +156,20 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileFontWeightPresetError: TileFontWeightPresetError?
     @Published public private(set) var swipeTrailStylePresetSnapshot: SwipeTrailStylePresetSnapshot?
     @Published public private(set) var lastSwipeTrailStylePresetError: SwipeTrailStylePresetError?
+    @Published public private(set) var boardGlowFramePresetSnapshot: BoardGlowFramePresetSnapshot?
+    @Published public private(set) var lastBoardGlowFramePresetError: BoardGlowFramePresetError?
+    @Published public private(set) var tilePopEffectPresetSnapshot: TilePopEffectPresetSnapshot?
+    @Published public private(set) var lastTilePopEffectPresetError: TilePopEffectPresetError?
+    @Published public private(set) var victoryConfettiPresetSnapshot: VictoryConfettiPresetSnapshot?
+    @Published public private(set) var lastVictoryConfettiPresetError: VictoryConfettiPresetError?
+    @Published public private(set) var boardGridStylePresetSnapshot: BoardGridStylePresetSnapshot?
+    @Published public private(set) var lastBoardGridStylePresetError: BoardGridStylePresetError?
+    @Published public private(set) var scoreMilestoneAlertPresetSnapshot: ScoreMilestoneAlertPresetSnapshot?
+    @Published public private(set) var lastScoreMilestoneAlertPresetError: ScoreMilestoneAlertPresetError?
+    @Published public private(set) var turnHintDelayPresetSnapshot: TurnHintDelayPresetSnapshot?
+    @Published public private(set) var lastTurnHintDelayPresetError: TurnHintDelayPresetError?
+    @Published public private(set) var tileLabelFormatPresetSnapshot: TileLabelFormatPresetSnapshot?
+    @Published public private(set) var lastTileLabelFormatPresetError: TileLabelFormatPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -235,6 +249,13 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let moveSoundPitchPresetController: MoveSoundPitchPresetController?
     public let tileFontWeightPresetController: TileFontWeightPresetController?
     public let swipeTrailStylePresetController: SwipeTrailStylePresetController?
+    public let boardGlowFramePresetController: BoardGlowFramePresetController?
+    public let tilePopEffectPresetController: TilePopEffectPresetController?
+    public let victoryConfettiPresetController: VictoryConfettiPresetController?
+    public let boardGridStylePresetController: BoardGridStylePresetController?
+    public let scoreMilestoneAlertPresetController: ScoreMilestoneAlertPresetController?
+    public let turnHintDelayPresetController: TurnHintDelayPresetController?
+    public let tileLabelFormatPresetController: TileLabelFormatPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -434,7 +455,14 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardBackgroundTexturePresetController: BoardBackgroundTexturePresetController? = nil,
         moveSoundPitchPresetController: MoveSoundPitchPresetController? = nil,
         tileFontWeightPresetController: TileFontWeightPresetController? = nil,
-        swipeTrailStylePresetController: SwipeTrailStylePresetController? = nil
+        swipeTrailStylePresetController: SwipeTrailStylePresetController? = nil,
+        boardGlowFramePresetController: BoardGlowFramePresetController? = nil,
+        tilePopEffectPresetController: TilePopEffectPresetController? = nil,
+        victoryConfettiPresetController: VictoryConfettiPresetController? = nil,
+        boardGridStylePresetController: BoardGridStylePresetController? = nil,
+        scoreMilestoneAlertPresetController: ScoreMilestoneAlertPresetController? = nil,
+        turnHintDelayPresetController: TurnHintDelayPresetController? = nil,
+        tileLabelFormatPresetController: TileLabelFormatPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -651,6 +679,27 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.swipeTrailStylePresetController = swipeTrailStylePresetController
         self.swipeTrailStylePresetSnapshot = swipeTrailStylePresetController?.snapshot
         self.lastSwipeTrailStylePresetError = swipeTrailStylePresetController?.lastError
+        self.boardGlowFramePresetController = boardGlowFramePresetController
+        self.boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
+        self.lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
+        self.tilePopEffectPresetController = tilePopEffectPresetController
+        self.tilePopEffectPresetSnapshot = tilePopEffectPresetController?.snapshot
+        self.lastTilePopEffectPresetError = tilePopEffectPresetController?.lastError
+        self.victoryConfettiPresetController = victoryConfettiPresetController
+        self.victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
+        self.lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
+        self.boardGridStylePresetController = boardGridStylePresetController
+        self.boardGridStylePresetSnapshot = boardGridStylePresetController?.snapshot
+        self.lastBoardGridStylePresetError = boardGridStylePresetController?.lastError
+        self.scoreMilestoneAlertPresetController = scoreMilestoneAlertPresetController
+        self.scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
+        self.lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
+        self.turnHintDelayPresetController = turnHintDelayPresetController
+        self.turnHintDelayPresetSnapshot = turnHintDelayPresetController?.snapshot
+        self.lastTurnHintDelayPresetError = turnHintDelayPresetController?.lastError
+        self.tileLabelFormatPresetController = tileLabelFormatPresetController
+        self.tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
+        self.lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2840,6 +2889,216 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastSwipeTrailStylePresetError = swipeTrailStylePresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardGlowFrameStyle(_ style: BoardGlowFrameOption) -> Bool {
+        let didSelect = boardGlowFramePresetController?.selectStyle(style) ?? false
+        boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
+        lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardGlowFramePulseOnCombo(_ enabled: Bool) -> Bool {
+        let didUpdate = boardGlowFramePresetController?.setPulseOnCombo(enabled) ?? false
+        boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
+        lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardGlowFrameDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardGlowFramePresetController?.setDimInLowPowerMode(enabled) ?? false
+        boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
+        lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardGlowFramePreset() {
+        boardGlowFramePresetController?.reset()
+        boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
+        lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTilePopEffect(_ effect: TilePopEffectOption) -> Bool {
+        let didSelect = tilePopEffectPresetController?.selectEffect(effect) ?? false
+        tilePopEffectPresetSnapshot = tilePopEffectPresetController?.snapshot
+        lastTilePopEffectPresetError = tilePopEffectPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTilePopEffectScaleWithCombo(_ enabled: Bool) -> Bool {
+        let didUpdate = tilePopEffectPresetController?.setScaleWithCombo(enabled) ?? false
+        tilePopEffectPresetSnapshot = tilePopEffectPresetController?.snapshot
+        lastTilePopEffectPresetError = tilePopEffectPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTilePopEffectRespectReduceMotion(_ enabled: Bool) -> Bool {
+        let didUpdate = tilePopEffectPresetController?.setRespectReduceMotion(enabled) ?? false
+        tilePopEffectPresetSnapshot = tilePopEffectPresetController?.snapshot
+        lastTilePopEffectPresetError = tilePopEffectPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTilePopEffectPreset() {
+        tilePopEffectPresetController?.reset()
+        tilePopEffectPresetSnapshot = tilePopEffectPresetController?.snapshot
+        lastTilePopEffectPresetError = tilePopEffectPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectVictoryConfettiStyle(_ style: VictoryConfettiOption) -> Bool {
+        let didSelect = victoryConfettiPresetController?.selectStyle(style) ?? false
+        victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
+        lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setVictoryConfettiReduceInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = victoryConfettiPresetController?.setReduceInLowPowerMode(enabled) ?? false
+        victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
+        lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setVictoryConfettiRespectReduceMotion(_ enabled: Bool) -> Bool {
+        let didUpdate = victoryConfettiPresetController?.setRespectReduceMotion(enabled) ?? false
+        victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
+        lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetVictoryConfettiPreset() {
+        victoryConfettiPresetController?.reset()
+        victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
+        lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardGridStyle(_ style: BoardGridStyleOption) -> Bool {
+        let didSelect = boardGridStylePresetController?.selectStyle(style) ?? false
+        boardGridStylePresetSnapshot = boardGridStylePresetController?.snapshot
+        lastBoardGridStylePresetError = boardGridStylePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardGridScaleWithBoardSize(_ enabled: Bool) -> Bool {
+        let didUpdate = boardGridStylePresetController?.setScaleWithBoardSize(enabled) ?? false
+        boardGridStylePresetSnapshot = boardGridStylePresetController?.snapshot
+        lastBoardGridStylePresetError = boardGridStylePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardGridBoostContrastInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardGridStylePresetController?.setBoostContrastInDarkMode(enabled) ?? false
+        boardGridStylePresetSnapshot = boardGridStylePresetController?.snapshot
+        lastBoardGridStylePresetError = boardGridStylePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardGridStylePreset() {
+        boardGridStylePresetController?.reset()
+        boardGridStylePresetSnapshot = boardGridStylePresetController?.snapshot
+        lastBoardGridStylePresetError = boardGridStylePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectScoreMilestoneAlertStyle(_ style: ScoreMilestoneAlertOption) -> Bool {
+        let didSelect = scoreMilestoneAlertPresetController?.selectStyle(style) ?? false
+        scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
+        lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setScoreMilestoneAlertRespectDoNotDisturb(_ enabled: Bool) -> Bool {
+        let didUpdate = scoreMilestoneAlertPresetController?.setRespectDoNotDisturb(enabled) ?? false
+        scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
+        lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setScoreMilestoneAlertBoostHighContrast(_ enabled: Bool) -> Bool {
+        let didUpdate = scoreMilestoneAlertPresetController?.setBoostHighContrast(enabled) ?? false
+        scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
+        lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetScoreMilestoneAlertPreset() {
+        scoreMilestoneAlertPresetController?.reset()
+        scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
+        lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTurnHintDelayPreset(_ preset: TurnHintDelayOption) -> Bool {
+        let didSelect = turnHintDelayPresetController?.selectPreset(preset) ?? false
+        turnHintDelayPresetSnapshot = turnHintDelayPresetController?.snapshot
+        lastTurnHintDelayPresetError = turnHintDelayPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTurnHintDelayShortenForBeginners(_ enabled: Bool) -> Bool {
+        let didUpdate = turnHintDelayPresetController?.setShortenForBeginners(enabled) ?? false
+        turnHintDelayPresetSnapshot = turnHintDelayPresetController?.snapshot
+        lastTurnHintDelayPresetError = turnHintDelayPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTurnHintDelayPauseWhenIdleOverLimit(_ enabled: Bool) -> Bool {
+        let didUpdate = turnHintDelayPresetController?.setPauseWhenIdleOverLimit(enabled) ?? false
+        turnHintDelayPresetSnapshot = turnHintDelayPresetController?.snapshot
+        lastTurnHintDelayPresetError = turnHintDelayPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTurnHintDelayPreset() {
+        turnHintDelayPresetController?.reset()
+        turnHintDelayPresetSnapshot = turnHintDelayPresetController?.snapshot
+        lastTurnHintDelayPresetError = turnHintDelayPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileLabelFormat(_ format: TileLabelFormatOption) -> Bool {
+        let didSelect = tileLabelFormatPresetController?.selectFormat(format) ?? false
+        tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
+        lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileLabelFormatUppercaseSuffix(_ enabled: Bool) -> Bool {
+        let didUpdate = tileLabelFormatPresetController?.setUppercaseSuffix(enabled) ?? false
+        tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
+        lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileLabelFormatShowBasePrefix(_ enabled: Bool) -> Bool {
+        let didUpdate = tileLabelFormatPresetController?.setShowBasePrefix(enabled) ?? false
+        tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
+        lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileLabelFormatPreset() {
+        tileLabelFormatPresetController?.reset()
+        tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
+        lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3549,6 +3808,48 @@ public struct PuzzleGameScreen: View {
             onToggleSwipeTrailScaleWithVelocity: { let current = viewModel.swipeTrailStylePresetSnapshot?.scaleWithVelocity ?? true; _ = viewModel.setSwipeTrailScaleWithVelocity(!current) },
             onToggleSwipeTrailFadeOnRelease: { let current = viewModel.swipeTrailStylePresetSnapshot?.fadeOnRelease ?? true; _ = viewModel.setSwipeTrailFadeOnRelease(!current) },
             onResetSwipeTrailStylePreset: { viewModel.resetSwipeTrailStylePreset() },
+            boardGlowFramePresetSnapshot: viewModel.boardGlowFramePresetSnapshot,
+            boardGlowFramePresetError: viewModel.lastBoardGlowFramePresetError,
+            onSelectBoardGlowFrameStyle: { _ = viewModel.selectBoardGlowFrameStyle($0) },
+            onToggleBoardGlowFramePulseOnCombo: { let current = viewModel.boardGlowFramePresetSnapshot?.pulseOnCombo ?? true; _ = viewModel.setBoardGlowFramePulseOnCombo(!current) },
+            onToggleBoardGlowFrameDimInLowPowerMode: { let current = viewModel.boardGlowFramePresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardGlowFrameDimInLowPowerMode(!current) },
+            onResetBoardGlowFramePreset: { viewModel.resetBoardGlowFramePreset() },
+            tilePopEffectPresetSnapshot: viewModel.tilePopEffectPresetSnapshot,
+            tilePopEffectPresetError: viewModel.lastTilePopEffectPresetError,
+            onSelectTilePopEffect: { _ = viewModel.selectTilePopEffect($0) },
+            onToggleTilePopEffectScaleWithCombo: { let current = viewModel.tilePopEffectPresetSnapshot?.scaleWithCombo ?? true; _ = viewModel.setTilePopEffectScaleWithCombo(!current) },
+            onToggleTilePopEffectRespectReduceMotion: { let current = viewModel.tilePopEffectPresetSnapshot?.respectReduceMotion ?? true; _ = viewModel.setTilePopEffectRespectReduceMotion(!current) },
+            onResetTilePopEffectPreset: { viewModel.resetTilePopEffectPreset() },
+            victoryConfettiPresetSnapshot: viewModel.victoryConfettiPresetSnapshot,
+            victoryConfettiPresetError: viewModel.lastVictoryConfettiPresetError,
+            onSelectVictoryConfettiStyle: { _ = viewModel.selectVictoryConfettiStyle($0) },
+            onToggleVictoryConfettiReduceInLowPowerMode: { let current = viewModel.victoryConfettiPresetSnapshot?.reduceInLowPowerMode ?? true; _ = viewModel.setVictoryConfettiReduceInLowPowerMode(!current) },
+            onToggleVictoryConfettiRespectReduceMotion: { let current = viewModel.victoryConfettiPresetSnapshot?.respectReduceMotion ?? true; _ = viewModel.setVictoryConfettiRespectReduceMotion(!current) },
+            onResetVictoryConfettiPreset: { viewModel.resetVictoryConfettiPreset() },
+            boardGridStylePresetSnapshot: viewModel.boardGridStylePresetSnapshot,
+            boardGridStylePresetError: viewModel.lastBoardGridStylePresetError,
+            onSelectBoardGridStyle: { _ = viewModel.selectBoardGridStyle($0) },
+            onToggleBoardGridScaleWithBoardSize: { let current = viewModel.boardGridStylePresetSnapshot?.scaleWithBoardSize ?? true; _ = viewModel.setBoardGridScaleWithBoardSize(!current) },
+            onToggleBoardGridBoostContrastInDarkMode: { let current = viewModel.boardGridStylePresetSnapshot?.boostContrastInDarkMode ?? true; _ = viewModel.setBoardGridBoostContrastInDarkMode(!current) },
+            onResetBoardGridStylePreset: { viewModel.resetBoardGridStylePreset() },
+            scoreMilestoneAlertPresetSnapshot: viewModel.scoreMilestoneAlertPresetSnapshot,
+            scoreMilestoneAlertPresetError: viewModel.lastScoreMilestoneAlertPresetError,
+            onSelectScoreMilestoneAlertStyle: { _ = viewModel.selectScoreMilestoneAlertStyle($0) },
+            onToggleScoreMilestoneAlertRespectDoNotDisturb: { let current = viewModel.scoreMilestoneAlertPresetSnapshot?.respectDoNotDisturb ?? true; _ = viewModel.setScoreMilestoneAlertRespectDoNotDisturb(!current) },
+            onToggleScoreMilestoneAlertBoostHighContrast: { let current = viewModel.scoreMilestoneAlertPresetSnapshot?.boostHighContrast ?? true; _ = viewModel.setScoreMilestoneAlertBoostHighContrast(!current) },
+            onResetScoreMilestoneAlertPreset: { viewModel.resetScoreMilestoneAlertPreset() },
+            turnHintDelayPresetSnapshot: viewModel.turnHintDelayPresetSnapshot,
+            turnHintDelayPresetError: viewModel.lastTurnHintDelayPresetError,
+            onSelectTurnHintDelayPreset: { _ = viewModel.selectTurnHintDelayPreset($0) },
+            onToggleTurnHintDelayShortenForBeginners: { let current = viewModel.turnHintDelayPresetSnapshot?.shortenForBeginners ?? true; _ = viewModel.setTurnHintDelayShortenForBeginners(!current) },
+            onToggleTurnHintDelayPauseWhenIdleOverLimit: { let current = viewModel.turnHintDelayPresetSnapshot?.pauseWhenIdleOverLimit ?? true; _ = viewModel.setTurnHintDelayPauseWhenIdleOverLimit(!current) },
+            onResetTurnHintDelayPreset: { viewModel.resetTurnHintDelayPreset() },
+            tileLabelFormatPresetSnapshot: viewModel.tileLabelFormatPresetSnapshot,
+            tileLabelFormatPresetError: viewModel.lastTileLabelFormatPresetError,
+            onSelectTileLabelFormat: { _ = viewModel.selectTileLabelFormat($0) },
+            onToggleTileLabelFormatUppercaseSuffix: { let current = viewModel.tileLabelFormatPresetSnapshot?.uppercaseSuffix ?? true; _ = viewModel.setTileLabelFormatUppercaseSuffix(!current) },
+            onToggleTileLabelFormatShowBasePrefix: { let current = viewModel.tileLabelFormatPresetSnapshot?.showBasePrefix ?? false; _ = viewModel.setTileLabelFormatShowBasePrefix(!current) },
+            onResetTileLabelFormatPreset: { viewModel.resetTileLabelFormatPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

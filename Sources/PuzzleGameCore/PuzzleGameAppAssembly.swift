@@ -149,6 +149,20 @@ public final class PuzzleGameAppAssembly {
     public let tileFontWeightPresetController: TileFontWeightPresetController
     public let swipeTrailStylePresetStore: SwipeTrailStylePresetStore
     public let swipeTrailStylePresetController: SwipeTrailStylePresetController
+    public let boardGlowFramePresetStore: BoardGlowFramePresetStore
+    public let boardGlowFramePresetController: BoardGlowFramePresetController
+    public let tilePopEffectPresetStore: TilePopEffectPresetStore
+    public let tilePopEffectPresetController: TilePopEffectPresetController
+    public let victoryConfettiPresetStore: VictoryConfettiPresetStore
+    public let victoryConfettiPresetController: VictoryConfettiPresetController
+    public let boardGridStylePresetStore: BoardGridStylePresetStore
+    public let boardGridStylePresetController: BoardGridStylePresetController
+    public let scoreMilestoneAlertPresetStore: ScoreMilestoneAlertPresetStore
+    public let scoreMilestoneAlertPresetController: ScoreMilestoneAlertPresetController
+    public let turnHintDelayPresetStore: TurnHintDelayPresetStore
+    public let turnHintDelayPresetController: TurnHintDelayPresetController
+    public let tileLabelFormatPresetStore: TileLabelFormatPresetStore
+    public let tileLabelFormatPresetController: TileLabelFormatPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -230,6 +244,13 @@ public final class PuzzleGameAppAssembly {
         moveSoundPitchPresetStore: MoveSoundPitchPresetStore = InMemoryMoveSoundPitchPresetStore(),
         tileFontWeightPresetStore: TileFontWeightPresetStore = InMemoryTileFontWeightPresetStore(),
         swipeTrailStylePresetStore: SwipeTrailStylePresetStore = InMemorySwipeTrailStylePresetStore(),
+        boardGlowFramePresetStore: BoardGlowFramePresetStore = InMemoryBoardGlowFramePresetStore(),
+        tilePopEffectPresetStore: TilePopEffectPresetStore = InMemoryTilePopEffectPresetStore(),
+        victoryConfettiPresetStore: VictoryConfettiPresetStore = InMemoryVictoryConfettiPresetStore(),
+        boardGridStylePresetStore: BoardGridStylePresetStore = InMemoryBoardGridStylePresetStore(),
+        scoreMilestoneAlertPresetStore: ScoreMilestoneAlertPresetStore = InMemoryScoreMilestoneAlertPresetStore(),
+        turnHintDelayPresetStore: TurnHintDelayPresetStore = InMemoryTurnHintDelayPresetStore(),
+        tileLabelFormatPresetStore: TileLabelFormatPresetStore = InMemoryTileLabelFormatPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -307,6 +328,13 @@ public final class PuzzleGameAppAssembly {
         let moveSoundPitchPresetController = MoveSoundPitchPresetController(store: moveSoundPitchPresetStore)
         let tileFontWeightPresetController = TileFontWeightPresetController(store: tileFontWeightPresetStore)
         let swipeTrailStylePresetController = SwipeTrailStylePresetController(store: swipeTrailStylePresetStore)
+        let boardGlowFramePresetController = BoardGlowFramePresetController(store: boardGlowFramePresetStore)
+        let tilePopEffectPresetController = TilePopEffectPresetController(store: tilePopEffectPresetStore)
+        let victoryConfettiPresetController = VictoryConfettiPresetController(store: victoryConfettiPresetStore)
+        let boardGridStylePresetController = BoardGridStylePresetController(store: boardGridStylePresetStore)
+        let scoreMilestoneAlertPresetController = ScoreMilestoneAlertPresetController(store: scoreMilestoneAlertPresetStore)
+        let turnHintDelayPresetController = TurnHintDelayPresetController(store: turnHintDelayPresetStore)
+        let tileLabelFormatPresetController = TileLabelFormatPresetController(store: tileLabelFormatPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -463,6 +491,20 @@ public final class PuzzleGameAppAssembly {
         self.tileFontWeightPresetController = tileFontWeightPresetController
         self.swipeTrailStylePresetStore = swipeTrailStylePresetStore
         self.swipeTrailStylePresetController = swipeTrailStylePresetController
+        self.boardGlowFramePresetStore = boardGlowFramePresetStore
+        self.boardGlowFramePresetController = boardGlowFramePresetController
+        self.tilePopEffectPresetStore = tilePopEffectPresetStore
+        self.tilePopEffectPresetController = tilePopEffectPresetController
+        self.victoryConfettiPresetStore = victoryConfettiPresetStore
+        self.victoryConfettiPresetController = victoryConfettiPresetController
+        self.boardGridStylePresetStore = boardGridStylePresetStore
+        self.boardGridStylePresetController = boardGridStylePresetController
+        self.scoreMilestoneAlertPresetStore = scoreMilestoneAlertPresetStore
+        self.scoreMilestoneAlertPresetController = scoreMilestoneAlertPresetController
+        self.turnHintDelayPresetStore = turnHintDelayPresetStore
+        self.turnHintDelayPresetController = turnHintDelayPresetController
+        self.tileLabelFormatPresetStore = tileLabelFormatPresetStore
+        self.tileLabelFormatPresetController = tileLabelFormatPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -538,7 +580,14 @@ public final class PuzzleGameAppAssembly {
             boardBackgroundTexturePresetController: boardBackgroundTexturePresetController,
             moveSoundPitchPresetController: moveSoundPitchPresetController,
             tileFontWeightPresetController: tileFontWeightPresetController,
-            swipeTrailStylePresetController: swipeTrailStylePresetController
+            swipeTrailStylePresetController: swipeTrailStylePresetController,
+            boardGlowFramePresetController: boardGlowFramePresetController,
+            tilePopEffectPresetController: tilePopEffectPresetController,
+            victoryConfettiPresetController: victoryConfettiPresetController,
+            boardGridStylePresetController: boardGridStylePresetController,
+            scoreMilestoneAlertPresetController: scoreMilestoneAlertPresetController,
+            turnHintDelayPresetController: turnHintDelayPresetController,
+            tileLabelFormatPresetController: tileLabelFormatPresetController
         )
     }
 
@@ -623,6 +672,13 @@ public final class PuzzleGameAppAssembly {
         moveSoundPitchPresetKey: String = "puzzle_game.move_sound_pitch_preset.v1",
         tileFontWeightPresetKey: String = "puzzle_game.tile_font_weight_preset.v1",
         swipeTrailStylePresetKey: String = "puzzle_game.swipe_trail_style_preset.v1",
+        boardGlowFramePresetKey: String = "puzzle_game.board_glow_frame_preset.v1",
+        tilePopEffectPresetKey: String = "puzzle_game.tile_pop_effect_preset.v1",
+        victoryConfettiPresetKey: String = "puzzle_game.victory_confetti_preset.v1",
+        boardGridStylePresetKey: String = "puzzle_game.board_grid_style_preset.v1",
+        scoreMilestoneAlertPresetKey: String = "puzzle_game.score_milestone_alert_preset.v1",
+        turnHintDelayPresetKey: String = "puzzle_game.turn_hint_delay_preset.v1",
+        tileLabelFormatPresetKey: String = "puzzle_game.tile_label_format_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -926,6 +982,34 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: swipeTrailStylePresetKey
         )
+        let boardGlowFramePresetStore = UserDefaultsBoardGlowFramePresetStore(
+            userDefaults: userDefaults,
+            key: boardGlowFramePresetKey
+        )
+        let tilePopEffectPresetStore = UserDefaultsTilePopEffectPresetStore(
+            userDefaults: userDefaults,
+            key: tilePopEffectPresetKey
+        )
+        let victoryConfettiPresetStore = UserDefaultsVictoryConfettiPresetStore(
+            userDefaults: userDefaults,
+            key: victoryConfettiPresetKey
+        )
+        let boardGridStylePresetStore = UserDefaultsBoardGridStylePresetStore(
+            userDefaults: userDefaults,
+            key: boardGridStylePresetKey
+        )
+        let scoreMilestoneAlertPresetStore = UserDefaultsScoreMilestoneAlertPresetStore(
+            userDefaults: userDefaults,
+            key: scoreMilestoneAlertPresetKey
+        )
+        let turnHintDelayPresetStore = UserDefaultsTurnHintDelayPresetStore(
+            userDefaults: userDefaults,
+            key: turnHintDelayPresetKey
+        )
+        let tileLabelFormatPresetStore = UserDefaultsTileLabelFormatPresetStore(
+            userDefaults: userDefaults,
+            key: tileLabelFormatPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1002,6 +1086,13 @@ public final class PuzzleGameAppAssembly {
             moveSoundPitchPresetStore: moveSoundPitchPresetStore,
             tileFontWeightPresetStore: tileFontWeightPresetStore,
             swipeTrailStylePresetStore: swipeTrailStylePresetStore,
+            boardGlowFramePresetStore: boardGlowFramePresetStore,
+            tilePopEffectPresetStore: tilePopEffectPresetStore,
+            victoryConfettiPresetStore: victoryConfettiPresetStore,
+            boardGridStylePresetStore: boardGridStylePresetStore,
+            scoreMilestoneAlertPresetStore: scoreMilestoneAlertPresetStore,
+            turnHintDelayPresetStore: turnHintDelayPresetStore,
+            tileLabelFormatPresetStore: tileLabelFormatPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -2726,6 +2817,195 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetSwipeTrailStylePreset()
     }
 
+    public var boardGlowFramePresetSnapshot: BoardGlowFramePresetSnapshot? {
+        gameViewModel.boardGlowFramePresetSnapshot
+    }
+
+    public var lastBoardGlowFramePresetError: BoardGlowFramePresetError? {
+        gameViewModel.lastBoardGlowFramePresetError
+    }
+
+    @discardableResult
+    public func selectBoardGlowFrameStyle(_ style: BoardGlowFrameOption) -> Bool {
+        gameViewModel.selectBoardGlowFrameStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardGlowFramePulseOnCombo(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardGlowFramePulseOnCombo(enabled)
+    }
+
+    @discardableResult
+    public func setBoardGlowFrameDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardGlowFrameDimInLowPowerMode(enabled)
+    }
+
+    public func resetBoardGlowFramePreset() {
+        gameViewModel.resetBoardGlowFramePreset()
+    }
+
+    public var tilePopEffectPresetSnapshot: TilePopEffectPresetSnapshot? {
+        gameViewModel.tilePopEffectPresetSnapshot
+    }
+
+    public var lastTilePopEffectPresetError: TilePopEffectPresetError? {
+        gameViewModel.lastTilePopEffectPresetError
+    }
+
+    @discardableResult
+    public func selectTilePopEffect(_ effect: TilePopEffectOption) -> Bool {
+        gameViewModel.selectTilePopEffect(effect)
+    }
+
+    @discardableResult
+    public func setTilePopEffectScaleWithCombo(_ enabled: Bool) -> Bool {
+        gameViewModel.setTilePopEffectScaleWithCombo(enabled)
+    }
+
+    @discardableResult
+    public func setTilePopEffectRespectReduceMotion(_ enabled: Bool) -> Bool {
+        gameViewModel.setTilePopEffectRespectReduceMotion(enabled)
+    }
+
+    public func resetTilePopEffectPreset() {
+        gameViewModel.resetTilePopEffectPreset()
+    }
+
+    public var victoryConfettiPresetSnapshot: VictoryConfettiPresetSnapshot? {
+        gameViewModel.victoryConfettiPresetSnapshot
+    }
+
+    public var lastVictoryConfettiPresetError: VictoryConfettiPresetError? {
+        gameViewModel.lastVictoryConfettiPresetError
+    }
+
+    @discardableResult
+    public func selectVictoryConfettiStyle(_ style: VictoryConfettiOption) -> Bool {
+        gameViewModel.selectVictoryConfettiStyle(style)
+    }
+
+    @discardableResult
+    public func setVictoryConfettiReduceInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setVictoryConfettiReduceInLowPowerMode(enabled)
+    }
+
+    @discardableResult
+    public func setVictoryConfettiRespectReduceMotion(_ enabled: Bool) -> Bool {
+        gameViewModel.setVictoryConfettiRespectReduceMotion(enabled)
+    }
+
+    public func resetVictoryConfettiPreset() {
+        gameViewModel.resetVictoryConfettiPreset()
+    }
+
+    public var boardGridStylePresetSnapshot: BoardGridStylePresetSnapshot? {
+        gameViewModel.boardGridStylePresetSnapshot
+    }
+
+    public var lastBoardGridStylePresetError: BoardGridStylePresetError? {
+        gameViewModel.lastBoardGridStylePresetError
+    }
+
+    @discardableResult
+    public func selectBoardGridStyle(_ style: BoardGridStyleOption) -> Bool {
+        gameViewModel.selectBoardGridStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardGridScaleWithBoardSize(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardGridScaleWithBoardSize(enabled)
+    }
+
+    @discardableResult
+    public func setBoardGridBoostContrastInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardGridBoostContrastInDarkMode(enabled)
+    }
+
+    public func resetBoardGridStylePreset() {
+        gameViewModel.resetBoardGridStylePreset()
+    }
+
+    public var scoreMilestoneAlertPresetSnapshot: ScoreMilestoneAlertPresetSnapshot? {
+        gameViewModel.scoreMilestoneAlertPresetSnapshot
+    }
+
+    public var lastScoreMilestoneAlertPresetError: ScoreMilestoneAlertPresetError? {
+        gameViewModel.lastScoreMilestoneAlertPresetError
+    }
+
+    @discardableResult
+    public func selectScoreMilestoneAlertStyle(_ style: ScoreMilestoneAlertOption) -> Bool {
+        gameViewModel.selectScoreMilestoneAlertStyle(style)
+    }
+
+    @discardableResult
+    public func setScoreMilestoneAlertRespectDoNotDisturb(_ enabled: Bool) -> Bool {
+        gameViewModel.setScoreMilestoneAlertRespectDoNotDisturb(enabled)
+    }
+
+    @discardableResult
+    public func setScoreMilestoneAlertBoostHighContrast(_ enabled: Bool) -> Bool {
+        gameViewModel.setScoreMilestoneAlertBoostHighContrast(enabled)
+    }
+
+    public func resetScoreMilestoneAlertPreset() {
+        gameViewModel.resetScoreMilestoneAlertPreset()
+    }
+
+    public var turnHintDelayPresetSnapshot: TurnHintDelayPresetSnapshot? {
+        gameViewModel.turnHintDelayPresetSnapshot
+    }
+
+    public var lastTurnHintDelayPresetError: TurnHintDelayPresetError? {
+        gameViewModel.lastTurnHintDelayPresetError
+    }
+
+    @discardableResult
+    public func selectTurnHintDelayPreset(_ preset: TurnHintDelayOption) -> Bool {
+        gameViewModel.selectTurnHintDelayPreset(preset)
+    }
+
+    @discardableResult
+    public func setTurnHintDelayShortenForBeginners(_ enabled: Bool) -> Bool {
+        gameViewModel.setTurnHintDelayShortenForBeginners(enabled)
+    }
+
+    @discardableResult
+    public func setTurnHintDelayPauseWhenIdleOverLimit(_ enabled: Bool) -> Bool {
+        gameViewModel.setTurnHintDelayPauseWhenIdleOverLimit(enabled)
+    }
+
+    public func resetTurnHintDelayPreset() {
+        gameViewModel.resetTurnHintDelayPreset()
+    }
+
+    public var tileLabelFormatPresetSnapshot: TileLabelFormatPresetSnapshot? {
+        gameViewModel.tileLabelFormatPresetSnapshot
+    }
+
+    public var lastTileLabelFormatPresetError: TileLabelFormatPresetError? {
+        gameViewModel.lastTileLabelFormatPresetError
+    }
+
+    @discardableResult
+    public func selectTileLabelFormat(_ format: TileLabelFormatOption) -> Bool {
+        gameViewModel.selectTileLabelFormat(format)
+    }
+
+    @discardableResult
+    public func setTileLabelFormatUppercaseSuffix(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileLabelFormatUppercaseSuffix(enabled)
+    }
+
+    @discardableResult
+    public func setTileLabelFormatShowBasePrefix(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileLabelFormatShowBasePrefix(enabled)
+    }
+
+    public func resetTileLabelFormatPreset() {
+        gameViewModel.resetTileLabelFormatPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2801,6 +3081,13 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMoveSoundPitchPreset()
         gameViewModel.resetTileFontWeightPreset()
         gameViewModel.resetSwipeTrailStylePreset()
+        gameViewModel.resetBoardGlowFramePreset()
+        gameViewModel.resetTilePopEffectPreset()
+        gameViewModel.resetVictoryConfettiPreset()
+        gameViewModel.resetBoardGridStylePreset()
+        gameViewModel.resetScoreMilestoneAlertPreset()
+        gameViewModel.resetTurnHintDelayPreset()
+        gameViewModel.resetTileLabelFormatPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

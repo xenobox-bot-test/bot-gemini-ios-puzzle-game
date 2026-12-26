@@ -356,6 +356,48 @@ public struct PuzzleRootView: View {
     public let onToggleSwipeTrailScaleWithVelocity: (() -> Void)?
     public let onToggleSwipeTrailFadeOnRelease: (() -> Void)?
     public let onResetSwipeTrailStylePreset: (() -> Void)?
+    public let boardGlowFramePresetSnapshot: BoardGlowFramePresetSnapshot?
+    public let boardGlowFramePresetError: BoardGlowFramePresetError?
+    public let onSelectBoardGlowFrameStyle: ((BoardGlowFrameOption) -> Void)?
+    public let onToggleBoardGlowFramePulseOnCombo: (() -> Void)?
+    public let onToggleBoardGlowFrameDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardGlowFramePreset: (() -> Void)?
+    public let tilePopEffectPresetSnapshot: TilePopEffectPresetSnapshot?
+    public let tilePopEffectPresetError: TilePopEffectPresetError?
+    public let onSelectTilePopEffect: ((TilePopEffectOption) -> Void)?
+    public let onToggleTilePopEffectScaleWithCombo: (() -> Void)?
+    public let onToggleTilePopEffectRespectReduceMotion: (() -> Void)?
+    public let onResetTilePopEffectPreset: (() -> Void)?
+    public let victoryConfettiPresetSnapshot: VictoryConfettiPresetSnapshot?
+    public let victoryConfettiPresetError: VictoryConfettiPresetError?
+    public let onSelectVictoryConfettiStyle: ((VictoryConfettiOption) -> Void)?
+    public let onToggleVictoryConfettiReduceInLowPowerMode: (() -> Void)?
+    public let onToggleVictoryConfettiRespectReduceMotion: (() -> Void)?
+    public let onResetVictoryConfettiPreset: (() -> Void)?
+    public let boardGridStylePresetSnapshot: BoardGridStylePresetSnapshot?
+    public let boardGridStylePresetError: BoardGridStylePresetError?
+    public let onSelectBoardGridStyle: ((BoardGridStyleOption) -> Void)?
+    public let onToggleBoardGridScaleWithBoardSize: (() -> Void)?
+    public let onToggleBoardGridBoostContrastInDarkMode: (() -> Void)?
+    public let onResetBoardGridStylePreset: (() -> Void)?
+    public let scoreMilestoneAlertPresetSnapshot: ScoreMilestoneAlertPresetSnapshot?
+    public let scoreMilestoneAlertPresetError: ScoreMilestoneAlertPresetError?
+    public let onSelectScoreMilestoneAlertStyle: ((ScoreMilestoneAlertOption) -> Void)?
+    public let onToggleScoreMilestoneAlertRespectDoNotDisturb: (() -> Void)?
+    public let onToggleScoreMilestoneAlertBoostHighContrast: (() -> Void)?
+    public let onResetScoreMilestoneAlertPreset: (() -> Void)?
+    public let turnHintDelayPresetSnapshot: TurnHintDelayPresetSnapshot?
+    public let turnHintDelayPresetError: TurnHintDelayPresetError?
+    public let onSelectTurnHintDelayPreset: ((TurnHintDelayOption) -> Void)?
+    public let onToggleTurnHintDelayShortenForBeginners: (() -> Void)?
+    public let onToggleTurnHintDelayPauseWhenIdleOverLimit: (() -> Void)?
+    public let onResetTurnHintDelayPreset: (() -> Void)?
+    public let tileLabelFormatPresetSnapshot: TileLabelFormatPresetSnapshot?
+    public let tileLabelFormatPresetError: TileLabelFormatPresetError?
+    public let onSelectTileLabelFormat: ((TileLabelFormatOption) -> Void)?
+    public let onToggleTileLabelFormatUppercaseSuffix: (() -> Void)?
+    public let onToggleTileLabelFormatShowBasePrefix: (() -> Void)?
+    public let onResetTileLabelFormatPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -705,6 +747,48 @@ public struct PuzzleRootView: View {
         onToggleSwipeTrailScaleWithVelocity: (() -> Void)? = nil,
         onToggleSwipeTrailFadeOnRelease: (() -> Void)? = nil,
         onResetSwipeTrailStylePreset: (() -> Void)? = nil,
+        boardGlowFramePresetSnapshot: BoardGlowFramePresetSnapshot? = nil,
+        boardGlowFramePresetError: BoardGlowFramePresetError? = nil,
+        onSelectBoardGlowFrameStyle: ((BoardGlowFrameOption) -> Void)? = nil,
+        onToggleBoardGlowFramePulseOnCombo: (() -> Void)? = nil,
+        onToggleBoardGlowFrameDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardGlowFramePreset: (() -> Void)? = nil,
+        tilePopEffectPresetSnapshot: TilePopEffectPresetSnapshot? = nil,
+        tilePopEffectPresetError: TilePopEffectPresetError? = nil,
+        onSelectTilePopEffect: ((TilePopEffectOption) -> Void)? = nil,
+        onToggleTilePopEffectScaleWithCombo: (() -> Void)? = nil,
+        onToggleTilePopEffectRespectReduceMotion: (() -> Void)? = nil,
+        onResetTilePopEffectPreset: (() -> Void)? = nil,
+        victoryConfettiPresetSnapshot: VictoryConfettiPresetSnapshot? = nil,
+        victoryConfettiPresetError: VictoryConfettiPresetError? = nil,
+        onSelectVictoryConfettiStyle: ((VictoryConfettiOption) -> Void)? = nil,
+        onToggleVictoryConfettiReduceInLowPowerMode: (() -> Void)? = nil,
+        onToggleVictoryConfettiRespectReduceMotion: (() -> Void)? = nil,
+        onResetVictoryConfettiPreset: (() -> Void)? = nil,
+        boardGridStylePresetSnapshot: BoardGridStylePresetSnapshot? = nil,
+        boardGridStylePresetError: BoardGridStylePresetError? = nil,
+        onSelectBoardGridStyle: ((BoardGridStyleOption) -> Void)? = nil,
+        onToggleBoardGridScaleWithBoardSize: (() -> Void)? = nil,
+        onToggleBoardGridBoostContrastInDarkMode: (() -> Void)? = nil,
+        onResetBoardGridStylePreset: (() -> Void)? = nil,
+        scoreMilestoneAlertPresetSnapshot: ScoreMilestoneAlertPresetSnapshot? = nil,
+        scoreMilestoneAlertPresetError: ScoreMilestoneAlertPresetError? = nil,
+        onSelectScoreMilestoneAlertStyle: ((ScoreMilestoneAlertOption) -> Void)? = nil,
+        onToggleScoreMilestoneAlertRespectDoNotDisturb: (() -> Void)? = nil,
+        onToggleScoreMilestoneAlertBoostHighContrast: (() -> Void)? = nil,
+        onResetScoreMilestoneAlertPreset: (() -> Void)? = nil,
+        turnHintDelayPresetSnapshot: TurnHintDelayPresetSnapshot? = nil,
+        turnHintDelayPresetError: TurnHintDelayPresetError? = nil,
+        onSelectTurnHintDelayPreset: ((TurnHintDelayOption) -> Void)? = nil,
+        onToggleTurnHintDelayShortenForBeginners: (() -> Void)? = nil,
+        onToggleTurnHintDelayPauseWhenIdleOverLimit: (() -> Void)? = nil,
+        onResetTurnHintDelayPreset: (() -> Void)? = nil,
+        tileLabelFormatPresetSnapshot: TileLabelFormatPresetSnapshot? = nil,
+        tileLabelFormatPresetError: TileLabelFormatPresetError? = nil,
+        onSelectTileLabelFormat: ((TileLabelFormatOption) -> Void)? = nil,
+        onToggleTileLabelFormatUppercaseSuffix: (() -> Void)? = nil,
+        onToggleTileLabelFormatShowBasePrefix: (() -> Void)? = nil,
+        onResetTileLabelFormatPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1052,6 +1136,48 @@ public struct PuzzleRootView: View {
         self.onToggleSwipeTrailScaleWithVelocity = onToggleSwipeTrailScaleWithVelocity
         self.onToggleSwipeTrailFadeOnRelease = onToggleSwipeTrailFadeOnRelease
         self.onResetSwipeTrailStylePreset = onResetSwipeTrailStylePreset
+        self.boardGlowFramePresetSnapshot = boardGlowFramePresetSnapshot
+        self.boardGlowFramePresetError = boardGlowFramePresetError
+        self.onSelectBoardGlowFrameStyle = onSelectBoardGlowFrameStyle
+        self.onToggleBoardGlowFramePulseOnCombo = onToggleBoardGlowFramePulseOnCombo
+        self.onToggleBoardGlowFrameDimInLowPowerMode = onToggleBoardGlowFrameDimInLowPowerMode
+        self.onResetBoardGlowFramePreset = onResetBoardGlowFramePreset
+        self.tilePopEffectPresetSnapshot = tilePopEffectPresetSnapshot
+        self.tilePopEffectPresetError = tilePopEffectPresetError
+        self.onSelectTilePopEffect = onSelectTilePopEffect
+        self.onToggleTilePopEffectScaleWithCombo = onToggleTilePopEffectScaleWithCombo
+        self.onToggleTilePopEffectRespectReduceMotion = onToggleTilePopEffectRespectReduceMotion
+        self.onResetTilePopEffectPreset = onResetTilePopEffectPreset
+        self.victoryConfettiPresetSnapshot = victoryConfettiPresetSnapshot
+        self.victoryConfettiPresetError = victoryConfettiPresetError
+        self.onSelectVictoryConfettiStyle = onSelectVictoryConfettiStyle
+        self.onToggleVictoryConfettiReduceInLowPowerMode = onToggleVictoryConfettiReduceInLowPowerMode
+        self.onToggleVictoryConfettiRespectReduceMotion = onToggleVictoryConfettiRespectReduceMotion
+        self.onResetVictoryConfettiPreset = onResetVictoryConfettiPreset
+        self.boardGridStylePresetSnapshot = boardGridStylePresetSnapshot
+        self.boardGridStylePresetError = boardGridStylePresetError
+        self.onSelectBoardGridStyle = onSelectBoardGridStyle
+        self.onToggleBoardGridScaleWithBoardSize = onToggleBoardGridScaleWithBoardSize
+        self.onToggleBoardGridBoostContrastInDarkMode = onToggleBoardGridBoostContrastInDarkMode
+        self.onResetBoardGridStylePreset = onResetBoardGridStylePreset
+        self.scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetSnapshot
+        self.scoreMilestoneAlertPresetError = scoreMilestoneAlertPresetError
+        self.onSelectScoreMilestoneAlertStyle = onSelectScoreMilestoneAlertStyle
+        self.onToggleScoreMilestoneAlertRespectDoNotDisturb = onToggleScoreMilestoneAlertRespectDoNotDisturb
+        self.onToggleScoreMilestoneAlertBoostHighContrast = onToggleScoreMilestoneAlertBoostHighContrast
+        self.onResetScoreMilestoneAlertPreset = onResetScoreMilestoneAlertPreset
+        self.turnHintDelayPresetSnapshot = turnHintDelayPresetSnapshot
+        self.turnHintDelayPresetError = turnHintDelayPresetError
+        self.onSelectTurnHintDelayPreset = onSelectTurnHintDelayPreset
+        self.onToggleTurnHintDelayShortenForBeginners = onToggleTurnHintDelayShortenForBeginners
+        self.onToggleTurnHintDelayPauseWhenIdleOverLimit = onToggleTurnHintDelayPauseWhenIdleOverLimit
+        self.onResetTurnHintDelayPreset = onResetTurnHintDelayPreset
+        self.tileLabelFormatPresetSnapshot = tileLabelFormatPresetSnapshot
+        self.tileLabelFormatPresetError = tileLabelFormatPresetError
+        self.onSelectTileLabelFormat = onSelectTileLabelFormat
+        self.onToggleTileLabelFormatUppercaseSuffix = onToggleTileLabelFormatUppercaseSuffix
+        self.onToggleTileLabelFormatShowBasePrefix = onToggleTileLabelFormatShowBasePrefix
+        self.onResetTileLabelFormatPreset = onResetTileLabelFormatPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1322,6 +1448,13 @@ public struct PuzzleRootView: View {
         if moveSoundPitchPresetError != nil { count += 1 }
         if tileFontWeightPresetError != nil { count += 1 }
         if swipeTrailStylePresetError != nil { count += 1 }
+        if boardGlowFramePresetError != nil { count += 1 }
+        if tilePopEffectPresetError != nil { count += 1 }
+        if victoryConfettiPresetError != nil { count += 1 }
+        if boardGridStylePresetError != nil { count += 1 }
+        if scoreMilestoneAlertPresetError != nil { count += 1 }
+        if turnHintDelayPresetError != nil { count += 1 }
+        if tileLabelFormatPresetError != nil { count += 1 }
         return count
     }
 
@@ -2617,6 +2750,111 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectSwipeTrailStyle,
                     onToggleScaleWithVelocity: onToggleSwipeTrailScaleWithVelocity,
                     onToggleFadeOnRelease: onToggleSwipeTrailFadeOnRelease
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardGlowFramePresetError {
+                BoardGlowFramePresetErrorBannerView(
+                    error: boardGlowFramePresetError,
+                    onReset: onResetBoardGlowFramePreset
+                )
+            }
+            if let boardGlowFramePresetSnapshot {
+                BoardGlowFramePresetCardView(
+                    snapshot: boardGlowFramePresetSnapshot,
+                    onSelectStyle: onSelectBoardGlowFrameStyle,
+                    onTogglePulseOnCombo: onToggleBoardGlowFramePulseOnCombo,
+                    onToggleDimInLowPowerMode: onToggleBoardGlowFrameDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tilePopEffectPresetError {
+                TilePopEffectPresetErrorBannerView(
+                    error: tilePopEffectPresetError,
+                    onReset: onResetTilePopEffectPreset
+                )
+            }
+            if let tilePopEffectPresetSnapshot {
+                TilePopEffectPresetCardView(
+                    snapshot: tilePopEffectPresetSnapshot,
+                    onSelectEffect: onSelectTilePopEffect,
+                    onToggleScaleWithCombo: onToggleTilePopEffectScaleWithCombo,
+                    onToggleRespectReduceMotion: onToggleTilePopEffectRespectReduceMotion
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let victoryConfettiPresetError {
+                VictoryConfettiPresetErrorBannerView(
+                    error: victoryConfettiPresetError,
+                    onReset: onResetVictoryConfettiPreset
+                )
+            }
+            if let victoryConfettiPresetSnapshot {
+                VictoryConfettiPresetCardView(
+                    snapshot: victoryConfettiPresetSnapshot,
+                    onSelectStyle: onSelectVictoryConfettiStyle,
+                    onToggleReduceInLowPowerMode: onToggleVictoryConfettiReduceInLowPowerMode,
+                    onToggleRespectReduceMotion: onToggleVictoryConfettiRespectReduceMotion
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardGridStylePresetError {
+                BoardGridStylePresetErrorBannerView(
+                    error: boardGridStylePresetError,
+                    onReset: onResetBoardGridStylePreset
+                )
+            }
+            if let boardGridStylePresetSnapshot {
+                BoardGridStylePresetCardView(
+                    snapshot: boardGridStylePresetSnapshot,
+                    onSelectStyle: onSelectBoardGridStyle,
+                    onToggleScaleWithBoardSize: onToggleBoardGridScaleWithBoardSize,
+                    onToggleBoostContrastInDarkMode: onToggleBoardGridBoostContrastInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let scoreMilestoneAlertPresetError {
+                ScoreMilestoneAlertPresetErrorBannerView(
+                    error: scoreMilestoneAlertPresetError,
+                    onReset: onResetScoreMilestoneAlertPreset
+                )
+            }
+            if let scoreMilestoneAlertPresetSnapshot {
+                ScoreMilestoneAlertPresetCardView(
+                    snapshot: scoreMilestoneAlertPresetSnapshot,
+                    onSelectStyle: onSelectScoreMilestoneAlertStyle,
+                    onToggleRespectDoNotDisturb: onToggleScoreMilestoneAlertRespectDoNotDisturb,
+                    onToggleBoostHighContrast: onToggleScoreMilestoneAlertBoostHighContrast
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let turnHintDelayPresetError {
+                TurnHintDelayPresetErrorBannerView(
+                    error: turnHintDelayPresetError,
+                    onReset: onResetTurnHintDelayPreset
+                )
+            }
+            if let turnHintDelayPresetSnapshot {
+                TurnHintDelayPresetCardView(
+                    snapshot: turnHintDelayPresetSnapshot,
+                    onSelectPreset: onSelectTurnHintDelayPreset,
+                    onToggleShortenForBeginners: onToggleTurnHintDelayShortenForBeginners,
+                    onTogglePauseWhenIdleOverLimit: onToggleTurnHintDelayPauseWhenIdleOverLimit
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileLabelFormatPresetError {
+                TileLabelFormatPresetErrorBannerView(
+                    error: tileLabelFormatPresetError,
+                    onReset: onResetTileLabelFormatPreset
+                )
+            }
+            if let tileLabelFormatPresetSnapshot {
+                TileLabelFormatPresetCardView(
+                    snapshot: tileLabelFormatPresetSnapshot,
+                    onSelectFormat: onSelectTileLabelFormat,
+                    onToggleUppercaseSuffix: onToggleTileLabelFormatUppercaseSuffix,
+                    onToggleShowBasePrefix: onToggleTileLabelFormatShowBasePrefix
                 )
                 .opacity(secondaryChromeOpacity)
             }

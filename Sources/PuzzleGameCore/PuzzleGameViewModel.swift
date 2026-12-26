@@ -68,6 +68,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastFocusModeError: FocusModeError?
     @Published public private(set) var personalBestArchiveSnapshot: PersonalBestArchiveSnapshot?
     @Published public private(set) var lastPersonalBestArchiveError: PersonalBestArchiveError?
+    @Published public private(set) var warmupDrillSnapshot: WarmupDrillSnapshot?
+    @Published public private(set) var lastWarmupDrillError: WarmupDrillError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -103,6 +105,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let movePaceController: MovePaceController?
     public let focusModeController: FocusModeController?
     public let personalBestArchiveController: PersonalBestArchiveController?
+    public let warmupDrillController: WarmupDrillController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -249,7 +252,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         sessionBookmarkController: SessionBookmarkController? = nil,
         movePaceController: MovePaceController? = nil,
         focusModeController: FocusModeController? = nil,
-        personalBestArchiveController: PersonalBestArchiveController? = nil
+        personalBestArchiveController: PersonalBestArchiveController? = nil,
+        warmupDrillController: WarmupDrillController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -334,6 +338,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.personalBestArchiveController = personalBestArchiveController
         self.personalBestArchiveSnapshot = personalBestArchiveController?.snapshot
         self.lastPersonalBestArchiveError = personalBestArchiveController?.lastError
+        self.warmupDrillController = warmupDrillController
+        self.warmupDrillSnapshot = warmupDrillController?.snapshot
+        self.lastWarmupDrillError = warmupDrillController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1191,6 +1198,21 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastPersonalBestArchiveError = personalBestArchiveController?.lastError
     }
 
+    @discardableResult
+    public func completeWarmupDrillStep(_ step: WarmupDrillStep, dateIdentifier: String) -> Bool {
+        guard let warmupDrillController else { return false }
+        let completed = warmupDrillController.completeStep(step, dateIdentifier: dateIdentifier)
+        warmupDrillSnapshot = warmupDrillController.snapshot
+        lastWarmupDrillError = warmupDrillController.lastError
+        return completed
+    }
+
+    public func resetWarmupDrill() {
+        warmupDrillController?.reset()
+        warmupDrillSnapshot = warmupDrillController?.snapshot
+        lastWarmupDrillError = warmupDrillController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1674,6 +1696,9 @@ public struct PuzzleGameScreen: View {
             personalBestArchiveSnapshot: viewModel.personalBestArchiveSnapshot,
             personalBestArchiveError: viewModel.lastPersonalBestArchiveError,
             onResetPersonalBestArchive: { viewModel.resetPersonalBestArchive() },
+            warmupDrillSnapshot: viewModel.warmupDrillSnapshot,
+            warmupDrillError: viewModel.lastWarmupDrillError,
+            onResetWarmupDrill: { viewModel.resetWarmupDrill() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

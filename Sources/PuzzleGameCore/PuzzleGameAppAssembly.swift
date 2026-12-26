@@ -61,6 +61,8 @@ public final class PuzzleGameAppAssembly {
     public let focusModeController: FocusModeController
     public let personalBestArchiveStore: PersonalBestArchiveStore
     public let personalBestArchiveController: PersonalBestArchiveController
+    public let warmupDrillStore: WarmupDrillStore
+    public let warmupDrillController: WarmupDrillController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -98,6 +100,7 @@ public final class PuzzleGameAppAssembly {
         movePaceStore: MovePaceStore = InMemoryMovePaceStore(),
         focusModeStore: FocusModeStore = InMemoryFocusModeStore(),
         personalBestArchiveStore: PersonalBestArchiveStore = InMemoryPersonalBestArchiveStore(),
+        warmupDrillStore: WarmupDrillStore = InMemoryWarmupDrillStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -131,6 +134,7 @@ public final class PuzzleGameAppAssembly {
         let movePaceController = MovePaceController(store: movePaceStore)
         let focusModeController = FocusModeController(store: focusModeStore)
         let personalBestArchiveController = PersonalBestArchiveController(store: personalBestArchiveStore)
+        let warmupDrillController = WarmupDrillController(store: warmupDrillStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -199,6 +203,8 @@ public final class PuzzleGameAppAssembly {
         self.focusModeController = focusModeController
         self.personalBestArchiveStore = personalBestArchiveStore
         self.personalBestArchiveController = personalBestArchiveController
+        self.warmupDrillStore = warmupDrillStore
+        self.warmupDrillController = warmupDrillController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -230,7 +236,8 @@ public final class PuzzleGameAppAssembly {
             sessionBookmarkController: sessionBookmarkController,
             movePaceController: movePaceController,
             focusModeController: focusModeController,
-            personalBestArchiveController: personalBestArchiveController
+            personalBestArchiveController: personalBestArchiveController,
+            warmupDrillController: warmupDrillController
         )
     }
 
@@ -271,6 +278,7 @@ public final class PuzzleGameAppAssembly {
         movePaceKey: String = "puzzle_game.move_pace.v1",
         focusModeKey: String = "puzzle_game.focus_mode.v1",
         personalBestArchiveKey: String = "puzzle_game.personal_best_archive.v1",
+        warmupDrillKey: String = "puzzle_game.warmup_drill.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -398,6 +406,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: personalBestArchiveKey
         )
+        let warmupDrillStore = UserDefaultsWarmupDrillStore(
+            userDefaults: userDefaults,
+            key: warmupDrillKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -430,6 +442,7 @@ public final class PuzzleGameAppAssembly {
             movePaceStore: movePaceStore,
             focusModeStore: focusModeStore,
             personalBestArchiveStore: personalBestArchiveStore,
+            warmupDrillStore: warmupDrillStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1065,6 +1078,23 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetPersonalBestArchive()
     }
 
+    public var warmupDrillSnapshot: WarmupDrillSnapshot? {
+        gameViewModel.warmupDrillSnapshot
+    }
+
+    public var lastWarmupDrillError: WarmupDrillError? {
+        gameViewModel.lastWarmupDrillError
+    }
+
+    @discardableResult
+    public func completeWarmupDrillStep(_ step: WarmupDrillStep, dateIdentifier: String) -> Bool {
+        gameViewModel.completeWarmupDrillStep(step, dateIdentifier: dateIdentifier)
+    }
+
+    public func resetWarmupDrill() {
+        gameViewModel.resetWarmupDrill()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1096,6 +1126,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMovePace()
         gameViewModel.resetFocusMode()
         gameViewModel.resetPersonalBestArchive()
+        gameViewModel.resetWarmupDrill()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

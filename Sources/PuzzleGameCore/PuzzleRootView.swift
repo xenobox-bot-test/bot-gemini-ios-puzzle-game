@@ -130,6 +130,9 @@ public struct PuzzleRootView: View {
     public let personalBestArchiveSnapshot: PersonalBestArchiveSnapshot?
     public let personalBestArchiveError: PersonalBestArchiveError?
     public let onResetPersonalBestArchive: (() -> Void)?
+    public let warmupDrillSnapshot: WarmupDrillSnapshot?
+    public let warmupDrillError: WarmupDrillError?
+    public let onResetWarmupDrill: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -253,6 +256,9 @@ public struct PuzzleRootView: View {
         personalBestArchiveSnapshot: PersonalBestArchiveSnapshot? = nil,
         personalBestArchiveError: PersonalBestArchiveError? = nil,
         onResetPersonalBestArchive: (() -> Void)? = nil,
+        warmupDrillSnapshot: WarmupDrillSnapshot? = nil,
+        warmupDrillError: WarmupDrillError? = nil,
+        onResetWarmupDrill: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -374,6 +380,9 @@ public struct PuzzleRootView: View {
         self.personalBestArchiveSnapshot = personalBestArchiveSnapshot
         self.personalBestArchiveError = personalBestArchiveError
         self.onResetPersonalBestArchive = onResetPersonalBestArchive
+        self.warmupDrillSnapshot = warmupDrillSnapshot
+        self.warmupDrillError = warmupDrillError
+        self.onResetWarmupDrill = onResetWarmupDrill
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -600,6 +609,7 @@ public struct PuzzleRootView: View {
         if movePaceError != nil { count += 1 }
         if focusModeError != nil { count += 1 }
         if personalBestArchiveError != nil { count += 1 }
+        if warmupDrillError != nil { count += 1 }
         return count
     }
 
@@ -1241,6 +1251,17 @@ public struct PuzzleRootView: View {
 
             if let personalBestArchiveSnapshot {
                 PersonalBestArchiveCardView(snapshot: personalBestArchiveSnapshot)
+            }
+
+            if let warmupDrillError {
+                WarmupDrillErrorBannerView(
+                    error: warmupDrillError,
+                    onReset: onResetWarmupDrill
+                )
+            }
+
+            if let warmupDrillSnapshot {
+                WarmupDrillCardView(snapshot: warmupDrillSnapshot)
             }
 
             if let statisticsSnapshot {

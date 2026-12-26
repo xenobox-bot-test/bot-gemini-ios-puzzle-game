@@ -178,10 +178,6 @@ public struct PuzzleRootView: View {
     public let comboBonusBannerError: ComboBonusBannerError?
     public let onDismissComboBonusBanner: (() -> Void)?
     public let onResetComboBonusBanner: (() -> Void)?
-    public let comboBonusBannerSnapshot: ComboBonusBannerSnapshot?
-    public let comboBonusBannerError: ComboBonusBannerError?
-    public let onDismissComboBonusBanner: (() -> Void)?
-    public let onResetComboBonusBanner: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -353,10 +349,6 @@ public struct PuzzleRootView: View {
         comboBonusBannerError: ComboBonusBannerError? = nil,
         onDismissComboBonusBanner: (() -> Void)? = nil,
         onResetComboBonusBanner: (() -> Void)? = nil,
-        comboBonusBannerSnapshot: ComboBonusBannerSnapshot? = nil,
-        comboBonusBannerError: ComboBonusBannerError? = nil,
-        onDismissComboBonusBanner: (() -> Void)? = nil,
-        onResetComboBonusBanner: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -522,10 +514,6 @@ public struct PuzzleRootView: View {
         self.onDismissScoreTargetAlert = onDismissScoreTargetAlert
         self.onSelectScoreTarget = onSelectScoreTarget
         self.onResetScoreTargetAlert = onResetScoreTargetAlert
-        self.comboBonusBannerSnapshot = comboBonusBannerSnapshot
-        self.comboBonusBannerError = comboBonusBannerError
-        self.onDismissComboBonusBanner = onDismissComboBonusBanner
-        self.onResetComboBonusBanner = onResetComboBonusBanner
         self.comboBonusBannerSnapshot = comboBonusBannerSnapshot
         self.comboBonusBannerError = comboBonusBannerError
         self.onDismissComboBonusBanner = onDismissComboBonusBanner
@@ -768,7 +756,6 @@ public struct PuzzleRootView: View {
         if tileDiscoveryLogError != nil { count += 1 }
         if sessionGoalChecklistError != nil { count += 1 }
         if scoreTargetAlertError != nil { count += 1 }
-        if comboBonusBannerError != nil { count += 1 }
         if comboBonusBannerError != nil { count += 1 }
         return count
     }

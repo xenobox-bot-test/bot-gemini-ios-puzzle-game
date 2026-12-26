@@ -248,6 +248,12 @@ public struct PuzzleRootView: View {
     public let onToggleIdleReminderBannerEnabled: (() -> Void)?
     public let onSelectIdleReminderBannerDelay: ((Int) -> Void)?
     public let onResetIdleReminderBanner: (() -> Void)?
+    public let tileSpawnAnimationPresetSnapshot: TileSpawnAnimationPresetSnapshot?
+    public let tileSpawnAnimationPresetError: TileSpawnAnimationPresetError?
+    public let onSelectTileSpawnAnimationStyle: ((TileSpawnAnimationStyle) -> Void)?
+    public let onSelectTileSpawnAnimationDuration: ((Int) -> Void)?
+    public let onToggleTileSpawnAnimationReduceMotion: (() -> Void)?
+    public let onResetTileSpawnAnimationPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -489,6 +495,12 @@ public struct PuzzleRootView: View {
         onToggleIdleReminderBannerEnabled: (() -> Void)? = nil,
         onSelectIdleReminderBannerDelay: ((Int) -> Void)? = nil,
         onResetIdleReminderBanner: (() -> Void)? = nil,
+        tileSpawnAnimationPresetSnapshot: TileSpawnAnimationPresetSnapshot? = nil,
+        tileSpawnAnimationPresetError: TileSpawnAnimationPresetError? = nil,
+        onSelectTileSpawnAnimationStyle: ((TileSpawnAnimationStyle) -> Void)? = nil,
+        onSelectTileSpawnAnimationDuration: ((Int) -> Void)? = nil,
+        onToggleTileSpawnAnimationReduceMotion: (() -> Void)? = nil,
+        onResetTileSpawnAnimationPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -728,6 +740,12 @@ public struct PuzzleRootView: View {
         self.onToggleIdleReminderBannerEnabled = onToggleIdleReminderBannerEnabled
         self.onSelectIdleReminderBannerDelay = onSelectIdleReminderBannerDelay
         self.onResetIdleReminderBanner = onResetIdleReminderBanner
+        self.tileSpawnAnimationPresetSnapshot = tileSpawnAnimationPresetSnapshot
+        self.tileSpawnAnimationPresetError = tileSpawnAnimationPresetError
+        self.onSelectTileSpawnAnimationStyle = onSelectTileSpawnAnimationStyle
+        self.onSelectTileSpawnAnimationDuration = onSelectTileSpawnAnimationDuration
+        self.onToggleTileSpawnAnimationReduceMotion = onToggleTileSpawnAnimationReduceMotion
+        self.onResetTileSpawnAnimationPreset = onResetTileSpawnAnimationPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -980,6 +998,7 @@ public struct PuzzleRootView: View {
         if autoSaveIntervalPreferenceError != nil { count += 1 }
         if keyboardShortcutHintBannerError != nil { count += 1 }
         if idleReminderBannerError != nil { count += 1 }
+        if tileSpawnAnimationPresetError != nil { count += 1 }
         return count
     }
 
@@ -2005,6 +2024,21 @@ public struct PuzzleRootView: View {
                     snapshot: idleReminderBannerSnapshot,
                     onToggleEnabled: onToggleIdleReminderBannerEnabled,
                     onSelectDelay: onSelectIdleReminderBannerDelay
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSpawnAnimationPresetError {
+                TileSpawnAnimationPresetErrorBannerView(
+                    error: tileSpawnAnimationPresetError,
+                    onReset: onResetTileSpawnAnimationPreset
+                )
+            }
+            if let tileSpawnAnimationPresetSnapshot {
+                TileSpawnAnimationPresetCardView(
+                    snapshot: tileSpawnAnimationPresetSnapshot,
+                    onSelectStyle: onSelectTileSpawnAnimationStyle,
+                    onSelectDuration: onSelectTileSpawnAnimationDuration,
+                    onToggleReduceMotion: onToggleTileSpawnAnimationReduceMotion
                 )
                 .opacity(secondaryChromeOpacity)
             }

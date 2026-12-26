@@ -144,6 +144,18 @@ public struct PuzzleRootView: View {
     public let tileGoalTargetError: TileGoalTargetError?
     public let onSelectTileGoalTarget: ((TileGoalOption) -> Void)?
     public let onResetTileGoalTarget: (() -> Void)?
+    public let restReminderSnapshot: RestReminderSnapshot?
+    public let restReminderError: RestReminderError?
+    public let onAcknowledgeRestReminderBreak: (() -> Void)?
+    public let onResetRestReminder: (() -> Void)?
+    public let boardPresetFavoritesSnapshot: BoardPresetFavoritesSnapshot?
+    public let boardPresetFavoritesError: BoardPresetFavoritesError?
+    public let onSelectBoardPresetFavorite: ((BoardPresetFavorite) -> Void)?
+    public let onResetBoardPresetFavorites: (() -> Void)?
+    public let endlessScoreGoalSnapshot: EndlessScoreGoalSnapshot?
+    public let endlessScoreGoalError: EndlessScoreGoalError?
+    public let onSelectEndlessScoreGoalTarget: ((EndlessScoreTarget) -> Void)?
+    public let onResetEndlessScoreGoal: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -281,6 +293,18 @@ public struct PuzzleRootView: View {
         tileGoalTargetError: TileGoalTargetError? = nil,
         onSelectTileGoalTarget: ((TileGoalOption) -> Void)? = nil,
         onResetTileGoalTarget: (() -> Void)? = nil,
+        restReminderSnapshot: RestReminderSnapshot? = nil,
+        restReminderError: RestReminderError? = nil,
+        onAcknowledgeRestReminderBreak: (() -> Void)? = nil,
+        onResetRestReminder: (() -> Void)? = nil,
+        boardPresetFavoritesSnapshot: BoardPresetFavoritesSnapshot? = nil,
+        boardPresetFavoritesError: BoardPresetFavoritesError? = nil,
+        onSelectBoardPresetFavorite: ((BoardPresetFavorite) -> Void)? = nil,
+        onResetBoardPresetFavorites: (() -> Void)? = nil,
+        endlessScoreGoalSnapshot: EndlessScoreGoalSnapshot? = nil,
+        endlessScoreGoalError: EndlessScoreGoalError? = nil,
+        onSelectEndlessScoreGoalTarget: ((EndlessScoreTarget) -> Void)? = nil,
+        onResetEndlessScoreGoal: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -416,6 +440,18 @@ public struct PuzzleRootView: View {
         self.tileGoalTargetError = tileGoalTargetError
         self.onSelectTileGoalTarget = onSelectTileGoalTarget
         self.onResetTileGoalTarget = onResetTileGoalTarget
+        self.restReminderSnapshot = restReminderSnapshot
+        self.restReminderError = restReminderError
+        self.onAcknowledgeRestReminderBreak = onAcknowledgeRestReminderBreak
+        self.onResetRestReminder = onResetRestReminder
+        self.boardPresetFavoritesSnapshot = boardPresetFavoritesSnapshot
+        self.boardPresetFavoritesError = boardPresetFavoritesError
+        self.onSelectBoardPresetFavorite = onSelectBoardPresetFavorite
+        self.onResetBoardPresetFavorites = onResetBoardPresetFavorites
+        self.endlessScoreGoalSnapshot = endlessScoreGoalSnapshot
+        self.endlessScoreGoalError = endlessScoreGoalError
+        self.onSelectEndlessScoreGoalTarget = onSelectEndlessScoreGoalTarget
+        self.onResetEndlessScoreGoal = onResetEndlessScoreGoal
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -646,6 +682,9 @@ public struct PuzzleRootView: View {
         if cornerAnchorError != nil { count += 1 }
         if mergeEfficiencyError != nil { count += 1 }
         if tileGoalTargetError != nil { count += 1 }
+        if restReminderError != nil { count += 1 }
+        if boardPresetFavoritesError != nil { count += 1 }
+        if endlessScoreGoalError != nil { count += 1 }
         return count
     }
 
@@ -1354,6 +1393,48 @@ public struct PuzzleRootView: View {
                 TileGoalTargetCardView(
                     snapshot: tileGoalTargetSnapshot,
                     onSelectTarget: onSelectTileGoalTarget
+                )
+            }
+
+            if let restReminderError {
+                RestReminderErrorBannerView(
+                    error: restReminderError,
+                    onReset: onResetRestReminder
+                )
+            }
+
+            if let restReminderSnapshot {
+                RestReminderCardView(
+                    snapshot: restReminderSnapshot,
+                    onAcknowledgeBreak: onAcknowledgeRestReminderBreak
+                )
+            }
+
+            if let boardPresetFavoritesError {
+                BoardPresetFavoritesErrorBannerView(
+                    error: boardPresetFavoritesError,
+                    onReset: onResetBoardPresetFavorites
+                )
+            }
+
+            if let boardPresetFavoritesSnapshot {
+                BoardPresetFavoritesCardView(
+                    snapshot: boardPresetFavoritesSnapshot,
+                    onSelectPreset: onSelectBoardPresetFavorite
+                )
+            }
+
+            if let endlessScoreGoalError {
+                EndlessScoreGoalErrorBannerView(
+                    error: endlessScoreGoalError,
+                    onReset: onResetEndlessScoreGoal
+                )
+            }
+
+            if let endlessScoreGoalSnapshot {
+                EndlessScoreGoalCardView(
+                    snapshot: endlessScoreGoalSnapshot,
+                    onSelectTarget: onSelectEndlessScoreGoalTarget
                 )
             }
 

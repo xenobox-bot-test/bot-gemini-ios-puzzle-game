@@ -2,6 +2,7 @@ import Foundation
 
 public struct ScoreTargetAlertSnapshot: Codable, Equatable, Sendable {
     public static let defaultTargetScore: Int = 1000
+    public static let presetTargets: [Int] = [512, 1024, 2048]
 
     public let targetScore: Int
     public let reachedScore: Int?
@@ -249,15 +250,18 @@ public struct ScoreTargetAlertCardView: View {
     public let snapshot: ScoreTargetAlertSnapshot
     public let currentScore: Int
     public let onDismiss: (() -> Void)?
+    public let onSelectTarget: ((Int) -> Void)?
 
     public init(
         snapshot: ScoreTargetAlertSnapshot,
         currentScore: Int,
-        onDismiss: (() -> Void)? = nil
+        onDismiss: (() -> Void)? = nil,
+        onSelectTarget: ((Int) -> Void)? = nil
     ) {
         self.snapshot = snapshot
         self.currentScore = currentScore
         self.onDismiss = onDismiss
+        self.onSelectTarget = onSelectTarget
     }
 
     public var visualState: ScoreTargetAlertVisualState {
@@ -319,6 +323,22 @@ public struct ScoreTargetAlertCardView: View {
                         Button("Dismiss", action: onDismiss)
                             .font(.caption2.weight(.semibold))
                     }
+                }
+            }
+            if let onSelectTarget {
+                HStack(spacing: 6) {
+                    ForEach(ScoreTargetAlertSnapshot.presetTargets, id: \.self) { preset in
+                        Button("\(preset)") {
+                            onSelectTarget(preset)
+                        }
+                        .font(.caption2.weight(snapshot.targetScore == preset ? .bold : .regular))
+                        .foregroundColor(snapshot.targetScore == preset ? .white : .primary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(snapshot.targetScore == preset ? Color.accentColor : Color.secondary.opacity(0.14))
+                        .clipShape(Capsule())
+                    }
+                    Spacer()
                 }
             }
         }

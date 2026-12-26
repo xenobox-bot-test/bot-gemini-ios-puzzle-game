@@ -87,9 +87,30 @@ final class ScoreTargetAlertIntegrationTests: XCTestCase {
         XCTAssertEqual(rootView.scoreTargetAlertError, .corruptedData)
         _ = rootView.body
 
+        XCTAssertFalse(assembly.setScoreTarget(2048))
+        XCTAssertEqual(assembly.lastScoreTargetAlertError, .corruptedData)
+
         rootView.onResetScoreTargetAlert?()
         XCTAssertNil(assembly.lastScoreTargetAlertError)
         XCTAssertEqual(assembly.scoreTargetAlertSnapshot, ScoreTargetAlertSnapshot())
+    }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testSetScoreTargetViaAssemblyAndRootViewPresetSelection() {
+        let assembly = PuzzleGameAppAssembly(generator: SeededGenerator(seed: 9603))
+        let rootView = assembly.makeScreen().makeRootView()
+
+        XCTAssertEqual(ScoreTargetAlertSnapshot.presetTargets, [512, 1024, 2048])
+        XCTAssertFalse(assembly.setScoreTarget(0))
+        XCTAssertEqual(assembly.lastScoreTargetAlertError, .invalidTargetScore)
+
+        rootView.onSelectScoreTarget?(2048)
+        XCTAssertNil(assembly.lastScoreTargetAlertError)
+        XCTAssertEqual(assembly.scoreTargetAlertSnapshot?.targetScore, 2048)
+
+        XCTAssertTrue(assembly.setScoreTarget(512))
+        XCTAssertEqual(assembly.scoreTargetAlertSnapshot?.targetScore, 512)
+        XCTAssertFalse(assembly.scoreTargetAlertSnapshot?.hasReachedTarget ?? true)
     }
     #endif
 
@@ -106,7 +127,8 @@ final class ScoreTargetAlertIntegrationTests: XCTestCase {
             "                ScoreTargetAlertCardView(",
             "                    snapshot: scoreTargetAlertSnapshot,",
             "                    currentScore: state.currentScore,",
-            "                    onDismiss: onDismissScoreTargetAlert",
+            "                    onDismiss: onDismissScoreTargetAlert,",
+            "                    onSelectTarget: onSelectScoreTarget",
             "                )",
             "                .opacity(secondaryChromeOpacity)",
             "            }"

@@ -1634,6 +1634,14 @@ public final class PuzzleGameViewModel: ObservableObject {
     }
 
     @discardableResult
+    public func setScoreTarget(_ newTarget: Int) -> Bool {
+        let didUpdate = scoreTargetAlertController?.setTargetScore(newTarget) ?? false
+        scoreTargetAlertSnapshot = scoreTargetAlertController?.snapshot
+        lastScoreTargetAlertError = scoreTargetAlertController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
     public func dismissScoreTargetAlert() -> Bool {
         let didDismiss = scoreTargetAlertController?.dismissAlert() ?? false
         scoreTargetAlertSnapshot = scoreTargetAlertController?.snapshot
@@ -2172,6 +2180,7 @@ public struct PuzzleGameScreen: View {
             scoreTargetAlertSnapshot: viewModel.scoreTargetAlertSnapshot,
             scoreTargetAlertError: viewModel.lastScoreTargetAlertError,
             onDismissScoreTargetAlert: { _ = viewModel.dismissScoreTargetAlert() },
+            onSelectScoreTarget: { _ = viewModel.setScoreTarget($0) },
             onResetScoreTargetAlert: { viewModel.resetScoreTargetAlert() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,

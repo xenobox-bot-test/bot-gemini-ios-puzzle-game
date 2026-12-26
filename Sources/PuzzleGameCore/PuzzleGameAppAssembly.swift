@@ -1441,6 +1441,11 @@ public final class PuzzleGameAppAssembly {
     }
 
     @discardableResult
+    public func setScoreTarget(_ newTarget: Int) -> Bool {
+        gameViewModel.setScoreTarget(newTarget)
+    }
+
+    @discardableResult
     public func dismissScoreTargetAlert() -> Bool {
         gameViewModel.dismissScoreTargetAlert()
     }

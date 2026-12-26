@@ -566,6 +566,18 @@ public struct PuzzleRootView: View {
     public let onToggleBoardTintOverlayFollowSystemAppearance: (() -> Void)?
     public let onToggleBoardTintOverlayPauseWhenGameOver: (() -> Void)?
     public let onResetBoardTintOverlayPreset: (() -> Void)?
+    public let tileNumberOutlinePresetSnapshot: TileNumberOutlinePresetSnapshot?
+    public let tileNumberOutlinePresetError: TileNumberOutlinePresetError?
+    public let onSelectTileNumberOutlineWidth: ((TileNumberOutlineWidth) -> Void)?
+    public let onToggleTileNumberOutlineHighContrastOnly: (() -> Void)?
+    public let onToggleTileNumberOutlineDarkModeBoost: (() -> Void)?
+    public let onResetTileNumberOutlinePreset: (() -> Void)?
+    public let boardInnerBevelPresetSnapshot: BoardInnerBevelPresetSnapshot?
+    public let boardInnerBevelPresetError: BoardInnerBevelPresetError?
+    public let onSelectBoardInnerBevelDepth: ((BoardInnerBevelDepth) -> Void)?
+    public let onToggleBoardInnerBevelSoftenInDarkMode: (() -> Void)?
+    public let onToggleBoardInnerBevelMatchBoardCornerRadius: (() -> Void)?
+    public let onResetBoardInnerBevelPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1125,6 +1137,18 @@ public struct PuzzleRootView: View {
         onToggleBoardTintOverlayFollowSystemAppearance: (() -> Void)? = nil,
         onToggleBoardTintOverlayPauseWhenGameOver: (() -> Void)? = nil,
         onResetBoardTintOverlayPreset: (() -> Void)? = nil,
+        tileNumberOutlinePresetSnapshot: TileNumberOutlinePresetSnapshot? = nil,
+        tileNumberOutlinePresetError: TileNumberOutlinePresetError? = nil,
+        onSelectTileNumberOutlineWidth: ((TileNumberOutlineWidth) -> Void)? = nil,
+        onToggleTileNumberOutlineHighContrastOnly: (() -> Void)? = nil,
+        onToggleTileNumberOutlineDarkModeBoost: (() -> Void)? = nil,
+        onResetTileNumberOutlinePreset: (() -> Void)? = nil,
+        boardInnerBevelPresetSnapshot: BoardInnerBevelPresetSnapshot? = nil,
+        boardInnerBevelPresetError: BoardInnerBevelPresetError? = nil,
+        onSelectBoardInnerBevelDepth: ((BoardInnerBevelDepth) -> Void)? = nil,
+        onToggleBoardInnerBevelSoftenInDarkMode: (() -> Void)? = nil,
+        onToggleBoardInnerBevelMatchBoardCornerRadius: (() -> Void)? = nil,
+        onResetBoardInnerBevelPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1682,6 +1706,18 @@ public struct PuzzleRootView: View {
         self.onToggleBoardTintOverlayFollowSystemAppearance = onToggleBoardTintOverlayFollowSystemAppearance
         self.onToggleBoardTintOverlayPauseWhenGameOver = onToggleBoardTintOverlayPauseWhenGameOver
         self.onResetBoardTintOverlayPreset = onResetBoardTintOverlayPreset
+        self.tileNumberOutlinePresetSnapshot = tileNumberOutlinePresetSnapshot
+        self.tileNumberOutlinePresetError = tileNumberOutlinePresetError
+        self.onSelectTileNumberOutlineWidth = onSelectTileNumberOutlineWidth
+        self.onToggleTileNumberOutlineHighContrastOnly = onToggleTileNumberOutlineHighContrastOnly
+        self.onToggleTileNumberOutlineDarkModeBoost = onToggleTileNumberOutlineDarkModeBoost
+        self.onResetTileNumberOutlinePreset = onResetTileNumberOutlinePreset
+        self.boardInnerBevelPresetSnapshot = boardInnerBevelPresetSnapshot
+        self.boardInnerBevelPresetError = boardInnerBevelPresetError
+        self.onSelectBoardInnerBevelDepth = onSelectBoardInnerBevelDepth
+        self.onToggleBoardInnerBevelSoftenInDarkMode = onToggleBoardInnerBevelSoftenInDarkMode
+        self.onToggleBoardInnerBevelMatchBoardCornerRadius = onToggleBoardInnerBevelMatchBoardCornerRadius
+        self.onResetBoardInnerBevelPreset = onResetBoardInnerBevelPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1987,6 +2023,8 @@ public struct PuzzleRootView: View {
         if boardOuterRimPresetError != nil { count += 1 }
         if tileEdgeHighlightPresetError != nil { count += 1 }
         if boardTintOverlayPresetError != nil { count += 1 }
+        if tileNumberOutlinePresetError != nil { count += 1 }
+        if boardInnerBevelPresetError != nil { count += 1 }
         return count
     }
 
@@ -3807,6 +3845,36 @@ public struct PuzzleRootView: View {
                     onSelectStrength: onSelectBoardTintOverlayStrength,
                     onToggleFollowSystemAppearance: onToggleBoardTintOverlayFollowSystemAppearance,
                     onTogglePauseWhenGameOver: onToggleBoardTintOverlayPauseWhenGameOver
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileNumberOutlinePresetError {
+                TileNumberOutlinePresetErrorBannerView(
+                    error: tileNumberOutlinePresetError,
+                    onReset: onResetTileNumberOutlinePreset
+                )
+            }
+            if let tileNumberOutlinePresetSnapshot {
+                TileNumberOutlinePresetCardView(
+                    snapshot: tileNumberOutlinePresetSnapshot,
+                    onSelectWidth: onSelectTileNumberOutlineWidth,
+                    onToggleHighContrastOnly: onToggleTileNumberOutlineHighContrastOnly,
+                    onToggleDarkModeBoost: onToggleTileNumberOutlineDarkModeBoost
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInnerBevelPresetError {
+                BoardInnerBevelPresetErrorBannerView(
+                    error: boardInnerBevelPresetError,
+                    onReset: onResetBoardInnerBevelPreset
+                )
+            }
+            if let boardInnerBevelPresetSnapshot {
+                BoardInnerBevelPresetCardView(
+                    snapshot: boardInnerBevelPresetSnapshot,
+                    onSelectDepth: onSelectBoardInnerBevelDepth,
+                    onToggleSoftenInDarkMode: onToggleBoardInnerBevelSoftenInDarkMode,
+                    onToggleMatchBoardCornerRadius: onToggleBoardInnerBevelMatchBoardCornerRadius
                 )
                 .opacity(secondaryChromeOpacity)
             }

@@ -48,7 +48,7 @@ final class BoardTintOverlayPresetTests: XCTestCase {
         XCTAssertTrue(controller.snapshot.followSystemAppearance)
         XCTAssertFalse(controller.snapshot.pauseWhenGameOver)
 
-        XCTAssertTrue(controller.selectStrength(.noticeable))
+        XCTAssertTrue(controller.selectStrength(.vivid))
         XCTAssertTrue(controller.setFollowSystemAppearance(false))
         XCTAssertFalse(controller.snapshot.followSystemAppearance)
     }

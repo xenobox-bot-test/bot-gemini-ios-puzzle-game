@@ -48,7 +48,7 @@ final class TileNumberOutlinePresetTests: XCTestCase {
         XCTAssertTrue(controller.snapshot.highContrastOnly)
         XCTAssertTrue(controller.snapshot.darkModeBoost)
 
-        XCTAssertTrue(controller.selectWidth(.bold))
+        XCTAssertTrue(controller.selectWidth(.thick))
         XCTAssertTrue(controller.setHighContrastOnly(false))
         XCTAssertFalse(controller.snapshot.highContrastOnly)
     }

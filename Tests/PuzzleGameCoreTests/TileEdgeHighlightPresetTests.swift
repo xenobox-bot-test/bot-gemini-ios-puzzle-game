@@ -41,13 +41,13 @@ final class TileEdgeHighlightPresetTests: XCTestCase {
         XCTAssertTrue(controller.setTopAndLeadingOnly(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Crisp (dark-dim)")
 
-        XCTAssertTrue(controller.selectStyle(.none))
+        XCTAssertTrue(controller.selectStyle(.off))
         XCTAssertFalse(controller.setDimInDarkMode(false))
         XCTAssertFalse(controller.setTopAndLeadingOnly(true))
         XCTAssertTrue(controller.snapshot.dimInDarkMode)
         XCTAssertFalse(controller.snapshot.topAndLeadingOnly)
 
-        XCTAssertTrue(controller.selectStyle(.bold))
+        XCTAssertTrue(controller.selectStyle(.rimLit))
         XCTAssertTrue(controller.setDimInDarkMode(false))
         XCTAssertFalse(controller.snapshot.dimInDarkMode)
     }

@@ -47,7 +47,7 @@ final class BoardInnerBevelPresetTests: XCTestCase {
         XCTAssertTrue(controller.snapshot.softenInDarkMode)
         XCTAssertFalse(controller.snapshot.matchBoardCornerRadius)
 
-        XCTAssertTrue(controller.selectDepth(.deep))
+        XCTAssertTrue(controller.selectDepth(.carved))
         XCTAssertTrue(controller.setSoftenInDarkMode(false))
         XCTAssertFalse(controller.snapshot.softenInDarkMode)
     }

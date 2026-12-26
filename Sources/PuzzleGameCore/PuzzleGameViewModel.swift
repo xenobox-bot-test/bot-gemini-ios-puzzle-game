@@ -134,6 +134,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastHapticPatternPresetError: HapticPatternPresetError?
     @Published public private(set) var highScoreBannerStyleSnapshot: HighScoreBannerStyleSnapshot?
     @Published public private(set) var lastHighScoreBannerStyleError: HighScoreBannerStyleError?
+    @Published public private(set) var gestureDeadzonePresetSnapshot: GestureDeadzonePresetSnapshot?
+    @Published public private(set) var lastGestureDeadzonePresetError: GestureDeadzonePresetError?
+    @Published public private(set) var comboGlowStyleSnapshot: ComboGlowStyleSnapshot?
+    @Published public private(set) var lastComboGlowStyleError: ComboGlowStyleError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -202,6 +206,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let cornerBadgeStyleController: CornerBadgeStyleController?
     public let hapticPatternPresetController: HapticPatternPresetController?
     public let highScoreBannerStyleController: HighScoreBannerStyleController?
+    public let gestureDeadzonePresetController: GestureDeadzonePresetController?
+    public let comboGlowStyleController: ComboGlowStyleController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -390,7 +396,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         movePreviewHighlightController: MovePreviewHighlightController? = nil,
         cornerBadgeStyleController: CornerBadgeStyleController? = nil,
         hapticPatternPresetController: HapticPatternPresetController? = nil,
-        highScoreBannerStyleController: HighScoreBannerStyleController? = nil
+        highScoreBannerStyleController: HighScoreBannerStyleController? = nil,
+        gestureDeadzonePresetController: GestureDeadzonePresetController? = nil,
+        comboGlowStyleController: ComboGlowStyleController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -574,6 +582,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.highScoreBannerStyleController = highScoreBannerStyleController
         self.highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
         self.lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
+        self.gestureDeadzonePresetController = gestureDeadzonePresetController
+        self.gestureDeadzonePresetSnapshot = gestureDeadzonePresetController?.snapshot
+        self.lastGestureDeadzonePresetError = gestureDeadzonePresetController?.lastError
+        self.comboGlowStyleController = comboGlowStyleController
+        self.comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
+        self.lastComboGlowStyleError = comboGlowStyleController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2425,6 +2439,74 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
     }
 
+    @discardableResult
+    public func selectGestureDeadzoneDistancePoints(_ distance: Int) -> Bool {
+        let didSelect = gestureDeadzonePresetController?.selectMinimumDistancePoints(distance) ?? false
+        gestureDeadzonePresetSnapshot = gestureDeadzonePresetController?.snapshot
+        lastGestureDeadzonePresetError = gestureDeadzonePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setGestureDeadzoneDirectionalLock(_ required: Bool) -> Bool {
+        let didUpdate = gestureDeadzonePresetController?.setRequireDirectionalLock(required) ?? false
+        gestureDeadzonePresetSnapshot = gestureDeadzonePresetController?.snapshot
+        lastGestureDeadzonePresetError = gestureDeadzonePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setGestureDeadzoneIgnoreEdgeSwipes(_ ignore: Bool) -> Bool {
+        let didUpdate = gestureDeadzonePresetController?.setIgnoreEdgeSwipes(ignore) ?? false
+        gestureDeadzonePresetSnapshot = gestureDeadzonePresetController?.snapshot
+        lastGestureDeadzonePresetError = gestureDeadzonePresetController?.lastError
+        return didUpdate
+    }
+
+    public func shouldAcceptSwipe(deltaX: Double, deltaY: Double, startedNearEdge: Bool = false) -> Bool {
+        gestureDeadzonePresetController?.shouldAcceptSwipe(deltaX: deltaX, deltaY: deltaY, startedNearEdge: startedNearEdge) ?? true
+    }
+
+    public func resetGestureDeadzonePreset() {
+        gestureDeadzonePresetController?.reset()
+        gestureDeadzonePresetSnapshot = gestureDeadzonePresetController?.snapshot
+        lastGestureDeadzonePresetError = gestureDeadzonePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectComboGlowMode(_ mode: ComboGlowMode) -> Bool {
+        let didSelect = comboGlowStyleController?.selectMode(mode) ?? false
+        comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
+        lastComboGlowStyleError = comboGlowStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func selectComboGlowMinimumComboCount(_ count: Int) -> Bool {
+        let didSelect = comboGlowStyleController?.selectMinimumComboCount(count) ?? false
+        comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
+        lastComboGlowStyleError = comboGlowStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setComboGlowPulseWithSound(_ enabled: Bool) -> Bool {
+        let didUpdate = comboGlowStyleController?.setPulseWithSound(enabled) ?? false
+        comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
+        lastComboGlowStyleError = comboGlowStyleController?.lastError
+        return didUpdate
+    }
+
+    public func shouldGlow(forComboCount comboCount: Int) -> Bool {
+        comboGlowStyleController?.shouldGlow(forComboCount: comboCount) ?? false
+    }
+
+    public func resetComboGlowStyle() {
+        comboGlowStyleController?.reset()
+        comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
+        lastComboGlowStyleError = comboGlowStyleController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3068,6 +3150,18 @@ public struct PuzzleGameScreen: View {
             onToggleHighScoreBannerDeltaPoints: { let current = viewModel.highScoreBannerStyleSnapshot?.showDeltaPoints ?? true; _ = viewModel.setHighScoreBannerShowDeltaPoints(!current) },
             onSelectHighScoreBannerAutoDismissSeconds: { _ = viewModel.selectHighScoreBannerAutoDismissSeconds($0) },
             onResetHighScoreBannerStyle: { viewModel.resetHighScoreBannerStyle() },
+            gestureDeadzonePresetSnapshot: viewModel.gestureDeadzonePresetSnapshot,
+            gestureDeadzonePresetError: viewModel.lastGestureDeadzonePresetError,
+            onSelectGestureDeadzoneDistance: { _ = viewModel.selectGestureDeadzoneDistancePoints($0) },
+            onToggleGestureDeadzoneDirectionalLock: { let current = viewModel.gestureDeadzonePresetSnapshot?.requireDirectionalLock ?? true; _ = viewModel.setGestureDeadzoneDirectionalLock(!current) },
+            onToggleGestureDeadzoneIgnoreEdgeSwipes: { let current = viewModel.gestureDeadzonePresetSnapshot?.ignoreEdgeSwipes ?? false; _ = viewModel.setGestureDeadzoneIgnoreEdgeSwipes(!current) },
+            onResetGestureDeadzonePreset: { viewModel.resetGestureDeadzonePreset() },
+            comboGlowStyleSnapshot: viewModel.comboGlowStyleSnapshot,
+            comboGlowStyleError: viewModel.lastComboGlowStyleError,
+            onSelectComboGlowMode: { _ = viewModel.selectComboGlowMode($0) },
+            onSelectComboGlowMinimumComboCount: { _ = viewModel.selectComboGlowMinimumComboCount($0) },
+            onToggleComboGlowPulseWithSound: { let current = viewModel.comboGlowStyleSnapshot?.pulseWithSound ?? true; _ = viewModel.setComboGlowPulseWithSound(!current) },
+            onResetComboGlowStyle: { viewModel.resetComboGlowStyle() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -290,6 +290,18 @@ public struct PuzzleRootView: View {
     public let onToggleHighScoreBannerDeltaPoints: (() -> Void)?
     public let onSelectHighScoreBannerAutoDismissSeconds: ((Int) -> Void)?
     public let onResetHighScoreBannerStyle: (() -> Void)?
+    public let gestureDeadzonePresetSnapshot: GestureDeadzonePresetSnapshot?
+    public let gestureDeadzonePresetError: GestureDeadzonePresetError?
+    public let onSelectGestureDeadzoneDistance: ((Int) -> Void)?
+    public let onToggleGestureDeadzoneDirectionalLock: (() -> Void)?
+    public let onToggleGestureDeadzoneIgnoreEdgeSwipes: (() -> Void)?
+    public let onResetGestureDeadzonePreset: (() -> Void)?
+    public let comboGlowStyleSnapshot: ComboGlowStyleSnapshot?
+    public let comboGlowStyleError: ComboGlowStyleError?
+    public let onSelectComboGlowMode: ((ComboGlowMode) -> Void)?
+    public let onSelectComboGlowMinimumComboCount: ((Int) -> Void)?
+    public let onToggleComboGlowPulseWithSound: (() -> Void)?
+    public let onResetComboGlowStyle: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -573,6 +585,18 @@ public struct PuzzleRootView: View {
         onToggleHighScoreBannerDeltaPoints: (() -> Void)? = nil,
         onSelectHighScoreBannerAutoDismissSeconds: ((Int) -> Void)? = nil,
         onResetHighScoreBannerStyle: (() -> Void)? = nil,
+        gestureDeadzonePresetSnapshot: GestureDeadzonePresetSnapshot? = nil,
+        gestureDeadzonePresetError: GestureDeadzonePresetError? = nil,
+        onSelectGestureDeadzoneDistance: ((Int) -> Void)? = nil,
+        onToggleGestureDeadzoneDirectionalLock: (() -> Void)? = nil,
+        onToggleGestureDeadzoneIgnoreEdgeSwipes: (() -> Void)? = nil,
+        onResetGestureDeadzonePreset: (() -> Void)? = nil,
+        comboGlowStyleSnapshot: ComboGlowStyleSnapshot? = nil,
+        comboGlowStyleError: ComboGlowStyleError? = nil,
+        onSelectComboGlowMode: ((ComboGlowMode) -> Void)? = nil,
+        onSelectComboGlowMinimumComboCount: ((Int) -> Void)? = nil,
+        onToggleComboGlowPulseWithSound: (() -> Void)? = nil,
+        onResetComboGlowStyle: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -854,6 +878,18 @@ public struct PuzzleRootView: View {
         self.onToggleHighScoreBannerDeltaPoints = onToggleHighScoreBannerDeltaPoints
         self.onSelectHighScoreBannerAutoDismissSeconds = onSelectHighScoreBannerAutoDismissSeconds
         self.onResetHighScoreBannerStyle = onResetHighScoreBannerStyle
+        self.gestureDeadzonePresetSnapshot = gestureDeadzonePresetSnapshot
+        self.gestureDeadzonePresetError = gestureDeadzonePresetError
+        self.onSelectGestureDeadzoneDistance = onSelectGestureDeadzoneDistance
+        self.onToggleGestureDeadzoneDirectionalLock = onToggleGestureDeadzoneDirectionalLock
+        self.onToggleGestureDeadzoneIgnoreEdgeSwipes = onToggleGestureDeadzoneIgnoreEdgeSwipes
+        self.onResetGestureDeadzonePreset = onResetGestureDeadzonePreset
+        self.comboGlowStyleSnapshot = comboGlowStyleSnapshot
+        self.comboGlowStyleError = comboGlowStyleError
+        self.onSelectComboGlowMode = onSelectComboGlowMode
+        self.onSelectComboGlowMinimumComboCount = onSelectComboGlowMinimumComboCount
+        self.onToggleComboGlowPulseWithSound = onToggleComboGlowPulseWithSound
+        self.onResetComboGlowStyle = onResetComboGlowStyle
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1113,6 +1149,8 @@ public struct PuzzleRootView: View {
         if cornerBadgeStyleError != nil { count += 1 }
         if hapticPatternPresetError != nil { count += 1 }
         if highScoreBannerStyleError != nil { count += 1 }
+        if gestureDeadzonePresetError != nil { count += 1 }
+        if comboGlowStyleError != nil { count += 1 }
         return count
     }
 
@@ -2243,6 +2281,36 @@ public struct PuzzleRootView: View {
                     onSelectVariant: onSelectHighScoreBannerVariant,
                     onToggleDeltaPoints: onToggleHighScoreBannerDeltaPoints,
                     onSelectAutoDismissSeconds: onSelectHighScoreBannerAutoDismissSeconds
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let gestureDeadzonePresetError {
+                GestureDeadzonePresetErrorBannerView(
+                    error: gestureDeadzonePresetError,
+                    onReset: onResetGestureDeadzonePreset
+                )
+            }
+            if let gestureDeadzonePresetSnapshot {
+                GestureDeadzonePresetCardView(
+                    snapshot: gestureDeadzonePresetSnapshot,
+                    onSelectDistance: onSelectGestureDeadzoneDistance,
+                    onToggleDirectionalLock: onToggleGestureDeadzoneDirectionalLock,
+                    onToggleIgnoreEdgeSwipes: onToggleGestureDeadzoneIgnoreEdgeSwipes
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let comboGlowStyleError {
+                ComboGlowStyleErrorBannerView(
+                    error: comboGlowStyleError,
+                    onReset: onResetComboGlowStyle
+                )
+            }
+            if let comboGlowStyleSnapshot {
+                ComboGlowStyleCardView(
+                    snapshot: comboGlowStyleSnapshot,
+                    onSelectMode: onSelectComboGlowMode,
+                    onSelectMinimumComboCount: onSelectComboGlowMinimumComboCount,
+                    onTogglePulseWithSound: onToggleComboGlowPulseWithSound
                 )
                 .opacity(secondaryChromeOpacity)
             }

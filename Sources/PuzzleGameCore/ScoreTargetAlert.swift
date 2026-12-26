@@ -100,6 +100,9 @@ public final class UserDefaultsScoreTargetAlertStore: ScoreTargetAlertStore {
             guard raw.targetScore > 0 else {
                 throw ScoreTargetAlertError.corruptedData
             }
+            if let reachedScore = raw.reachedScore, reachedScore < raw.targetScore {
+                throw ScoreTargetAlertError.corruptedData
+            }
             return ScoreTargetAlertSnapshot(
                 targetScore: raw.targetScore,
                 reachedScore: raw.reachedScore,

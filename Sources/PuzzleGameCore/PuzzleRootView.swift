@@ -1408,6 +1408,7 @@ public struct PuzzleRootView: View {
                     snapshot: restReminderSnapshot,
                     onAcknowledgeBreak: onAcknowledgeRestReminderBreak
                 )
+                .opacity(secondaryChromeOpacity)
             }
 
             if let boardPresetFavoritesError {
@@ -1422,6 +1423,7 @@ public struct PuzzleRootView: View {
                     snapshot: boardPresetFavoritesSnapshot,
                     onSelectPreset: onSelectBoardPresetFavorite
                 )
+                .opacity(secondaryChromeOpacity)
             }
 
             if let endlessScoreGoalError {
@@ -1436,6 +1438,7 @@ public struct PuzzleRootView: View {
                     snapshot: endlessScoreGoalSnapshot,
                     onSelectTarget: onSelectEndlessScoreGoalTarget
                 )
+                .opacity(secondaryChromeOpacity)
             }
 
             if let statisticsSnapshot {

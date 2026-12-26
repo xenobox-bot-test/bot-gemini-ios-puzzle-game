@@ -148,6 +148,9 @@ public final class BoardPresetFavoritesController {
 
     @discardableResult
     public func addPreset(name: String, boardSize: Int, focusPreset: FocusModePreset = .standard) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             lastError = .emptyName
@@ -171,7 +174,13 @@ public final class BoardPresetFavoritesController {
 
     @discardableResult
     public func removePreset(id: String) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let remaining = snapshot.presets.filter { $0.id != id }
+        guard remaining.count != snapshot.presets.count else {
+            return false
+        }
         let updated = BoardPresetFavoritesSnapshot(presets: remaining, maxPresets: snapshot.maxPresets)
         return persist(updated)
     }

@@ -184,6 +184,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastScoreBadgeLayoutPresetError: ScoreBadgeLayoutPresetError?
     @Published public private(set) var undoButtonPlacementPresetSnapshot: UndoButtonPlacementPresetSnapshot?
     @Published public private(set) var lastUndoButtonPlacementPresetError: UndoButtonPlacementPresetError?
+    @Published public private(set) var moveCounterStylePresetSnapshot: MoveCounterStylePresetSnapshot?
+    @Published public private(set) var lastMoveCounterStylePresetError: MoveCounterStylePresetError?
+    @Published public private(set) var boardPaddingDensityPresetSnapshot: BoardPaddingDensityPresetSnapshot?
+    @Published public private(set) var lastBoardPaddingDensityPresetError: BoardPaddingDensityPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -277,6 +281,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileElevationShadowPresetController: TileElevationShadowPresetController?
     public let scoreBadgeLayoutPresetController: ScoreBadgeLayoutPresetController?
     public let undoButtonPlacementPresetController: UndoButtonPlacementPresetController?
+    public let moveCounterStylePresetController: MoveCounterStylePresetController?
+    public let boardPaddingDensityPresetController: BoardPaddingDensityPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -490,7 +496,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardBorderStylePresetController: BoardBorderStylePresetController? = nil,
         tileElevationShadowPresetController: TileElevationShadowPresetController? = nil,
         scoreBadgeLayoutPresetController: ScoreBadgeLayoutPresetController? = nil,
-        undoButtonPlacementPresetController: UndoButtonPlacementPresetController? = nil
+        undoButtonPlacementPresetController: UndoButtonPlacementPresetController? = nil,
+        moveCounterStylePresetController: MoveCounterStylePresetController? = nil,
+        boardPaddingDensityPresetController: BoardPaddingDensityPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -749,6 +757,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.undoButtonPlacementPresetController = undoButtonPlacementPresetController
         self.undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
         self.lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
+        self.moveCounterStylePresetController = moveCounterStylePresetController
+        self.moveCounterStylePresetSnapshot = moveCounterStylePresetController?.snapshot
+        self.lastMoveCounterStylePresetError = moveCounterStylePresetController?.lastError
+        self.boardPaddingDensityPresetController = boardPaddingDensityPresetController
+        self.boardPaddingDensityPresetSnapshot = boardPaddingDensityPresetController?.snapshot
+        self.lastBoardPaddingDensityPresetError = boardPaddingDensityPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3358,6 +3372,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectMoveCounterStyle(_ style: MoveCounterStyleOption) -> Bool {
+        let didSelect = moveCounterStylePresetController?.selectStyle(style) ?? false
+        moveCounterStylePresetSnapshot = moveCounterStylePresetController?.snapshot
+        lastMoveCounterStylePresetError = moveCounterStylePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setMoveCounterShowMovesPerMinute(_ enabled: Bool) -> Bool {
+        let didUpdate = moveCounterStylePresetController?.setShowMovesPerMinute(enabled) ?? false
+        moveCounterStylePresetSnapshot = moveCounterStylePresetController?.snapshot
+        lastMoveCounterStylePresetError = moveCounterStylePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setMoveCounterHighlightLowMoves(_ enabled: Bool) -> Bool {
+        let didUpdate = moveCounterStylePresetController?.setHighlightLowMoves(enabled) ?? false
+        moveCounterStylePresetSnapshot = moveCounterStylePresetController?.snapshot
+        lastMoveCounterStylePresetError = moveCounterStylePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetMoveCounterStylePreset() {
+        moveCounterStylePresetController?.reset()
+        moveCounterStylePresetSnapshot = moveCounterStylePresetController?.snapshot
+        lastMoveCounterStylePresetError = moveCounterStylePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardPaddingDensity(_ density: BoardPaddingDensityOption) -> Bool {
+        let didSelect = boardPaddingDensityPresetController?.selectDensity(density) ?? false
+        boardPaddingDensityPresetSnapshot = boardPaddingDensityPresetController?.snapshot
+        lastBoardPaddingDensityPresetError = boardPaddingDensityPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardPaddingCompactOnSmallScreens(_ enabled: Bool) -> Bool {
+        let didUpdate = boardPaddingDensityPresetController?.setCompactOnSmallScreens(enabled) ?? false
+        boardPaddingDensityPresetSnapshot = boardPaddingDensityPresetController?.snapshot
+        lastBoardPaddingDensityPresetError = boardPaddingDensityPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardPaddingMirrorInnerSpacing(_ enabled: Bool) -> Bool {
+        let didUpdate = boardPaddingDensityPresetController?.setMirrorInnerSpacing(enabled) ?? false
+        boardPaddingDensityPresetSnapshot = boardPaddingDensityPresetController?.snapshot
+        lastBoardPaddingDensityPresetError = boardPaddingDensityPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardPaddingDensityPreset() {
+        boardPaddingDensityPresetController?.reset()
+        boardPaddingDensityPresetSnapshot = boardPaddingDensityPresetController?.snapshot
+        lastBoardPaddingDensityPresetError = boardPaddingDensityPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -4151,6 +4225,18 @@ public struct PuzzleGameScreen: View {
             onToggleUndoButtonShowRemainingCountBadge: { let current = viewModel.undoButtonPlacementPresetSnapshot?.showRemainingCountBadge ?? true; _ = viewModel.setUndoButtonShowRemainingCountBadge(!current) },
             onToggleUndoButtonConfirmInBottomBar: { let current = viewModel.undoButtonPlacementPresetSnapshot?.confirmInBottomBar ?? false; _ = viewModel.setUndoButtonConfirmInBottomBar(!current) },
             onResetUndoButtonPlacementPreset: { viewModel.resetUndoButtonPlacementPreset() },
+            moveCounterStylePresetSnapshot: viewModel.moveCounterStylePresetSnapshot,
+            moveCounterStylePresetError: viewModel.lastMoveCounterStylePresetError,
+            onSelectMoveCounterStyle: { _ = viewModel.selectMoveCounterStyle($0) },
+            onToggleMoveCounterShowMovesPerMinute: { let current = viewModel.moveCounterStylePresetSnapshot?.showMovesPerMinute ?? false; _ = viewModel.setMoveCounterShowMovesPerMinute(!current) },
+            onToggleMoveCounterHighlightLowMoves: { let current = viewModel.moveCounterStylePresetSnapshot?.highlightLowMoves ?? true; _ = viewModel.setMoveCounterHighlightLowMoves(!current) },
+            onResetMoveCounterStylePreset: { viewModel.resetMoveCounterStylePreset() },
+            boardPaddingDensityPresetSnapshot: viewModel.boardPaddingDensityPresetSnapshot,
+            boardPaddingDensityPresetError: viewModel.lastBoardPaddingDensityPresetError,
+            onSelectBoardPaddingDensity: { _ = viewModel.selectBoardPaddingDensity($0) },
+            onToggleBoardPaddingCompactOnSmallScreens: { let current = viewModel.boardPaddingDensityPresetSnapshot?.compactOnSmallScreens ?? true; _ = viewModel.setBoardPaddingCompactOnSmallScreens(!current) },
+            onToggleBoardPaddingMirrorInnerSpacing: { let current = viewModel.boardPaddingDensityPresetSnapshot?.mirrorInnerSpacing ?? false; _ = viewModel.setBoardPaddingMirrorInnerSpacing(!current) },
+            onResetBoardPaddingDensityPreset: { viewModel.resetBoardPaddingDensityPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -1308,6 +1308,7 @@ public struct PuzzleRootView: View {
                     snapshot: sessionBookmarkSnapshot,
                     onRemove: onRemoveSessionBookmark
                 )
+                .opacity(secondaryChromeOpacity)
             }
 
             if let movePaceError {
@@ -1319,6 +1320,7 @@ public struct PuzzleRootView: View {
 
             if let movePaceSnapshot {
                 MovePaceCardView(snapshot: movePaceSnapshot)
+                    .opacity(secondaryChromeOpacity)
             }
 
             if let focusModeError {
@@ -1344,6 +1346,7 @@ public struct PuzzleRootView: View {
 
             if let personalBestArchiveSnapshot {
                 PersonalBestArchiveCardView(snapshot: personalBestArchiveSnapshot)
+                    .opacity(secondaryChromeOpacity)
             }
 
             if let warmupDrillError {
@@ -1355,6 +1358,7 @@ public struct PuzzleRootView: View {
 
             if let warmupDrillSnapshot {
                 WarmupDrillCardView(snapshot: warmupDrillSnapshot)
+                    .opacity(secondaryChromeOpacity)
             }
 
             if let cornerAnchorError {
@@ -1369,6 +1373,7 @@ public struct PuzzleRootView: View {
                     snapshot: cornerAnchorSnapshot,
                     onSelectCorner: onSelectCornerAnchor
                 )
+                .opacity(secondaryChromeOpacity)
             }
 
             if let mergeEfficiencyError {
@@ -1380,6 +1385,7 @@ public struct PuzzleRootView: View {
 
             if let mergeEfficiencySnapshot {
                 MergeEfficiencyCardView(snapshot: mergeEfficiencySnapshot)
+                    .opacity(secondaryChromeOpacity)
             }
 
             if let tileGoalTargetError {
@@ -1394,6 +1400,7 @@ public struct PuzzleRootView: View {
                     snapshot: tileGoalTargetSnapshot,
                     onSelectTarget: onSelectTileGoalTarget
                 )
+                .opacity(secondaryChromeOpacity)
             }
 
             if let restReminderError {

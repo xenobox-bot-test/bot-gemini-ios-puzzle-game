@@ -170,6 +170,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTurnHintDelayPresetError: TurnHintDelayPresetError?
     @Published public private(set) var tileLabelFormatPresetSnapshot: TileLabelFormatPresetSnapshot?
     @Published public private(set) var lastTileLabelFormatPresetError: TileLabelFormatPresetError?
+    @Published public private(set) var mergeStreakBannerPresetSnapshot: MergeStreakBannerPresetSnapshot?
+    @Published public private(set) var lastMergeStreakBannerPresetError: MergeStreakBannerPresetError?
+    @Published public private(set) var gameOverSummaryStylePresetSnapshot: GameOverSummaryStylePresetSnapshot?
+    @Published public private(set) var lastGameOverSummaryStylePresetError: GameOverSummaryStylePresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -256,6 +260,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let scoreMilestoneAlertPresetController: ScoreMilestoneAlertPresetController?
     public let turnHintDelayPresetController: TurnHintDelayPresetController?
     public let tileLabelFormatPresetController: TileLabelFormatPresetController?
+    public let mergeStreakBannerPresetController: MergeStreakBannerPresetController?
+    public let gameOverSummaryStylePresetController: GameOverSummaryStylePresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -462,7 +468,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardGridStylePresetController: BoardGridStylePresetController? = nil,
         scoreMilestoneAlertPresetController: ScoreMilestoneAlertPresetController? = nil,
         turnHintDelayPresetController: TurnHintDelayPresetController? = nil,
-        tileLabelFormatPresetController: TileLabelFormatPresetController? = nil
+        tileLabelFormatPresetController: TileLabelFormatPresetController? = nil,
+        mergeStreakBannerPresetController: MergeStreakBannerPresetController? = nil,
+        gameOverSummaryStylePresetController: GameOverSummaryStylePresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -700,6 +708,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileLabelFormatPresetController = tileLabelFormatPresetController
         self.tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
         self.lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
+        self.mergeStreakBannerPresetController = mergeStreakBannerPresetController
+        self.mergeStreakBannerPresetSnapshot = mergeStreakBannerPresetController?.snapshot
+        self.lastMergeStreakBannerPresetError = mergeStreakBannerPresetController?.lastError
+        self.gameOverSummaryStylePresetController = gameOverSummaryStylePresetController
+        self.gameOverSummaryStylePresetSnapshot = gameOverSummaryStylePresetController?.snapshot
+        self.lastGameOverSummaryStylePresetError = gameOverSummaryStylePresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3099,6 +3113,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectMergeStreakBannerStyle(_ style: MergeStreakBannerOption) -> Bool {
+        let didSelect = mergeStreakBannerPresetController?.selectStyle(style) ?? false
+        mergeStreakBannerPresetSnapshot = mergeStreakBannerPresetController?.snapshot
+        lastMergeStreakBannerPresetError = mergeStreakBannerPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setMergeStreakBannerShowMultiplierBadge(_ enabled: Bool) -> Bool {
+        let didUpdate = mergeStreakBannerPresetController?.setShowMultiplierBadge(enabled) ?? false
+        mergeStreakBannerPresetSnapshot = mergeStreakBannerPresetController?.snapshot
+        lastMergeStreakBannerPresetError = mergeStreakBannerPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setMergeStreakBannerKeepVisibleDuringCombo(_ enabled: Bool) -> Bool {
+        let didUpdate = mergeStreakBannerPresetController?.setKeepVisibleDuringCombo(enabled) ?? false
+        mergeStreakBannerPresetSnapshot = mergeStreakBannerPresetController?.snapshot
+        lastMergeStreakBannerPresetError = mergeStreakBannerPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetMergeStreakBannerPreset() {
+        mergeStreakBannerPresetController?.reset()
+        mergeStreakBannerPresetSnapshot = mergeStreakBannerPresetController?.snapshot
+        lastMergeStreakBannerPresetError = mergeStreakBannerPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectGameOverSummaryStyle(_ style: GameOverSummaryStyleOption) -> Bool {
+        let didSelect = gameOverSummaryStylePresetController?.selectStyle(style) ?? false
+        gameOverSummaryStylePresetSnapshot = gameOverSummaryStylePresetController?.snapshot
+        lastGameOverSummaryStylePresetError = gameOverSummaryStylePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setGameOverSummaryBoostHighContrast(_ enabled: Bool) -> Bool {
+        let didUpdate = gameOverSummaryStylePresetController?.setBoostHighContrast(enabled) ?? false
+        gameOverSummaryStylePresetSnapshot = gameOverSummaryStylePresetController?.snapshot
+        lastGameOverSummaryStylePresetError = gameOverSummaryStylePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setGameOverSummaryIncludeShareBadge(_ enabled: Bool) -> Bool {
+        let didUpdate = gameOverSummaryStylePresetController?.setIncludeShareBadge(enabled) ?? false
+        gameOverSummaryStylePresetSnapshot = gameOverSummaryStylePresetController?.snapshot
+        lastGameOverSummaryStylePresetError = gameOverSummaryStylePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetGameOverSummaryStylePreset() {
+        gameOverSummaryStylePresetController?.reset()
+        gameOverSummaryStylePresetSnapshot = gameOverSummaryStylePresetController?.snapshot
+        lastGameOverSummaryStylePresetError = gameOverSummaryStylePresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3850,6 +3924,18 @@ public struct PuzzleGameScreen: View {
             onToggleTileLabelFormatUppercaseSuffix: { let current = viewModel.tileLabelFormatPresetSnapshot?.uppercaseSuffix ?? true; _ = viewModel.setTileLabelFormatUppercaseSuffix(!current) },
             onToggleTileLabelFormatShowBasePrefix: { let current = viewModel.tileLabelFormatPresetSnapshot?.showBasePrefix ?? false; _ = viewModel.setTileLabelFormatShowBasePrefix(!current) },
             onResetTileLabelFormatPreset: { viewModel.resetTileLabelFormatPreset() },
+            mergeStreakBannerPresetSnapshot: viewModel.mergeStreakBannerPresetSnapshot,
+            mergeStreakBannerPresetError: viewModel.lastMergeStreakBannerPresetError,
+            onSelectMergeStreakBannerStyle: { _ = viewModel.selectMergeStreakBannerStyle($0) },
+            onToggleMergeStreakBannerShowMultiplierBadge: { let current = viewModel.mergeStreakBannerPresetSnapshot?.showMultiplierBadge ?? true; _ = viewModel.setMergeStreakBannerShowMultiplierBadge(!current) },
+            onToggleMergeStreakBannerKeepVisibleDuringCombo: { let current = viewModel.mergeStreakBannerPresetSnapshot?.keepVisibleDuringCombo ?? true; _ = viewModel.setMergeStreakBannerKeepVisibleDuringCombo(!current) },
+            onResetMergeStreakBannerPreset: { viewModel.resetMergeStreakBannerPreset() },
+            gameOverSummaryStylePresetSnapshot: viewModel.gameOverSummaryStylePresetSnapshot,
+            gameOverSummaryStylePresetError: viewModel.lastGameOverSummaryStylePresetError,
+            onSelectGameOverSummaryStyle: { _ = viewModel.selectGameOverSummaryStyle($0) },
+            onToggleGameOverSummaryBoostHighContrast: { let current = viewModel.gameOverSummaryStylePresetSnapshot?.boostHighContrast ?? true; _ = viewModel.setGameOverSummaryBoostHighContrast(!current) },
+            onToggleGameOverSummaryIncludeShareBadge: { let current = viewModel.gameOverSummaryStylePresetSnapshot?.includeShareBadge ?? false; _ = viewModel.setGameOverSummaryIncludeShareBadge(!current) },
+            onResetGameOverSummaryStylePreset: { viewModel.resetGameOverSummaryStylePreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

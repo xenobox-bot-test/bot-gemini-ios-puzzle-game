@@ -163,6 +163,10 @@ public final class PuzzleGameAppAssembly {
     public let turnHintDelayPresetController: TurnHintDelayPresetController
     public let tileLabelFormatPresetStore: TileLabelFormatPresetStore
     public let tileLabelFormatPresetController: TileLabelFormatPresetController
+    public let mergeStreakBannerPresetStore: MergeStreakBannerPresetStore
+    public let mergeStreakBannerPresetController: MergeStreakBannerPresetController
+    public let gameOverSummaryStylePresetStore: GameOverSummaryStylePresetStore
+    public let gameOverSummaryStylePresetController: GameOverSummaryStylePresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -251,6 +255,8 @@ public final class PuzzleGameAppAssembly {
         scoreMilestoneAlertPresetStore: ScoreMilestoneAlertPresetStore = InMemoryScoreMilestoneAlertPresetStore(),
         turnHintDelayPresetStore: TurnHintDelayPresetStore = InMemoryTurnHintDelayPresetStore(),
         tileLabelFormatPresetStore: TileLabelFormatPresetStore = InMemoryTileLabelFormatPresetStore(),
+        mergeStreakBannerPresetStore: MergeStreakBannerPresetStore = InMemoryMergeStreakBannerPresetStore(),
+        gameOverSummaryStylePresetStore: GameOverSummaryStylePresetStore = InMemoryGameOverSummaryStylePresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -335,6 +341,8 @@ public final class PuzzleGameAppAssembly {
         let scoreMilestoneAlertPresetController = ScoreMilestoneAlertPresetController(store: scoreMilestoneAlertPresetStore)
         let turnHintDelayPresetController = TurnHintDelayPresetController(store: turnHintDelayPresetStore)
         let tileLabelFormatPresetController = TileLabelFormatPresetController(store: tileLabelFormatPresetStore)
+        let mergeStreakBannerPresetController = MergeStreakBannerPresetController(store: mergeStreakBannerPresetStore)
+        let gameOverSummaryStylePresetController = GameOverSummaryStylePresetController(store: gameOverSummaryStylePresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -505,6 +513,10 @@ public final class PuzzleGameAppAssembly {
         self.turnHintDelayPresetController = turnHintDelayPresetController
         self.tileLabelFormatPresetStore = tileLabelFormatPresetStore
         self.tileLabelFormatPresetController = tileLabelFormatPresetController
+        self.mergeStreakBannerPresetStore = mergeStreakBannerPresetStore
+        self.mergeStreakBannerPresetController = mergeStreakBannerPresetController
+        self.gameOverSummaryStylePresetStore = gameOverSummaryStylePresetStore
+        self.gameOverSummaryStylePresetController = gameOverSummaryStylePresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -587,7 +599,9 @@ public final class PuzzleGameAppAssembly {
             boardGridStylePresetController: boardGridStylePresetController,
             scoreMilestoneAlertPresetController: scoreMilestoneAlertPresetController,
             turnHintDelayPresetController: turnHintDelayPresetController,
-            tileLabelFormatPresetController: tileLabelFormatPresetController
+            tileLabelFormatPresetController: tileLabelFormatPresetController,
+            mergeStreakBannerPresetController: mergeStreakBannerPresetController,
+            gameOverSummaryStylePresetController: gameOverSummaryStylePresetController
         )
     }
 
@@ -679,6 +693,8 @@ public final class PuzzleGameAppAssembly {
         scoreMilestoneAlertPresetKey: String = "puzzle_game.score_milestone_alert_preset.v1",
         turnHintDelayPresetKey: String = "puzzle_game.turn_hint_delay_preset.v1",
         tileLabelFormatPresetKey: String = "puzzle_game.tile_label_format_preset.v1",
+        mergeStreakBannerPresetKey: String = "puzzle_game.merge_streak_banner_preset.v1",
+        gameOverSummaryStylePresetKey: String = "puzzle_game.game_over_summary_style_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1010,6 +1026,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileLabelFormatPresetKey
         )
+        let mergeStreakBannerPresetStore = UserDefaultsMergeStreakBannerPresetStore(
+            userDefaults: userDefaults,
+            key: mergeStreakBannerPresetKey
+        )
+        let gameOverSummaryStylePresetStore = UserDefaultsGameOverSummaryStylePresetStore(
+            userDefaults: userDefaults,
+            key: gameOverSummaryStylePresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1093,6 +1117,8 @@ public final class PuzzleGameAppAssembly {
             scoreMilestoneAlertPresetStore: scoreMilestoneAlertPresetStore,
             turnHintDelayPresetStore: turnHintDelayPresetStore,
             tileLabelFormatPresetStore: tileLabelFormatPresetStore,
+            mergeStreakBannerPresetStore: mergeStreakBannerPresetStore,
+            gameOverSummaryStylePresetStore: gameOverSummaryStylePresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -3006,6 +3032,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileLabelFormatPreset()
     }
 
+    public var mergeStreakBannerPresetSnapshot: MergeStreakBannerPresetSnapshot? {
+        gameViewModel.mergeStreakBannerPresetSnapshot
+    }
+
+    public var lastMergeStreakBannerPresetError: MergeStreakBannerPresetError? {
+        gameViewModel.lastMergeStreakBannerPresetError
+    }
+
+    @discardableResult
+    public func selectMergeStreakBannerStyle(_ style: MergeStreakBannerOption) -> Bool {
+        gameViewModel.selectMergeStreakBannerStyle(style)
+    }
+
+    @discardableResult
+    public func setMergeStreakBannerShowMultiplierBadge(_ enabled: Bool) -> Bool {
+        gameViewModel.setMergeStreakBannerShowMultiplierBadge(enabled)
+    }
+
+    @discardableResult
+    public func setMergeStreakBannerKeepVisibleDuringCombo(_ enabled: Bool) -> Bool {
+        gameViewModel.setMergeStreakBannerKeepVisibleDuringCombo(enabled)
+    }
+
+    public func resetMergeStreakBannerPreset() {
+        gameViewModel.resetMergeStreakBannerPreset()
+    }
+
+    public var gameOverSummaryStylePresetSnapshot: GameOverSummaryStylePresetSnapshot? {
+        gameViewModel.gameOverSummaryStylePresetSnapshot
+    }
+
+    public var lastGameOverSummaryStylePresetError: GameOverSummaryStylePresetError? {
+        gameViewModel.lastGameOverSummaryStylePresetError
+    }
+
+    @discardableResult
+    public func selectGameOverSummaryStyle(_ style: GameOverSummaryStyleOption) -> Bool {
+        gameViewModel.selectGameOverSummaryStyle(style)
+    }
+
+    @discardableResult
+    public func setGameOverSummaryBoostHighContrast(_ enabled: Bool) -> Bool {
+        gameViewModel.setGameOverSummaryBoostHighContrast(enabled)
+    }
+
+    @discardableResult
+    public func setGameOverSummaryIncludeShareBadge(_ enabled: Bool) -> Bool {
+        gameViewModel.setGameOverSummaryIncludeShareBadge(enabled)
+    }
+
+    public func resetGameOverSummaryStylePreset() {
+        gameViewModel.resetGameOverSummaryStylePreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -3088,6 +3168,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetScoreMilestoneAlertPreset()
         gameViewModel.resetTurnHintDelayPreset()
         gameViewModel.resetTileLabelFormatPreset()
+        gameViewModel.resetMergeStreakBannerPreset()
+        gameViewModel.resetGameOverSummaryStylePreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

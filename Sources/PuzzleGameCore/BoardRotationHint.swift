@@ -212,6 +212,9 @@ public final class BoardRotationHintController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.preferredDirection != direction else {
             return false
         }
@@ -288,7 +291,8 @@ public struct BoardRotationHintCardView: View {
         case .idle:
             return "Board rotation hints ready. Preferred direction \(snapshot.preferredDirection.displayName)."
         case .showing:
-            return "Try rotating \(snapshot.preferredDirection.displayName.lowercased()). Shown \(snapshot.totalHintsShown) times."
+            let unit = snapshot.totalHintsShown == 1 ? "time" : "times"
+            return "Try rotating \(snapshot.preferredDirection.displayName.lowercased()). Shown \(snapshot.totalHintsShown) \(unit)."
         }
     }
 

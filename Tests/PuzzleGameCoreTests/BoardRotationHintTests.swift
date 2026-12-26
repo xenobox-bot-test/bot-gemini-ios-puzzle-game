@@ -26,6 +26,8 @@ final class BoardRotationHintTests: XCTestCase {
         XCTAssertTrue(controller.setEnabled(false))
         XCTAssertFalse(controller.setEnabled(false))
         XCTAssertFalse(controller.showHint())
+        XCTAssertFalse(controller.selectDirection(.clockwise))
+        XCTAssertEqual(controller.snapshot.preferredDirection, .counterClockwise)
         XCTAssertEqual(controller.snapshot.totalHintsShown, 1)
     }
 
@@ -66,6 +68,48 @@ final class BoardRotationHintTests: XCTestCase {
         }
     }
 
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveBoardRotationHintStore: BoardRotationHintStore {
+            private(set) var clearCount = 0
+            var errorToThrow: Error = BoardRotationHintError.saveFailed
+            private let snapshot = BoardRotationHintSnapshot()
+
+            func load() throws -> BoardRotationHintSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: BoardRotationHintSnapshot) throws {
+                throw errorToThrow
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveBoardRotationHintStore()
+        let controller = BoardRotationHintController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.setEnabled(false))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        store.errorToThrow = NSError(domain: "BoardRotationHintTests", code: 1)
+        XCTAssertFalse(controller.showHint(direction: .counterClockwise))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        XCTAssertFalse(controller.selectDirection(.counterClockwise))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, BoardRotationHintSnapshot())
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStatesAndErrorBanner() {
@@ -91,6 +135,11 @@ final class BoardRotationHintTests: XCTestCase {
         )
         XCTAssertEqual(showingCard.visualState, .showing)
         XCTAssertTrue(showingCard.accessibilitySummary.contains("counter-clockwise"))
+        XCTAssertTrue(showingCard.accessibilitySummary.contains("Shown 2 times."))
+        let singularCard = BoardRotationHintCardView(
+            snapshot: BoardRotationHintSnapshot(isEnabled: true, preferredDirection: .clockwise, totalHintsShown: 1, isHintVisible: true)
+        )
+        XCTAssertTrue(singularCard.accessibilitySummary.contains("Shown 1 time."))
         _ = showingCard.body
 
         let errorBanner = BoardRotationHintErrorBannerView(error: .corruptedData, onReset: {})

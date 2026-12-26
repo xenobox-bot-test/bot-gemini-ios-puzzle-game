@@ -187,6 +187,11 @@ public struct PuzzleRootView: View {
     public let tileThemeFavoritesError: TileThemeFavoritesError?
     public let onSelectFavoriteTileTheme: ((String) -> Void)?
     public let onResetTileThemeFavorites: (() -> Void)?
+    public let milestoneAudioCuePreferencesSnapshot: MilestoneAudioCuePreferencesSnapshot?
+    public let milestoneAudioCuePreferencesError: MilestoneAudioCuePreferencesError?
+    public let onToggleMilestoneAudioCueEnabled: (() -> Void)?
+    public let onSelectMilestoneAudioCueStyle: ((MilestoneAudioCueStyle) -> Void)?
+    public let onResetMilestoneAudioCuePreferences: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -367,6 +372,11 @@ public struct PuzzleRootView: View {
         tileThemeFavoritesError: TileThemeFavoritesError? = nil,
         onSelectFavoriteTileTheme: ((String) -> Void)? = nil,
         onResetTileThemeFavorites: (() -> Void)? = nil,
+        milestoneAudioCuePreferencesSnapshot: MilestoneAudioCuePreferencesSnapshot? = nil,
+        milestoneAudioCuePreferencesError: MilestoneAudioCuePreferencesError? = nil,
+        onToggleMilestoneAudioCueEnabled: (() -> Void)? = nil,
+        onSelectMilestoneAudioCueStyle: ((MilestoneAudioCueStyle) -> Void)? = nil,
+        onResetMilestoneAudioCuePreferences: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -545,6 +555,11 @@ public struct PuzzleRootView: View {
         self.tileThemeFavoritesError = tileThemeFavoritesError
         self.onSelectFavoriteTileTheme = onSelectFavoriteTileTheme
         self.onResetTileThemeFavorites = onResetTileThemeFavorites
+        self.milestoneAudioCuePreferencesSnapshot = milestoneAudioCuePreferencesSnapshot
+        self.milestoneAudioCuePreferencesError = milestoneAudioCuePreferencesError
+        self.onToggleMilestoneAudioCueEnabled = onToggleMilestoneAudioCueEnabled
+        self.onSelectMilestoneAudioCueStyle = onSelectMilestoneAudioCueStyle
+        self.onResetMilestoneAudioCuePreferences = onResetMilestoneAudioCuePreferences
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -786,6 +801,7 @@ public struct PuzzleRootView: View {
         if comboBonusBannerError != nil { count += 1 }
         if dailyStreakFreezeError != nil { count += 1 }
         if tileThemeFavoritesError != nil { count += 1 }
+        if milestoneAudioCuePreferencesError != nil { count += 1 }
         return count
     }
 
@@ -1651,6 +1667,20 @@ public struct PuzzleRootView: View {
                 TileThemeFavoritesCardView(
                     snapshot: tileThemeFavoritesSnapshot,
                     onSelectTheme: onSelectFavoriteTileTheme
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let milestoneAudioCuePreferencesError {
+                MilestoneAudioCuePreferencesErrorBannerView(
+                    error: milestoneAudioCuePreferencesError,
+                    onReset: onResetMilestoneAudioCuePreferences
+                )
+            }
+            if let milestoneAudioCuePreferencesSnapshot {
+                MilestoneAudioCuePreferencesCardView(
+                    snapshot: milestoneAudioCuePreferencesSnapshot,
+                    onToggleEnabled: onToggleMilestoneAudioCueEnabled,
+                    onSelectStyle: onSelectMilestoneAudioCueStyle
                 )
                 .opacity(secondaryChromeOpacity)
             }

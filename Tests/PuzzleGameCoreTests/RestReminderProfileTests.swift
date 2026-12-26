@@ -1,0 +1,75 @@
+import Foundation
+import XCTest
+@testable import PuzzleGameCore
+
+final class RestReminderProfileTests: XCTestCase {
+    private func makeIsolatedDefaults() -> UserDefaults {
+        let suiteName = "puzzle.rest.reminder.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        addTeardownBlock {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+        return defaults
+    }
+
+    func testEnableIntervalBreakPersistAndReset() {
+        let defaults = makeIsolatedDefaults()
+        let key = "test.rest_reminder.v1"
+        let store = UserDefaultsRestReminderStore(userDefaults: defaults, key: key)
+        let controller = RestReminderController(store: store)
+
+        XCTAssertFalse(controller.snapshot.isEnabled)
+        XCTAssertTrue(controller.setEnabled(true))
+        XCTAssertTrue(controller.selectInterval(.fifteenMinutes))
+        XCTAssertTrue(controller.recordPlayDuration(900))
+        XCTAssertTrue(controller.snapshot.isReminderDue)
+
+        let reloaded = RestReminderController(store: store)
+        XCTAssertTrue(reloaded.snapshot.isReminderDue)
+        XCTAssertTrue(reloaded.acknowledgeBreak())
+        XCTAssertFalse(reloaded.snapshot.isReminderDue)
+        XCTAssertEqual(reloaded.snapshot.breaksTaken, 1)
+
+        reloaded.reset()
+        XCTAssertFalse(reloaded.snapshot.isEnabled)
+        XCTAssertEqual(reloaded.snapshot.breaksTaken, 0)
+        XCTAssertNil(reloaded.lastError)
+    }
+
+    func testInvalidDurationAndCorruptedDataErrors() {
+        let defaults = makeIsolatedDefaults()
+        let key = "test.rest_reminder.corrupt.v1"
+        defaults.set(Data("broken".utf8), forKey: key)
+
+        let store = UserDefaultsRestReminderStore(userDefaults: defaults, key: key)
+        let controller = RestReminderController(store: store)
+        XCTAssertEqual(controller.lastError, .corruptedData)
+
+        XCTAssertFalse(controller.recordPlayDuration(0))
+        XCTAssertEqual(controller.lastError, .invalidDuration)
+
+        controller.reset()
+        XCTAssertNil(controller.lastError)
+    }
+
+    #if canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testCardVisualStatesAndAccessibilitySummary() {
+        let off = RestReminderCardView(snapshot: RestReminderSnapshot())
+        XCTAssertEqual(off.visualState, .off)
+        XCTAssertEqual(off.accessibilitySummary, "Rest reminder off")
+
+        let tracking = RestReminderCardView(
+            snapshot: RestReminderSnapshot(isEnabled: true, interval: .thirtyMinutes, continuousPlaySeconds: 300, breaksTaken: 1)
+        )
+        XCTAssertEqual(tracking.visualState, .tracking)
+        XCTAssertTrue(tracking.accessibilitySummary.contains("every 30m"))
+
+        let due = RestReminderCardView(
+            snapshot: RestReminderSnapshot(isEnabled: true, interval: .fifteenMinutes, continuousPlaySeconds: 1000)
+        )
+        XCTAssertEqual(due.visualState, .due)
+        XCTAssertTrue(due.accessibilitySummary.contains("short break"))
+    }
+    #endif
+}

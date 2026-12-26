@@ -746,6 +746,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileOuterGlowEmphasizeHighTiles: (() -> Void)?
     public let onToggleTileOuterGlowSoftenInDarkMode: (() -> Void)?
     public let onResetTileOuterGlowPreset: (() -> Void)?
+    public let boardOuterShadowPresetSnapshot: BoardOuterShadowPresetSnapshot?
+    public let boardOuterShadowPresetError: BoardOuterShadowPresetError?
+    public let onSelectBoardOuterShadowStyle: ((BoardOuterShadowStyle) -> Void)?
+    public let onToggleBoardOuterShadowLiftOnActiveMove: (() -> Void)?
+    public let onToggleBoardOuterShadowSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardOuterShadowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1485,6 +1491,12 @@ public struct PuzzleRootView: View {
         onToggleTileOuterGlowEmphasizeHighTiles: (() -> Void)? = nil,
         onToggleTileOuterGlowSoftenInDarkMode: (() -> Void)? = nil,
         onResetTileOuterGlowPreset: (() -> Void)? = nil,
+        boardOuterShadowPresetSnapshot: BoardOuterShadowPresetSnapshot? = nil,
+        boardOuterShadowPresetError: BoardOuterShadowPresetError? = nil,
+        onSelectBoardOuterShadowStyle: ((BoardOuterShadowStyle) -> Void)? = nil,
+        onToggleBoardOuterShadowLiftOnActiveMove: (() -> Void)? = nil,
+        onToggleBoardOuterShadowSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardOuterShadowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2222,6 +2234,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileOuterGlowEmphasizeHighTiles = onToggleTileOuterGlowEmphasizeHighTiles
         self.onToggleTileOuterGlowSoftenInDarkMode = onToggleTileOuterGlowSoftenInDarkMode
         self.onResetTileOuterGlowPreset = onResetTileOuterGlowPreset
+        self.boardOuterShadowPresetSnapshot = boardOuterShadowPresetSnapshot
+        self.boardOuterShadowPresetError = boardOuterShadowPresetError
+        self.onSelectBoardOuterShadowStyle = onSelectBoardOuterShadowStyle
+        self.onToggleBoardOuterShadowLiftOnActiveMove = onToggleBoardOuterShadowLiftOnActiveMove
+        self.onToggleBoardOuterShadowSoftenInDarkMode = onToggleBoardOuterShadowSoftenInDarkMode
+        self.onResetBoardOuterShadowPreset = onResetBoardOuterShadowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2557,6 +2575,7 @@ public struct PuzzleRootView: View {
         if tileFrostTintPresetError != nil { count += 1 }
         if boardInlayLinePresetError != nil { count += 1 }
         if tileOuterGlowPresetError != nil { count += 1 }
+        if boardOuterShadowPresetError != nil { count += 1 }
         return count
     }
 
@@ -4851,6 +4870,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileOuterGlowStyle,
                     onToggleEmphasizeHighTiles: onToggleTileOuterGlowEmphasizeHighTiles,
                     onToggleSoftenInDarkMode: onToggleTileOuterGlowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterShadowPresetError {
+                BoardOuterShadowPresetErrorBannerView(
+                    error: boardOuterShadowPresetError,
+                    onReset: onResetBoardOuterShadowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterShadowPresetSnapshot {
+                BoardOuterShadowPresetCardView(
+                    snapshot: boardOuterShadowPresetSnapshot,
+                    onSelectStyle: onSelectBoardOuterShadowStyle,
+                    onToggleLiftOnActiveMove: onToggleBoardOuterShadowLiftOnActiveMove,
+                    onToggleSoftenInDarkMode: onToggleBoardOuterShadowSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

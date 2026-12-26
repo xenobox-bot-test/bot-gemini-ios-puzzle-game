@@ -286,6 +286,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardInlayLinePresetError: BoardInlayLinePresetError?
     @Published public private(set) var tileOuterGlowPresetSnapshot: TileOuterGlowPresetSnapshot?
     @Published public private(set) var lastTileOuterGlowPresetError: TileOuterGlowPresetError?
+    @Published public private(set) var boardOuterShadowPresetSnapshot: BoardOuterShadowPresetSnapshot?
+    @Published public private(set) var lastBoardOuterShadowPresetError: BoardOuterShadowPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -430,6 +432,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileFrostTintPresetController: TileFrostTintPresetController?
     public let boardInlayLinePresetController: BoardInlayLinePresetController?
     public let tileOuterGlowPresetController: TileOuterGlowPresetController?
+    public let boardOuterShadowPresetController: BoardOuterShadowPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -694,7 +697,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardVignetteEdgePresetController: BoardVignetteEdgePresetController? = nil,
         tileFrostTintPresetController: TileFrostTintPresetController? = nil,
         boardInlayLinePresetController: BoardInlayLinePresetController? = nil,
-        tileOuterGlowPresetController: TileOuterGlowPresetController? = nil
+        tileOuterGlowPresetController: TileOuterGlowPresetController? = nil,
+        boardOuterShadowPresetController: BoardOuterShadowPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1106,6 +1110,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileOuterGlowPresetController = tileOuterGlowPresetController
         self.tileOuterGlowPresetSnapshot = tileOuterGlowPresetController?.snapshot
         self.lastTileOuterGlowPresetError = tileOuterGlowPresetController?.lastError
+        self.boardOuterShadowPresetController = boardOuterShadowPresetController
+        self.boardOuterShadowPresetSnapshot = boardOuterShadowPresetController?.snapshot
+        self.lastBoardOuterShadowPresetError = boardOuterShadowPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -5245,6 +5252,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileOuterGlowPresetError = tileOuterGlowPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardOuterShadowStyle(_ style: BoardOuterShadowStyle) -> Bool {
+        let didSelect = boardOuterShadowPresetController?.selectStyle(style) ?? false
+        boardOuterShadowPresetSnapshot = boardOuterShadowPresetController?.snapshot
+        lastBoardOuterShadowPresetError = boardOuterShadowPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardOuterShadowLiftOnActiveMove(_ enabled: Bool) -> Bool {
+        let didUpdate = boardOuterShadowPresetController?.setLiftOnActiveMove(enabled) ?? false
+        boardOuterShadowPresetSnapshot = boardOuterShadowPresetController?.snapshot
+        lastBoardOuterShadowPresetError = boardOuterShadowPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardOuterShadowSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardOuterShadowPresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardOuterShadowPresetSnapshot = boardOuterShadowPresetController?.snapshot
+        lastBoardOuterShadowPresetError = boardOuterShadowPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardOuterShadowPreset() {
+        boardOuterShadowPresetController?.reset()
+        boardOuterShadowPresetSnapshot = boardOuterShadowPresetController?.snapshot
+        lastBoardOuterShadowPresetError = boardOuterShadowPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -6344,6 +6381,12 @@ public struct PuzzleGameScreen: View {
             onToggleTileOuterGlowEmphasizeHighTiles: { let current = viewModel.tileOuterGlowPresetSnapshot?.emphasizeHighTiles ?? true; _ = viewModel.setTileOuterGlowEmphasizeHighTiles(!current) },
             onToggleTileOuterGlowSoftenInDarkMode: { let current = viewModel.tileOuterGlowPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileOuterGlowSoftenInDarkMode(!current) },
             onResetTileOuterGlowPreset: { viewModel.resetTileOuterGlowPreset() },
+            boardOuterShadowPresetSnapshot: viewModel.boardOuterShadowPresetSnapshot,
+            boardOuterShadowPresetError: viewModel.lastBoardOuterShadowPresetError,
+            onSelectBoardOuterShadowStyle: { _ = viewModel.selectBoardOuterShadowStyle($0) },
+            onToggleBoardOuterShadowLiftOnActiveMove: { let current = viewModel.boardOuterShadowPresetSnapshot?.liftOnActiveMove ?? true; _ = viewModel.setBoardOuterShadowLiftOnActiveMove(!current) },
+            onToggleBoardOuterShadowSoftenInDarkMode: { let current = viewModel.boardOuterShadowPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardOuterShadowSoftenInDarkMode(!current) },
+            onResetBoardOuterShadowPreset: { viewModel.resetBoardOuterShadowPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

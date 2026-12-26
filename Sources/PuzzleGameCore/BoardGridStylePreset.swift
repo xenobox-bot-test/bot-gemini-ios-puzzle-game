@@ -209,6 +209,9 @@ public final class BoardGridStylePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isStyled else {
+            return false
+        }
         guard snapshot.scaleWithBoardSize != enabled else {
             return false
         }
@@ -222,6 +225,9 @@ public final class BoardGridStylePresetController {
     @discardableResult
     public func setBoostContrastInDarkMode(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isStyled else {
             return false
         }
         guard snapshot.boostContrastInDarkMode != enabled else {
@@ -296,6 +302,20 @@ public struct BoardGridStylePresetCardView: View {
         }
     }
 
+    public var scaleButtonLabel: String {
+        guard snapshot.isStyled else {
+            return "Size Scale: Disabled"
+        }
+        return snapshot.scaleWithBoardSize ? "Size Scale: On" : "Size Scale: Off"
+    }
+
+    public var darkBoostButtonLabel: String {
+        guard snapshot.isStyled else {
+            return "Dark Boost: Disabled"
+        }
+        return snapshot.boostContrastInDarkMode ? "Dark Boost: On" : "Dark Boost: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Board grid style: \(snapshot.statusLabel)"]
         guard snapshot.isStyled else {
@@ -333,13 +353,15 @@ public struct BoardGridStylePresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleScaleWithBoardSize?() }) {
-                    Text(snapshot.scaleWithBoardSize ? "Size Scale: On" : "Size Scale: Off")
+                    Text(scaleButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isStyled)
                 Button(action: { onToggleBoostContrastInDarkMode?() }) {
-                    Text(snapshot.boostContrastInDarkMode ? "Dark Boost: On" : "Dark Boost: Off")
+                    Text(darkBoostButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isStyled)
             }
         }
         .padding(12)

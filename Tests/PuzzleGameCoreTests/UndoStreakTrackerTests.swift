@@ -76,6 +76,62 @@ final class UndoStreakTrackerTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingUndoStreakStore: UndoStreakStore {
+            var stored = UndoStreakSnapshot()
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> UndoStreakSnapshot {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: UndoStreakSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = UndoStreakSnapshot()
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let corruptedStore = FailingUndoStreakStore()
+        corruptedStore.loadError = UndoStreakError.corruptedData
+        let corruptedController = UndoStreakController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.recordCleanMove(count: 3))
+        XCTAssertFalse(corruptedController.recordUndoUsed())
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot, UndoStreakSnapshot())
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.recordCleanMove(count: 3))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingUndoStreakStore()
+        let saveFailController = UndoStreakController(store: saveFailStore)
+        XCTAssertTrue(saveFailController.recordCleanMove(count: 5))
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = UndoStreakError.saveFailed
+        XCTAssertFalse(saveFailController.recordUndoUsed())
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStateAndAccessibilitySummary() {

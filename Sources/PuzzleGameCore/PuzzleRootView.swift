@@ -470,6 +470,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardGridGapScaleForLargeBoards: (() -> Void)?
     public let onToggleBoardGridGapMatchOuterPadding: (() -> Void)?
     public let onResetBoardGridGapPreset: (() -> Void)?
+    public let tileSwipeTrailPresetSnapshot: TileSwipeTrailPresetSnapshot?
+    public let tileSwipeTrailPresetError: TileSwipeTrailPresetError?
+    public let onSelectTileSwipeTrailStyle: ((TileSwipeTrailOption) -> Void)?
+    public let onToggleTileSwipeTrailRespectReduceMotion: (() -> Void)?
+    public let onToggleTileSwipeTrailFadeOnMerge: (() -> Void)?
+    public let onResetTileSwipeTrailPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -933,6 +939,12 @@ public struct PuzzleRootView: View {
         onToggleBoardGridGapScaleForLargeBoards: (() -> Void)? = nil,
         onToggleBoardGridGapMatchOuterPadding: (() -> Void)? = nil,
         onResetBoardGridGapPreset: (() -> Void)? = nil,
+        tileSwipeTrailPresetSnapshot: TileSwipeTrailPresetSnapshot? = nil,
+        tileSwipeTrailPresetError: TileSwipeTrailPresetError? = nil,
+        onSelectTileSwipeTrailStyle: ((TileSwipeTrailOption) -> Void)? = nil,
+        onToggleTileSwipeTrailRespectReduceMotion: (() -> Void)? = nil,
+        onToggleTileSwipeTrailFadeOnMerge: (() -> Void)? = nil,
+        onResetTileSwipeTrailPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1394,6 +1406,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardGridGapScaleForLargeBoards = onToggleBoardGridGapScaleForLargeBoards
         self.onToggleBoardGridGapMatchOuterPadding = onToggleBoardGridGapMatchOuterPadding
         self.onResetBoardGridGapPreset = onResetBoardGridGapPreset
+        self.tileSwipeTrailPresetSnapshot = tileSwipeTrailPresetSnapshot
+        self.tileSwipeTrailPresetError = tileSwipeTrailPresetError
+        self.onSelectTileSwipeTrailStyle = onSelectTileSwipeTrailStyle
+        self.onToggleTileSwipeTrailRespectReduceMotion = onToggleTileSwipeTrailRespectReduceMotion
+        self.onToggleTileSwipeTrailFadeOnMerge = onToggleTileSwipeTrailFadeOnMerge
+        self.onResetTileSwipeTrailPreset = onResetTileSwipeTrailPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1683,6 +1701,7 @@ public struct PuzzleRootView: View {
         if boardThemeAccentPresetError != nil { count += 1 }
         if boardBackdropBlurPresetError != nil { count += 1 }
         if boardGridGapPresetError != nil { count += 1 }
+        if tileSwipeTrailPresetError != nil { count += 1 }
         return count
     }
 
@@ -3263,6 +3282,21 @@ public struct PuzzleRootView: View {
                     onSelectGap: onSelectBoardGridGap,
                     onToggleScaleForLargeBoards: onToggleBoardGridGapScaleForLargeBoards,
                     onToggleMatchOuterPadding: onToggleBoardGridGapMatchOuterPadding
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSwipeTrailPresetError {
+                TileSwipeTrailPresetErrorBannerView(
+                    error: tileSwipeTrailPresetError,
+                    onReset: onResetTileSwipeTrailPreset
+                )
+            }
+            if let tileSwipeTrailPresetSnapshot {
+                TileSwipeTrailPresetCardView(
+                    snapshot: tileSwipeTrailPresetSnapshot,
+                    onSelectStyle: onSelectTileSwipeTrailStyle,
+                    onToggleRespectReduceMotion: onToggleTileSwipeTrailRespectReduceMotion,
+                    onToggleFadeOnMerge: onToggleTileSwipeTrailFadeOnMerge
                 )
                 .opacity(secondaryChromeOpacity)
             }

@@ -34,14 +34,23 @@ final class GridLineOpacityPresetTests: XCTestCase {
         XCTAssertFalse(controller.setThickerOuterBorder(false))
 
         XCTAssertTrue(controller.selectLevel(.hidden))
+        XCTAssertFalse(controller.snapshot.isVisible)
         XCTAssertEqual(controller.snapshot.effectiveLineOpacity, 0.0)
+        XCTAssertEqual(controller.snapshot.outerBorderWidthPoints, 1.0)
         XCTAssertEqual(controller.snapshot.statusLabel, "Hidden")
 
+        XCTAssertFalse(controller.setShowCornerGuideDots(true))
+        XCTAssertFalse(controller.setThickerOuterBorder(true))
+        XCTAssertEqual(controller.snapshot.statusLabel, "Hidden")
+        XCTAssertEqual(controller.snapshot.outerBorderWidthPoints, 1.0)
+
+        XCTAssertTrue(controller.selectLevel(.subtle))
+        XCTAssertTrue(controller.snapshot.isVisible)
         XCTAssertTrue(controller.setShowCornerGuideDots(true))
-        XCTAssertEqual(controller.snapshot.statusLabel, "Hidden (dots)")
+        XCTAssertEqual(controller.snapshot.statusLabel, "Subtle (dots)")
 
         XCTAssertTrue(controller.setThickerOuterBorder(true))
-        XCTAssertEqual(controller.snapshot.statusLabel, "Hidden (dots, thick border)")
+        XCTAssertEqual(controller.snapshot.statusLabel, "Subtle (dots, thick border)")
         XCTAssertEqual(controller.snapshot.outerBorderWidthPoints, 2.5)
     }
 
@@ -84,9 +93,17 @@ final class GridLineOpacityPresetTests: XCTestCase {
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStatesCallbacksAndErrorBanner() {
         let hiddenCard = GridLineOpacityPresetCardView(
-            snapshot: GridLineOpacityPresetSnapshot(level: .hidden)
+            snapshot: GridLineOpacityPresetSnapshot(
+                level: .hidden,
+                showCornerGuideDots: true,
+                thickerOuterBorder: true
+            )
         )
         XCTAssertEqual(hiddenCard.visualState, .hidden)
+        XCTAssertEqual(hiddenCard.cornerGuideDotsButtonLabel, "Guide Dots: Disabled")
+        XCTAssertEqual(hiddenCard.thickerOuterBorderButtonLabel, "Outer Border: Disabled")
+        XCTAssertEqual(hiddenCard.accessibilitySummary, "Grid line opacity: Hidden")
+        XCTAssertEqual(hiddenCard.snapshot.outerBorderWidthPoints, 1.0)
         _ = hiddenCard.body
 
         let visibleCard = GridLineOpacityPresetCardView(

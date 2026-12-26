@@ -48,15 +48,25 @@ public struct GridLineOpacityPresetSnapshot: Codable, Equatable, Sendable {
         self.thickerOuterBorder = thickerOuterBorder
     }
 
+    public var isVisible: Bool {
+        level != .hidden
+    }
+
     public var effectiveLineOpacity: Double {
         level.opacityValue
     }
 
     public var outerBorderWidthPoints: Double {
-        thickerOuterBorder ? 2.5 : 1.0
+        guard isVisible else {
+            return 1.0
+        }
+        return thickerOuterBorder ? 2.5 : 1.0
     }
 
     public var statusLabel: String {
+        guard isVisible else {
+            return level.displayName
+        }
         var modifiers: [String] = []
         if showCornerGuideDots {
             modifiers.append("dots")
@@ -189,6 +199,9 @@ public final class GridLineOpacityPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isVisible else {
+            return false
+        }
         guard snapshot.showCornerGuideDots != show else {
             return false
         }
@@ -202,6 +215,9 @@ public final class GridLineOpacityPresetController {
     @discardableResult
     public func setThickerOuterBorder(_ thicker: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isVisible else {
             return false
         }
         guard snapshot.thickerOuterBorder != thicker else {
@@ -275,12 +291,26 @@ public struct GridLineOpacityPresetCardView: View {
         return .visible
     }
 
+    public var cornerGuideDotsButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Guide Dots: Disabled"
+        }
+        return snapshot.showCornerGuideDots ? "Guide Dots: On" : "Guide Dots: Off"
+    }
+
+    public var thickerOuterBorderButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Outer Border: Disabled"
+        }
+        return snapshot.thickerOuterBorder ? "Outer Border: Thick" : "Outer Border: Standard"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Grid line opacity: \(snapshot.statusLabel)"]
-        if snapshot.showCornerGuideDots {
+        if snapshot.isVisible && snapshot.showCornerGuideDots {
             parts.append("Corner guide dots enabled")
         }
-        if snapshot.thickerOuterBorder {
+        if snapshot.isVisible && snapshot.thickerOuterBorder {
             parts.append("Thicker outer border enabled")
         }
         return parts.joined(separator: ". ")
@@ -309,13 +339,15 @@ public struct GridLineOpacityPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleCornerGuideDots?() }) {
-                    Text(snapshot.showCornerGuideDots ? "Guide Dots: On" : "Guide Dots: Off")
+                    Text(cornerGuideDotsButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
                 Button(action: { onToggleThickerOuterBorder?() }) {
-                    Text(snapshot.thickerOuterBorder ? "Outer Border: Thick" : "Outer Border: Standard")
+                    Text(thickerOuterBorderButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
             }
         }
         .padding(12)

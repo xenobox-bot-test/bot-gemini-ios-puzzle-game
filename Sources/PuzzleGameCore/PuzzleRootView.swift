@@ -1780,7 +1780,7 @@ public struct PuzzleRootView: View {
         self.onResetBoardCornerGlowPreset = onResetBoardCornerGlowPreset
         self.tileCornerShadePresetSnapshot = tileCornerShadePresetSnapshot
         self.tileCornerShadePresetError = tileCornerShadePresetError
-        self.onSelectTileCornerShadeStrength = onSelectTileCornerShade
+        self.onSelectTileCornerShadeStrength = onSelectTileCornerShadeStrength
         self.onToggleTileCornerShadeBottomCornersOnly = onToggleTileCornerShadeBottomCornersOnly
         self.onToggleTileCornerShadeReduceInDarkMode = onToggleTileCornerShadeReduceInDarkMode
         self.onResetTileCornerShadePreset = onResetTileCornerShadePreset

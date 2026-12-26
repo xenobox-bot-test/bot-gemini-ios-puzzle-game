@@ -48,8 +48,12 @@ public struct TileCornerRadiusPresetSnapshot: Codable, Equatable, Sendable {
         self.matchBoardCorner = matchBoardCorner
     }
 
+    public var isRounded: Bool {
+        option != .sharp
+    }
+
     public func effectiveRadiusPoints(forTileSidePoints sidePoints: Double) -> Double {
-        guard option != .sharp, sidePoints.isFinite, sidePoints > 0.0 else {
+        guard isRounded, sidePoints.isFinite, sidePoints > 0.0 else {
             return 0.0
         }
         let maxAllowed = sidePoints * 0.5
@@ -196,6 +200,9 @@ public final class TileCornerRadiusPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isRounded else {
+            return false
+        }
         guard snapshot.scaleWithTileSize != enabled else {
             return false
         }
@@ -209,6 +216,9 @@ public final class TileCornerRadiusPresetController {
     @discardableResult
     public func setMatchBoardCorner(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isRounded else {
             return false
         }
         guard snapshot.matchBoardCorner != enabled else {
@@ -283,6 +293,20 @@ public struct TileCornerRadiusPresetCardView: View {
         }
     }
 
+    public var scaleButtonLabel: String {
+        guard snapshot.isRounded else {
+            return "Scale: Disabled"
+        }
+        return snapshot.scaleWithTileSize ? "Scale: On" : "Scale: Off"
+    }
+
+    public var boardSyncButtonLabel: String {
+        guard snapshot.isRounded else {
+            return "Board Sync: Disabled"
+        }
+        return snapshot.matchBoardCorner ? "Board Sync: On" : "Board Sync: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Tile corner radius: \(snapshot.statusLabel)"]
         guard snapshot.option != .sharp else {
@@ -320,13 +344,15 @@ public struct TileCornerRadiusPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleScaleWithTileSize?() }) {
-                    Text(snapshot.scaleWithTileSize ? "Scale: On" : "Scale: Off")
+                    Text(scaleButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isRounded)
                 Button(action: { onToggleMatchBoardCorner?() }) {
-                    Text(snapshot.matchBoardCorner ? "Board Sync: On" : "Board Sync: Off")
+                    Text(boardSyncButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isRounded)
             }
         }
         .padding(12)

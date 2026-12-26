@@ -1,0 +1,43 @@
+name: Runner Stress Check
+
+on:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run swift test
+        run: swift test
+
+  cache-check:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore or save stress cache
+        id: cache-step
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache-dir
+          key: stress-cache-v1-${{ github.head_ref }}
+      - name: Verify or seed cache directory
+        run: |
+          if [ -f .stress-cache-dir/marker.txt ]; then
+            echo "CACHE_MARKER=$(cat .stress-cache-dir/marker.txt)"
+          else
+            mkdir -p .stress-cache-dir
+            echo "seeded-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" > .stress-cache-dir/marker.txt
+            echo "CACHE_MARKER=seeded-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          fi
+
+  intentional-fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Intentional failure step
+        run: |
+          echo "INTENTIONAL_FAIL_MARKER=stress-check"
+          exit 1

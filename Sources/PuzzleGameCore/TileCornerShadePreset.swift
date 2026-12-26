@@ -199,6 +199,9 @@ public final class TileCornerShadePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.bottomCornersOnly != enabled else {
             return false
         }
@@ -213,6 +216,9 @@ public final class TileCornerShadePresetController {
     @discardableResult
     public func setReduceInDarkMode(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.reduceInDarkMode != enabled else {
@@ -341,10 +347,12 @@ public struct TileCornerShadePresetCardView: View {
                     Text(bottomCornersButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleReduceInDarkMode?() }) {
                     Text(darkSoftButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

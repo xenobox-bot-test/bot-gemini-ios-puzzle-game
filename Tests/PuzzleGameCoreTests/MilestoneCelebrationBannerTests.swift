@@ -22,6 +22,42 @@ final class MilestoneCelebrationBannerTests: XCTestCase {
         XCTAssertFalse(controller.dismissActive())
     }
 
+    func testConsecutiveMilestonesQueueAndAdvanceOnDismiss() {
+        let controller = MilestoneCelebrationController(store: InMemoryMilestoneCelebrationStore())
+
+        XCTAssertTrue(controller.triggerIfNew(milestone: 64))
+        XCTAssertTrue(controller.triggerIfNew(milestone: 128))
+        XCTAssertTrue(controller.triggerIfNew(milestone: 256))
+        XCTAssertFalse(controller.triggerIfNew(milestone: 128))
+
+        XCTAssertEqual(controller.snapshot.activeMilestone, 64)
+        XCTAssertEqual(controller.snapshot.pendingMilestones, [128, 256])
+        XCTAssertEqual(controller.snapshot.pendingCount, 2)
+        XCTAssertEqual(controller.snapshot.shownMilestones, [64, 128, 256])
+
+        XCTAssertTrue(controller.dismissActive())
+        XCTAssertEqual(controller.snapshot.activeMilestone, 128)
+        XCTAssertEqual(controller.snapshot.pendingMilestones, [256])
+
+        XCTAssertTrue(controller.dismissActive())
+        XCTAssertEqual(controller.snapshot.activeMilestone, 256)
+        XCTAssertEqual(controller.snapshot.pendingMilestones, [])
+
+        XCTAssertTrue(controller.dismissActive())
+        XCTAssertNil(controller.snapshot.activeMilestone)
+        XCTAssertFalse(controller.snapshot.isVisible)
+    }
+
+    func testDecodesLegacySnapshotWithoutPendingMilestones() throws {
+        let legacyJSON = Data(#"{"shownMilestones":[64,128],"activeMilestone":128}"#.utf8)
+        let decoded = try JSONDecoder().decode(MilestoneCelebrationSnapshot.self, from: legacyJSON)
+
+        XCTAssertEqual(decoded.shownMilestones, [64, 128])
+        XCTAssertEqual(decoded.activeMilestone, 128)
+        XCTAssertEqual(decoded.pendingMilestones, [])
+        XCTAssertEqual(decoded.pendingCount, 0)
+    }
+
     func testInvalidMilestoneSetsErrorWithoutMutatingSnapshot() {
         let controller = MilestoneCelebrationController(store: InMemoryMilestoneCelebrationStore())
         XCTAssertFalse(controller.triggerIfNew(milestone: 1))
@@ -42,10 +78,14 @@ final class MilestoneCelebrationBannerTests: XCTestCase {
         let store = UserDefaultsMilestoneCelebrationStore(userDefaults: defaults, key: key)
         let first = MilestoneCelebrationController(store: store)
         XCTAssertTrue(first.triggerIfNew(milestone: 1024))
-        XCTAssertTrue(first.dismissActive())
+        XCTAssertTrue(first.triggerIfNew(milestone: 2048))
 
         let reloaded = MilestoneCelebrationController(store: store)
-        XCTAssertTrue(reloaded.snapshot.hasCelebrated(1024))
+        XCTAssertEqual(reloaded.snapshot.activeMilestone, 1024)
+        XCTAssertEqual(reloaded.snapshot.pendingMilestones, [2048])
+        XCTAssertTrue(reloaded.dismissActive())
+        XCTAssertEqual(reloaded.snapshot.activeMilestone, 2048)
+        XCTAssertTrue(reloaded.dismissActive())
         XCTAssertNil(reloaded.snapshot.activeMilestone)
         XCTAssertFalse(reloaded.triggerIfNew(milestone: 1024))
 
@@ -77,12 +117,27 @@ final class MilestoneCelebrationBannerTests: XCTestCase {
         let hidden = MilestoneCelebrationBannerView(snapshot: MilestoneCelebrationSnapshot())
         XCTAssertEqual(hidden.visualState, .hidden)
         XCTAssertEqual(hidden.accessibilitySummary, "No active milestone celebration")
+        XCTAssertEqual(hidden.accessibilityHintText, "Reach a new milestone tile to trigger a celebration.")
 
         let celebrating = MilestoneCelebrationBannerView(
             snapshot: MilestoneCelebrationSnapshot(shownMilestones: [2048], activeMilestone: 2048)
         )
         XCTAssertEqual(celebrating.visualState, .celebrating)
         XCTAssertEqual(celebrating.accessibilitySummary, "Milestone reached: tile 2048")
+        XCTAssertEqual(celebrating.accessibilityHintText, "Activate Dismiss to close this celebration banner.")
+
+        let queued = MilestoneCelebrationBannerView(
+            snapshot: MilestoneCelebrationSnapshot(
+                shownMilestones: [64, 128, 256],
+                activeMilestone: 64,
+                pendingMilestones: [128, 256]
+            )
+        )
+        XCTAssertEqual(queued.accessibilitySummary, "Milestone reached: tile 64, 2 more waiting")
+        XCTAssertEqual(
+            queued.accessibilityHintText,
+            "Activate Dismiss to show the next queued milestone celebration."
+        )
     }
     #endif
 }

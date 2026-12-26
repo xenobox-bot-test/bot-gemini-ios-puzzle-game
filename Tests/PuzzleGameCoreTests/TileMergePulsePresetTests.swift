@@ -41,6 +41,16 @@ final class TileMergePulsePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.gentle))
         XCTAssertTrue(controller.setEmphasizeHighValueMerges(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Gentle (motion-safe)")
+
+        XCTAssertTrue(controller.selectStyle(.off))
+        XCTAssertFalse(controller.setRespectReduceMotion(false))
+        XCTAssertFalse(controller.setEmphasizeHighValueMerges(true))
+        XCTAssertTrue(controller.snapshot.respectReduceMotion)
+        XCTAssertFalse(controller.snapshot.emphasizeHighValueMerges)
+
+        XCTAssertTrue(controller.selectStyle(.bold))
+        XCTAssertTrue(controller.setRespectReduceMotion(false))
+        XCTAssertFalse(controller.snapshot.respectReduceMotion)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

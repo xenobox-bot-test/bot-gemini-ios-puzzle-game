@@ -199,6 +199,9 @@ public final class TileSwipeTrailPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.respectReduceMotion != enabled else {
             return false
         }
@@ -213,6 +216,9 @@ public final class TileSwipeTrailPresetController {
     @discardableResult
     public func setFadeOnMerge(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.fadeOnMerge != enabled else {
@@ -341,10 +347,12 @@ public struct TileSwipeTrailPresetCardView: View {
                     Text(motionSafeButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleFadeOnMerge?() }) {
                     Text(fadeOnMergeButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

@@ -40,6 +40,16 @@ final class TileSwipeTrailPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.streak))
         XCTAssertTrue(controller.setFadeOnMerge(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Streak (motion-safe)")
+
+        XCTAssertTrue(controller.selectStyle(.off))
+        XCTAssertFalse(controller.setRespectReduceMotion(false))
+        XCTAssertFalse(controller.setFadeOnMerge(true))
+        XCTAssertTrue(controller.snapshot.respectReduceMotion)
+        XCTAssertFalse(controller.snapshot.fadeOnMerge)
+
+        XCTAssertTrue(controller.selectStyle(.comet))
+        XCTAssertTrue(controller.setRespectReduceMotion(false))
+        XCTAssertFalse(controller.snapshot.respectReduceMotion)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

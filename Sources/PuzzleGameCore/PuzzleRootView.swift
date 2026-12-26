@@ -1466,6 +1466,7 @@ public struct PuzzleRootView: View {
                     lastSharedSummaryText: lastSharedHistorySummaryText,
                     onShareSummary: onShareHistorySummary
                 )
+                .opacity(secondaryChromeOpacity)
             }
 
             PuzzleBoardView(
@@ -1604,6 +1605,7 @@ public struct PuzzleRootView: View {
         .foregroundColor(suggestedMoveDirection != nil ? .accentColor : .secondary)
         .clipShape(Capsule())
         .disabled(suggestedMoveDirection == nil)
+        .opacity(secondaryChromeOpacity)
         .accessibilityLabel(moveHintAccessibilityLabel)
         .accessibilityHint(moveHintButtonAccessibilityHint)
     }

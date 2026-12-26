@@ -298,6 +298,20 @@ public struct ScoreMilestoneAlertPresetCardView: View {
         }
     }
 
+    public var dndSafeButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "DND Safe: Disabled"
+        }
+        return snapshot.respectDoNotDisturb ? "DND Safe: On" : "DND Safe: Off"
+    }
+
+    public var highContrastButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "High Contrast: Disabled"
+        }
+        return snapshot.boostHighContrast ? "High Contrast: On" : "High Contrast: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Score milestone alert: \(snapshot.statusLabel)"]
         guard snapshot.isEnabled else {
@@ -335,12 +349,12 @@ public struct ScoreMilestoneAlertPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleRespectDoNotDisturb?() }) {
-                    Text(snapshot.respectDoNotDisturb ? "DND Safe: On" : "DND Safe: Off")
+                    Text(dndSafeButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleBoostHighContrast?() }) {
-                    Text(snapshot.boostHighContrast ? "High Contrast: On" : "High Contrast: Off")
+                    Text(highContrastButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isEnabled)

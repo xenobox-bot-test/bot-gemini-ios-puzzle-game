@@ -111,6 +111,8 @@ final class MergeStreakBannerPresetTests: XCTestCase {
             snapshot: MergeStreakBannerPresetSnapshot(style: .off, showMultiplierBadge: true, keepVisibleDuringCombo: true)
         )
         XCTAssertEqual(offCard.visualState, .hidden)
+        XCTAssertEqual(offCard.badgeButtonLabel, "Badge: Disabled")
+        XCTAssertEqual(offCard.stickyButtonLabel, "Sticky: Disabled")
         XCTAssertEqual(offCard.accessibilitySummary, "Merge streak banner: Off")
         _ = offCard.body
 
@@ -118,6 +120,8 @@ final class MergeStreakBannerPresetTests: XCTestCase {
             snapshot: MergeStreakBannerPresetSnapshot(style: .compact)
         )
         XCTAssertEqual(compactCard.visualState, .sleek)
+        XCTAssertEqual(compactCard.badgeButtonLabel, "Badge: On")
+        XCTAssertEqual(compactCard.stickyButtonLabel, "Sticky: On")
         _ = compactCard.body
 
         var selectedStyle: MergeStreakBannerOption?
@@ -130,6 +134,8 @@ final class MergeStreakBannerPresetTests: XCTestCase {
             onToggleKeepVisibleDuringCombo: { toggledSticky = true }
         )
         XCTAssertEqual(glowCard.visualState, .dramatic)
+        XCTAssertEqual(glowCard.badgeButtonLabel, "Badge: On")
+        XCTAssertEqual(glowCard.stickyButtonLabel, "Sticky: On")
         XCTAssertTrue(glowCard.accessibilitySummary.contains("Multiplier badge enabled"))
         XCTAssertTrue(glowCard.accessibilitySummary.contains("Sticky during combo enabled"))
         glowCard.onSelectStyle?(.expanded)

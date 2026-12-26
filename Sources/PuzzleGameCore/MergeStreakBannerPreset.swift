@@ -288,6 +288,20 @@ public struct MergeStreakBannerPresetCardView: View {
         }
     }
 
+    public var badgeButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "Badge: Disabled"
+        }
+        return snapshot.showMultiplierBadge ? "Badge: On" : "Badge: Off"
+    }
+
+    public var stickyButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "Sticky: Disabled"
+        }
+        return snapshot.keepVisibleDuringCombo ? "Sticky: On" : "Sticky: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Merge streak banner: \(snapshot.statusLabel)"]
         guard snapshot.isEnabled else {
@@ -325,12 +339,12 @@ public struct MergeStreakBannerPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleShowMultiplierBadge?() }) {
-                    Text(snapshot.showMultiplierBadge ? "Badge: On" : "Badge: Off")
+                    Text(badgeButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleKeepVisibleDuringCombo?() }) {
-                    Text(snapshot.keepVisibleDuringCombo ? "Sticky: On" : "Sticky: Off")
+                    Text(stickyButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isEnabled)

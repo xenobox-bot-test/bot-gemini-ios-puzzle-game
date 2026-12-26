@@ -680,6 +680,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileDropBounceScaleWithTileValue: (() -> Void)?
     public let onToggleTileDropBounceReduceInLowPowerMode: (() -> Void)?
     public let onResetTileDropBouncePreset: (() -> Void)?
+    public let tileBevelEdgePresetSnapshot: TileBevelEdgePresetSnapshot?
+    public let tileBevelEdgePresetError: TileBevelEdgePresetError?
+    public let onSelectTileBevelEdgeStyle: ((TileBevelEdgeStyle) -> Void)?
+    public let onToggleTileBevelEdgeHighlightTopEdge: (() -> Void)?
+    public let onToggleTileBevelEdgeSoftenInDarkMode: (() -> Void)?
+    public let onResetTileBevelEdgePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1353,6 +1359,12 @@ public struct PuzzleRootView: View {
         onToggleTileDropBounceScaleWithTileValue: (() -> Void)? = nil,
         onToggleTileDropBounceReduceInLowPowerMode: (() -> Void)? = nil,
         onResetTileDropBouncePreset: (() -> Void)? = nil,
+        tileBevelEdgePresetSnapshot: TileBevelEdgePresetSnapshot? = nil,
+        tileBevelEdgePresetError: TileBevelEdgePresetError? = nil,
+        onSelectTileBevelEdgeStyle: ((TileBevelEdgeStyle) -> Void)? = nil,
+        onToggleTileBevelEdgeHighlightTopEdge: (() -> Void)? = nil,
+        onToggleTileBevelEdgeSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileBevelEdgePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2024,6 +2036,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileDropBounceScaleWithTileValue = onToggleTileDropBounceScaleWithTileValue
         self.onToggleTileDropBounceReduceInLowPowerMode = onToggleTileDropBounceReduceInLowPowerMode
         self.onResetTileDropBouncePreset = onResetTileDropBouncePreset
+        self.tileBevelEdgePresetSnapshot = tileBevelEdgePresetSnapshot
+        self.tileBevelEdgePresetError = tileBevelEdgePresetError
+        self.onSelectTileBevelEdgeStyle = onSelectTileBevelEdgeStyle
+        self.onToggleTileBevelEdgeHighlightTopEdge = onToggleTileBevelEdgeHighlightTopEdge
+        self.onToggleTileBevelEdgeSoftenInDarkMode = onToggleTileBevelEdgeSoftenInDarkMode
+        self.onResetTileBevelEdgePreset = onResetTileBevelEdgePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2348,6 +2366,7 @@ public struct PuzzleRootView: View {
         if boardCornerBevelPresetError != nil { count += 1 }
         if boardSurfaceGrainPresetError != nil { count += 1 }
         if tileDropBouncePresetError != nil { count += 1 }
+        if tileBevelEdgePresetError != nil { count += 1 }
         return count
     }
 
@@ -4466,6 +4485,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileDropBounceStyle,
                     onToggleScaleWithTileValue: onToggleTileDropBounceScaleWithTileValue,
                     onToggleReduceInLowPowerMode: onToggleTileDropBounceReduceInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileBevelEdgePresetError {
+                TileBevelEdgePresetErrorBannerView(
+                    error: tileBevelEdgePresetError,
+                    onReset: onResetTileBevelEdgePreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileBevelEdgePresetSnapshot {
+                TileBevelEdgePresetCardView(
+                    snapshot: tileBevelEdgePresetSnapshot,
+                    onSelectStyle: onSelectTileBevelEdgeStyle,
+                    onToggleHighlightTopEdge: onToggleTileBevelEdgeHighlightTopEdge,
+                    onToggleSoftenInDarkMode: onToggleTileBevelEdgeSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

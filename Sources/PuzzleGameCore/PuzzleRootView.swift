@@ -362,6 +362,18 @@ public struct PuzzleRootView: View {
     public let onToggleBoardGlowFramePulseOnCombo: (() -> Void)?
     public let onToggleBoardGlowFrameDimInLowPowerMode: (() -> Void)?
     public let onResetBoardGlowFramePreset: (() -> Void)?
+    public let tilePopEffectPresetSnapshot: TilePopEffectPresetSnapshot?
+    public let tilePopEffectPresetError: TilePopEffectPresetError?
+    public let onSelectTilePopEffect: ((TilePopEffectOption) -> Void)?
+    public let onToggleTilePopEffectScaleWithCombo: (() -> Void)?
+    public let onToggleTilePopEffectRespectReduceMotion: (() -> Void)?
+    public let onResetTilePopEffectPreset: (() -> Void)?
+    public let victoryConfettiPresetSnapshot: VictoryConfettiPresetSnapshot?
+    public let victoryConfettiPresetError: VictoryConfettiPresetError?
+    public let onSelectVictoryConfettiStyle: ((VictoryConfettiOption) -> Void)?
+    public let onToggleVictoryConfettiReduceInLowPowerMode: (() -> Void)?
+    public let onToggleVictoryConfettiRespectReduceMotion: (() -> Void)?
+    public let onResetVictoryConfettiPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -717,6 +729,18 @@ public struct PuzzleRootView: View {
         onToggleBoardGlowFramePulseOnCombo: (() -> Void)? = nil,
         onToggleBoardGlowFrameDimInLowPowerMode: (() -> Void)? = nil,
         onResetBoardGlowFramePreset: (() -> Void)? = nil,
+        tilePopEffectPresetSnapshot: TilePopEffectPresetSnapshot? = nil,
+        tilePopEffectPresetError: TilePopEffectPresetError? = nil,
+        onSelectTilePopEffect: ((TilePopEffectOption) -> Void)? = nil,
+        onToggleTilePopEffectScaleWithCombo: (() -> Void)? = nil,
+        onToggleTilePopEffectRespectReduceMotion: (() -> Void)? = nil,
+        onResetTilePopEffectPreset: (() -> Void)? = nil,
+        victoryConfettiPresetSnapshot: VictoryConfettiPresetSnapshot? = nil,
+        victoryConfettiPresetError: VictoryConfettiPresetError? = nil,
+        onSelectVictoryConfettiStyle: ((VictoryConfettiOption) -> Void)? = nil,
+        onToggleVictoryConfettiReduceInLowPowerMode: (() -> Void)? = nil,
+        onToggleVictoryConfettiRespectReduceMotion: (() -> Void)? = nil,
+        onResetVictoryConfettiPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1070,6 +1094,18 @@ public struct PuzzleRootView: View {
         self.onToggleBoardGlowFramePulseOnCombo = onToggleBoardGlowFramePulseOnCombo
         self.onToggleBoardGlowFrameDimInLowPowerMode = onToggleBoardGlowFrameDimInLowPowerMode
         self.onResetBoardGlowFramePreset = onResetBoardGlowFramePreset
+        self.tilePopEffectPresetSnapshot = tilePopEffectPresetSnapshot
+        self.tilePopEffectPresetError = tilePopEffectPresetError
+        self.onSelectTilePopEffect = onSelectTilePopEffect
+        self.onToggleTilePopEffectScaleWithCombo = onToggleTilePopEffectScaleWithCombo
+        self.onToggleTilePopEffectRespectReduceMotion = onToggleTilePopEffectRespectReduceMotion
+        self.onResetTilePopEffectPreset = onResetTilePopEffectPreset
+        self.victoryConfettiPresetSnapshot = victoryConfettiPresetSnapshot
+        self.victoryConfettiPresetError = victoryConfettiPresetError
+        self.onSelectVictoryConfettiStyle = onSelectVictoryConfettiStyle
+        self.onToggleVictoryConfettiReduceInLowPowerMode = onToggleVictoryConfettiReduceInLowPowerMode
+        self.onToggleVictoryConfettiRespectReduceMotion = onToggleVictoryConfettiRespectReduceMotion
+        self.onResetVictoryConfettiPreset = onResetVictoryConfettiPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1341,6 +1377,8 @@ public struct PuzzleRootView: View {
         if tileFontWeightPresetError != nil { count += 1 }
         if swipeTrailStylePresetError != nil { count += 1 }
         if boardGlowFramePresetError != nil { count += 1 }
+        if tilePopEffectPresetError != nil { count += 1 }
+        if victoryConfettiPresetError != nil { count += 1 }
         return count
     }
 
@@ -2651,6 +2689,36 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardGlowFrameStyle,
                     onTogglePulseOnCombo: onToggleBoardGlowFramePulseOnCombo,
                     onToggleDimInLowPowerMode: onToggleBoardGlowFrameDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tilePopEffectPresetError {
+                TilePopEffectPresetErrorBannerView(
+                    error: tilePopEffectPresetError,
+                    onReset: onResetTilePopEffectPreset
+                )
+            }
+            if let tilePopEffectPresetSnapshot {
+                TilePopEffectPresetCardView(
+                    snapshot: tilePopEffectPresetSnapshot,
+                    onSelectEffect: onSelectTilePopEffect,
+                    onToggleScaleWithCombo: onToggleTilePopEffectScaleWithCombo,
+                    onToggleRespectReduceMotion: onToggleTilePopEffectRespectReduceMotion
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let victoryConfettiPresetError {
+                VictoryConfettiPresetErrorBannerView(
+                    error: victoryConfettiPresetError,
+                    onReset: onResetVictoryConfettiPreset
+                )
+            }
+            if let victoryConfettiPresetSnapshot {
+                VictoryConfettiPresetCardView(
+                    snapshot: victoryConfettiPresetSnapshot,
+                    onSelectStyle: onSelectVictoryConfettiStyle,
+                    onToggleReduceInLowPowerMode: onToggleVictoryConfettiReduceInLowPowerMode,
+                    onToggleRespectReduceMotion: onToggleVictoryConfettiRespectReduceMotion
                 )
                 .opacity(secondaryChromeOpacity)
             }

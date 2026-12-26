@@ -158,6 +158,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastSwipeTrailStylePresetError: SwipeTrailStylePresetError?
     @Published public private(set) var boardGlowFramePresetSnapshot: BoardGlowFramePresetSnapshot?
     @Published public private(set) var lastBoardGlowFramePresetError: BoardGlowFramePresetError?
+    @Published public private(set) var tilePopEffectPresetSnapshot: TilePopEffectPresetSnapshot?
+    @Published public private(set) var lastTilePopEffectPresetError: TilePopEffectPresetError?
+    @Published public private(set) var victoryConfettiPresetSnapshot: VictoryConfettiPresetSnapshot?
+    @Published public private(set) var lastVictoryConfettiPresetError: VictoryConfettiPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -238,6 +242,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileFontWeightPresetController: TileFontWeightPresetController?
     public let swipeTrailStylePresetController: SwipeTrailStylePresetController?
     public let boardGlowFramePresetController: BoardGlowFramePresetController?
+    public let tilePopEffectPresetController: TilePopEffectPresetController?
+    public let victoryConfettiPresetController: VictoryConfettiPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -438,7 +444,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         moveSoundPitchPresetController: MoveSoundPitchPresetController? = nil,
         tileFontWeightPresetController: TileFontWeightPresetController? = nil,
         swipeTrailStylePresetController: SwipeTrailStylePresetController? = nil,
-        boardGlowFramePresetController: BoardGlowFramePresetController? = nil
+        boardGlowFramePresetController: BoardGlowFramePresetController? = nil,
+        tilePopEffectPresetController: TilePopEffectPresetController? = nil,
+        victoryConfettiPresetController: VictoryConfettiPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -658,6 +666,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardGlowFramePresetController = boardGlowFramePresetController
         self.boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
         self.lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
+        self.tilePopEffectPresetController = tilePopEffectPresetController
+        self.tilePopEffectPresetSnapshot = tilePopEffectPresetController?.snapshot
+        self.lastTilePopEffectPresetError = tilePopEffectPresetController?.lastError
+        self.victoryConfettiPresetController = victoryConfettiPresetController
+        self.victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
+        self.lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2877,6 +2891,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTilePopEffect(_ effect: TilePopEffectOption) -> Bool {
+        let didSelect = tilePopEffectPresetController?.selectEffect(effect) ?? false
+        tilePopEffectPresetSnapshot = tilePopEffectPresetController?.snapshot
+        lastTilePopEffectPresetError = tilePopEffectPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTilePopEffectScaleWithCombo(_ enabled: Bool) -> Bool {
+        let didUpdate = tilePopEffectPresetController?.setScaleWithCombo(enabled) ?? false
+        tilePopEffectPresetSnapshot = tilePopEffectPresetController?.snapshot
+        lastTilePopEffectPresetError = tilePopEffectPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTilePopEffectRespectReduceMotion(_ enabled: Bool) -> Bool {
+        let didUpdate = tilePopEffectPresetController?.setRespectReduceMotion(enabled) ?? false
+        tilePopEffectPresetSnapshot = tilePopEffectPresetController?.snapshot
+        lastTilePopEffectPresetError = tilePopEffectPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTilePopEffectPreset() {
+        tilePopEffectPresetController?.reset()
+        tilePopEffectPresetSnapshot = tilePopEffectPresetController?.snapshot
+        lastTilePopEffectPresetError = tilePopEffectPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectVictoryConfettiStyle(_ style: VictoryConfettiOption) -> Bool {
+        let didSelect = victoryConfettiPresetController?.selectStyle(style) ?? false
+        victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
+        lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setVictoryConfettiReduceInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = victoryConfettiPresetController?.setReduceInLowPowerMode(enabled) ?? false
+        victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
+        lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setVictoryConfettiRespectReduceMotion(_ enabled: Bool) -> Bool {
+        let didUpdate = victoryConfettiPresetController?.setRespectReduceMotion(enabled) ?? false
+        victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
+        lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetVictoryConfettiPreset() {
+        victoryConfettiPresetController?.reset()
+        victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
+        lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3592,6 +3666,18 @@ public struct PuzzleGameScreen: View {
             onToggleBoardGlowFramePulseOnCombo: { let current = viewModel.boardGlowFramePresetSnapshot?.pulseOnCombo ?? true; _ = viewModel.setBoardGlowFramePulseOnCombo(!current) },
             onToggleBoardGlowFrameDimInLowPowerMode: { let current = viewModel.boardGlowFramePresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardGlowFrameDimInLowPowerMode(!current) },
             onResetBoardGlowFramePreset: { viewModel.resetBoardGlowFramePreset() },
+            tilePopEffectPresetSnapshot: viewModel.tilePopEffectPresetSnapshot,
+            tilePopEffectPresetError: viewModel.lastTilePopEffectPresetError,
+            onSelectTilePopEffect: { _ = viewModel.selectTilePopEffect($0) },
+            onToggleTilePopEffectScaleWithCombo: { let current = viewModel.tilePopEffectPresetSnapshot?.scaleWithCombo ?? true; _ = viewModel.setTilePopEffectScaleWithCombo(!current) },
+            onToggleTilePopEffectRespectReduceMotion: { let current = viewModel.tilePopEffectPresetSnapshot?.respectReduceMotion ?? true; _ = viewModel.setTilePopEffectRespectReduceMotion(!current) },
+            onResetTilePopEffectPreset: { viewModel.resetTilePopEffectPreset() },
+            victoryConfettiPresetSnapshot: viewModel.victoryConfettiPresetSnapshot,
+            victoryConfettiPresetError: viewModel.lastVictoryConfettiPresetError,
+            onSelectVictoryConfettiStyle: { _ = viewModel.selectVictoryConfettiStyle($0) },
+            onToggleVictoryConfettiReduceInLowPowerMode: { let current = viewModel.victoryConfettiPresetSnapshot?.reduceInLowPowerMode ?? true; _ = viewModel.setVictoryConfettiReduceInLowPowerMode(!current) },
+            onToggleVictoryConfettiRespectReduceMotion: { let current = viewModel.victoryConfettiPresetSnapshot?.respectReduceMotion ?? true; _ = viewModel.setVictoryConfettiRespectReduceMotion(!current) },
+            onResetVictoryConfettiPreset: { viewModel.resetVictoryConfettiPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

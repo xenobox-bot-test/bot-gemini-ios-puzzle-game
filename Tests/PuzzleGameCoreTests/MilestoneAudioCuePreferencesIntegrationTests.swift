@@ -24,6 +24,11 @@ final class MilestoneAudioCuePreferencesIntegrationTests: XCTestCase {
         rootView.onSelectMilestoneAudioCueStyle?(.synth)
         XCTAssertEqual(assembly.milestoneAudioCuePreferencesSnapshot?.cueStyle, .synth)
 
+        rootView.onSelectMilestoneAudioCueMinimumTile?(1024)
+        XCTAssertEqual(assembly.milestoneAudioCuePreferencesSnapshot?.minimumTileValue, 1024)
+        rootView.onSelectMilestoneAudioCueMinimumTile?(999)
+        XCTAssertEqual(assembly.milestoneAudioCuePreferencesSnapshot?.minimumTileValue, 1024)
+
         rootView.onToggleMilestoneAudioCueEnabled?()
         XCTAssertFalse(assembly.milestoneAudioCuePreferencesSnapshot?.isEnabled ?? true)
 

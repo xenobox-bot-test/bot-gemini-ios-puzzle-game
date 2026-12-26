@@ -191,6 +191,7 @@ public struct PuzzleRootView: View {
     public let milestoneAudioCuePreferencesError: MilestoneAudioCuePreferencesError?
     public let onToggleMilestoneAudioCueEnabled: (() -> Void)?
     public let onSelectMilestoneAudioCueStyle: ((MilestoneAudioCueStyle) -> Void)?
+    public let onSelectMilestoneAudioCueMinimumTile: ((Int) -> Void)?
     public let onResetMilestoneAudioCuePreferences: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
@@ -376,6 +377,7 @@ public struct PuzzleRootView: View {
         milestoneAudioCuePreferencesError: MilestoneAudioCuePreferencesError? = nil,
         onToggleMilestoneAudioCueEnabled: (() -> Void)? = nil,
         onSelectMilestoneAudioCueStyle: ((MilestoneAudioCueStyle) -> Void)? = nil,
+        onSelectMilestoneAudioCueMinimumTile: ((Int) -> Void)? = nil,
         onResetMilestoneAudioCuePreferences: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
@@ -559,6 +561,7 @@ public struct PuzzleRootView: View {
         self.milestoneAudioCuePreferencesError = milestoneAudioCuePreferencesError
         self.onToggleMilestoneAudioCueEnabled = onToggleMilestoneAudioCueEnabled
         self.onSelectMilestoneAudioCueStyle = onSelectMilestoneAudioCueStyle
+        self.onSelectMilestoneAudioCueMinimumTile = onSelectMilestoneAudioCueMinimumTile
         self.onResetMilestoneAudioCuePreferences = onResetMilestoneAudioCuePreferences
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
@@ -1680,7 +1683,8 @@ public struct PuzzleRootView: View {
                 MilestoneAudioCuePreferencesCardView(
                     snapshot: milestoneAudioCuePreferencesSnapshot,
                     onToggleEnabled: onToggleMilestoneAudioCueEnabled,
-                    onSelectStyle: onSelectMilestoneAudioCueStyle
+                    onSelectStyle: onSelectMilestoneAudioCueStyle,
+                    onSelectMinimumTile: onSelectMilestoneAudioCueMinimumTile
                 )
                 .opacity(secondaryChromeOpacity)
             }

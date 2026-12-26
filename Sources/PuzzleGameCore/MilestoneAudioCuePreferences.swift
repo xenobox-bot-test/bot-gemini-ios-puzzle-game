@@ -246,15 +246,18 @@ public struct MilestoneAudioCuePreferencesCardView: View {
     public let snapshot: MilestoneAudioCuePreferencesSnapshot
     public let onToggleEnabled: (() -> Void)?
     public let onSelectStyle: ((MilestoneAudioCueStyle) -> Void)?
+    public let onSelectMinimumTile: ((Int) -> Void)?
 
     public init(
         snapshot: MilestoneAudioCuePreferencesSnapshot,
         onToggleEnabled: (() -> Void)? = nil,
-        onSelectStyle: ((MilestoneAudioCueStyle) -> Void)? = nil
+        onSelectStyle: ((MilestoneAudioCueStyle) -> Void)? = nil,
+        onSelectMinimumTile: ((Int) -> Void)? = nil
     ) {
         self.snapshot = snapshot
         self.onToggleEnabled = onToggleEnabled
         self.onSelectStyle = onSelectStyle
+        self.onSelectMinimumTile = onSelectMinimumTile
     }
 
     public var visualState: MilestoneAudioCuePreferencesVisualState {
@@ -288,6 +291,16 @@ public struct MilestoneAudioCuePreferencesCardView: View {
                             onSelectStyle(style)
                         }
                         .font(.caption2.weight(snapshot.cueStyle == style ? .bold : .regular))
+                    }
+                }
+            }
+            if snapshot.isEnabled, let onSelectMinimumTile {
+                HStack(spacing: 6) {
+                    ForEach(MilestoneAudioCuePreferencesSnapshot.supportedMilestoneTiles, id: \.self) { tile in
+                        Button("\(tile)+") {
+                            onSelectMinimumTile(tile)
+                        }
+                        .font(.caption2.monospacedDigit().weight(snapshot.minimumTileValue == tile ? .bold : .regular))
                     }
                 }
             }

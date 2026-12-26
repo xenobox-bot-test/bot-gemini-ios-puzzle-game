@@ -2336,6 +2336,7 @@ public struct PuzzleGameScreen: View {
             milestoneAudioCuePreferencesError: viewModel.lastMilestoneAudioCuePreferencesError,
             onToggleMilestoneAudioCueEnabled: { let current = viewModel.milestoneAudioCuePreferencesSnapshot?.isEnabled ?? true; _ = viewModel.setMilestoneAudioCueEnabled(!current) },
             onSelectMilestoneAudioCueStyle: { _ = viewModel.selectMilestoneAudioCueStyle($0) },
+            onSelectMilestoneAudioCueMinimumTile: { _ = viewModel.setMilestoneAudioCueMinimumTile($0) },
             onResetMilestoneAudioCuePreferences: { viewModel.resetMilestoneAudioCuePreferences() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,

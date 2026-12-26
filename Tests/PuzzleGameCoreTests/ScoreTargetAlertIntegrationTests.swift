@@ -128,7 +128,7 @@ final class ScoreTargetAlertIntegrationTests: XCTestCase {
             "                    snapshot: scoreTargetAlertSnapshot,",
             "                    currentScore: state.currentScore,",
             "                    onDismiss: onDismissScoreTargetAlert,",
-            "                    onSelectTarget: onSelectScoreTarget"
+            "                    onSelectTarget: onSelectScoreTarget",
             "                )",
             "                .opacity(secondaryChromeOpacity)",
             "            }"

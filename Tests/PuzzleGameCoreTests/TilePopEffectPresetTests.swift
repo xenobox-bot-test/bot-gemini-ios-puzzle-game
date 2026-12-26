@@ -15,6 +15,8 @@ final class TilePopEffectPresetTests: XCTestCase {
         XCTAssertEqual(defaultSnapshot.effectivePeakScale(forComboCount: 2, intensity: -0.5), 1.0)
         XCTAssertEqual(defaultSnapshot.effectivePeakScale(forComboCount: 2, intensity: .nan), 1.0)
         XCTAssertEqual(defaultSnapshot.effectivePeakScale(forComboCount: 2, intensity: .infinity), 1.0)
+        XCTAssertEqual(defaultSnapshot.effectivePeakScale(forComboCount: 2, intensity: -.infinity), 1.0)
+        XCTAssertEqual(defaultSnapshot.effectivePeakScale(forComboCount: 2, intensity: 0.0), 1.0)
         XCTAssertEqual(defaultSnapshot.effectivePeakScale(forComboCount: 2, intensity: 1.0, isReduceMotionEnabled: true), 1.0)
         XCTAssertEqual(defaultSnapshot.statusLabel, "Subtle (combo, motion-safe)")
 

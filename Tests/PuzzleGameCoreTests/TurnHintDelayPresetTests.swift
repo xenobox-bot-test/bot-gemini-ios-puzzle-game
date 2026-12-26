@@ -14,6 +14,7 @@ final class TurnHintDelayPresetTests: XCTestCase {
         XCTAssertEqual(defaultSnapshot.effectiveDelaySeconds(forIdleSeconds: -1.0), 0.0)
         XCTAssertEqual(defaultSnapshot.effectiveDelaySeconds(forIdleSeconds: .nan), 0.0)
         XCTAssertEqual(defaultSnapshot.effectiveDelaySeconds(forIdleSeconds: .infinity), 0.0)
+        XCTAssertEqual(defaultSnapshot.effectiveDelaySeconds(forIdleSeconds: -.infinity), 0.0)
         XCTAssertEqual(defaultSnapshot.statusLabel, "Normal (beginner, idle-pause)")
 
         let off = TurnHintDelayPresetSnapshot(preset: .off, shortenForBeginners: true, pauseWhenIdleOverLimit: true)

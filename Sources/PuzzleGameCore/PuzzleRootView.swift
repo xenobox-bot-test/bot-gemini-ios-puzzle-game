@@ -824,6 +824,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardEdgeShadowExpandOnMove: (() -> Void)?
     public let onToggleBoardEdgeShadowSoftenInDarkMode: (() -> Void)?
     public let onResetBoardEdgeShadowPreset: (() -> Void)?
+    public let tileSubtleRimPresetSnapshot: TileSubtleRimPresetSnapshot?
+    public let tileSubtleRimPresetError: TileSubtleRimPresetError?
+    public let onSelectTileSubtleRimStyle: ((TileSubtleRimStyle) -> Void)?
+    public let onToggleTileSubtleRimBrightenHighTiles: (() -> Void)?
+    public let onToggleTileSubtleRimMuteWhenPaused: (() -> Void)?
+    public let onResetTileSubtleRimPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1641,6 +1647,12 @@ public struct PuzzleRootView: View {
         onToggleBoardEdgeShadowExpandOnMove: (() -> Void)? = nil,
         onToggleBoardEdgeShadowSoftenInDarkMode: (() -> Void)? = nil,
         onResetBoardEdgeShadowPreset: (() -> Void)? = nil,
+        tileSubtleRimPresetSnapshot: TileSubtleRimPresetSnapshot? = nil,
+        tileSubtleRimPresetError: TileSubtleRimPresetError? = nil,
+        onSelectTileSubtleRimStyle: ((TileSubtleRimStyle) -> Void)? = nil,
+        onToggleTileSubtleRimBrightenHighTiles: (() -> Void)? = nil,
+        onToggleTileSubtleRimMuteWhenPaused: (() -> Void)? = nil,
+        onResetTileSubtleRimPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2456,6 +2468,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardEdgeShadowExpandOnMove = onToggleBoardEdgeShadowExpandOnMove
         self.onToggleBoardEdgeShadowSoftenInDarkMode = onToggleBoardEdgeShadowSoftenInDarkMode
         self.onResetBoardEdgeShadowPreset = onResetBoardEdgeShadowPreset
+        self.tileSubtleRimPresetSnapshot = tileSubtleRimPresetSnapshot
+        self.tileSubtleRimPresetError = tileSubtleRimPresetError
+        self.onSelectTileSubtleRimStyle = onSelectTileSubtleRimStyle
+        self.onToggleTileSubtleRimBrightenHighTiles = onToggleTileSubtleRimBrightenHighTiles
+        self.onToggleTileSubtleRimMuteWhenPaused = onToggleTileSubtleRimMuteWhenPaused
+        self.onResetTileSubtleRimPreset = onResetTileSubtleRimPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2804,6 +2822,7 @@ public struct PuzzleRootView: View {
         if boardSoftBorderPresetError != nil { count += 1 }
         if tileFaceGrainPresetError != nil { count += 1 }
         if boardEdgeShadowPresetError != nil { count += 1 }
+        if tileSubtleRimPresetError != nil { count += 1 }
         return count
     }
 
@@ -5306,6 +5325,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardEdgeShadowStyle,
                     onToggleExpandOnMove: onToggleBoardEdgeShadowExpandOnMove,
                     onToggleSoftenInDarkMode: onToggleBoardEdgeShadowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSubtleRimPresetError {
+                TileSubtleRimPresetErrorBannerView(
+                    error: tileSubtleRimPresetError,
+                    onReset: onResetTileSubtleRimPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSubtleRimPresetSnapshot {
+                TileSubtleRimPresetCardView(
+                    snapshot: tileSubtleRimPresetSnapshot,
+                    onSelectStyle: onSelectTileSubtleRimStyle,
+                    onToggleBrightenHighTiles: onToggleTileSubtleRimBrightenHighTiles,
+                    onToggleMuteWhenPaused: onToggleTileSubtleRimMuteWhenPaused
                 )
                 .opacity(secondaryChromeOpacity)
             }

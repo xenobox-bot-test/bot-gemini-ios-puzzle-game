@@ -15,9 +15,13 @@ public struct TileDiscoveryEntry: Codable, Equatable, Sendable {
 public struct TileDiscoveryLogSnapshot: Codable, Equatable, Sendable {
     public let entries: [TileDiscoveryEntry]
 
+    public static func isValidTileValue(_ value: Int) -> Bool {
+        value >= 2 && (value & (value - 1)) == 0
+    }
+
     public init(entries: [TileDiscoveryEntry] = []) {
         var merged: [Int: TileDiscoveryEntry] = [:]
-        for entry in entries where entry.tileValue >= 2 {
+        for entry in entries where Self.isValidTileValue(entry.tileValue) {
             if let existing = merged[entry.tileValue] {
                 let earliest = min(existing.firstDiscoveredAt, entry.firstDiscoveredAt)
                 merged[entry.tileValue] = TileDiscoveryEntry(
@@ -70,7 +74,7 @@ public enum TileDiscoveryLogError: Error, Equatable, Sendable {
         case .saveFailed:
             return "Tile discovery log could not be saved."
         case .invalidTileValue:
-            return "Discovered tile value must be at least 2."
+            return "Discovered tile value must be a power of 2 (at least 2)."
         }
     }
 }
@@ -161,7 +165,7 @@ public final class TileDiscoveryLogController {
 
     @discardableResult
     public func record(tileValue: Int, at date: Date = Date()) -> Bool {
-        guard tileValue >= 2 else {
+        guard TileDiscoveryLogSnapshot.isValidTileValue(tileValue) else {
             lastError = .invalidTileValue
             return false
         }
@@ -183,7 +187,7 @@ public final class TileDiscoveryLogController {
 
     @discardableResult
     public func recordBoardValues(_ values: [Int], at date: Date = Date()) -> Int {
-        let uniqueValid = Array(Set(values.filter { $0 >= 2 })).sorted()
+        let uniqueValid = Array(Set(values.filter { TileDiscoveryLogSnapshot.isValidTileValue($0) })).sorted()
         guard !uniqueValid.isEmpty else {
             lastError = nil
             return 0

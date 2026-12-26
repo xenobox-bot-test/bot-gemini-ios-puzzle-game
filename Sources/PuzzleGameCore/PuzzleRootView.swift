@@ -770,6 +770,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileInnerGlowBoostOnMergeChain: (() -> Void)?
     public let onToggleTileInnerGlowSoftenInDarkMode: (() -> Void)?
     public let onResetTileInnerGlowPreset: (() -> Void)?
+    public let boardSurfaceSheenPresetSnapshot: BoardSurfaceSheenPresetSnapshot?
+    public let boardSurfaceSheenPresetError: BoardSurfaceSheenPresetError?
+    public let onSelectBoardSurfaceSheenStyle: ((BoardSurfaceSheenStyle) -> Void)?
+    public let onToggleBoardSurfaceSheenShiftWithTheme: (() -> Void)?
+    public let onToggleBoardSurfaceSheenDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardSurfaceSheenPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1533,6 +1539,12 @@ public struct PuzzleRootView: View {
         onToggleTileInnerGlowBoostOnMergeChain: (() -> Void)? = nil,
         onToggleTileInnerGlowSoftenInDarkMode: (() -> Void)? = nil,
         onResetTileInnerGlowPreset: (() -> Void)? = nil,
+        boardSurfaceSheenPresetSnapshot: BoardSurfaceSheenPresetSnapshot? = nil,
+        boardSurfaceSheenPresetError: BoardSurfaceSheenPresetError? = nil,
+        onSelectBoardSurfaceSheenStyle: ((BoardSurfaceSheenStyle) -> Void)? = nil,
+        onToggleBoardSurfaceSheenShiftWithTheme: (() -> Void)? = nil,
+        onToggleBoardSurfaceSheenDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardSurfaceSheenPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2294,6 +2306,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileInnerGlowBoostOnMergeChain = onToggleTileInnerGlowBoostOnMergeChain
         self.onToggleTileInnerGlowSoftenInDarkMode = onToggleTileInnerGlowSoftenInDarkMode
         self.onResetTileInnerGlowPreset = onResetTileInnerGlowPreset
+        self.boardSurfaceSheenPresetSnapshot = boardSurfaceSheenPresetSnapshot
+        self.boardSurfaceSheenPresetError = boardSurfaceSheenPresetError
+        self.onSelectBoardSurfaceSheenStyle = onSelectBoardSurfaceSheenStyle
+        self.onToggleBoardSurfaceSheenShiftWithTheme = onToggleBoardSurfaceSheenShiftWithTheme
+        self.onToggleBoardSurfaceSheenDimInLowPowerMode = onToggleBoardSurfaceSheenDimInLowPowerMode
+        self.onResetBoardSurfaceSheenPreset = onResetBoardSurfaceSheenPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2633,6 +2651,7 @@ public struct PuzzleRootView: View {
         if tileSatinSheenPresetError != nil { count += 1 }
         if boardInnerFramePresetError != nil { count += 1 }
         if tileInnerGlowPresetError != nil { count += 1 }
+        if boardSurfaceSheenPresetError != nil { count += 1 }
         return count
     }
 
@@ -4991,6 +5010,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileInnerGlowStyle,
                     onToggleBoostOnMergeChain: onToggleTileInnerGlowBoostOnMergeChain,
                     onToggleSoftenInDarkMode: onToggleTileInnerGlowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardSurfaceSheenPresetError {
+                BoardSurfaceSheenPresetErrorBannerView(
+                    error: boardSurfaceSheenPresetError,
+                    onReset: onResetBoardSurfaceSheenPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardSurfaceSheenPresetSnapshot {
+                BoardSurfaceSheenPresetCardView(
+                    snapshot: boardSurfaceSheenPresetSnapshot,
+                    onSelectStyle: onSelectBoardSurfaceSheenStyle,
+                    onToggleShiftWithTheme: onToggleBoardSurfaceSheenShiftWithTheme,
+                    onToggleDimInLowPowerMode: onToggleBoardSurfaceSheenDimInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

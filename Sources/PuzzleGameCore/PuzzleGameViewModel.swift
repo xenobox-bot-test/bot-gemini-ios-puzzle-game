@@ -294,6 +294,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardInnerFramePresetError: BoardInnerFramePresetError?
     @Published public private(set) var tileInnerGlowPresetSnapshot: TileInnerGlowPresetSnapshot?
     @Published public private(set) var lastTileInnerGlowPresetError: TileInnerGlowPresetError?
+    @Published public private(set) var boardSurfaceSheenPresetSnapshot: BoardSurfaceSheenPresetSnapshot?
+    @Published public private(set) var lastBoardSurfaceSheenPresetError: BoardSurfaceSheenPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -442,6 +444,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileSatinSheenPresetController: TileSatinSheenPresetController?
     public let boardInnerFramePresetController: BoardInnerFramePresetController?
     public let tileInnerGlowPresetController: TileInnerGlowPresetController?
+    public let boardSurfaceSheenPresetController: BoardSurfaceSheenPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -710,7 +713,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardOuterShadowPresetController: BoardOuterShadowPresetController? = nil,
         tileSatinSheenPresetController: TileSatinSheenPresetController? = nil,
         boardInnerFramePresetController: BoardInnerFramePresetController? = nil,
-        tileInnerGlowPresetController: TileInnerGlowPresetController? = nil
+        tileInnerGlowPresetController: TileInnerGlowPresetController? = nil,
+        boardSurfaceSheenPresetController: BoardSurfaceSheenPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1134,6 +1138,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileInnerGlowPresetController = tileInnerGlowPresetController
         self.tileInnerGlowPresetSnapshot = tileInnerGlowPresetController?.snapshot
         self.lastTileInnerGlowPresetError = tileInnerGlowPresetController?.lastError
+        self.boardSurfaceSheenPresetController = boardSurfaceSheenPresetController
+        self.boardSurfaceSheenPresetSnapshot = boardSurfaceSheenPresetController?.snapshot
+        self.lastBoardSurfaceSheenPresetError = boardSurfaceSheenPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -5393,6 +5400,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileInnerGlowPresetError = tileInnerGlowPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardSurfaceSheenStyle(_ style: BoardSurfaceSheenStyle) -> Bool {
+        let didSelect = boardSurfaceSheenPresetController?.selectStyle(style) ?? false
+        boardSurfaceSheenPresetSnapshot = boardSurfaceSheenPresetController?.snapshot
+        lastBoardSurfaceSheenPresetError = boardSurfaceSheenPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardSurfaceSheenShiftWithTheme(_ enabled: Bool) -> Bool {
+        let didUpdate = boardSurfaceSheenPresetController?.setShiftWithTheme(enabled) ?? false
+        boardSurfaceSheenPresetSnapshot = boardSurfaceSheenPresetController?.snapshot
+        lastBoardSurfaceSheenPresetError = boardSurfaceSheenPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardSurfaceSheenDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardSurfaceSheenPresetController?.setDimInLowPowerMode(enabled) ?? false
+        boardSurfaceSheenPresetSnapshot = boardSurfaceSheenPresetController?.snapshot
+        lastBoardSurfaceSheenPresetError = boardSurfaceSheenPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardSurfaceSheenPreset() {
+        boardSurfaceSheenPresetController?.reset()
+        boardSurfaceSheenPresetSnapshot = boardSurfaceSheenPresetController?.snapshot
+        lastBoardSurfaceSheenPresetError = boardSurfaceSheenPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -6516,6 +6553,12 @@ public struct PuzzleGameScreen: View {
             onToggleTileInnerGlowBoostOnMergeChain: { let current = viewModel.tileInnerGlowPresetSnapshot?.boostOnMergeChain ?? true; _ = viewModel.setTileInnerGlowBoostOnMergeChain(!current) },
             onToggleTileInnerGlowSoftenInDarkMode: { let current = viewModel.tileInnerGlowPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileInnerGlowSoftenInDarkMode(!current) },
             onResetTileInnerGlowPreset: { viewModel.resetTileInnerGlowPreset() },
+            boardSurfaceSheenPresetSnapshot: viewModel.boardSurfaceSheenPresetSnapshot,
+            boardSurfaceSheenPresetError: viewModel.lastBoardSurfaceSheenPresetError,
+            onSelectBoardSurfaceSheenStyle: { _ = viewModel.selectBoardSurfaceSheenStyle($0) },
+            onToggleBoardSurfaceSheenShiftWithTheme: { let current = viewModel.boardSurfaceSheenPresetSnapshot?.shiftWithTheme ?? true; _ = viewModel.setBoardSurfaceSheenShiftWithTheme(!current) },
+            onToggleBoardSurfaceSheenDimInLowPowerMode: { let current = viewModel.boardSurfaceSheenPresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardSurfaceSheenDimInLowPowerMode(!current) },
+            onResetBoardSurfaceSheenPreset: { viewModel.resetBoardSurfaceSheenPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

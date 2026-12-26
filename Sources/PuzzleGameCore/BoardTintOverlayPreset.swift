@@ -202,6 +202,9 @@ public final class BoardTintOverlayPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.followSystemAppearance != enabled else {
             return false
         }
@@ -216,6 +219,9 @@ public final class BoardTintOverlayPresetController {
     @discardableResult
     public func setPauseWhenGameOver(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.pauseWhenGameOver != enabled else {
@@ -344,10 +350,12 @@ public struct BoardTintOverlayPresetCardView: View {
                     Text(appearanceButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onTogglePauseWhenGameOver?() }) {
                     Text(gameOverButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

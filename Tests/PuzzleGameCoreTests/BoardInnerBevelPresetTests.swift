@@ -40,6 +40,16 @@ final class BoardInnerBevelPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectDepth(.medium))
         XCTAssertTrue(controller.setMatchBoardCornerRadius(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Medium (dark-soft)")
+
+        XCTAssertTrue(controller.selectDepth(.flat))
+        XCTAssertFalse(controller.setSoftenInDarkMode(false))
+        XCTAssertFalse(controller.setMatchBoardCornerRadius(true))
+        XCTAssertTrue(controller.snapshot.softenInDarkMode)
+        XCTAssertFalse(controller.snapshot.matchBoardCornerRadius)
+
+        XCTAssertTrue(controller.selectDepth(.deep))
+        XCTAssertTrue(controller.setSoftenInDarkMode(false))
+        XCTAssertFalse(controller.snapshot.softenInDarkMode)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

@@ -202,6 +202,9 @@ public final class TileNumberOutlinePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.highContrastOnly != enabled else {
             return false
         }
@@ -216,6 +219,9 @@ public final class TileNumberOutlinePresetController {
     @discardableResult
     public func setDarkModeBoost(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.darkModeBoost != enabled else {
@@ -344,10 +350,12 @@ public struct TileNumberOutlinePresetCardView: View {
                     Text(highContrastButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleDarkModeBoost?() }) {
                     Text(darkBoostButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

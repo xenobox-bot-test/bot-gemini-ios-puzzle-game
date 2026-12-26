@@ -199,6 +199,9 @@ public final class BoardInnerBevelPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.softenInDarkMode != enabled else {
             return false
         }
@@ -213,6 +216,9 @@ public final class BoardInnerBevelPresetController {
     @discardableResult
     public func setMatchBoardCornerRadius(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.matchBoardCornerRadius != enabled else {
@@ -341,10 +347,12 @@ public struct BoardInnerBevelPresetCardView: View {
                     Text(darkSoftButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleMatchBoardCornerRadius?() }) {
                     Text(cornerMatchButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

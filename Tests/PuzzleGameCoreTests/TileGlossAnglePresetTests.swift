@@ -42,6 +42,16 @@ final class TileGlossAnglePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectAngle(.topDown))
         XCTAssertTrue(controller.setHighTilesOnly(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Top Down (dark-soft, high-tiles-only)")
+
+        XCTAssertTrue(controller.selectAngle(.none))
+        XCTAssertFalse(controller.setSoftInDarkMode(false))
+        XCTAssertFalse(controller.setHighTilesOnly(false))
+        XCTAssertTrue(controller.snapshot.softInDarkMode)
+        XCTAssertTrue(controller.snapshot.highTilesOnly)
+
+        XCTAssertTrue(controller.selectAngle(.diagonalLeft))
+        XCTAssertTrue(controller.setSoftInDarkMode(false))
+        XCTAssertFalse(controller.snapshot.softInDarkMode)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

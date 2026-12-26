@@ -41,6 +41,16 @@ final class TileNumberOutlinePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectWidth(.medium))
         XCTAssertTrue(controller.setDarkModeBoost(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Medium (high-contrast-only, dark-boost)")
+
+        XCTAssertTrue(controller.selectWidth(.none))
+        XCTAssertFalse(controller.setHighContrastOnly(false))
+        XCTAssertFalse(controller.setDarkModeBoost(false))
+        XCTAssertTrue(controller.snapshot.highContrastOnly)
+        XCTAssertTrue(controller.snapshot.darkModeBoost)
+
+        XCTAssertTrue(controller.selectWidth(.bold))
+        XCTAssertTrue(controller.setHighContrastOnly(false))
+        XCTAssertFalse(controller.snapshot.highContrastOnly)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

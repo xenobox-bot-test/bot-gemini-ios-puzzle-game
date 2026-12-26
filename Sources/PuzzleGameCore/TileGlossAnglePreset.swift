@@ -202,6 +202,9 @@ public final class TileGlossAnglePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.softInDarkMode != enabled else {
             return false
         }
@@ -216,6 +219,9 @@ public final class TileGlossAnglePresetController {
     @discardableResult
     public func setHighTilesOnly(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.highTilesOnly != enabled else {
@@ -344,10 +350,12 @@ public struct TileGlossAnglePresetCardView: View {
                     Text(darkSoftButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleHighTilesOnly?() }) {
                     Text(highTilesButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

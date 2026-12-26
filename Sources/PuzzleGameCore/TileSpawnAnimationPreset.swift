@@ -78,10 +78,13 @@ public struct TileSpawnAnimationPresetSnapshot: Codable, Equatable, Sendable {
     }
 
     public var statusLabel: String {
+        if style == .none {
+            return "None (0ms)"
+        }
         if reduceMotionOverride {
             return "\(style.displayName) (reduced motion)"
         }
-        if style == .none || durationMilliseconds == 0 {
+        if durationMilliseconds == 0 {
             return "None (0ms)"
         }
         return "\(style.displayName) (\(durationMilliseconds)ms)"
@@ -214,6 +217,9 @@ public final class TileSpawnAnimationPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.style != .none else {
+            return false
+        }
         guard TileSpawnAnimationPresetSnapshot.allowedDurationsMilliseconds.contains(duration) else {
             return false
         }
@@ -297,18 +303,25 @@ public struct TileSpawnAnimationPresetCardView: View {
     }
 
     public var visualState: TileSpawnAnimationPresetVisualState {
-        if snapshot.reduceMotionOverride {
-            return .reducedMotion
-        }
         if snapshot.style == .none || snapshot.durationMilliseconds == 0 {
             return .instant
+        }
+        if snapshot.reduceMotionOverride {
+            return .reducedMotion
         }
         return .animated
     }
 
+    public var reduceMotionButtonLabel: String {
+        if snapshot.style == .none {
+            return "Reduce Motion: Disabled"
+        }
+        return snapshot.reduceMotionOverride ? "Reduce Motion: On" : "Reduce Motion: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Tile spawn animation: \(snapshot.statusLabel)"]
-        if snapshot.reduceMotionOverride {
+        if snapshot.style != .none && snapshot.reduceMotionOverride {
             parts.append("Reduce motion override enabled")
         }
         return parts.joined(separator: ". ")
@@ -343,11 +356,12 @@ public struct TileSpawnAnimationPresetCardView: View {
                             .padding(.horizontal, 6)
                             .padding(.vertical, 3)
                     }
+                    .disabled(snapshot.style == .none)
                 }
             }
 
             Button(action: { onToggleReduceMotion?() }) {
-                Text(snapshot.reduceMotionOverride ? "Reduce Motion: On" : "Reduce Motion: Off")
+                Text(reduceMotionButtonLabel)
                     .font(.caption)
             }
             .disabled(snapshot.style == .none)

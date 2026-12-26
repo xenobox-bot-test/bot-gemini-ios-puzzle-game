@@ -75,6 +75,8 @@ public final class PuzzleGameAppAssembly {
     public let boardPresetFavoritesController: BoardPresetFavoritesController
     public let endlessScoreGoalStore: EndlessScoreGoalStore
     public let endlessScoreGoalController: EndlessScoreGoalController
+    public let undoStreakStore: UndoStreakStore
+    public let undoStreakController: UndoStreakController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -119,6 +121,7 @@ public final class PuzzleGameAppAssembly {
         restReminderStore: RestReminderStore = InMemoryRestReminderStore(),
         boardPresetFavoritesStore: BoardPresetFavoritesStore = InMemoryBoardPresetFavoritesStore(),
         endlessScoreGoalStore: EndlessScoreGoalStore = InMemoryEndlessScoreGoalStore(),
+        undoStreakStore: UndoStreakStore = InMemoryUndoStreakStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -159,6 +162,7 @@ public final class PuzzleGameAppAssembly {
         let restReminderController = RestReminderController(store: restReminderStore)
         let boardPresetFavoritesController = BoardPresetFavoritesController(store: boardPresetFavoritesStore)
         let endlessScoreGoalController = EndlessScoreGoalController(store: endlessScoreGoalStore)
+        let undoStreakController = UndoStreakController(store: undoStreakStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -241,6 +245,8 @@ public final class PuzzleGameAppAssembly {
         self.boardPresetFavoritesController = boardPresetFavoritesController
         self.endlessScoreGoalStore = endlessScoreGoalStore
         self.endlessScoreGoalController = endlessScoreGoalController
+        self.undoStreakStore = undoStreakStore
+        self.undoStreakController = undoStreakController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -279,7 +285,8 @@ public final class PuzzleGameAppAssembly {
             tileGoalTargetController: tileGoalTargetController,
             restReminderController: restReminderController,
             boardPresetFavoritesController: boardPresetFavoritesController,
-            endlessScoreGoalController: endlessScoreGoalController
+            endlessScoreGoalController: endlessScoreGoalController,
+            undoStreakController: undoStreakController
         )
     }
 
@@ -327,6 +334,7 @@ public final class PuzzleGameAppAssembly {
         restReminderKey: String = "puzzle_game.rest_reminder.v1",
         boardPresetFavoritesKey: String = "puzzle_game.board_preset_favorites.v1",
         endlessScoreGoalKey: String = "puzzle_game.endless_score_goal.v1",
+        undoStreakKey: String = "puzzle_game.undo_streak.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -482,6 +490,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: endlessScoreGoalKey
         )
+        let undoStreakStore = UserDefaultsUndoStreakStore(
+            userDefaults: userDefaults,
+            key: undoStreakKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -521,6 +533,7 @@ public final class PuzzleGameAppAssembly {
             restReminderStore: restReminderStore,
             boardPresetFavoritesStore: boardPresetFavoritesStore,
             endlessScoreGoalStore: endlessScoreGoalStore,
+            undoStreakStore: undoStreakStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1314,6 +1327,18 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetEndlessScoreGoal()
     }
 
+    public var undoStreakSnapshot: UndoStreakSnapshot? {
+        gameViewModel.undoStreakSnapshot
+    }
+
+    public var lastUndoStreakError: UndoStreakError? {
+        gameViewModel.lastUndoStreakError
+    }
+
+    public func resetUndoStreak() {
+        gameViewModel.resetUndoStreak()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1352,6 +1377,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetRestReminder()
         gameViewModel.resetBoardPresetFavorites()
         gameViewModel.resetEndlessScoreGoal()
+        gameViewModel.resetUndoStreak()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

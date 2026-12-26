@@ -10,7 +10,7 @@ final class TileDiscoveryLogIntegrationTests: XCTestCase {
             tileDiscoveryLogStore: store,
             generator: SeededGenerator(seed: 9401)
         )
-        let viewModel = assembly.makeScreen()
+        let viewModel = assembly.gameViewModel
         XCTAssertEqual(viewModel.tileDiscoveryLogSnapshot?.totalUniqueTiles, 0)
 
         viewModel.send(.move(.left))
@@ -23,7 +23,7 @@ final class TileDiscoveryLogIntegrationTests: XCTestCase {
             XCTFail("Expected tileDiscoveryLogSnapshot to be populated")
         }
 
-        let rootView = viewModel.makeRootView()
+        let rootView = assembly.makeScreen().makeRootView()
         XCTAssertNotNil(rootView.tileDiscoveryLogSnapshot)
         XCTAssertNil(rootView.tileDiscoveryLogError)
         _ = rootView.body

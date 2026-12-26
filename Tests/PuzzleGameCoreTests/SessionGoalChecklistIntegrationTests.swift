@@ -97,15 +97,17 @@ final class SessionGoalChecklistIntegrationTests: XCTestCase {
         viewModel.send(.undo)
         XCTAssertEqual(viewModel.undoStreakSnapshot?.currentNoUndoMoves, 0)
 
-        let streakMoves: [MoveDirection] = [.up, .down, .up, .down]
+        let streakMoves: [MoveDirection] = [.down, .up, .down, .up]
         for direction in streakMoves {
             viewModel.send(.move(direction))
             viewModel.send(.finishAnimation)
         }
+        XCTAssertEqual(viewModel.undoStreakSnapshot?.currentNoUndoMoves, 4)
         XCTAssertFalse(viewModel.sessionGoalChecklistSnapshot?.isCompleted(.completeCleanStreak5) ?? true)
 
-        viewModel.send(.move(.up))
+        viewModel.send(.move(.down))
         viewModel.send(.finishAnimation)
+        XCTAssertEqual(viewModel.undoStreakSnapshot?.currentNoUndoMoves, 5)
         XCTAssertTrue(viewModel.sessionGoalChecklistSnapshot?.isCompleted(.completeCleanStreak5) ?? false)
     }
 

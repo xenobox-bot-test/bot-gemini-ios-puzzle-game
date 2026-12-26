@@ -112,6 +112,8 @@ final class SwipeTrailStylePresetTests: XCTestCase {
             snapshot: SwipeTrailStylePresetSnapshot(style: .off)
         )
         XCTAssertEqual(offCard.visualState, .hidden)
+        XCTAssertEqual(offCard.velocityButtonLabel, "Velocity: Disabled")
+        XCTAssertEqual(offCard.fadeButtonLabel, "Fade: Disabled")
         XCTAssertEqual(offCard.accessibilitySummary, "Swipe trail style: Off")
         _ = offCard.body
 
@@ -119,6 +121,8 @@ final class SwipeTrailStylePresetTests: XCTestCase {
             snapshot: SwipeTrailStylePresetSnapshot(style: .subtle)
         )
         XCTAssertEqual(sleekCard.visualState, .sleek)
+        XCTAssertEqual(sleekCard.velocityButtonLabel, "Velocity: On")
+        XCTAssertEqual(sleekCard.fadeButtonLabel, "Fade: On")
         _ = sleekCard.body
 
         var selectedStyle: SwipeTrailStyleOption?
@@ -131,6 +135,8 @@ final class SwipeTrailStylePresetTests: XCTestCase {
             onToggleFadeOnRelease: { toggledFade = true }
         )
         XCTAssertEqual(sparkCard.visualState, .expressive)
+        XCTAssertEqual(sparkCard.velocityButtonLabel, "Velocity: On")
+        XCTAssertEqual(sparkCard.fadeButtonLabel, "Fade: On")
         XCTAssertTrue(sparkCard.accessibilitySummary.contains("Velocity width scaling enabled"))
         XCTAssertTrue(sparkCard.accessibilitySummary.contains("Fade on release enabled"))
         sparkCard.onSelectStyle?(.ribbon)

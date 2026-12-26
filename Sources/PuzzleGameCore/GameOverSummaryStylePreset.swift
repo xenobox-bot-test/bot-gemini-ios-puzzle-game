@@ -280,6 +280,16 @@ public struct GameOverSummaryStylePresetCardView: View {
         }
     }
 
+    public var shareBadgeButtonLabel: String {
+        if snapshot.showsShareBadge {
+            return "Share Badge: On"
+        }
+        if snapshot.includeShareBadge {
+            return "Share Badge: Hidden"
+        }
+        return "Share Badge: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Game over summary style: \(snapshot.statusLabel)"]
         if snapshot.boostHighContrast {
@@ -318,7 +328,7 @@ public struct GameOverSummaryStylePresetCardView: View {
                         .font(.caption)
                 }
                 Button(action: { onToggleIncludeShareBadge?() }) {
-                    Text(snapshot.includeShareBadge ? "Share Badge: On" : "Share Badge: Off")
+                    Text(shareBadgeButtonLabel)
                         .font(.caption)
                 }
             }

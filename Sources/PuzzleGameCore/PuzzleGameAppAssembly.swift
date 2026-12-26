@@ -65,6 +65,8 @@ public final class PuzzleGameAppAssembly {
     public let warmupDrillController: WarmupDrillController
     public let cornerAnchorStore: CornerAnchorStore
     public let cornerAnchorController: CornerAnchorController
+    public let mergeEfficiencyStore: MergeEfficiencyStore
+    public let mergeEfficiencyController: MergeEfficiencyController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -104,6 +106,7 @@ public final class PuzzleGameAppAssembly {
         personalBestArchiveStore: PersonalBestArchiveStore = InMemoryPersonalBestArchiveStore(),
         warmupDrillStore: WarmupDrillStore = InMemoryWarmupDrillStore(),
         cornerAnchorStore: CornerAnchorStore = InMemoryCornerAnchorStore(),
+        mergeEfficiencyStore: MergeEfficiencyStore = InMemoryMergeEfficiencyStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -139,6 +142,7 @@ public final class PuzzleGameAppAssembly {
         let personalBestArchiveController = PersonalBestArchiveController(store: personalBestArchiveStore)
         let warmupDrillController = WarmupDrillController(store: warmupDrillStore)
         let cornerAnchorController = CornerAnchorController(store: cornerAnchorStore)
+        let mergeEfficiencyController = MergeEfficiencyController(store: mergeEfficiencyStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -211,6 +215,8 @@ public final class PuzzleGameAppAssembly {
         self.warmupDrillController = warmupDrillController
         self.cornerAnchorStore = cornerAnchorStore
         self.cornerAnchorController = cornerAnchorController
+        self.mergeEfficiencyStore = mergeEfficiencyStore
+        self.mergeEfficiencyController = mergeEfficiencyController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -244,7 +250,8 @@ public final class PuzzleGameAppAssembly {
             focusModeController: focusModeController,
             personalBestArchiveController: personalBestArchiveController,
             warmupDrillController: warmupDrillController,
-            cornerAnchorController: cornerAnchorController
+            cornerAnchorController: cornerAnchorController,
+            mergeEfficiencyController: mergeEfficiencyController
         )
     }
 
@@ -287,6 +294,7 @@ public final class PuzzleGameAppAssembly {
         personalBestArchiveKey: String = "puzzle_game.personal_best_archive.v1",
         warmupDrillKey: String = "puzzle_game.warmup_drill.v1",
         cornerAnchorKey: String = "puzzle_game.corner_anchor.v1",
+        mergeEfficiencyKey: String = "puzzle_game.merge_efficiency.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -422,6 +430,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: cornerAnchorKey
         )
+        let mergeEfficiencyStore = UserDefaultsMergeEfficiencyStore(
+            userDefaults: userDefaults,
+            key: mergeEfficiencyKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -456,6 +468,7 @@ public final class PuzzleGameAppAssembly {
             personalBestArchiveStore: personalBestArchiveStore,
             warmupDrillStore: warmupDrillStore,
             cornerAnchorStore: cornerAnchorStore,
+            mergeEfficiencyStore: mergeEfficiencyStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1130,6 +1143,23 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetCornerAnchor()
     }
 
+    public var mergeEfficiencySnapshot: MergeEfficiencySnapshot? {
+        gameViewModel.mergeEfficiencySnapshot
+    }
+
+    public var lastMergeEfficiencyError: MergeEfficiencyError? {
+        gameViewModel.lastMergeEfficiencyError
+    }
+
+    @discardableResult
+    public func recordMergeEfficiencyRun(moves: Int, scoreGained: Int) -> Bool {
+        gameViewModel.recordMergeEfficiencyRun(moves: moves, scoreGained: scoreGained)
+    }
+
+    public func resetMergeEfficiency() {
+        gameViewModel.resetMergeEfficiency()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1163,6 +1193,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetPersonalBestArchive()
         gameViewModel.resetWarmupDrill()
         gameViewModel.resetCornerAnchor()
+        gameViewModel.resetMergeEfficiency()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

@@ -137,6 +137,9 @@ public struct PuzzleRootView: View {
     public let cornerAnchorError: CornerAnchorError?
     public let onSelectCornerAnchor: ((BoardCornerAnchor) -> Void)?
     public let onResetCornerAnchor: (() -> Void)?
+    public let mergeEfficiencySnapshot: MergeEfficiencySnapshot?
+    public let mergeEfficiencyError: MergeEfficiencyError?
+    public let onResetMergeEfficiency: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -267,6 +270,9 @@ public struct PuzzleRootView: View {
         cornerAnchorError: CornerAnchorError? = nil,
         onSelectCornerAnchor: ((BoardCornerAnchor) -> Void)? = nil,
         onResetCornerAnchor: (() -> Void)? = nil,
+        mergeEfficiencySnapshot: MergeEfficiencySnapshot? = nil,
+        mergeEfficiencyError: MergeEfficiencyError? = nil,
+        onResetMergeEfficiency: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -395,6 +401,9 @@ public struct PuzzleRootView: View {
         self.cornerAnchorError = cornerAnchorError
         self.onSelectCornerAnchor = onSelectCornerAnchor
         self.onResetCornerAnchor = onResetCornerAnchor
+        self.mergeEfficiencySnapshot = mergeEfficiencySnapshot
+        self.mergeEfficiencyError = mergeEfficiencyError
+        self.onResetMergeEfficiency = onResetMergeEfficiency
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -623,6 +632,7 @@ public struct PuzzleRootView: View {
         if personalBestArchiveError != nil { count += 1 }
         if warmupDrillError != nil { count += 1 }
         if cornerAnchorError != nil { count += 1 }
+        if mergeEfficiencyError != nil { count += 1 }
         return count
     }
 
@@ -1289,6 +1299,17 @@ public struct PuzzleRootView: View {
                     snapshot: cornerAnchorSnapshot,
                     onSelectCorner: onSelectCornerAnchor
                 )
+            }
+
+            if let mergeEfficiencyError {
+                MergeEfficiencyErrorBannerView(
+                    error: mergeEfficiencyError,
+                    onReset: onResetMergeEfficiency
+                )
+            }
+
+            if let mergeEfficiencySnapshot {
+                MergeEfficiencyCardView(snapshot: mergeEfficiencySnapshot)
             }
 
             if let statisticsSnapshot {

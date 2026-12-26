@@ -72,6 +72,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastWarmupDrillError: WarmupDrillError?
     @Published public private(set) var cornerAnchorSnapshot: CornerAnchorSnapshot?
     @Published public private(set) var lastCornerAnchorError: CornerAnchorError?
+    @Published public private(set) var mergeEfficiencySnapshot: MergeEfficiencySnapshot?
+    @Published public private(set) var lastMergeEfficiencyError: MergeEfficiencyError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -109,6 +111,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let personalBestArchiveController: PersonalBestArchiveController?
     public let warmupDrillController: WarmupDrillController?
     public let cornerAnchorController: CornerAnchorController?
+    public let mergeEfficiencyController: MergeEfficiencyController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -257,7 +260,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         focusModeController: FocusModeController? = nil,
         personalBestArchiveController: PersonalBestArchiveController? = nil,
         warmupDrillController: WarmupDrillController? = nil,
-        cornerAnchorController: CornerAnchorController? = nil
+        cornerAnchorController: CornerAnchorController? = nil,
+        mergeEfficiencyController: MergeEfficiencyController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -348,6 +352,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.cornerAnchorController = cornerAnchorController
         self.cornerAnchorSnapshot = cornerAnchorController?.snapshot
         self.lastCornerAnchorError = cornerAnchorController?.lastError
+        self.mergeEfficiencyController = mergeEfficiencyController
+        self.mergeEfficiencySnapshot = mergeEfficiencyController?.snapshot
+        self.lastMergeEfficiencyError = mergeEfficiencyController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1244,6 +1251,21 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastCornerAnchorError = cornerAnchorController?.lastError
     }
 
+    @discardableResult
+    public func recordMergeEfficiencyRun(moves: Int, scoreGained: Int) -> Bool {
+        guard let mergeEfficiencyController else { return false }
+        let recorded = mergeEfficiencyController.recordRun(moves: moves, scoreGained: scoreGained)
+        mergeEfficiencySnapshot = mergeEfficiencyController.snapshot
+        lastMergeEfficiencyError = mergeEfficiencyController.lastError
+        return recorded
+    }
+
+    public func resetMergeEfficiency() {
+        mergeEfficiencyController?.reset()
+        mergeEfficiencySnapshot = mergeEfficiencyController?.snapshot
+        lastMergeEfficiencyError = mergeEfficiencyController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1734,6 +1756,9 @@ public struct PuzzleGameScreen: View {
             cornerAnchorError: viewModel.lastCornerAnchorError,
             onSelectCornerAnchor: { _ = viewModel.selectPreferredCornerAnchor($0) },
             onResetCornerAnchor: { viewModel.resetCornerAnchor() },
+            mergeEfficiencySnapshot: viewModel.mergeEfficiencySnapshot,
+            mergeEfficiencyError: viewModel.lastMergeEfficiencyError,
+            onResetMergeEfficiency: { viewModel.resetMergeEfficiency() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

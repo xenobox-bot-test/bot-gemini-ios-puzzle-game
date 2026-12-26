@@ -125,7 +125,7 @@ final class TilePopEffectPresetTests: XCTestCase {
             snapshot: TilePopEffectPresetSnapshot(effect: .subtle)
         )
         XCTAssertEqual(gentleCard.visualState, .gentle)
-        XCTAssertEqual(gentleCard.comboScaleButtonLabel, "Combo Scale: Off")
+        XCTAssertEqual(gentleCard.comboScaleButtonLabel, "Combo Scale: On")
         XCTAssertEqual(gentleCard.motionSafeButtonLabel, "Motion Safe: On")
         _ = gentleCard.body
 

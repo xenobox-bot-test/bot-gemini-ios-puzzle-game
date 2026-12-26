@@ -1635,9 +1635,15 @@ public final class PuzzleGameViewModel: ObservableObject {
 
     @discardableResult
     public func setScoreTarget(_ newTarget: Int) -> Bool {
-        let didUpdate = scoreTargetAlertController?.setTargetScore(newTarget) ?? false
-        scoreTargetAlertSnapshot = scoreTargetAlertController?.snapshot
-        lastScoreTargetAlertError = scoreTargetAlertController?.lastError
+        guard let scoreTargetAlertController else {
+            return false
+        }
+        let didUpdate = scoreTargetAlertController.setTargetScore(newTarget)
+        if didUpdate && rootState.currentScore >= newTarget {
+            _ = scoreTargetAlertController.evaluateScore(rootState.currentScore)
+        }
+        scoreTargetAlertSnapshot = scoreTargetAlertController.snapshot
+        lastScoreTargetAlertError = scoreTargetAlertController.lastError
         return didUpdate
     }
 

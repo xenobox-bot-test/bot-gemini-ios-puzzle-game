@@ -116,6 +116,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let mergeEfficiencyController: MergeEfficiencyController?
     public let tileGoalTargetController: TileGoalTargetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
+    private var lastMoveEventTimestamp: Date?
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
     private var hasRewardedCurrentGameCoins: Bool = false
@@ -494,6 +495,69 @@ public final class PuzzleGameViewModel: ObservableObject {
             }
             weeklyLeaderboardSnapshot = weeklyLeaderboardController.snapshot
             lastWeeklyLeaderboardStoreError = weeklyLeaderboardController.lastStoreError
+        }
+        let isGameplayMoveAction: Bool
+        switch action {
+        case .move, .swipe, .applySuggestedMove:
+            isGameplayMoveAction = true
+        default:
+            isGameplayMoveAction = false
+        }
+        if isGameplayMoveAction && rootState.board != previousBoard {
+            let now = Date()
+            let scoreDelta = max(0, rootState.currentScore - previousScore)
+            let highestTile = rootState.board.highestTile()
+            let boardSize = rootState.board.size
+            if let tileGoalTargetController, highestTile > 0 {
+                _ = tileGoalTargetController.recordReachedTile(highestTile)
+                tileGoalTargetSnapshot = tileGoalTargetController.snapshot
+                lastTileGoalTargetError = tileGoalTargetController.lastError
+            }
+            if let cornerAnchorController, highestTile > 0, boardSize > 0 {
+                let cells = rootState.board.cells
+                let cornerValue: Int
+                switch cornerAnchorController.snapshot.preferredCorner {
+                case .topLeft:
+                    cornerValue = cells[0][0]
+                case .topRight:
+                    cornerValue = cells[0][boardSize - 1]
+                case .bottomLeft:
+                    cornerValue = cells[boardSize - 1][0]
+                case .bottomRight:
+                    cornerValue = cells[boardSize - 1][boardSize - 1]
+                }
+                _ = cornerAnchorController.recordCheck(isHighestTileAnchored: cornerValue == highestTile)
+                cornerAnchorSnapshot = cornerAnchorController.snapshot
+                lastCornerAnchorError = cornerAnchorController.lastError
+            }
+            if let mergeEfficiencyController {
+                _ = mergeEfficiencyController.recordRun(moves: 1, scoreGained: scoreDelta)
+                mergeEfficiencySnapshot = mergeEfficiencyController.snapshot
+                lastMergeEfficiencyError = mergeEfficiencyController.lastError
+            }
+            if let movePaceController {
+                let elapsed: Double
+                if let previousTimestamp = lastMoveEventTimestamp {
+                    elapsed = min(15.0, max(0.5, now.timeIntervalSince(previousTimestamp)))
+                } else {
+                    elapsed = 1.0
+                }
+                lastMoveEventTimestamp = now
+                _ = movePaceController.recordSession(moves: 1, durationSeconds: elapsed)
+                movePaceSnapshot = movePaceController.snapshot
+                lastMovePaceError = movePaceController.lastError
+            }
+            if let personalBestArchiveController,
+               !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0 {
+                _ = personalBestArchiveController.recordRun(
+                    boardSize: boardSize,
+                    score: rootState.currentScore,
+                    highestTile: highestTile,
+                    achievedAt: now
+                )
+                personalBestArchiveSnapshot = personalBestArchiveController.snapshot
+                lastPersonalBestArchiveError = personalBestArchiveController.lastError
+            }
         }
         if let moveReplayTimelineController, rootState.board != previousBoard {
             let scoreDelta = max(0, rootState.currentScore - previousScore)

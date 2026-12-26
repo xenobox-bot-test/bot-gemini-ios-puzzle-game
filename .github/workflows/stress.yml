@@ -1,0 +1,46 @@
+name: Stress Test
+
+on:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: |
+          set -euo pipefail
+          swift test
+
+  cache-check:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore or save cache
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache
+          key: stress-cache-${{ runner.os }}-v1
+      - name: Populate cache payload
+        run: |
+          set -euo pipefail
+          if [ -f .stress-cache/payload.txt ]; then
+            echo "STRESS_CACHE_HIT=true"
+            cat .stress-cache/payload.txt
+          else
+            echo "STRESS_CACHE_HIT=false"
+            mkdir -p .stress-cache
+            echo "cached-at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .stress-cache/payload.txt
+          fi
+
+  intentional-fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Deliberate failure
+        run: |
+          echo "INTENTIONAL_FAILURE_MARKER=true"
+          exit 1

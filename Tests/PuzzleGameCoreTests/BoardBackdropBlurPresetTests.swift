@@ -47,6 +47,12 @@ final class BoardBackdropBlurPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.frosted))
         XCTAssertTrue(controller.setTintWithThemeColor(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Frosted (transparency-safe, tinted)")
+
+        XCTAssertTrue(controller.selectStyle(.off))
+        XCTAssertFalse(controller.setRespectReduceTransparency(false))
+        XCTAssertFalse(controller.setTintWithThemeColor(false))
+        XCTAssertTrue(controller.snapshot.respectReduceTransparency)
+        XCTAssertTrue(controller.snapshot.tintWithThemeColor)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

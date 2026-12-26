@@ -41,6 +41,12 @@ final class BoardSurfaceTexturePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectTexture(.grain))
         XCTAssertTrue(controller.setSubtleInDarkMode(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Grain (power-safe)")
+
+        XCTAssertTrue(controller.selectTexture(.none))
+        XCTAssertFalse(controller.setReduceInLowPowerMode(false))
+        XCTAssertFalse(controller.setSubtleInDarkMode(true))
+        XCTAssertTrue(controller.snapshot.reduceInLowPowerMode)
+        XCTAssertFalse(controller.snapshot.subtleInDarkMode)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

@@ -199,6 +199,9 @@ public final class BoardInnerHighlightPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.softenInDarkMode != enabled else {
             return false
         }
@@ -213,6 +216,9 @@ public final class BoardInnerHighlightPresetController {
     @discardableResult
     public func setTopEdgeOnly(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.topEdgeOnly != enabled else {
@@ -341,10 +347,12 @@ public struct BoardInnerHighlightPresetCardView: View {
                     Text(darkSoftButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleTopEdgeOnly?() }) {
                     Text(topEdgeButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

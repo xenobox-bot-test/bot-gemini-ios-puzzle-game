@@ -202,6 +202,9 @@ public final class BoardSurfaceTexturePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.reduceInLowPowerMode != enabled else {
             return false
         }
@@ -216,6 +219,9 @@ public final class BoardSurfaceTexturePresetController {
     @discardableResult
     public func setSubtleInDarkMode(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.subtleInDarkMode != enabled else {
@@ -344,10 +350,12 @@ public struct BoardSurfaceTexturePresetCardView: View {
                     Text(powerSafeButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleSubtleInDarkMode?() }) {
                     Text(darkSoftButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

@@ -25,8 +25,10 @@ final class BoardGridStylePresetTests: XCTestCase {
     func testControllerTransitionsAndNoOpGuards() {
         let controller = BoardGridStylePresetController()
         XCTAssertFalse(controller.selectStyle(.clean))
-        XCTAssertFalse(controller.setScaleWithBoardSize(true))
-        XCTAssertFalse(controller.setBoostContrastInDarkMode(true))
+        XCTAssertFalse(controller.setScaleWithBoardSize(false))
+        XCTAssertFalse(controller.setBoostContrastInDarkMode(false))
+        XCTAssertTrue(controller.snapshot.scaleWithBoardSize)
+        XCTAssertTrue(controller.snapshot.boostContrastInDarkMode)
 
         XCTAssertTrue(controller.selectStyle(.dashed))
         XCTAssertTrue(controller.setBoostContrastInDarkMode(false))
@@ -102,6 +104,8 @@ final class BoardGridStylePresetTests: XCTestCase {
             snapshot: BoardGridStylePresetSnapshot(style: .clean, scaleWithBoardSize: true, boostContrastInDarkMode: true)
         )
         XCTAssertEqual(cleanCard.visualState, .minimal)
+        XCTAssertEqual(cleanCard.scaleButtonLabel, "Size Scale: Disabled")
+        XCTAssertEqual(cleanCard.darkBoostButtonLabel, "Dark Boost: Disabled")
         XCTAssertEqual(cleanCard.accessibilitySummary, "Board grid style: Clean")
         _ = cleanCard.body
 
@@ -121,6 +125,8 @@ final class BoardGridStylePresetTests: XCTestCase {
             onToggleBoostContrastInDarkMode: { toggledDark = true }
         )
         XCTAssertEqual(accentedCard.visualState, .bold)
+        XCTAssertEqual(accentedCard.scaleButtonLabel, "Size Scale: On")
+        XCTAssertEqual(accentedCard.darkBoostButtonLabel, "Dark Boost: On")
         XCTAssertTrue(accentedCard.accessibilitySummary.contains("Scaled for board size"))
         XCTAssertTrue(accentedCard.accessibilitySummary.contains("Dark mode contrast boost enabled"))
         accentedCard.onSelectStyle?(.dashed)

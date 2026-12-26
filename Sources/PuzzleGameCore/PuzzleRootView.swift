@@ -866,6 +866,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileSoftGlowBoostOnHighTile: (() -> Void)?
     public let onToggleTileSoftGlowSoftenInNightMode: (() -> Void)?
     public let onResetTileSoftGlowPreset: (() -> Void)?
+    public let tileTopSheenPresetSnapshot: TileTopSheenPresetSnapshot?
+    public let tileTopSheenPresetError: TileTopSheenPresetError?
+    public let onSelectTileTopSheenStyle: ((TileTopSheenStyle) -> Void)?
+    public let onToggleTileTopSheenTiltWithDeviceAngle: (() -> Void)?
+    public let onToggleTileTopSheenSoftenInDarkMode: (() -> Void)?
+    public let onResetTileTopSheenPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1725,6 +1731,12 @@ public struct PuzzleRootView: View {
         onToggleTileSoftGlowBoostOnHighTile: (() -> Void)? = nil,
         onToggleTileSoftGlowSoftenInNightMode: (() -> Void)? = nil,
         onResetTileSoftGlowPreset: (() -> Void)? = nil,
+        tileTopSheenPresetSnapshot: TileTopSheenPresetSnapshot? = nil,
+        tileTopSheenPresetError: TileTopSheenPresetError? = nil,
+        onSelectTileTopSheenStyle: ((TileTopSheenStyle) -> Void)? = nil,
+        onToggleTileTopSheenTiltWithDeviceAngle: (() -> Void)? = nil,
+        onToggleTileTopSheenSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileTopSheenPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2582,6 +2594,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileSoftGlowBoostOnHighTile = onToggleTileSoftGlowBoostOnHighTile
         self.onToggleTileSoftGlowSoftenInNightMode = onToggleTileSoftGlowSoftenInNightMode
         self.onResetTileSoftGlowPreset = onResetTileSoftGlowPreset
+        self.tileTopSheenPresetSnapshot = tileTopSheenPresetSnapshot
+        self.tileTopSheenPresetError = tileTopSheenPresetError
+        self.onSelectTileTopSheenStyle = onSelectTileTopSheenStyle
+        self.onToggleTileTopSheenTiltWithDeviceAngle = onToggleTileTopSheenTiltWithDeviceAngle
+        self.onToggleTileTopSheenSoftenInDarkMode = onToggleTileTopSheenSoftenInDarkMode
+        self.onResetTileTopSheenPreset = onResetTileTopSheenPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2937,6 +2955,7 @@ public struct PuzzleRootView: View {
         if boardInsetGlowPresetError != nil { count += 1 }
         if tileSurfaceHaloPresetError != nil { count += 1 }
         if tileSoftGlowPresetError != nil { count += 1 }
+        if tileTopSheenPresetError != nil { count += 1 }
         return count
     }
 
@@ -5529,6 +5548,14 @@ public struct PuzzleRootView: View {
                 )
                 .opacity(secondaryChromeOpacity)
             }
+
+            if let tileTopSheenPresetError {
+                TileTopSheenPresetErrorBannerView(
+                    error: tileTopSheenPresetError,
+                    onReset: onResetTileTopSheenPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
             if let boardInsetGlowPresetSnapshot {
                 BoardInsetGlowPresetCardView(
                     snapshot: boardInsetGlowPresetSnapshot,
@@ -5555,6 +5582,16 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileSoftGlowStyle,
                     onToggleBoostOnHighTile: onToggleTileSoftGlowBoostOnHighTile,
                     onToggleSoftenInNightMode: onToggleTileSoftGlowSoftenInNightMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+
+            if let tileTopSheenPresetSnapshot {
+                TileTopSheenPresetCardView(
+                    snapshot: tileTopSheenPresetSnapshot,
+                    onSelectStyle: onSelectTileTopSheenStyle,
+                    onToggleTiltWithDeviceAngle: onToggleTileTopSheenTiltWithDeviceAngle,
+                    onToggleSoftenInDarkMode: onToggleTileTopSheenSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

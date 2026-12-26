@@ -112,6 +112,50 @@ final class ScoreTargetAlertIntegrationTests: XCTestCase {
         XCTAssertEqual(assembly.scoreTargetAlertSnapshot?.targetScore, 512)
         XCTAssertFalse(assembly.scoreTargetAlertSnapshot?.hasReachedTarget ?? true)
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testChangingScoreTargetReevaluatesImmediatelyAgainstCurrentScore() throws {
+        let gameStore = InMemoryGameStateStore()
+        let board = GameBoard(cells: [
+            [512, 512, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ])
+        try gameStore.save(GameSession(board: board, bestScore: 0))
+
+        let assembly = PuzzleGameAppAssembly(
+            gameStore: gameStore,
+            scoreTargetAlertStore: InMemoryScoreTargetAlertStore(
+                initialSnapshot: ScoreTargetAlertSnapshot(targetScore: 2048)
+            ),
+            generator: SeededGenerator(seed: 9604)
+        )
+        let viewModel = assembly.gameViewModel
+        viewModel.send(.move(.left))
+        viewModel.send(.finishAnimation)
+
+        XCTAssertEqual(viewModel.rootState.currentScore, 1024)
+        XCTAssertFalse(assembly.scoreTargetAlertSnapshot?.hasReachedTarget ?? true)
+
+        let rootView = assembly.makeScreen().makeRootView()
+        rootView.onSelectScoreTarget?(512)
+        XCTAssertEqual(assembly.scoreTargetAlertSnapshot?.targetScore, 512)
+        XCTAssertTrue(assembly.scoreTargetAlertSnapshot?.hasReachedTarget ?? false)
+        XCTAssertEqual(assembly.scoreTargetAlertSnapshot?.reachedScore, 1024)
+        XCTAssertTrue(assembly.scoreTargetAlertSnapshot?.isAlertVisible ?? false)
+
+        rootView.onSelectScoreTarget?(2048)
+        XCTAssertEqual(assembly.scoreTargetAlertSnapshot?.targetScore, 2048)
+        XCTAssertFalse(assembly.scoreTargetAlertSnapshot?.hasReachedTarget ?? true)
+        XCTAssertFalse(assembly.scoreTargetAlertSnapshot?.isAlertVisible ?? true)
+
+        XCTAssertTrue(assembly.setScoreTarget(1024))
+        XCTAssertEqual(assembly.scoreTargetAlertSnapshot?.targetScore, 1024)
+        XCTAssertTrue(assembly.scoreTargetAlertSnapshot?.hasReachedTarget ?? false)
+        XCTAssertEqual(assembly.scoreTargetAlertSnapshot?.reachedScore, 1024)
+        XCTAssertTrue(assembly.scoreTargetAlertSnapshot?.isAlertVisible ?? false)
+    }
     #endif
 
     func testRootViewAppliesDimmingOnlyToCardAndNotErrorBanner() throws {

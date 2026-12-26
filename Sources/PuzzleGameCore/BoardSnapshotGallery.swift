@@ -181,6 +181,9 @@ public final class BoardSnapshotGalleryController {
     }
 
     private func persist(_ next: BoardSnapshotGallerySnapshot) {
+        guard lastError != .corruptedData else {
+            return
+        }
         do {
             try store.save(next)
             snapshot = next

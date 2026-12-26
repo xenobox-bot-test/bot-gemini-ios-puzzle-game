@@ -157,6 +157,9 @@ public final class MilestoneCelebrationController {
 
     @discardableResult
     public func triggerIfNew(milestone: Int) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard milestone >= 2 else {
             lastError = .invalidMilestone
             return false
@@ -184,6 +187,9 @@ public final class MilestoneCelebrationController {
 
     @discardableResult
     public func dismissActive() -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard snapshot.activeMilestone != nil else {
             lastError = nil
             return false
@@ -205,6 +211,9 @@ public final class MilestoneCelebrationController {
     }
 
     private func persist(_ updated: MilestoneCelebrationSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
             try store.save(updated)
             snapshot = updated

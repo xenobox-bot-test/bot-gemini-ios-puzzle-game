@@ -162,6 +162,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTilePopEffectPresetError: TilePopEffectPresetError?
     @Published public private(set) var victoryConfettiPresetSnapshot: VictoryConfettiPresetSnapshot?
     @Published public private(set) var lastVictoryConfettiPresetError: VictoryConfettiPresetError?
+    @Published public private(set) var boardGridStylePresetSnapshot: BoardGridStylePresetSnapshot?
+    @Published public private(set) var lastBoardGridStylePresetError: BoardGridStylePresetError?
+    @Published public private(set) var scoreMilestoneAlertPresetSnapshot: ScoreMilestoneAlertPresetSnapshot?
+    @Published public private(set) var lastScoreMilestoneAlertPresetError: ScoreMilestoneAlertPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -244,6 +248,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardGlowFramePresetController: BoardGlowFramePresetController?
     public let tilePopEffectPresetController: TilePopEffectPresetController?
     public let victoryConfettiPresetController: VictoryConfettiPresetController?
+    public let boardGridStylePresetController: BoardGridStylePresetController?
+    public let scoreMilestoneAlertPresetController: ScoreMilestoneAlertPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -446,7 +452,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         swipeTrailStylePresetController: SwipeTrailStylePresetController? = nil,
         boardGlowFramePresetController: BoardGlowFramePresetController? = nil,
         tilePopEffectPresetController: TilePopEffectPresetController? = nil,
-        victoryConfettiPresetController: VictoryConfettiPresetController? = nil
+        victoryConfettiPresetController: VictoryConfettiPresetController? = nil,
+        boardGridStylePresetController: BoardGridStylePresetController? = nil,
+        scoreMilestoneAlertPresetController: ScoreMilestoneAlertPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -672,6 +680,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.victoryConfettiPresetController = victoryConfettiPresetController
         self.victoryConfettiPresetSnapshot = victoryConfettiPresetController?.snapshot
         self.lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
+        self.boardGridStylePresetController = boardGridStylePresetController
+        self.boardGridStylePresetSnapshot = boardGridStylePresetController?.snapshot
+        self.lastBoardGridStylePresetError = boardGridStylePresetController?.lastError
+        self.scoreMilestoneAlertPresetController = scoreMilestoneAlertPresetController
+        self.scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
+        self.lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2951,6 +2965,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastVictoryConfettiPresetError = victoryConfettiPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardGridStyle(_ style: BoardGridStyleOption) -> Bool {
+        let didSelect = boardGridStylePresetController?.selectStyle(style) ?? false
+        boardGridStylePresetSnapshot = boardGridStylePresetController?.snapshot
+        lastBoardGridStylePresetError = boardGridStylePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardGridScaleWithBoardSize(_ enabled: Bool) -> Bool {
+        let didUpdate = boardGridStylePresetController?.setScaleWithBoardSize(enabled) ?? false
+        boardGridStylePresetSnapshot = boardGridStylePresetController?.snapshot
+        lastBoardGridStylePresetError = boardGridStylePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardGridBoostContrastInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardGridStylePresetController?.setBoostContrastInDarkMode(enabled) ?? false
+        boardGridStylePresetSnapshot = boardGridStylePresetController?.snapshot
+        lastBoardGridStylePresetError = boardGridStylePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardGridStylePreset() {
+        boardGridStylePresetController?.reset()
+        boardGridStylePresetSnapshot = boardGridStylePresetController?.snapshot
+        lastBoardGridStylePresetError = boardGridStylePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectScoreMilestoneAlertStyle(_ style: ScoreMilestoneAlertOption) -> Bool {
+        let didSelect = scoreMilestoneAlertPresetController?.selectStyle(style) ?? false
+        scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
+        lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setScoreMilestoneAlertRespectDoNotDisturb(_ enabled: Bool) -> Bool {
+        let didUpdate = scoreMilestoneAlertPresetController?.setRespectDoNotDisturb(enabled) ?? false
+        scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
+        lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setScoreMilestoneAlertBoostHighContrast(_ enabled: Bool) -> Bool {
+        let didUpdate = scoreMilestoneAlertPresetController?.setBoostHighContrast(enabled) ?? false
+        scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
+        lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetScoreMilestoneAlertPreset() {
+        scoreMilestoneAlertPresetController?.reset()
+        scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
+        lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3678,6 +3752,18 @@ public struct PuzzleGameScreen: View {
             onToggleVictoryConfettiReduceInLowPowerMode: { let current = viewModel.victoryConfettiPresetSnapshot?.reduceInLowPowerMode ?? true; _ = viewModel.setVictoryConfettiReduceInLowPowerMode(!current) },
             onToggleVictoryConfettiRespectReduceMotion: { let current = viewModel.victoryConfettiPresetSnapshot?.respectReduceMotion ?? true; _ = viewModel.setVictoryConfettiRespectReduceMotion(!current) },
             onResetVictoryConfettiPreset: { viewModel.resetVictoryConfettiPreset() },
+            boardGridStylePresetSnapshot: viewModel.boardGridStylePresetSnapshot,
+            boardGridStylePresetError: viewModel.lastBoardGridStylePresetError,
+            onSelectBoardGridStyle: { _ = viewModel.selectBoardGridStyle($0) },
+            onToggleBoardGridScaleWithBoardSize: { let current = viewModel.boardGridStylePresetSnapshot?.scaleWithBoardSize ?? true; _ = viewModel.setBoardGridScaleWithBoardSize(!current) },
+            onToggleBoardGridBoostContrastInDarkMode: { let current = viewModel.boardGridStylePresetSnapshot?.boostContrastInDarkMode ?? true; _ = viewModel.setBoardGridBoostContrastInDarkMode(!current) },
+            onResetBoardGridStylePreset: { viewModel.resetBoardGridStylePreset() },
+            scoreMilestoneAlertPresetSnapshot: viewModel.scoreMilestoneAlertPresetSnapshot,
+            scoreMilestoneAlertPresetError: viewModel.lastScoreMilestoneAlertPresetError,
+            onSelectScoreMilestoneAlertStyle: { _ = viewModel.selectScoreMilestoneAlertStyle($0) },
+            onToggleScoreMilestoneAlertRespectDoNotDisturb: { let current = viewModel.scoreMilestoneAlertPresetSnapshot?.respectDoNotDisturb ?? true; _ = viewModel.setScoreMilestoneAlertRespectDoNotDisturb(!current) },
+            onToggleScoreMilestoneAlertBoostHighContrast: { let current = viewModel.scoreMilestoneAlertPresetSnapshot?.boostHighContrast ?? true; _ = viewModel.setScoreMilestoneAlertBoostHighContrast(!current) },
+            onResetScoreMilestoneAlertPreset: { viewModel.resetScoreMilestoneAlertPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

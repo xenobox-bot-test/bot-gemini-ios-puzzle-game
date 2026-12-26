@@ -374,6 +374,18 @@ public struct PuzzleRootView: View {
     public let onToggleVictoryConfettiReduceInLowPowerMode: (() -> Void)?
     public let onToggleVictoryConfettiRespectReduceMotion: (() -> Void)?
     public let onResetVictoryConfettiPreset: (() -> Void)?
+    public let boardGridStylePresetSnapshot: BoardGridStylePresetSnapshot?
+    public let boardGridStylePresetError: BoardGridStylePresetError?
+    public let onSelectBoardGridStyle: ((BoardGridStyleOption) -> Void)?
+    public let onToggleBoardGridScaleWithBoardSize: (() -> Void)?
+    public let onToggleBoardGridBoostContrastInDarkMode: (() -> Void)?
+    public let onResetBoardGridStylePreset: (() -> Void)?
+    public let scoreMilestoneAlertPresetSnapshot: ScoreMilestoneAlertPresetSnapshot?
+    public let scoreMilestoneAlertPresetError: ScoreMilestoneAlertPresetError?
+    public let onSelectScoreMilestoneAlertStyle: ((ScoreMilestoneAlertOption) -> Void)?
+    public let onToggleScoreMilestoneAlertRespectDoNotDisturb: (() -> Void)?
+    public let onToggleScoreMilestoneAlertBoostHighContrast: (() -> Void)?
+    public let onResetScoreMilestoneAlertPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -741,6 +753,18 @@ public struct PuzzleRootView: View {
         onToggleVictoryConfettiReduceInLowPowerMode: (() -> Void)? = nil,
         onToggleVictoryConfettiRespectReduceMotion: (() -> Void)? = nil,
         onResetVictoryConfettiPreset: (() -> Void)? = nil,
+        boardGridStylePresetSnapshot: BoardGridStylePresetSnapshot? = nil,
+        boardGridStylePresetError: BoardGridStylePresetError? = nil,
+        onSelectBoardGridStyle: ((BoardGridStyleOption) -> Void)? = nil,
+        onToggleBoardGridScaleWithBoardSize: (() -> Void)? = nil,
+        onToggleBoardGridBoostContrastInDarkMode: (() -> Void)? = nil,
+        onResetBoardGridStylePreset: (() -> Void)? = nil,
+        scoreMilestoneAlertPresetSnapshot: ScoreMilestoneAlertPresetSnapshot? = nil,
+        scoreMilestoneAlertPresetError: ScoreMilestoneAlertPresetError? = nil,
+        onSelectScoreMilestoneAlertStyle: ((ScoreMilestoneAlertOption) -> Void)? = nil,
+        onToggleScoreMilestoneAlertRespectDoNotDisturb: (() -> Void)? = nil,
+        onToggleScoreMilestoneAlertBoostHighContrast: (() -> Void)? = nil,
+        onResetScoreMilestoneAlertPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1106,6 +1130,18 @@ public struct PuzzleRootView: View {
         self.onToggleVictoryConfettiReduceInLowPowerMode = onToggleVictoryConfettiReduceInLowPowerMode
         self.onToggleVictoryConfettiRespectReduceMotion = onToggleVictoryConfettiRespectReduceMotion
         self.onResetVictoryConfettiPreset = onResetVictoryConfettiPreset
+        self.boardGridStylePresetSnapshot = boardGridStylePresetSnapshot
+        self.boardGridStylePresetError = boardGridStylePresetError
+        self.onSelectBoardGridStyle = onSelectBoardGridStyle
+        self.onToggleBoardGridScaleWithBoardSize = onToggleBoardGridScaleWithBoardSize
+        self.onToggleBoardGridBoostContrastInDarkMode = onToggleBoardGridBoostContrastInDarkMode
+        self.onResetBoardGridStylePreset = onResetBoardGridStylePreset
+        self.scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetSnapshot
+        self.scoreMilestoneAlertPresetError = scoreMilestoneAlertPresetError
+        self.onSelectScoreMilestoneAlertStyle = onSelectScoreMilestoneAlertStyle
+        self.onToggleScoreMilestoneAlertRespectDoNotDisturb = onToggleScoreMilestoneAlertRespectDoNotDisturb
+        self.onToggleScoreMilestoneAlertBoostHighContrast = onToggleScoreMilestoneAlertBoostHighContrast
+        self.onResetScoreMilestoneAlertPreset = onResetScoreMilestoneAlertPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1379,6 +1415,8 @@ public struct PuzzleRootView: View {
         if boardGlowFramePresetError != nil { count += 1 }
         if tilePopEffectPresetError != nil { count += 1 }
         if victoryConfettiPresetError != nil { count += 1 }
+        if boardGridStylePresetError != nil { count += 1 }
+        if scoreMilestoneAlertPresetError != nil { count += 1 }
         return count
     }
 
@@ -2719,6 +2757,36 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectVictoryConfettiStyle,
                     onToggleReduceInLowPowerMode: onToggleVictoryConfettiReduceInLowPowerMode,
                     onToggleRespectReduceMotion: onToggleVictoryConfettiRespectReduceMotion
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardGridStylePresetError {
+                BoardGridStylePresetErrorBannerView(
+                    error: boardGridStylePresetError,
+                    onReset: onResetBoardGridStylePreset
+                )
+            }
+            if let boardGridStylePresetSnapshot {
+                BoardGridStylePresetCardView(
+                    snapshot: boardGridStylePresetSnapshot,
+                    onSelectStyle: onSelectBoardGridStyle,
+                    onToggleScaleWithBoardSize: onToggleBoardGridScaleWithBoardSize,
+                    onToggleBoostContrastInDarkMode: onToggleBoardGridBoostContrastInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let scoreMilestoneAlertPresetError {
+                ScoreMilestoneAlertPresetErrorBannerView(
+                    error: scoreMilestoneAlertPresetError,
+                    onReset: onResetScoreMilestoneAlertPreset
+                )
+            }
+            if let scoreMilestoneAlertPresetSnapshot {
+                ScoreMilestoneAlertPresetCardView(
+                    snapshot: scoreMilestoneAlertPresetSnapshot,
+                    onSelectStyle: onSelectScoreMilestoneAlertStyle,
+                    onToggleRespectDoNotDisturb: onToggleScoreMilestoneAlertRespectDoNotDisturb,
+                    onToggleBoostHighContrast: onToggleScoreMilestoneAlertBoostHighContrast
                 )
                 .opacity(secondaryChromeOpacity)
             }

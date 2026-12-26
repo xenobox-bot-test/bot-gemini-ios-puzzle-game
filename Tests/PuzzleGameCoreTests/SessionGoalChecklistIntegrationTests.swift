@@ -135,6 +135,14 @@ final class SessionGoalChecklistIntegrationTests: XCTestCase {
         viewModel.send(.startNewGame)
         XCTAssertEqual(assembly.lastSessionGoalChecklistError, .corruptedData)
 
+        for direction in [MoveDirection.left, .right, .up, .down, .left, .up] {
+            viewModel.send(.move(direction))
+            viewModel.send(.finishAnimation)
+        }
+        XCTAssertEqual(assembly.lastSessionGoalChecklistError, .corruptedData)
+        XCTAssertEqual(assembly.sessionGoalChecklistSnapshot, SessionGoalChecklistSnapshot())
+        XCTAssertEqual(defaults.data(forKey: "puzzle_game.session_goal_checklist.v1"), Data("corrupt-json".utf8))
+
         let rootView = assembly.makeScreen().makeRootView()
         XCTAssertEqual(rootView.activeStoreErrorCount, 1)
         XCTAssertEqual(rootView.sessionGoalChecklistError, .corruptedData)

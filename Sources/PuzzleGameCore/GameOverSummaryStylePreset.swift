@@ -208,6 +208,9 @@ public final class GameOverSummaryStylePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.style != .minimal else {
+            return false
+        }
         guard snapshot.includeShareBadge != enabled else {
             return false
         }
@@ -331,6 +334,7 @@ public struct GameOverSummaryStylePresetCardView: View {
                     Text(shareBadgeButtonLabel)
                         .font(.caption)
                 }
+                .disabled(snapshot.style == .minimal)
             }
         }
         .padding(12)

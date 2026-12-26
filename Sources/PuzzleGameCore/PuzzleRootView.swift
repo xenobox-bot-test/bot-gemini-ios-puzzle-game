@@ -704,6 +704,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardEdgeTrimMatchBoardTheme: (() -> Void)?
     public let onToggleBoardEdgeTrimDimInLowPowerMode: (() -> Void)?
     public let onResetBoardEdgeTrimPreset: (() -> Void)?
+    public let boardPanelTintPresetSnapshot: BoardPanelTintPresetSnapshot?
+    public let boardPanelTintPresetError: BoardPanelTintPresetError?
+    public let onSelectBoardPanelTintStyle: ((BoardPanelTintStyle) -> Void)?
+    public let onToggleBoardPanelTintMatchBoardTheme: (() -> Void)?
+    public let onToggleBoardPanelTintSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardPanelTintPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1401,6 +1407,12 @@ public struct PuzzleRootView: View {
         onToggleBoardEdgeTrimMatchBoardTheme: (() -> Void)? = nil,
         onToggleBoardEdgeTrimDimInLowPowerMode: (() -> Void)? = nil,
         onResetBoardEdgeTrimPreset: (() -> Void)? = nil,
+        boardPanelTintPresetSnapshot: BoardPanelTintPresetSnapshot? = nil,
+        boardPanelTintPresetError: BoardPanelTintPresetError? = nil,
+        onSelectBoardPanelTintStyle: ((BoardPanelTintStyle) -> Void)? = nil,
+        onToggleBoardPanelTintMatchBoardTheme: (() -> Void)? = nil,
+        onToggleBoardPanelTintSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardPanelTintPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2096,6 +2108,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardEdgeTrimMatchBoardTheme = onToggleBoardEdgeTrimMatchBoardTheme
         self.onToggleBoardEdgeTrimDimInLowPowerMode = onToggleBoardEdgeTrimDimInLowPowerMode
         self.onResetBoardEdgeTrimPreset = onResetBoardEdgeTrimPreset
+        self.boardPanelTintPresetSnapshot = boardPanelTintPresetSnapshot
+        self.boardPanelTintPresetError = boardPanelTintPresetError
+        self.onSelectBoardPanelTintStyle = onSelectBoardPanelTintStyle
+        self.onToggleBoardPanelTintMatchBoardTheme = onToggleBoardPanelTintMatchBoardTheme
+        self.onToggleBoardPanelTintSoftenInDarkMode = onToggleBoardPanelTintSoftenInDarkMode
+        self.onResetBoardPanelTintPreset = onResetBoardPanelTintPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2424,6 +2442,7 @@ public struct PuzzleRootView: View {
         if boardAmbientGlowPresetError != nil { count += 1 }
         if tileHighlightRingPresetError != nil { count += 1 }
         if boardEdgeTrimPresetError != nil { count += 1 }
+        if boardPanelTintPresetError != nil { count += 1 }
         return count
     }
 
@@ -4606,6 +4625,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardEdgeTrimStyle,
                     onToggleMatchBoardTheme: onToggleBoardEdgeTrimMatchBoardTheme,
                     onToggleDimInLowPowerMode: onToggleBoardEdgeTrimDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardPanelTintPresetError {
+                BoardPanelTintPresetErrorBannerView(
+                    error: boardPanelTintPresetError,
+                    onReset: onResetBoardPanelTintPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardPanelTintPresetSnapshot {
+                BoardPanelTintPresetCardView(
+                    snapshot: boardPanelTintPresetSnapshot,
+                    onSelectStyle: onSelectBoardPanelTintStyle,
+                    onToggleMatchBoardTheme: onToggleBoardPanelTintMatchBoardTheme,
+                    onToggleSoftenInDarkMode: onToggleBoardPanelTintSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

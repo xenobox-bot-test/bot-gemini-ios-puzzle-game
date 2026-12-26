@@ -39,6 +39,16 @@ final class BoardCornerStylePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.soft))
         XCTAssertTrue(controller.setSyncWithTileCorners(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Soft (smooth, synced)")
+
+        XCTAssertTrue(controller.selectStyle(.sharp))
+        XCTAssertFalse(controller.setContinuousCurve(false))
+        XCTAssertFalse(controller.setSyncWithTileCorners(false))
+        XCTAssertTrue(controller.snapshot.continuousCurve)
+        XCTAssertTrue(controller.snapshot.syncWithTileCorners)
+
+        XCTAssertTrue(controller.selectStyle(.pillow))
+        XCTAssertTrue(controller.setContinuousCurve(false))
+        XCTAssertFalse(controller.snapshot.continuousCurve)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

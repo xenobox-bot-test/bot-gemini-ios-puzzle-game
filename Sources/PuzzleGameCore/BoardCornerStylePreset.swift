@@ -193,6 +193,9 @@ public final class BoardCornerStylePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isRounded else {
+            return false
+        }
         guard snapshot.continuousCurve != enabled else {
             return false
         }
@@ -207,6 +210,9 @@ public final class BoardCornerStylePresetController {
     @discardableResult
     public func setSyncWithTileCorners(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isRounded else {
             return false
         }
         guard snapshot.syncWithTileCorners != enabled else {
@@ -335,10 +341,12 @@ public struct BoardCornerStylePresetCardView: View {
                     Text(smoothCurveButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isRounded)
                 Button(action: { onToggleSyncWithTileCorners?() }) {
                     Text(syncTilesButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isRounded)
             }
         }
         .padding(12)

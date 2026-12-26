@@ -202,6 +202,9 @@ public final class TileMergePulsePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.respectReduceMotion != enabled else {
             return false
         }
@@ -216,6 +219,9 @@ public final class TileMergePulsePresetController {
     @discardableResult
     public func setEmphasizeHighValueMerges(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.emphasizeHighValueMerges != enabled else {
@@ -344,10 +350,12 @@ public struct TileMergePulsePresetCardView: View {
                     Text(motionSafeButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleEmphasizeHighValueMerges?() }) {
                     Text(highValueBoostButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

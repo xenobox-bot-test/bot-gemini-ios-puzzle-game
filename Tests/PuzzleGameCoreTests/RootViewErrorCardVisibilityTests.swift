@@ -56,5 +56,67 @@ final class RootViewErrorCardVisibilityTests: XCTestCase {
         XCTAssertEqual(saveFailed.errorDetailText, "Insight history changes could not be saved.")
         XCTAssertEqual(saveFailed.accessibilitySummary, "Game over insight changes could not be saved")
     }
+
+    func testStoreErrorRecoverySummaryWhenNoErrorsExist() {
+        let board = GameBoard(size: 4)
+        let state = PuzzleRootState.from(session: GameSession(board: board))
+        let rootView = PuzzleRootView(
+            state: state,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in }
+        )
+
+        XCTAssertEqual(rootView.activeStoreErrorCount, 0)
+        XCTAssertFalse(rootView.hasActiveStoreErrors)
+        XCTAssertNil(rootView.storeErrorRecoverySummary)
+        XCTAssertNil(rootView.storeErrorRecoveryHint)
+    }
+
+    func testStoreErrorRecoverySummaryForSingleError() {
+        let board = GameBoard(size: 4)
+        let state = PuzzleRootState.from(session: GameSession(board: board))
+        let rootView = PuzzleRootView(
+            state: state,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in },
+            powerUpErrorMessage: "Failed to load power-ups"
+        )
+
+        XCTAssertEqual(rootView.activeStoreErrorCount, 1)
+        XCTAssertTrue(rootView.hasActiveStoreErrors)
+        XCTAssertEqual(rootView.storeErrorRecoverySummary, "1 feature needs attention")
+        XCTAssertEqual(rootView.storeErrorRecoveryHint, "Review the highlighted error banner below to reset or retry.")
+    }
+
+    func testStoreErrorRecoverySummaryCountsMultipleSeparatedAndCardErrors() {
+        let board = GameBoard(size: 4)
+        let state = PuzzleRootState.from(session: GameSession(board: board))
+        let rootView = PuzzleRootView(
+            state: state,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in },
+            powerUpErrorMessage: "Failed to load power-ups",
+            boardSnapshotGalleryError: .corruptedData,
+            tileLabelContrastError: .corruptedData,
+            dailyStreakShieldError: .corruptedData,
+            moveReplayTimelineError: .corruptedData,
+            gameOverInsightError: .corruptedData,
+            swipeSensitivityError: .corruptedData
+        )
+
+        XCTAssertEqual(rootView.activeStoreErrorCount, 7)
+        XCTAssertTrue(rootView.hasActiveStoreErrors)
+        XCTAssertEqual(rootView.storeErrorRecoverySummary, "7 features need attention")
+        XCTAssertEqual(rootView.storeErrorRecoveryHint, "Review the highlighted error banners below to reset or retry.")
+        let banner = StoreErrorRecoverySummaryBannerView(
+            summaryText: "7 features need attention",
+            hintText: "Review the highlighted error banners below to reset or retry."
+        )
+        XCTAssertEqual(banner.summaryText, "7 features need attention")
+        XCTAssertEqual(banner.hintText, "Review the highlighted error banners below to reset or retry.")
+    }
 }
 #endif

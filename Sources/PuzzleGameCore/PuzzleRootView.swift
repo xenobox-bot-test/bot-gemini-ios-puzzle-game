@@ -524,6 +524,53 @@ public struct PuzzleRootView: View {
         tutorialOnboardingError != nil
     }
 
+    public var activeStoreErrorCount: Int {
+        var count = 0
+        if milestoneStoreError != nil { count += 1 }
+        if dailyPlayGoalStoreError != nil { count += 1 }
+        if coinWalletError != nil { count += 1 }
+        if hintQuotaError != nil { count += 1 }
+        if powerUpErrorMessage != nil { count += 1 }
+        if weeklyLeaderboardStoreError != nil { count += 1 }
+        if loginStreakError != nil { count += 1 }
+        if weeklyQuestError != nil { count += 1 }
+        if boardSkinError != nil { count += 1 }
+        if soundHapticsProfileError != nil { count += 1 }
+        if moveUndoQuotaError != nil { count += 1 }
+        if comboStreakError != nil { count += 1 }
+        if playtimeSessionError != nil { count += 1 }
+        if tilePaletteAccessibilityError != nil { count += 1 }
+        if boardSnapshotGalleryError != nil { count += 1 }
+        if tileLabelContrastError != nil { count += 1 }
+        if dailyStreakShieldError != nil { count += 1 }
+        if moveReplayTimelineError != nil { count += 1 }
+        if gameOverInsightError != nil { count += 1 }
+        if swipeSensitivityError != nil { count += 1 }
+        if quickPauseError != nil { count += 1 }
+        if tutorialOnboardingError != nil { count += 1 }
+        return count
+    }
+
+    public var hasActiveStoreErrors: Bool {
+        activeStoreErrorCount > 0
+    }
+
+    public var storeErrorRecoverySummary: String? {
+        guard activeStoreErrorCount > 0 else { return nil }
+        if activeStoreErrorCount == 1 {
+            return "1 feature needs attention"
+        }
+        return "\(activeStoreErrorCount) features need attention"
+    }
+
+    public var storeErrorRecoveryHint: String? {
+        guard activeStoreErrorCount > 0 else { return nil }
+        if activeStoreErrorCount == 1 {
+            return "Review the highlighted error banner below to reset or retry."
+        }
+        return "Review the highlighted error banners below to reset or retry."
+    }
+
     public var shouldShowGameHistory: Bool {
         recentGames != nil
     }
@@ -804,6 +851,13 @@ public struct PuzzleRootView: View {
             .accessibilityLabel(Text(state.headerAccessibilityLabel))
 
             MergeComboBadgeView(snapshot: state.comboSnapshot, palette: palette)
+
+            if let summary = storeErrorRecoverySummary, let hint = storeErrorRecoveryHint {
+                StoreErrorRecoverySummaryBannerView(
+                    summaryText: summary,
+                    hintText: hint
+                )
+            }
 
             if let milestoneStoreError {
                 TileMilestoneStoreErrorBannerView(
@@ -1233,6 +1287,44 @@ public struct PuzzleRootView: View {
         .disabled(suggestedMoveDirection == nil)
         .accessibilityLabel(moveHintAccessibilityLabel)
         .accessibilityHint(moveHintButtonAccessibilityHint)
+    }
+}
+
+@available(macOS 11.0, iOS 14.0, *)
+public struct StoreErrorRecoverySummaryBannerView: View {
+    public let summaryText: String
+    public let hintText: String
+
+    public init(summaryText: String, hintText: String) {
+        self.summaryText = summaryText
+        self.hintText = hintText
+    }
+
+    public var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundColor(.orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(summaryText)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.primary)
+                Text(hintText)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.orange.opacity(0.12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(Color.orange.opacity(0.35), lineWidth: 1)
+        )
+        .cornerRadius(10)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(summaryText))
+        .accessibilityHint(Text(hintText))
     }
 }
 #endif

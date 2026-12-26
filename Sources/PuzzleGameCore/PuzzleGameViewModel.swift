@@ -122,6 +122,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastIdleReminderBannerError: IdleReminderBannerError?
     @Published public private(set) var tileSpawnAnimationPresetSnapshot: TileSpawnAnimationPresetSnapshot?
     @Published public private(set) var lastTileSpawnAnimationPresetError: TileSpawnAnimationPresetError?
+    @Published public private(set) var undoConfirmGuardSnapshot: UndoConfirmGuardSnapshot?
+    @Published public private(set) var lastUndoConfirmGuardError: UndoConfirmGuardError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -184,6 +186,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let keyboardShortcutHintBannerController: KeyboardShortcutHintBannerController?
     public let idleReminderBannerController: IdleReminderBannerController?
     public let tileSpawnAnimationPresetController: TileSpawnAnimationPresetController?
+    public let undoConfirmGuardController: UndoConfirmGuardController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -366,7 +369,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController? = nil,
         keyboardShortcutHintBannerController: KeyboardShortcutHintBannerController? = nil,
         idleReminderBannerController: IdleReminderBannerController? = nil,
-        tileSpawnAnimationPresetController: TileSpawnAnimationPresetController? = nil
+        tileSpawnAnimationPresetController: TileSpawnAnimationPresetController? = nil,
+        undoConfirmGuardController: UndoConfirmGuardController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -532,6 +536,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileSpawnAnimationPresetController = tileSpawnAnimationPresetController
         self.tileSpawnAnimationPresetSnapshot = tileSpawnAnimationPresetController?.snapshot
         self.lastTileSpawnAnimationPresetError = tileSpawnAnimationPresetController?.lastError
+        self.undoConfirmGuardController = undoConfirmGuardController
+        self.undoConfirmGuardSnapshot = undoConfirmGuardController?.snapshot
+        self.lastUndoConfirmGuardError = undoConfirmGuardController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2199,6 +2206,40 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileSpawnAnimationPresetError = tileSpawnAnimationPresetController?.lastError
     }
 
+    @discardableResult
+    public func setUndoConfirmGuardEnabled(_ enabled: Bool) -> Bool {
+        let didUpdate = undoConfirmGuardController?.setEnabled(enabled) ?? false
+        undoConfirmGuardSnapshot = undoConfirmGuardController?.snapshot
+        lastUndoConfirmGuardError = undoConfirmGuardController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func selectUndoConfirmGuardThreshold(_ threshold: Int) -> Bool {
+        let didSelect = undoConfirmGuardController?.selectMinimumScoreThreshold(threshold) ?? false
+        undoConfirmGuardSnapshot = undoConfirmGuardController?.snapshot
+        lastUndoConfirmGuardError = undoConfirmGuardController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setUndoConfirmGuardConfirmEvenOnFirstUndo(_ confirm: Bool) -> Bool {
+        let didUpdate = undoConfirmGuardController?.setConfirmEvenOnFirstUndo(confirm) ?? false
+        undoConfirmGuardSnapshot = undoConfirmGuardController?.snapshot
+        lastUndoConfirmGuardError = undoConfirmGuardController?.lastError
+        return didUpdate
+    }
+
+    public func shouldConfirmUndo(currentScore: Int, undoCountInGame: Int = 0) -> Bool {
+        undoConfirmGuardController?.shouldConfirmUndo(currentScore: currentScore, undoCountInGame: undoCountInGame) ?? false
+    }
+
+    public func resetUndoConfirmGuard() {
+        undoConfirmGuardController?.reset()
+        undoConfirmGuardSnapshot = undoConfirmGuardController?.snapshot
+        lastUndoConfirmGuardError = undoConfirmGuardController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2806,6 +2847,12 @@ public struct PuzzleGameScreen: View {
             onSelectTileSpawnAnimationDuration: { _ = viewModel.selectTileSpawnAnimationDurationMilliseconds($0) },
             onToggleTileSpawnAnimationReduceMotion: { let current = viewModel.tileSpawnAnimationPresetSnapshot?.reduceMotionOverride ?? false; _ = viewModel.setTileSpawnAnimationReduceMotionOverride(!current) },
             onResetTileSpawnAnimationPreset: { viewModel.resetTileSpawnAnimationPreset() },
+            undoConfirmGuardSnapshot: viewModel.undoConfirmGuardSnapshot,
+            undoConfirmGuardError: viewModel.lastUndoConfirmGuardError,
+            onToggleUndoConfirmGuardEnabled: { let current = viewModel.undoConfirmGuardSnapshot?.isEnabled ?? true; _ = viewModel.setUndoConfirmGuardEnabled(!current) },
+            onSelectUndoConfirmGuardThreshold: { _ = viewModel.selectUndoConfirmGuardThreshold($0) },
+            onToggleUndoConfirmGuardFirstUndo: { let current = viewModel.undoConfirmGuardSnapshot?.confirmEvenOnFirstUndo ?? false; _ = viewModel.setUndoConfirmGuardConfirmEvenOnFirstUndo(!current) },
+            onResetUndoConfirmGuard: { viewModel.resetUndoConfirmGuard() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -632,6 +632,42 @@ public struct PuzzleRootView: View {
     public let onToggleBoardEdgeGlowPulseOnBestScore: (() -> Void)?
     public let onToggleBoardEdgeGlowDimInLowPowerMode: (() -> Void)?
     public let onResetBoardEdgeGlowPreset: (() -> Void)?
+    public let tileRimLightPresetSnapshot: TileRimLightPresetSnapshot?
+    public let tileRimLightPresetError: TileRimLightPresetError?
+    public let onSelectTileRimLightIntensity: ((TileRimLightIntensity) -> Void)?
+    public let onToggleTileRimLightTopEdgeFocus: (() -> Void)?
+    public let onToggleTileRimLightDimInLowPowerMode: (() -> Void)?
+    public let onResetTileRimLightPreset: (() -> Void)?
+    public let boardShadowDepthPresetSnapshot: BoardShadowDepthPresetSnapshot?
+    public let boardShadowDepthPresetError: BoardShadowDepthPresetError?
+    public let onSelectBoardShadowDepth: ((BoardShadowDepthOption) -> Void)?
+    public let onToggleBoardShadowDepthSoftenInDarkMode: (() -> Void)?
+    public let onToggleBoardShadowDepthFlattenInLowPowerMode: (() -> Void)?
+    public let onResetBoardShadowDepthPreset: (() -> Void)?
+    public let tileSpecularSheenPresetSnapshot: TileSpecularSheenPresetSnapshot?
+    public let tileSpecularSheenPresetError: TileSpecularSheenPresetError?
+    public let onSelectTileSpecularSheenStyle: ((TileSpecularSheenStyle) -> Void)?
+    public let onToggleTileSpecularSheenFollowTileValue: (() -> Void)?
+    public let onToggleTileSpecularSheenSoftenInDarkMode: (() -> Void)?
+    public let onResetTileSpecularSheenPreset: (() -> Void)?
+    public let boardMatteFinishPresetSnapshot: BoardMatteFinishPresetSnapshot?
+    public let boardMatteFinishPresetError: BoardMatteFinishPresetError?
+    public let onSelectBoardMatteFinishLevel: ((BoardMatteFinishLevel) -> Void)?
+    public let onToggleBoardMatteFinishWarmInDarkMode: (() -> Void)?
+    public let onToggleBoardMatteFinishReduceInLowPowerMode: (() -> Void)?
+    public let onResetBoardMatteFinishPreset: (() -> Void)?
+    public let tileInnerShadowPresetSnapshot: TileInnerShadowPresetSnapshot?
+    public let tileInnerShadowPresetError: TileInnerShadowPresetError?
+    public let onSelectTileInnerShadowDepth: ((TileInnerShadowDepth) -> Void)?
+    public let onToggleTileInnerShadowBottomEdgeOnly: (() -> Void)?
+    public let onToggleTileInnerShadowSoftenInDarkMode: (() -> Void)?
+    public let onResetTileInnerShadowPreset: (() -> Void)?
+    public let boardCornerBevelPresetSnapshot: BoardCornerBevelPresetSnapshot?
+    public let boardCornerBevelPresetError: BoardCornerBevelPresetError?
+    public let onSelectBoardCornerBevelStyle: ((BoardCornerBevelStyle) -> Void)?
+    public let onToggleBoardCornerBevelMatchBoardTheme: (() -> Void)?
+    public let onToggleBoardCornerBevelSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardCornerBevelPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1257,6 +1293,42 @@ public struct PuzzleRootView: View {
         onToggleBoardEdgeGlowPulseOnBestScore: (() -> Void)? = nil,
         onToggleBoardEdgeGlowDimInLowPowerMode: (() -> Void)? = nil,
         onResetBoardEdgeGlowPreset: (() -> Void)? = nil,
+        tileRimLightPresetSnapshot: TileRimLightPresetSnapshot? = nil,
+        tileRimLightPresetError: TileRimLightPresetError? = nil,
+        onSelectTileRimLightIntensity: ((TileRimLightIntensity) -> Void)? = nil,
+        onToggleTileRimLightTopEdgeFocus: (() -> Void)? = nil,
+        onToggleTileRimLightDimInLowPowerMode: (() -> Void)? = nil,
+        onResetTileRimLightPreset: (() -> Void)? = nil,
+        boardShadowDepthPresetSnapshot: BoardShadowDepthPresetSnapshot? = nil,
+        boardShadowDepthPresetError: BoardShadowDepthPresetError? = nil,
+        onSelectBoardShadowDepth: ((BoardShadowDepthOption) -> Void)? = nil,
+        onToggleBoardShadowDepthSoftenInDarkMode: (() -> Void)? = nil,
+        onToggleBoardShadowDepthFlattenInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardShadowDepthPreset: (() -> Void)? = nil,
+        tileSpecularSheenPresetSnapshot: TileSpecularSheenPresetSnapshot? = nil,
+        tileSpecularSheenPresetError: TileSpecularSheenPresetError? = nil,
+        onSelectTileSpecularSheenStyle: ((TileSpecularSheenStyle) -> Void)? = nil,
+        onToggleTileSpecularSheenFollowTileValue: (() -> Void)? = nil,
+        onToggleTileSpecularSheenSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileSpecularSheenPreset: (() -> Void)? = nil,
+        boardMatteFinishPresetSnapshot: BoardMatteFinishPresetSnapshot? = nil,
+        boardMatteFinishPresetError: BoardMatteFinishPresetError? = nil,
+        onSelectBoardMatteFinishLevel: ((BoardMatteFinishLevel) -> Void)? = nil,
+        onToggleBoardMatteFinishWarmInDarkMode: (() -> Void)? = nil,
+        onToggleBoardMatteFinishReduceInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardMatteFinishPreset: (() -> Void)? = nil,
+        tileInnerShadowPresetSnapshot: TileInnerShadowPresetSnapshot? = nil,
+        tileInnerShadowPresetError: TileInnerShadowPresetError? = nil,
+        onSelectTileInnerShadowDepth: ((TileInnerShadowDepth) -> Void)? = nil,
+        onToggleTileInnerShadowBottomEdgeOnly: (() -> Void)? = nil,
+        onToggleTileInnerShadowSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileInnerShadowPreset: (() -> Void)? = nil,
+        boardCornerBevelPresetSnapshot: BoardCornerBevelPresetSnapshot? = nil,
+        boardCornerBevelPresetError: BoardCornerBevelPresetError? = nil,
+        onSelectBoardCornerBevelStyle: ((BoardCornerBevelStyle) -> Void)? = nil,
+        onToggleBoardCornerBevelMatchBoardTheme: (() -> Void)? = nil,
+        onToggleBoardCornerBevelSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardCornerBevelPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1880,6 +1952,42 @@ public struct PuzzleRootView: View {
         self.onToggleBoardEdgeGlowPulseOnBestScore = onToggleBoardEdgeGlowPulseOnBestScore
         self.onToggleBoardEdgeGlowDimInLowPowerMode = onToggleBoardEdgeGlowDimInLowPowerMode
         self.onResetBoardEdgeGlowPreset = onResetBoardEdgeGlowPreset
+        self.tileRimLightPresetSnapshot = tileRimLightPresetSnapshot
+        self.tileRimLightPresetError = tileRimLightPresetError
+        self.onSelectTileRimLightIntensity = onSelectTileRimLightIntensity
+        self.onToggleTileRimLightTopEdgeFocus = onToggleTileRimLightTopEdgeFocus
+        self.onToggleTileRimLightDimInLowPowerMode = onToggleTileRimLightDimInLowPowerMode
+        self.onResetTileRimLightPreset = onResetTileRimLightPreset
+        self.boardShadowDepthPresetSnapshot = boardShadowDepthPresetSnapshot
+        self.boardShadowDepthPresetError = boardShadowDepthPresetError
+        self.onSelectBoardShadowDepth = onSelectBoardShadowDepth
+        self.onToggleBoardShadowDepthSoftenInDarkMode = onToggleBoardShadowDepthSoftenInDarkMode
+        self.onToggleBoardShadowDepthFlattenInLowPowerMode = onToggleBoardShadowDepthFlattenInLowPowerMode
+        self.onResetBoardShadowDepthPreset = onResetBoardShadowDepthPreset
+        self.tileSpecularSheenPresetSnapshot = tileSpecularSheenPresetSnapshot
+        self.tileSpecularSheenPresetError = tileSpecularSheenPresetError
+        self.onSelectTileSpecularSheenStyle = onSelectTileSpecularSheenStyle
+        self.onToggleTileSpecularSheenFollowTileValue = onToggleTileSpecularSheenFollowTileValue
+        self.onToggleTileSpecularSheenSoftenInDarkMode = onToggleTileSpecularSheenSoftenInDarkMode
+        self.onResetTileSpecularSheenPreset = onResetTileSpecularSheenPreset
+        self.boardMatteFinishPresetSnapshot = boardMatteFinishPresetSnapshot
+        self.boardMatteFinishPresetError = boardMatteFinishPresetError
+        self.onSelectBoardMatteFinishLevel = onSelectBoardMatteFinishLevel
+        self.onToggleBoardMatteFinishWarmInDarkMode = onToggleBoardMatteFinishWarmInDarkMode
+        self.onToggleBoardMatteFinishReduceInLowPowerMode = onToggleBoardMatteFinishReduceInLowPowerMode
+        self.onResetBoardMatteFinishPreset = onResetBoardMatteFinishPreset
+        self.tileInnerShadowPresetSnapshot = tileInnerShadowPresetSnapshot
+        self.tileInnerShadowPresetError = tileInnerShadowPresetError
+        self.onSelectTileInnerShadowDepth = onSelectTileInnerShadowDepth
+        self.onToggleTileInnerShadowBottomEdgeOnly = onToggleTileInnerShadowBottomEdgeOnly
+        self.onToggleTileInnerShadowSoftenInDarkMode = onToggleTileInnerShadowSoftenInDarkMode
+        self.onResetTileInnerShadowPreset = onResetTileInnerShadowPreset
+        self.boardCornerBevelPresetSnapshot = boardCornerBevelPresetSnapshot
+        self.boardCornerBevelPresetError = boardCornerBevelPresetError
+        self.onSelectBoardCornerBevelStyle = onSelectBoardCornerBevelStyle
+        self.onToggleBoardCornerBevelMatchBoardTheme = onToggleBoardCornerBevelMatchBoardTheme
+        self.onToggleBoardCornerBevelSoftenInDarkMode = onToggleBoardCornerBevelSoftenInDarkMode
+        self.onResetBoardCornerBevelPreset = onResetBoardCornerBevelPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2196,6 +2304,12 @@ public struct PuzzleRootView: View {
         if tileCornerHighlightPresetError != nil { count += 1 }
         if tileCornerBorderPresetError != nil { count += 1 }
         if boardEdgeGlowPresetError != nil { count += 1 }
+        if tileRimLightPresetError != nil { count += 1 }
+        if boardShadowDepthPresetError != nil { count += 1 }
+        if tileSpecularSheenPresetError != nil { count += 1 }
+        if boardMatteFinishPresetError != nil { count += 1 }
+        if tileInnerShadowPresetError != nil { count += 1 }
+        if boardCornerBevelPresetError != nil { count += 1 }
         return count
     }
 
@@ -4186,6 +4300,102 @@ public struct PuzzleRootView: View {
                     onSelectLevel: onSelectBoardEdgeGlowLevel,
                     onTogglePulseOnBestScore: onToggleBoardEdgeGlowPulseOnBestScore,
                     onToggleDimInLowPowerMode: onToggleBoardEdgeGlowDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileRimLightPresetError {
+                TileRimLightPresetErrorBannerView(
+                    error: tileRimLightPresetError,
+                    onReset: onResetTileRimLightPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileRimLightPresetSnapshot {
+                TileRimLightPresetCardView(
+                    snapshot: tileRimLightPresetSnapshot,
+                    onSelectIntensity: onSelectTileRimLightIntensity,
+                    onToggleTopEdgeFocus: onToggleTileRimLightTopEdgeFocus,
+                    onToggleDimInLowPowerMode: onToggleTileRimLightDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardShadowDepthPresetError {
+                BoardShadowDepthPresetErrorBannerView(
+                    error: boardShadowDepthPresetError,
+                    onReset: onResetBoardShadowDepthPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardShadowDepthPresetSnapshot {
+                BoardShadowDepthPresetCardView(
+                    snapshot: boardShadowDepthPresetSnapshot,
+                    onSelectDepth: onSelectBoardShadowDepth,
+                    onToggleSoftenInDarkMode: onToggleBoardShadowDepthSoftenInDarkMode,
+                    onToggleFlattenInLowPowerMode: onToggleBoardShadowDepthFlattenInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSpecularSheenPresetError {
+                TileSpecularSheenPresetErrorBannerView(
+                    error: tileSpecularSheenPresetError,
+                    onReset: onResetTileSpecularSheenPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSpecularSheenPresetSnapshot {
+                TileSpecularSheenPresetCardView(
+                    snapshot: tileSpecularSheenPresetSnapshot,
+                    onSelectStyle: onSelectTileSpecularSheenStyle,
+                    onToggleFollowTileValue: onToggleTileSpecularSheenFollowTileValue,
+                    onToggleSoftenInDarkMode: onToggleTileSpecularSheenSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardMatteFinishPresetError {
+                BoardMatteFinishPresetErrorBannerView(
+                    error: boardMatteFinishPresetError,
+                    onReset: onResetBoardMatteFinishPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardMatteFinishPresetSnapshot {
+                BoardMatteFinishPresetCardView(
+                    snapshot: boardMatteFinishPresetSnapshot,
+                    onSelectLevel: onSelectBoardMatteFinishLevel,
+                    onToggleWarmInDarkMode: onToggleBoardMatteFinishWarmInDarkMode,
+                    onToggleReduceInLowPowerMode: onToggleBoardMatteFinishReduceInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileInnerShadowPresetError {
+                TileInnerShadowPresetErrorBannerView(
+                    error: tileInnerShadowPresetError,
+                    onReset: onResetTileInnerShadowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileInnerShadowPresetSnapshot {
+                TileInnerShadowPresetCardView(
+                    snapshot: tileInnerShadowPresetSnapshot,
+                    onSelectDepth: onSelectTileInnerShadowDepth,
+                    onToggleBottomEdgeOnly: onToggleTileInnerShadowBottomEdgeOnly,
+                    onToggleSoftenInDarkMode: onToggleTileInnerShadowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardCornerBevelPresetError {
+                BoardCornerBevelPresetErrorBannerView(
+                    error: boardCornerBevelPresetError,
+                    onReset: onResetBoardCornerBevelPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardCornerBevelPresetSnapshot {
+                BoardCornerBevelPresetCardView(
+                    snapshot: boardCornerBevelPresetSnapshot,
+                    onSelectStyle: onSelectBoardCornerBevelStyle,
+                    onToggleMatchBoardTheme: onToggleBoardCornerBevelMatchBoardTheme,
+                    onToggleSoftenInDarkMode: onToggleBoardCornerBevelSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

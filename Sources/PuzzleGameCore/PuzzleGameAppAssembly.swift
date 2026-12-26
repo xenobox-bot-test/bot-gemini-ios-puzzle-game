@@ -241,6 +241,18 @@ public final class PuzzleGameAppAssembly {
     public let tileCornerBorderPresetController: TileCornerBorderPresetController
     public let boardEdgeGlowPresetStore: BoardEdgeGlowPresetStore
     public let boardEdgeGlowPresetController: BoardEdgeGlowPresetController
+    public let tileRimLightPresetStore: TileRimLightPresetStore
+    public let tileRimLightPresetController: TileRimLightPresetController
+    public let boardShadowDepthPresetStore: BoardShadowDepthPresetStore
+    public let boardShadowDepthPresetController: BoardShadowDepthPresetController
+    public let tileSpecularSheenPresetStore: TileSpecularSheenPresetStore
+    public let tileSpecularSheenPresetController: TileSpecularSheenPresetController
+    public let boardMatteFinishPresetStore: BoardMatteFinishPresetStore
+    public let boardMatteFinishPresetController: BoardMatteFinishPresetController
+    public let tileInnerShadowPresetStore: TileInnerShadowPresetStore
+    public let tileInnerShadowPresetController: TileInnerShadowPresetController
+    public let boardCornerBevelPresetStore: BoardCornerBevelPresetStore
+    public let boardCornerBevelPresetController: BoardCornerBevelPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -368,6 +380,12 @@ public final class PuzzleGameAppAssembly {
         tileCornerHighlightPresetStore: TileCornerHighlightPresetStore = InMemoryTileCornerHighlightPresetStore(),
         tileCornerBorderPresetStore: TileCornerBorderPresetStore = InMemoryTileCornerBorderPresetStore(),
         boardEdgeGlowPresetStore: BoardEdgeGlowPresetStore = InMemoryBoardEdgeGlowPresetStore(),
+        tileRimLightPresetStore: TileRimLightPresetStore = InMemoryTileRimLightPresetStore(),
+        boardShadowDepthPresetStore: BoardShadowDepthPresetStore = InMemoryBoardShadowDepthPresetStore(),
+        tileSpecularSheenPresetStore: TileSpecularSheenPresetStore = InMemoryTileSpecularSheenPresetStore(),
+        boardMatteFinishPresetStore: BoardMatteFinishPresetStore = InMemoryBoardMatteFinishPresetStore(),
+        tileInnerShadowPresetStore: TileInnerShadowPresetStore = InMemoryTileInnerShadowPresetStore(),
+        boardCornerBevelPresetStore: BoardCornerBevelPresetStore = InMemoryBoardCornerBevelPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -491,6 +509,12 @@ public final class PuzzleGameAppAssembly {
         let tileCornerHighlightPresetController = TileCornerHighlightPresetController(store: tileCornerHighlightPresetStore)
         let tileCornerBorderPresetController = TileCornerBorderPresetController(store: tileCornerBorderPresetStore)
         let boardEdgeGlowPresetController = BoardEdgeGlowPresetController(store: boardEdgeGlowPresetStore)
+        let tileRimLightPresetController = TileRimLightPresetController(store: tileRimLightPresetStore)
+        let boardShadowDepthPresetController = BoardShadowDepthPresetController(store: boardShadowDepthPresetStore)
+        let tileSpecularSheenPresetController = TileSpecularSheenPresetController(store: tileSpecularSheenPresetStore)
+        let boardMatteFinishPresetController = BoardMatteFinishPresetController(store: boardMatteFinishPresetStore)
+        let tileInnerShadowPresetController = TileInnerShadowPresetController(store: tileInnerShadowPresetStore)
+        let boardCornerBevelPresetController = BoardCornerBevelPresetController(store: boardCornerBevelPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -739,6 +763,18 @@ public final class PuzzleGameAppAssembly {
         self.tileCornerBorderPresetController = tileCornerBorderPresetController
         self.boardEdgeGlowPresetStore = boardEdgeGlowPresetStore
         self.boardEdgeGlowPresetController = boardEdgeGlowPresetController
+        self.tileRimLightPresetStore = tileRimLightPresetStore
+        self.tileRimLightPresetController = tileRimLightPresetController
+        self.boardShadowDepthPresetStore = boardShadowDepthPresetStore
+        self.boardShadowDepthPresetController = boardShadowDepthPresetController
+        self.tileSpecularSheenPresetStore = tileSpecularSheenPresetStore
+        self.tileSpecularSheenPresetController = tileSpecularSheenPresetController
+        self.boardMatteFinishPresetStore = boardMatteFinishPresetStore
+        self.boardMatteFinishPresetController = boardMatteFinishPresetController
+        self.tileInnerShadowPresetStore = tileInnerShadowPresetStore
+        self.tileInnerShadowPresetController = tileInnerShadowPresetController
+        self.boardCornerBevelPresetStore = boardCornerBevelPresetStore
+        self.boardCornerBevelPresetController = boardCornerBevelPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -860,7 +896,13 @@ public final class PuzzleGameAppAssembly {
             boardOuterGlowPresetController: boardOuterGlowPresetController,
             tileCornerHighlightPresetController: tileCornerHighlightPresetController,
             tileCornerBorderPresetController: tileCornerBorderPresetController,
-            boardEdgeGlowPresetController: boardEdgeGlowPresetController
+            boardEdgeGlowPresetController: boardEdgeGlowPresetController,
+            tileRimLightPresetController: tileRimLightPresetController,
+            boardShadowDepthPresetController: boardShadowDepthPresetController,
+            tileSpecularSheenPresetController: tileSpecularSheenPresetController,
+            boardMatteFinishPresetController: boardMatteFinishPresetController,
+            tileInnerShadowPresetController: tileInnerShadowPresetController,
+            boardCornerBevelPresetController: boardCornerBevelPresetController
         )
     }
 
@@ -991,6 +1033,12 @@ public final class PuzzleGameAppAssembly {
         tileCornerHighlightPresetKey: String = "puzzle_game.tile_corner_highlight_preset.v1",
         tileCornerBorderPresetKey: String = "puzzle_game.tile_corner_border_preset.v1",
         boardEdgeGlowPresetKey: String = "puzzle_game.board_edge_glow_preset.v1",
+        tileRimLightPresetKey: String = "puzzle_game.tile_rim_light_preset.v1",
+        boardShadowDepthPresetKey: String = "puzzle_game.board_shadow_depth_preset.v1",
+        tileSpecularSheenPresetKey: String = "puzzle_game.tile_specular_sheen_preset.v1",
+        boardMatteFinishPresetKey: String = "puzzle_game.board_matte_finish_preset.v1",
+        tileInnerShadowPresetKey: String = "puzzle_game.tile_inner_shadow_preset.v1",
+        boardCornerBevelPresetKey: String = "puzzle_game.board_corner_bevel_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1478,6 +1526,30 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardEdgeGlowPresetKey
         )
+        let tileRimLightPresetStore = UserDefaultsTileRimLightPresetStore(
+            userDefaults: userDefaults,
+            key: tileRimLightPresetKey
+        )
+        let boardShadowDepthPresetStore = UserDefaultsBoardShadowDepthPresetStore(
+            userDefaults: userDefaults,
+            key: boardShadowDepthPresetKey
+        )
+        let tileSpecularSheenPresetStore = UserDefaultsTileSpecularSheenPresetStore(
+            userDefaults: userDefaults,
+            key: tileSpecularSheenPresetKey
+        )
+        let boardMatteFinishPresetStore = UserDefaultsBoardMatteFinishPresetStore(
+            userDefaults: userDefaults,
+            key: boardMatteFinishPresetKey
+        )
+        let tileInnerShadowPresetStore = UserDefaultsTileInnerShadowPresetStore(
+            userDefaults: userDefaults,
+            key: tileInnerShadowPresetKey
+        )
+        let boardCornerBevelPresetStore = UserDefaultsBoardCornerBevelPresetStore(
+            userDefaults: userDefaults,
+            key: boardCornerBevelPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1600,6 +1672,12 @@ public final class PuzzleGameAppAssembly {
             tileCornerHighlightPresetStore: tileCornerHighlightPresetStore,
             tileCornerBorderPresetStore: tileCornerBorderPresetStore,
             boardEdgeGlowPresetStore: boardEdgeGlowPresetStore,
+            tileRimLightPresetStore: tileRimLightPresetStore,
+            boardShadowDepthPresetStore: boardShadowDepthPresetStore,
+            tileSpecularSheenPresetStore: tileSpecularSheenPresetStore,
+            boardMatteFinishPresetStore: boardMatteFinishPresetStore,
+            tileInnerShadowPresetStore: tileInnerShadowPresetStore,
+            boardCornerBevelPresetStore: boardCornerBevelPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -4566,6 +4644,168 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardEdgeGlowPreset()
     }
 
+    public var tileRimLightPresetSnapshot: TileRimLightPresetSnapshot? {
+        gameViewModel.tileRimLightPresetSnapshot
+    }
+
+    public var lastTileRimLightPresetError: TileRimLightPresetError? {
+        gameViewModel.lastTileRimLightPresetError
+    }
+
+    @discardableResult
+    public func selectTileRimLightIntensity(_ intensity: TileRimLightIntensity) -> Bool {
+        gameViewModel.selectTileRimLightIntensity(intensity)
+    }
+
+    @discardableResult
+    public func setTileRimLightTopEdgeFocus(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileRimLightTopEdgeFocus(enabled)
+    }
+
+    @discardableResult
+    public func setTileRimLightDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileRimLightDimInLowPowerMode(enabled)
+    }
+
+    public func resetTileRimLightPreset() {
+        gameViewModel.resetTileRimLightPreset()
+    }
+
+    public var boardShadowDepthPresetSnapshot: BoardShadowDepthPresetSnapshot? {
+        gameViewModel.boardShadowDepthPresetSnapshot
+    }
+
+    public var lastBoardShadowDepthPresetError: BoardShadowDepthPresetError? {
+        gameViewModel.lastBoardShadowDepthPresetError
+    }
+
+    @discardableResult
+    public func selectBoardShadowDepth(_ depth: BoardShadowDepthOption) -> Bool {
+        gameViewModel.selectBoardShadowDepth(depth)
+    }
+
+    @discardableResult
+    public func setBoardShadowDepthSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardShadowDepthSoftenInDarkMode(enabled)
+    }
+
+    @discardableResult
+    public func setBoardShadowDepthFlattenInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardShadowDepthFlattenInLowPowerMode(enabled)
+    }
+
+    public func resetBoardShadowDepthPreset() {
+        gameViewModel.resetBoardShadowDepthPreset()
+    }
+
+    public var tileSpecularSheenPresetSnapshot: TileSpecularSheenPresetSnapshot? {
+        gameViewModel.tileSpecularSheenPresetSnapshot
+    }
+
+    public var lastTileSpecularSheenPresetError: TileSpecularSheenPresetError? {
+        gameViewModel.lastTileSpecularSheenPresetError
+    }
+
+    @discardableResult
+    public func selectTileSpecularSheenStyle(_ style: TileSpecularSheenStyle) -> Bool {
+        gameViewModel.selectTileSpecularSheenStyle(style)
+    }
+
+    @discardableResult
+    public func setTileSpecularSheenFollowTileValue(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileSpecularSheenFollowTileValue(enabled)
+    }
+
+    @discardableResult
+    public func setTileSpecularSheenSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileSpecularSheenSoftenInDarkMode(enabled)
+    }
+
+    public func resetTileSpecularSheenPreset() {
+        gameViewModel.resetTileSpecularSheenPreset()
+    }
+
+    public var boardMatteFinishPresetSnapshot: BoardMatteFinishPresetSnapshot? {
+        gameViewModel.boardMatteFinishPresetSnapshot
+    }
+
+    public var lastBoardMatteFinishPresetError: BoardMatteFinishPresetError? {
+        gameViewModel.lastBoardMatteFinishPresetError
+    }
+
+    @discardableResult
+    public func selectBoardMatteFinishLevel(_ level: BoardMatteFinishLevel) -> Bool {
+        gameViewModel.selectBoardMatteFinishLevel(level)
+    }
+
+    @discardableResult
+    public func setBoardMatteFinishWarmInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardMatteFinishWarmInDarkMode(enabled)
+    }
+
+    @discardableResult
+    public func setBoardMatteFinishReduceInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardMatteFinishReduceInLowPowerMode(enabled)
+    }
+
+    public func resetBoardMatteFinishPreset() {
+        gameViewModel.resetBoardMatteFinishPreset()
+    }
+
+    public var tileInnerShadowPresetSnapshot: TileInnerShadowPresetSnapshot? {
+        gameViewModel.tileInnerShadowPresetSnapshot
+    }
+
+    public var lastTileInnerShadowPresetError: TileInnerShadowPresetError? {
+        gameViewModel.lastTileInnerShadowPresetError
+    }
+
+    @discardableResult
+    public func selectTileInnerShadowDepth(_ depth: TileInnerShadowDepth) -> Bool {
+        gameViewModel.selectTileInnerShadowDepth(depth)
+    }
+
+    @discardableResult
+    public func setTileInnerShadowBottomEdgeOnly(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileInnerShadowBottomEdgeOnly(enabled)
+    }
+
+    @discardableResult
+    public func setTileInnerShadowSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileInnerShadowSoftenInDarkMode(enabled)
+    }
+
+    public func resetTileInnerShadowPreset() {
+        gameViewModel.resetTileInnerShadowPreset()
+    }
+
+    public var boardCornerBevelPresetSnapshot: BoardCornerBevelPresetSnapshot? {
+        gameViewModel.boardCornerBevelPresetSnapshot
+    }
+
+    public var lastBoardCornerBevelPresetError: BoardCornerBevelPresetError? {
+        gameViewModel.lastBoardCornerBevelPresetError
+    }
+
+    @discardableResult
+    public func selectBoardCornerBevelStyle(_ style: BoardCornerBevelStyle) -> Bool {
+        gameViewModel.selectBoardCornerBevelStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardCornerBevelMatchBoardTheme(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardCornerBevelMatchBoardTheme(enabled)
+    }
+
+    @discardableResult
+    public func setBoardCornerBevelSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardCornerBevelSoftenInDarkMode(enabled)
+    }
+
+    public func resetBoardCornerBevelPreset() {
+        gameViewModel.resetBoardCornerBevelPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -4687,6 +4927,12 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileCornerHighlightPreset()
         gameViewModel.resetTileCornerBorderPreset()
         gameViewModel.resetBoardEdgeGlowPreset()
+        gameViewModel.resetTileRimLightPreset()
+        gameViewModel.resetBoardShadowDepthPreset()
+        gameViewModel.resetTileSpecularSheenPreset()
+        gameViewModel.resetBoardMatteFinishPreset()
+        gameViewModel.resetTileInnerShadowPreset()
+        gameViewModel.resetBoardCornerBevelPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

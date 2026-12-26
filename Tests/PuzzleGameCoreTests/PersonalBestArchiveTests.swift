@@ -43,12 +43,53 @@ final class PersonalBestArchiveTests: XCTestCase {
         let store = UserDefaultsPersonalBestArchiveStore(userDefaults: defaults, key: key)
         let controller = PersonalBestArchiveController(store: store)
         XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertFalse(controller.recordRun(boardSize: 4, score: 1200, highestTile: 128))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertTrue(controller.snapshot.entriesBySize.isEmpty)
+        XCTAssertEqual(defaults.data(forKey: key), Data("broken".utf8))
 
         XCTAssertFalse(controller.recordRun(boardSize: 1, score: 100, highestTile: 16))
         XCTAssertEqual(controller.lastError, .invalidBoardSize)
 
         controller.reset()
         XCTAssertNil(controller.lastError)
+    }
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveStore: PersonalBestArchiveStore {
+            enum SimulatedError: Error {
+                case diskFull
+            }
+
+            var shouldFail = false
+            var stored = PersonalBestArchiveSnapshot()
+
+            func load() throws -> PersonalBestArchiveSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: PersonalBestArchiveSnapshot) throws {
+                if shouldFail {
+                    throw SimulatedError.diskFull
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = PersonalBestArchiveSnapshot()
+            }
+        }
+
+        let store = FailingSaveStore()
+        let controller = PersonalBestArchiveController(store: store)
+        XCTAssertTrue(controller.recordRun(boardSize: 4, score: 2400, highestTile: 256))
+        XCTAssertEqual(controller.bestEntry(for: 4)?.bestScore, 2400)
+
+        store.shouldFail = true
+        XCTAssertFalse(controller.recordRun(boardSize: 4, score: 3600, highestTile: 512))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.bestEntry(for: 4)?.bestScore, 2400)
+        XCTAssertEqual(controller.bestEntry(for: 4)?.highestTile, 256)
     }
 
     #if canImport(SwiftUI)

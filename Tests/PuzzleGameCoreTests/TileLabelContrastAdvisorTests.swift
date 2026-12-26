@@ -68,6 +68,63 @@ final class TileLabelContrastAdvisorTests: XCTestCase {
         XCTAssertEqual(broken.preference, TileLabelContrastPreference())
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesPreference() {
+        final class CountingTileLabelContrastStore: TileLabelContrastStore {
+            var stored: TileLabelContrastPreference?
+            var shouldThrowCorrupted = false
+            var shouldThrowOnSave = false
+            var saveCalls = 0
+
+            func load() throws -> TileLabelContrastPreference? {
+                if shouldThrowCorrupted {
+                    throw TileLabelContrastError.corruptedData
+                }
+                return stored
+            }
+
+            func save(_ preference: TileLabelContrastPreference) throws {
+                saveCalls += 1
+                if shouldThrowOnSave {
+                    throw TileLabelContrastError.saveFailed
+                }
+                stored = preference
+            }
+
+            func clear() {
+                stored = nil
+                shouldThrowCorrupted = false
+                shouldThrowOnSave = false
+            }
+        }
+
+        let corruptedStore = CountingTileLabelContrastStore()
+        corruptedStore.shouldThrowCorrupted = true
+        let corruptedController = TileLabelContrastController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.selectStandard(.aaa)
+        corruptedController.toggleAutoBoost()
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.preference, TileLabelContrastPreference())
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        corruptedController.selectStandard(.aaa)
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+        XCTAssertEqual(corruptedController.preference.standard, .aaa)
+
+        let saveFailStore = CountingTileLabelContrastStore()
+        let saveFailController = TileLabelContrastController(store: saveFailStore)
+        saveFailController.selectStandard(.aa)
+        let expectedPreference = saveFailController.preference
+
+        saveFailStore.shouldThrowOnSave = true
+        saveFailController.selectStandard(.aaa)
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+        XCTAssertEqual(saveFailController.preference, expectedPreference)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testBadgeViewText() {

@@ -410,6 +410,36 @@ public struct PuzzleRootView: View {
     public let onToggleGameOverSummaryBoostHighContrast: (() -> Void)?
     public let onToggleGameOverSummaryIncludeShareBadge: (() -> Void)?
     public let onResetGameOverSummaryStylePreset: (() -> Void)?
+    public let tileShimmerEffectPresetSnapshot: TileShimmerEffectPresetSnapshot?
+    public let tileShimmerEffectPresetError: TileShimmerEffectPresetError?
+    public let onSelectTileShimmerEffectStyle: ((TileShimmerEffectOption) -> Void)?
+    public let onToggleTileShimmerPauseForReduceMotion: (() -> Void)?
+    public let onToggleTileShimmerHighlightMergedOnly: (() -> Void)?
+    public let onResetTileShimmerEffectPreset: (() -> Void)?
+    public let boardBorderStylePresetSnapshot: BoardBorderStylePresetSnapshot?
+    public let boardBorderStylePresetError: BoardBorderStylePresetError?
+    public let onSelectBoardBorderStyle: ((BoardBorderStyleOption) -> Void)?
+    public let onToggleBoardBorderAdaptToHighContrast: (() -> Void)?
+    public let onToggleBoardBorderMatchBoardThemeTint: (() -> Void)?
+    public let onResetBoardBorderStylePreset: (() -> Void)?
+    public let tileElevationShadowPresetSnapshot: TileElevationShadowPresetSnapshot?
+    public let tileElevationShadowPresetError: TileElevationShadowPresetError?
+    public let onSelectTileElevationShadowDepth: ((TileElevationShadowOption) -> Void)?
+    public let onToggleTileElevationShadowFlattenInDarkMode: (() -> Void)?
+    public let onToggleTileElevationShadowEmphasizeHighValueTiles: (() -> Void)?
+    public let onResetTileElevationShadowPreset: (() -> Void)?
+    public let scoreBadgeLayoutPresetSnapshot: ScoreBadgeLayoutPresetSnapshot?
+    public let scoreBadgeLayoutPresetError: ScoreBadgeLayoutPresetError?
+    public let onSelectScoreBadgeLayout: ((ScoreBadgeLayoutOption) -> Void)?
+    public let onToggleScoreBadgeShowBestDelta: (() -> Void)?
+    public let onToggleScoreBadgeAlignNumbersTrailing: (() -> Void)?
+    public let onResetScoreBadgeLayoutPreset: (() -> Void)?
+    public let undoButtonPlacementPresetSnapshot: UndoButtonPlacementPresetSnapshot?
+    public let undoButtonPlacementPresetError: UndoButtonPlacementPresetError?
+    public let onSelectUndoButtonPlacement: ((UndoButtonPlacementOption) -> Void)?
+    public let onToggleUndoButtonShowRemainingCountBadge: (() -> Void)?
+    public let onToggleUndoButtonConfirmInBottomBar: (() -> Void)?
+    public let onResetUndoButtonPlacementPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -813,6 +843,36 @@ public struct PuzzleRootView: View {
         onToggleGameOverSummaryBoostHighContrast: (() -> Void)? = nil,
         onToggleGameOverSummaryIncludeShareBadge: (() -> Void)? = nil,
         onResetGameOverSummaryStylePreset: (() -> Void)? = nil,
+        tileShimmerEffectPresetSnapshot: TileShimmerEffectPresetSnapshot? = nil,
+        tileShimmerEffectPresetError: TileShimmerEffectPresetError? = nil,
+        onSelectTileShimmerEffectStyle: ((TileShimmerEffectOption) -> Void)? = nil,
+        onToggleTileShimmerPauseForReduceMotion: (() -> Void)? = nil,
+        onToggleTileShimmerHighlightMergedOnly: (() -> Void)? = nil,
+        onResetTileShimmerEffectPreset: (() -> Void)? = nil,
+        boardBorderStylePresetSnapshot: BoardBorderStylePresetSnapshot? = nil,
+        boardBorderStylePresetError: BoardBorderStylePresetError? = nil,
+        onSelectBoardBorderStyle: ((BoardBorderStyleOption) -> Void)? = nil,
+        onToggleBoardBorderAdaptToHighContrast: (() -> Void)? = nil,
+        onToggleBoardBorderMatchBoardThemeTint: (() -> Void)? = nil,
+        onResetBoardBorderStylePreset: (() -> Void)? = nil,
+        tileElevationShadowPresetSnapshot: TileElevationShadowPresetSnapshot? = nil,
+        tileElevationShadowPresetError: TileElevationShadowPresetError? = nil,
+        onSelectTileElevationShadowDepth: ((TileElevationShadowOption) -> Void)? = nil,
+        onToggleTileElevationShadowFlattenInDarkMode: (() -> Void)? = nil,
+        onToggleTileElevationShadowEmphasizeHighValueTiles: (() -> Void)? = nil,
+        onResetTileElevationShadowPreset: (() -> Void)? = nil,
+        scoreBadgeLayoutPresetSnapshot: ScoreBadgeLayoutPresetSnapshot? = nil,
+        scoreBadgeLayoutPresetError: ScoreBadgeLayoutPresetError? = nil,
+        onSelectScoreBadgeLayout: ((ScoreBadgeLayoutOption) -> Void)? = nil,
+        onToggleScoreBadgeShowBestDelta: (() -> Void)? = nil,
+        onToggleScoreBadgeAlignNumbersTrailing: (() -> Void)? = nil,
+        onResetScoreBadgeLayoutPreset: (() -> Void)? = nil,
+        undoButtonPlacementPresetSnapshot: UndoButtonPlacementPresetSnapshot? = nil,
+        undoButtonPlacementPresetError: UndoButtonPlacementPresetError? = nil,
+        onSelectUndoButtonPlacement: ((UndoButtonPlacementOption) -> Void)? = nil,
+        onToggleUndoButtonShowRemainingCountBadge: (() -> Void)? = nil,
+        onToggleUndoButtonConfirmInBottomBar: (() -> Void)? = nil,
+        onResetUndoButtonPlacementPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1214,6 +1274,36 @@ public struct PuzzleRootView: View {
         self.onToggleGameOverSummaryBoostHighContrast = onToggleGameOverSummaryBoostHighContrast
         self.onToggleGameOverSummaryIncludeShareBadge = onToggleGameOverSummaryIncludeShareBadge
         self.onResetGameOverSummaryStylePreset = onResetGameOverSummaryStylePreset
+        self.tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetSnapshot
+        self.tileShimmerEffectPresetError = tileShimmerEffectPresetError
+        self.onSelectTileShimmerEffectStyle = onSelectTileShimmerEffectStyle
+        self.onToggleTileShimmerPauseForReduceMotion = onToggleTileShimmerPauseForReduceMotion
+        self.onToggleTileShimmerHighlightMergedOnly = onToggleTileShimmerHighlightMergedOnly
+        self.onResetTileShimmerEffectPreset = onResetTileShimmerEffectPreset
+        self.boardBorderStylePresetSnapshot = boardBorderStylePresetSnapshot
+        self.boardBorderStylePresetError = boardBorderStylePresetError
+        self.onSelectBoardBorderStyle = onSelectBoardBorderStyle
+        self.onToggleBoardBorderAdaptToHighContrast = onToggleBoardBorderAdaptToHighContrast
+        self.onToggleBoardBorderMatchBoardThemeTint = onToggleBoardBorderMatchBoardThemeTint
+        self.onResetBoardBorderStylePreset = onResetBoardBorderStylePreset
+        self.tileElevationShadowPresetSnapshot = tileElevationShadowPresetSnapshot
+        self.tileElevationShadowPresetError = tileElevationShadowPresetError
+        self.onSelectTileElevationShadowDepth = onSelectTileElevationShadowDepth
+        self.onToggleTileElevationShadowFlattenInDarkMode = onToggleTileElevationShadowFlattenInDarkMode
+        self.onToggleTileElevationShadowEmphasizeHighValueTiles = onToggleTileElevationShadowEmphasizeHighValueTiles
+        self.onResetTileElevationShadowPreset = onResetTileElevationShadowPreset
+        self.scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetSnapshot
+        self.scoreBadgeLayoutPresetError = scoreBadgeLayoutPresetError
+        self.onSelectScoreBadgeLayout = onSelectScoreBadgeLayout
+        self.onToggleScoreBadgeShowBestDelta = onToggleScoreBadgeShowBestDelta
+        self.onToggleScoreBadgeAlignNumbersTrailing = onToggleScoreBadgeAlignNumbersTrailing
+        self.onResetScoreBadgeLayoutPreset = onResetScoreBadgeLayoutPreset
+        self.undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetSnapshot
+        self.undoButtonPlacementPresetError = undoButtonPlacementPresetError
+        self.onSelectUndoButtonPlacement = onSelectUndoButtonPlacement
+        self.onToggleUndoButtonShowRemainingCountBadge = onToggleUndoButtonShowRemainingCountBadge
+        self.onToggleUndoButtonConfirmInBottomBar = onToggleUndoButtonConfirmInBottomBar
+        self.onResetUndoButtonPlacementPreset = onResetUndoButtonPlacementPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1493,6 +1583,11 @@ public struct PuzzleRootView: View {
         if tileLabelFormatPresetError != nil { count += 1 }
         if mergeStreakBannerPresetError != nil { count += 1 }
         if gameOverSummaryStylePresetError != nil { count += 1 }
+        if tileShimmerEffectPresetError != nil { count += 1 }
+        if boardBorderStylePresetError != nil { count += 1 }
+        if tileElevationShadowPresetError != nil { count += 1 }
+        if scoreBadgeLayoutPresetError != nil { count += 1 }
+        if undoButtonPlacementPresetError != nil { count += 1 }
         return count
     }
 
@@ -2923,6 +3018,81 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectGameOverSummaryStyle,
                     onToggleBoostHighContrast: onToggleGameOverSummaryBoostHighContrast,
                     onToggleIncludeShareBadge: onToggleGameOverSummaryIncludeShareBadge
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileShimmerEffectPresetError {
+                TileShimmerEffectPresetErrorBannerView(
+                    error: tileShimmerEffectPresetError,
+                    onReset: onResetTileShimmerEffectPreset
+                )
+            }
+            if let tileShimmerEffectPresetSnapshot {
+                TileShimmerEffectPresetCardView(
+                    snapshot: tileShimmerEffectPresetSnapshot,
+                    onSelectStyle: onSelectTileShimmerEffectStyle,
+                    onTogglePauseForReduceMotion: onToggleTileShimmerPauseForReduceMotion,
+                    onToggleHighlightMergedOnly: onToggleTileShimmerHighlightMergedOnly
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardBorderStylePresetError {
+                BoardBorderStylePresetErrorBannerView(
+                    error: boardBorderStylePresetError,
+                    onReset: onResetBoardBorderStylePreset
+                )
+            }
+            if let boardBorderStylePresetSnapshot {
+                BoardBorderStylePresetCardView(
+                    snapshot: boardBorderStylePresetSnapshot,
+                    onSelectStyle: onSelectBoardBorderStyle,
+                    onToggleAdaptToHighContrast: onToggleBoardBorderAdaptToHighContrast,
+                    onToggleMatchBoardThemeTint: onToggleBoardBorderMatchBoardThemeTint
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileElevationShadowPresetError {
+                TileElevationShadowPresetErrorBannerView(
+                    error: tileElevationShadowPresetError,
+                    onReset: onResetTileElevationShadowPreset
+                )
+            }
+            if let tileElevationShadowPresetSnapshot {
+                TileElevationShadowPresetCardView(
+                    snapshot: tileElevationShadowPresetSnapshot,
+                    onSelectDepth: onSelectTileElevationShadowDepth,
+                    onToggleFlattenInDarkMode: onToggleTileElevationShadowFlattenInDarkMode,
+                    onToggleEmphasizeHighValueTiles: onToggleTileElevationShadowEmphasizeHighValueTiles
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let scoreBadgeLayoutPresetError {
+                ScoreBadgeLayoutPresetErrorBannerView(
+                    error: scoreBadgeLayoutPresetError,
+                    onReset: onResetScoreBadgeLayoutPreset
+                )
+            }
+            if let scoreBadgeLayoutPresetSnapshot {
+                ScoreBadgeLayoutPresetCardView(
+                    snapshot: scoreBadgeLayoutPresetSnapshot,
+                    onSelectLayout: onSelectScoreBadgeLayout,
+                    onToggleShowBestDelta: onToggleScoreBadgeShowBestDelta,
+                    onToggleAlignNumbersTrailing: onToggleScoreBadgeAlignNumbersTrailing
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let undoButtonPlacementPresetError {
+                UndoButtonPlacementPresetErrorBannerView(
+                    error: undoButtonPlacementPresetError,
+                    onReset: onResetUndoButtonPlacementPreset
+                )
+            }
+            if let undoButtonPlacementPresetSnapshot {
+                UndoButtonPlacementPresetCardView(
+                    snapshot: undoButtonPlacementPresetSnapshot,
+                    onSelectPlacement: onSelectUndoButtonPlacement,
+                    onToggleShowRemainingCountBadge: onToggleUndoButtonShowRemainingCountBadge,
+                    onToggleConfirmInBottomBar: onToggleUndoButtonConfirmInBottomBar
                 )
                 .opacity(secondaryChromeOpacity)
             }

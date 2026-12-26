@@ -174,6 +174,16 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMergeStreakBannerPresetError: MergeStreakBannerPresetError?
     @Published public private(set) var gameOverSummaryStylePresetSnapshot: GameOverSummaryStylePresetSnapshot?
     @Published public private(set) var lastGameOverSummaryStylePresetError: GameOverSummaryStylePresetError?
+    @Published public private(set) var tileShimmerEffectPresetSnapshot: TileShimmerEffectPresetSnapshot?
+    @Published public private(set) var lastTileShimmerEffectPresetError: TileShimmerEffectPresetError?
+    @Published public private(set) var boardBorderStylePresetSnapshot: BoardBorderStylePresetSnapshot?
+    @Published public private(set) var lastBoardBorderStylePresetError: BoardBorderStylePresetError?
+    @Published public private(set) var tileElevationShadowPresetSnapshot: TileElevationShadowPresetSnapshot?
+    @Published public private(set) var lastTileElevationShadowPresetError: TileElevationShadowPresetError?
+    @Published public private(set) var scoreBadgeLayoutPresetSnapshot: ScoreBadgeLayoutPresetSnapshot?
+    @Published public private(set) var lastScoreBadgeLayoutPresetError: ScoreBadgeLayoutPresetError?
+    @Published public private(set) var undoButtonPlacementPresetSnapshot: UndoButtonPlacementPresetSnapshot?
+    @Published public private(set) var lastUndoButtonPlacementPresetError: UndoButtonPlacementPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -262,6 +272,11 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileLabelFormatPresetController: TileLabelFormatPresetController?
     public let mergeStreakBannerPresetController: MergeStreakBannerPresetController?
     public let gameOverSummaryStylePresetController: GameOverSummaryStylePresetController?
+    public let tileShimmerEffectPresetController: TileShimmerEffectPresetController?
+    public let boardBorderStylePresetController: BoardBorderStylePresetController?
+    public let tileElevationShadowPresetController: TileElevationShadowPresetController?
+    public let scoreBadgeLayoutPresetController: ScoreBadgeLayoutPresetController?
+    public let undoButtonPlacementPresetController: UndoButtonPlacementPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -470,7 +485,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         turnHintDelayPresetController: TurnHintDelayPresetController? = nil,
         tileLabelFormatPresetController: TileLabelFormatPresetController? = nil,
         mergeStreakBannerPresetController: MergeStreakBannerPresetController? = nil,
-        gameOverSummaryStylePresetController: GameOverSummaryStylePresetController? = nil
+        gameOverSummaryStylePresetController: GameOverSummaryStylePresetController? = nil,
+        tileShimmerEffectPresetController: TileShimmerEffectPresetController? = nil,
+        boardBorderStylePresetController: BoardBorderStylePresetController? = nil,
+        tileElevationShadowPresetController: TileElevationShadowPresetController? = nil,
+        scoreBadgeLayoutPresetController: ScoreBadgeLayoutPresetController? = nil,
+        undoButtonPlacementPresetController: UndoButtonPlacementPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -714,6 +734,21 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.gameOverSummaryStylePresetController = gameOverSummaryStylePresetController
         self.gameOverSummaryStylePresetSnapshot = gameOverSummaryStylePresetController?.snapshot
         self.lastGameOverSummaryStylePresetError = gameOverSummaryStylePresetController?.lastError
+        self.tileShimmerEffectPresetController = tileShimmerEffectPresetController
+        self.tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetController?.snapshot
+        self.lastTileShimmerEffectPresetError = tileShimmerEffectPresetController?.lastError
+        self.boardBorderStylePresetController = boardBorderStylePresetController
+        self.boardBorderStylePresetSnapshot = boardBorderStylePresetController?.snapshot
+        self.lastBoardBorderStylePresetError = boardBorderStylePresetController?.lastError
+        self.tileElevationShadowPresetController = tileElevationShadowPresetController
+        self.tileElevationShadowPresetSnapshot = tileElevationShadowPresetController?.snapshot
+        self.lastTileElevationShadowPresetError = tileElevationShadowPresetController?.lastError
+        self.scoreBadgeLayoutPresetController = scoreBadgeLayoutPresetController
+        self.scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetController?.snapshot
+        self.lastScoreBadgeLayoutPresetError = scoreBadgeLayoutPresetController?.lastError
+        self.undoButtonPlacementPresetController = undoButtonPlacementPresetController
+        self.undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
+        self.lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3173,6 +3208,156 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastGameOverSummaryStylePresetError = gameOverSummaryStylePresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileShimmerEffectStyle(_ style: TileShimmerEffectOption) -> Bool {
+        let didSelect = tileShimmerEffectPresetController?.selectStyle(style) ?? false
+        tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetController?.snapshot
+        lastTileShimmerEffectPresetError = tileShimmerEffectPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileShimmerPauseForReduceMotion(_ enabled: Bool) -> Bool {
+        let didUpdate = tileShimmerEffectPresetController?.setPauseForReduceMotion(enabled) ?? false
+        tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetController?.snapshot
+        lastTileShimmerEffectPresetError = tileShimmerEffectPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileShimmerHighlightMergedOnly(_ enabled: Bool) -> Bool {
+        let didUpdate = tileShimmerEffectPresetController?.setHighlightMergedOnly(enabled) ?? false
+        tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetController?.snapshot
+        lastTileShimmerEffectPresetError = tileShimmerEffectPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileShimmerEffectPreset() {
+        tileShimmerEffectPresetController?.reset()
+        tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetController?.snapshot
+        lastTileShimmerEffectPresetError = tileShimmerEffectPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardBorderStyle(_ style: BoardBorderStyleOption) -> Bool {
+        let didSelect = boardBorderStylePresetController?.selectStyle(style) ?? false
+        boardBorderStylePresetSnapshot = boardBorderStylePresetController?.snapshot
+        lastBoardBorderStylePresetError = boardBorderStylePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardBorderAdaptToHighContrast(_ enabled: Bool) -> Bool {
+        let didUpdate = boardBorderStylePresetController?.setAdaptToHighContrast(enabled) ?? false
+        boardBorderStylePresetSnapshot = boardBorderStylePresetController?.snapshot
+        lastBoardBorderStylePresetError = boardBorderStylePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardBorderMatchBoardThemeTint(_ enabled: Bool) -> Bool {
+        let didUpdate = boardBorderStylePresetController?.setMatchBoardThemeTint(enabled) ?? false
+        boardBorderStylePresetSnapshot = boardBorderStylePresetController?.snapshot
+        lastBoardBorderStylePresetError = boardBorderStylePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardBorderStylePreset() {
+        boardBorderStylePresetController?.reset()
+        boardBorderStylePresetSnapshot = boardBorderStylePresetController?.snapshot
+        lastBoardBorderStylePresetError = boardBorderStylePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileElevationShadowDepth(_ depth: TileElevationShadowOption) -> Bool {
+        let didSelect = tileElevationShadowPresetController?.selectDepth(depth) ?? false
+        tileElevationShadowPresetSnapshot = tileElevationShadowPresetController?.snapshot
+        lastTileElevationShadowPresetError = tileElevationShadowPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileElevationShadowFlattenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileElevationShadowPresetController?.setFlattenInDarkMode(enabled) ?? false
+        tileElevationShadowPresetSnapshot = tileElevationShadowPresetController?.snapshot
+        lastTileElevationShadowPresetError = tileElevationShadowPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileElevationShadowEmphasizeHighValueTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileElevationShadowPresetController?.setEmphasizeHighValueTiles(enabled) ?? false
+        tileElevationShadowPresetSnapshot = tileElevationShadowPresetController?.snapshot
+        lastTileElevationShadowPresetError = tileElevationShadowPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileElevationShadowPreset() {
+        tileElevationShadowPresetController?.reset()
+        tileElevationShadowPresetSnapshot = tileElevationShadowPresetController?.snapshot
+        lastTileElevationShadowPresetError = tileElevationShadowPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectScoreBadgeLayout(_ layout: ScoreBadgeLayoutOption) -> Bool {
+        let didSelect = scoreBadgeLayoutPresetController?.selectLayout(layout) ?? false
+        scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetController?.snapshot
+        lastScoreBadgeLayoutPresetError = scoreBadgeLayoutPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setScoreBadgeShowBestDelta(_ enabled: Bool) -> Bool {
+        let didUpdate = scoreBadgeLayoutPresetController?.setShowBestDelta(enabled) ?? false
+        scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetController?.snapshot
+        lastScoreBadgeLayoutPresetError = scoreBadgeLayoutPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setScoreBadgeAlignNumbersTrailing(_ enabled: Bool) -> Bool {
+        let didUpdate = scoreBadgeLayoutPresetController?.setAlignNumbersTrailing(enabled) ?? false
+        scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetController?.snapshot
+        lastScoreBadgeLayoutPresetError = scoreBadgeLayoutPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetScoreBadgeLayoutPreset() {
+        scoreBadgeLayoutPresetController?.reset()
+        scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetController?.snapshot
+        lastScoreBadgeLayoutPresetError = scoreBadgeLayoutPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectUndoButtonPlacement(_ placement: UndoButtonPlacementOption) -> Bool {
+        let didSelect = undoButtonPlacementPresetController?.selectPlacement(placement) ?? false
+        undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
+        lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setUndoButtonShowRemainingCountBadge(_ enabled: Bool) -> Bool {
+        let didUpdate = undoButtonPlacementPresetController?.setShowRemainingCountBadge(enabled) ?? false
+        undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
+        lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setUndoButtonConfirmInBottomBar(_ enabled: Bool) -> Bool {
+        let didUpdate = undoButtonPlacementPresetController?.setConfirmInBottomBar(enabled) ?? false
+        undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
+        lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetUndoButtonPlacementPreset() {
+        undoButtonPlacementPresetController?.reset()
+        undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
+        lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3936,6 +4121,36 @@ public struct PuzzleGameScreen: View {
             onToggleGameOverSummaryBoostHighContrast: { let current = viewModel.gameOverSummaryStylePresetSnapshot?.boostHighContrast ?? true; _ = viewModel.setGameOverSummaryBoostHighContrast(!current) },
             onToggleGameOverSummaryIncludeShareBadge: { let current = viewModel.gameOverSummaryStylePresetSnapshot?.includeShareBadge ?? false; _ = viewModel.setGameOverSummaryIncludeShareBadge(!current) },
             onResetGameOverSummaryStylePreset: { viewModel.resetGameOverSummaryStylePreset() },
+            tileShimmerEffectPresetSnapshot: viewModel.tileShimmerEffectPresetSnapshot,
+            tileShimmerEffectPresetError: viewModel.lastTileShimmerEffectPresetError,
+            onSelectTileShimmerEffectStyle: { _ = viewModel.selectTileShimmerEffectStyle($0) },
+            onToggleTileShimmerPauseForReduceMotion: { let current = viewModel.tileShimmerEffectPresetSnapshot?.pauseForReduceMotion ?? true; _ = viewModel.setTileShimmerPauseForReduceMotion(!current) },
+            onToggleTileShimmerHighlightMergedOnly: { let current = viewModel.tileShimmerEffectPresetSnapshot?.highlightMergedOnly ?? false; _ = viewModel.setTileShimmerHighlightMergedOnly(!current) },
+            onResetTileShimmerEffectPreset: { viewModel.resetTileShimmerEffectPreset() },
+            boardBorderStylePresetSnapshot: viewModel.boardBorderStylePresetSnapshot,
+            boardBorderStylePresetError: viewModel.lastBoardBorderStylePresetError,
+            onSelectBoardBorderStyle: { _ = viewModel.selectBoardBorderStyle($0) },
+            onToggleBoardBorderAdaptToHighContrast: { let current = viewModel.boardBorderStylePresetSnapshot?.adaptToHighContrast ?? true; _ = viewModel.setBoardBorderAdaptToHighContrast(!current) },
+            onToggleBoardBorderMatchBoardThemeTint: { let current = viewModel.boardBorderStylePresetSnapshot?.matchBoardThemeTint ?? true; _ = viewModel.setBoardBorderMatchBoardThemeTint(!current) },
+            onResetBoardBorderStylePreset: { viewModel.resetBoardBorderStylePreset() },
+            tileElevationShadowPresetSnapshot: viewModel.tileElevationShadowPresetSnapshot,
+            tileElevationShadowPresetError: viewModel.lastTileElevationShadowPresetError,
+            onSelectTileElevationShadowDepth: { _ = viewModel.selectTileElevationShadowDepth($0) },
+            onToggleTileElevationShadowFlattenInDarkMode: { let current = viewModel.tileElevationShadowPresetSnapshot?.flattenInDarkMode ?? false; _ = viewModel.setTileElevationShadowFlattenInDarkMode(!current) },
+            onToggleTileElevationShadowEmphasizeHighValueTiles: { let current = viewModel.tileElevationShadowPresetSnapshot?.emphasizeHighValueTiles ?? true; _ = viewModel.setTileElevationShadowEmphasizeHighValueTiles(!current) },
+            onResetTileElevationShadowPreset: { viewModel.resetTileElevationShadowPreset() },
+            scoreBadgeLayoutPresetSnapshot: viewModel.scoreBadgeLayoutPresetSnapshot,
+            scoreBadgeLayoutPresetError: viewModel.lastScoreBadgeLayoutPresetError,
+            onSelectScoreBadgeLayout: { _ = viewModel.selectScoreBadgeLayout($0) },
+            onToggleScoreBadgeShowBestDelta: { let current = viewModel.scoreBadgeLayoutPresetSnapshot?.showBestDelta ?? true; _ = viewModel.setScoreBadgeShowBestDelta(!current) },
+            onToggleScoreBadgeAlignNumbersTrailing: { let current = viewModel.scoreBadgeLayoutPresetSnapshot?.alignNumbersTrailing ?? false; _ = viewModel.setScoreBadgeAlignNumbersTrailing(!current) },
+            onResetScoreBadgeLayoutPreset: { viewModel.resetScoreBadgeLayoutPreset() },
+            undoButtonPlacementPresetSnapshot: viewModel.undoButtonPlacementPresetSnapshot,
+            undoButtonPlacementPresetError: viewModel.lastUndoButtonPlacementPresetError,
+            onSelectUndoButtonPlacement: { _ = viewModel.selectUndoButtonPlacement($0) },
+            onToggleUndoButtonShowRemainingCountBadge: { let current = viewModel.undoButtonPlacementPresetSnapshot?.showRemainingCountBadge ?? true; _ = viewModel.setUndoButtonShowRemainingCountBadge(!current) },
+            onToggleUndoButtonConfirmInBottomBar: { let current = viewModel.undoButtonPlacementPresetSnapshot?.confirmInBottomBar ?? false; _ = viewModel.setUndoButtonConfirmInBottomBar(!current) },
+            onResetUndoButtonPlacementPreset: { viewModel.resetUndoButtonPlacementPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

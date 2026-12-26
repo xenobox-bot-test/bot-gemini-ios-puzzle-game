@@ -614,6 +614,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardOuterGlowPulseOnCombo: (() -> Void)?
     public let onToggleBoardOuterGlowDimInLowPowerMode: (() -> Void)?
     public let onResetBoardOuterGlowPreset: (() -> Void)?
+    public let tileCornerHighlightPresetSnapshot: TileCornerHighlightPresetSnapshot?
+    public let tileCornerHighlightPresetError: TileCornerHighlightPresetError?
+    public let onSelectTileCornerHighlightStyle: ((TileCornerHighlightStyle) -> Void)?
+    public let onToggleTileCornerHighlightTopLeadingOnly: (() -> Void)?
+    public let onToggleTileCornerHighlightSoftenInDarkMode: (() -> Void)?
+    public let onResetTileCornerHighlightPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1221,6 +1227,12 @@ public struct PuzzleRootView: View {
         onToggleBoardOuterGlowPulseOnCombo: (() -> Void)? = nil,
         onToggleBoardOuterGlowDimInLowPowerMode: (() -> Void)? = nil,
         onResetBoardOuterGlowPreset: (() -> Void)? = nil,
+        tileCornerHighlightPresetSnapshot: TileCornerHighlightPresetSnapshot? = nil,
+        tileCornerHighlightPresetError: TileCornerHighlightPresetError? = nil,
+        onSelectTileCornerHighlightStyle: ((TileCornerHighlightStyle) -> Void)? = nil,
+        onToggleTileCornerHighlightTopLeadingOnly: (() -> Void)? = nil,
+        onToggleTileCornerHighlightSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileCornerHighlightPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1826,6 +1838,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardOuterGlowPulseOnCombo = onToggleBoardOuterGlowPulseOnCombo
         self.onToggleBoardOuterGlowDimInLowPowerMode = onToggleBoardOuterGlowDimInLowPowerMode
         self.onResetBoardOuterGlowPreset = onResetBoardOuterGlowPreset
+        self.tileCornerHighlightPresetSnapshot = tileCornerHighlightPresetSnapshot
+        self.tileCornerHighlightPresetError = tileCornerHighlightPresetError
+        self.onSelectTileCornerHighlightStyle = onSelectTileCornerHighlightStyle
+        self.onToggleTileCornerHighlightTopLeadingOnly = onToggleTileCornerHighlightTopLeadingOnly
+        self.onToggleTileCornerHighlightSoftenInDarkMode = onToggleTileCornerHighlightSoftenInDarkMode
+        self.onResetTileCornerHighlightPreset = onResetTileCornerHighlightPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2139,6 +2157,7 @@ public struct PuzzleRootView: View {
         if boardFrameGlowPresetError != nil { count += 1 }
         if tileDropShadowPresetError != nil { count += 1 }
         if boardOuterGlowPresetError != nil { count += 1 }
+        if tileCornerHighlightPresetError != nil { count += 1 }
         return count
     }
 
@@ -4081,6 +4100,22 @@ public struct PuzzleRootView: View {
                     onSelectIntensity: onSelectBoardOuterGlowIntensity,
                     onTogglePulseOnCombo: onToggleBoardOuterGlowPulseOnCombo,
                     onToggleDimInLowPowerMode: onToggleBoardOuterGlowDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileCornerHighlightPresetError {
+                TileCornerHighlightPresetErrorBannerView(
+                    error: tileCornerHighlightPresetError,
+                    onReset: onResetTileCornerHighlightPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileCornerHighlightPresetSnapshot {
+                TileCornerHighlightPresetCardView(
+                    snapshot: tileCornerHighlightPresetSnapshot,
+                    onSelectStyle: onSelectTileCornerHighlightStyle,
+                    onToggleTopLeadingOnly: onToggleTileCornerHighlightTopLeadingOnly,
+                    onToggleSoftenInDarkMode: onToggleTileCornerHighlightSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

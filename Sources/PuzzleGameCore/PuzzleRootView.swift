@@ -163,6 +163,9 @@ public struct PuzzleRootView: View {
     public let milestoneCelebrationError: MilestoneCelebrationError?
     public let onDismissMilestoneCelebration: (() -> Void)?
     public let onResetMilestoneCelebration: (() -> Void)?
+    public let tileDiscoveryLogSnapshot: TileDiscoveryLogSnapshot?
+    public let tileDiscoveryLogError: TileDiscoveryLogError?
+    public let onResetTileDiscoveryLog: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -319,6 +322,9 @@ public struct PuzzleRootView: View {
         milestoneCelebrationError: MilestoneCelebrationError? = nil,
         onDismissMilestoneCelebration: (() -> Void)? = nil,
         onResetMilestoneCelebration: (() -> Void)? = nil,
+        tileDiscoveryLogSnapshot: TileDiscoveryLogSnapshot? = nil,
+        tileDiscoveryLogError: TileDiscoveryLogError? = nil,
+        onResetTileDiscoveryLog: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -473,6 +479,9 @@ public struct PuzzleRootView: View {
         self.milestoneCelebrationError = milestoneCelebrationError
         self.onDismissMilestoneCelebration = onDismissMilestoneCelebration
         self.onResetMilestoneCelebration = onResetMilestoneCelebration
+        self.tileDiscoveryLogSnapshot = tileDiscoveryLogSnapshot
+        self.tileDiscoveryLogError = tileDiscoveryLogError
+        self.onResetTileDiscoveryLog = onResetTileDiscoveryLog
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -708,6 +717,7 @@ public struct PuzzleRootView: View {
         if endlessScoreGoalError != nil { count += 1 }
         if undoStreakError != nil { count += 1 }
         if milestoneCelebrationError != nil { count += 1 }
+        if tileDiscoveryLogError != nil { count += 1 }
         return count
     }
 
@@ -1496,6 +1506,18 @@ public struct PuzzleRootView: View {
                     onDismiss: onDismissMilestoneCelebration
                 )
                 .opacity(secondaryChromeOpacity)
+            }
+
+            if let tileDiscoveryLogError {
+                TileDiscoveryLogErrorBannerView(
+                    error: tileDiscoveryLogError,
+                    onReset: onResetTileDiscoveryLog
+                )
+            }
+
+            if let tileDiscoveryLogSnapshot {
+                TileDiscoveryLogCardView(snapshot: tileDiscoveryLogSnapshot)
+                    .opacity(secondaryChromeOpacity)
             }
 
             if let statisticsSnapshot {

@@ -37,6 +37,14 @@ final class TileCornerRadiusPresetTests: XCTestCase {
         XCTAssertEqual(controller.snapshot.statusLabel, "Crisp (scaled, board sync)")
         XCTAssertTrue(controller.setScaleWithTileSize(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Crisp (board sync)")
+
+        XCTAssertTrue(controller.selectOption(.sharp))
+        XCTAssertFalse(controller.snapshot.isRounded)
+        XCTAssertFalse(controller.setScaleWithTileSize(true))
+        XCTAssertFalse(controller.setMatchBoardCorner(false))
+        XCTAssertFalse(controller.snapshot.scaleWithTileSize)
+        XCTAssertTrue(controller.snapshot.matchBoardCorner)
+        XCTAssertEqual(controller.snapshot.statusLabel, "Sharp")
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {
@@ -105,9 +113,11 @@ final class TileCornerRadiusPresetTests: XCTestCase {
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStatesCallbacksAndErrorBanner() {
         let sharpCard = TileCornerRadiusPresetCardView(
-            snapshot: TileCornerRadiusPresetSnapshot(option: .sharp)
+            snapshot: TileCornerRadiusPresetSnapshot(option: .sharp, scaleWithTileSize: true, matchBoardCorner: true)
         )
         XCTAssertEqual(sharpCard.visualState, .sharp)
+        XCTAssertEqual(sharpCard.scaleButtonLabel, "Scale: Disabled")
+        XCTAssertEqual(sharpCard.boardSyncButtonLabel, "Board Sync: Disabled")
         XCTAssertEqual(sharpCard.accessibilitySummary, "Tile corner radius: Sharp")
         _ = sharpCard.body
 

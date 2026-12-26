@@ -44,14 +44,18 @@ public struct BoardContrastPresetSnapshot: Codable, Equatable, Sendable {
     }
 
     public var statusLabel: String {
-        switch level {
-        case .standard:
-            return boldTileLabels ? "Standard (bold)" : "Standard contrast"
-        case .high:
-            return "High contrast"
-        case .ultra:
-            return "Ultra contrast"
+        let base = "\(level.displayName) contrast"
+        var modifiers: [String] = []
+        if boldTileLabels {
+            modifiers.append("bold")
         }
+        if outlineEmptyCells {
+            modifiers.append("outlines")
+        }
+        guard !modifiers.isEmpty else {
+            return base
+        }
+        return "\(level.displayName) (\(modifiers.joined(separator: ", ")))"
     }
 }
 

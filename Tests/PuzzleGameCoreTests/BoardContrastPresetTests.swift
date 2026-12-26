@@ -17,11 +17,14 @@ final class BoardContrastPresetTests: XCTestCase {
         XCTAssertTrue(controller.setBoldTileLabels(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Standard (bold)")
         XCTAssertTrue(controller.selectLevel(.high))
-        XCTAssertEqual(controller.snapshot.statusLabel, "High contrast")
+        XCTAssertEqual(controller.snapshot.statusLabel, "High (bold)")
         XCTAssertTrue(controller.setOutlineEmptyCells(true))
         XCTAssertTrue(controller.snapshot.outlineEmptyCells)
+        XCTAssertEqual(controller.snapshot.statusLabel, "High (bold, outlines)")
         XCTAssertTrue(controller.selectLevel(.ultra))
-        XCTAssertEqual(controller.snapshot.statusLabel, "Ultra contrast")
+        XCTAssertEqual(controller.snapshot.statusLabel, "Ultra (bold, outlines)")
+        XCTAssertTrue(controller.setBoldTileLabels(false))
+        XCTAssertEqual(controller.snapshot.statusLabel, "Ultra (outlines)")
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

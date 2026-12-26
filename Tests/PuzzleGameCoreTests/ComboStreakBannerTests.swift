@@ -54,10 +54,62 @@ final class ComboStreakBannerTests: XCTestCase {
         defaults.set(Data("broken".utf8), forKey: key)
         let brokenController = ComboStreakController(store: store)
         XCTAssertEqual(brokenController.lastError, .corruptedData)
+        XCTAssertFalse(brokenController.recordCombo(3))
+        XCTAssertEqual(brokenController.lastError, .corruptedData)
+        XCTAssertEqual(brokenController.snapshot.currentCombo, 0)
+        XCTAssertEqual(brokenController.snapshot.bestCombo, 0)
+        XCTAssertEqual(defaults.data(forKey: key), Data("broken".utf8))
+
+        brokenController.clearCurrentCombo()
+        XCTAssertEqual(brokenController.lastError, .corruptedData)
+        XCTAssertEqual(defaults.data(forKey: key), Data("broken".utf8))
 
         brokenController.reset()
         XCTAssertNil(brokenController.lastError)
         XCTAssertEqual(brokenController.snapshot.bestCombo, 0)
+    }
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveStore: ComboStreakStore {
+            enum SimulatedError: Error {
+                case diskFull
+            }
+
+            var shouldFail = false
+            var stored: ComboStreakSnapshot?
+
+            func load() throws -> ComboStreakSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: ComboStreakSnapshot) throws {
+                if shouldFail {
+                    throw SimulatedError.diskFull
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let store = FailingSaveStore()
+        let controller = ComboStreakController(store: store)
+        XCTAssertTrue(controller.recordCombo(4))
+        XCTAssertEqual(controller.snapshot.currentCombo, 4)
+        XCTAssertEqual(controller.snapshot.bestCombo, 4)
+
+        store.shouldFail = true
+        XCTAssertFalse(controller.recordCombo(7))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(controller.snapshot.currentCombo, 4)
+        XCTAssertEqual(controller.snapshot.bestCombo, 4)
+        XCTAssertEqual(controller.snapshot.totalSuperOrHigherCount, 1)
+
+        controller.clearCurrentCombo()
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(controller.snapshot.currentCombo, 4)
     }
 
     #if canImport(SwiftUI)

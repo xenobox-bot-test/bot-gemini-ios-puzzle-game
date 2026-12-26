@@ -34,6 +34,12 @@ final class MergeStreakBannerPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.expanded))
         XCTAssertTrue(controller.setKeepVisibleDuringCombo(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Expanded (badge)")
+
+        XCTAssertTrue(controller.selectStyle(.off))
+        XCTAssertFalse(controller.setShowMultiplierBadge(false))
+        XCTAssertFalse(controller.setKeepVisibleDuringCombo(true))
+        XCTAssertTrue(controller.snapshot.showMultiplierBadge)
+        XCTAssertFalse(controller.snapshot.keepVisibleDuringCombo)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

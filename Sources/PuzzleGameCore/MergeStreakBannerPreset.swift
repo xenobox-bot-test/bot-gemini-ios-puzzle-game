@@ -195,6 +195,9 @@ public final class MergeStreakBannerPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.showMultiplierBadge != enabled else {
             return false
         }
@@ -208,6 +211,9 @@ public final class MergeStreakBannerPresetController {
     @discardableResult
     public func setKeepVisibleDuringCombo(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.keepVisibleDuringCombo != enabled else {
@@ -322,10 +328,12 @@ public struct MergeStreakBannerPresetCardView: View {
                     Text(snapshot.showMultiplierBadge ? "Badge: On" : "Badge: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleKeepVisibleDuringCombo?() }) {
                     Text(snapshot.keepVisibleDuringCombo ? "Sticky: On" : "Sticky: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

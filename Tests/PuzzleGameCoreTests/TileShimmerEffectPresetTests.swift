@@ -50,6 +50,12 @@ final class TileShimmerEffectPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.diagonal))
         XCTAssertTrue(controller.setHighlightMergedOnly(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Diagonal (motion-safe, merged-only)")
+
+        XCTAssertTrue(controller.selectStyle(.off))
+        XCTAssertFalse(controller.setPauseForReduceMotion(false))
+        XCTAssertFalse(controller.setHighlightMergedOnly(false))
+        XCTAssertTrue(controller.snapshot.pauseForReduceMotion)
+        XCTAssertTrue(controller.snapshot.highlightMergedOnly)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

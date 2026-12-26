@@ -205,6 +205,9 @@ public final class ScoreMilestoneAlertPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.respectDoNotDisturb != enabled else {
             return false
         }
@@ -218,6 +221,9 @@ public final class ScoreMilestoneAlertPresetController {
     @discardableResult
     public func setBoostHighContrast(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.boostHighContrast != enabled else {
@@ -332,10 +338,12 @@ public struct ScoreMilestoneAlertPresetCardView: View {
                     Text(snapshot.respectDoNotDisturb ? "DND Safe: On" : "DND Safe: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleBoostHighContrast?() }) {
                     Text(snapshot.boostHighContrast ? "High Contrast: On" : "High Contrast: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

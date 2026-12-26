@@ -62,6 +62,44 @@ final class BoardContrastPresetTests: XCTestCase {
         }
     }
 
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveBoardContrastPresetStore: BoardContrastPresetStore {
+            private(set) var clearCount = 0
+            var errorToThrow: Error = BoardContrastPresetError.saveFailed
+            private let snapshot = BoardContrastPresetSnapshot()
+
+            func load() throws -> BoardContrastPresetSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: BoardContrastPresetSnapshot) throws {
+                throw errorToThrow
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveBoardContrastPresetStore()
+        let controller = BoardContrastPresetController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectLevel(.high))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        store.errorToThrow = NSError(domain: "BoardContrastPresetTests", code: 1)
+        XCTAssertFalse(controller.setBoldTileLabels(true))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, BoardContrastPresetSnapshot())
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStatesCallbacksAndErrorBanner() {

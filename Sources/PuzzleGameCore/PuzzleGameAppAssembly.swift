@@ -223,6 +223,10 @@ public final class PuzzleGameAppAssembly {
     public let tileNumberOutlinePresetController: TileNumberOutlinePresetController
     public let boardInnerBevelPresetStore: BoardInnerBevelPresetStore
     public let boardInnerBevelPresetController: BoardInnerBevelPresetController
+    public let tileGlossAnglePresetStore: TileGlossAnglePresetStore
+    public let tileGlossAnglePresetController: TileGlossAnglePresetController
+    public let boardCornerGlowPresetStore: BoardCornerGlowPresetStore
+    public let boardCornerGlowPresetController: BoardCornerGlowPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -341,6 +345,8 @@ public final class PuzzleGameAppAssembly {
         boardTintOverlayPresetStore: BoardTintOverlayPresetStore = InMemoryBoardTintOverlayPresetStore(),
         tileNumberOutlinePresetStore: TileNumberOutlinePresetStore = InMemoryTileNumberOutlinePresetStore(),
         boardInnerBevelPresetStore: BoardInnerBevelPresetStore = InMemoryBoardInnerBevelPresetStore(),
+        tileGlossAnglePresetStore: TileGlossAnglePresetStore = InMemoryTileGlossAnglePresetStore(),
+        boardCornerGlowPresetStore: BoardCornerGlowPresetStore = InMemoryBoardCornerGlowPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -455,6 +461,8 @@ public final class PuzzleGameAppAssembly {
         let boardTintOverlayPresetController = BoardTintOverlayPresetController(store: boardTintOverlayPresetStore)
         let tileNumberOutlinePresetController = TileNumberOutlinePresetController(store: tileNumberOutlinePresetStore)
         let boardInnerBevelPresetController = BoardInnerBevelPresetController(store: boardInnerBevelPresetStore)
+        let tileGlossAnglePresetController = TileGlossAnglePresetController(store: tileGlossAnglePresetStore)
+        let boardCornerGlowPresetController = BoardCornerGlowPresetController(store: boardCornerGlowPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -685,6 +693,10 @@ public final class PuzzleGameAppAssembly {
         self.tileNumberOutlinePresetController = tileNumberOutlinePresetController
         self.boardInnerBevelPresetStore = boardInnerBevelPresetStore
         self.boardInnerBevelPresetController = boardInnerBevelPresetController
+        self.tileGlossAnglePresetStore = tileGlossAnglePresetStore
+        self.tileGlossAnglePresetController = tileGlossAnglePresetController
+        self.boardCornerGlowPresetStore = boardCornerGlowPresetStore
+        self.boardCornerGlowPresetController = boardCornerGlowPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -797,7 +809,9 @@ public final class PuzzleGameAppAssembly {
             tileEdgeHighlightPresetController: tileEdgeHighlightPresetController,
             boardTintOverlayPresetController: boardTintOverlayPresetController,
             tileNumberOutlinePresetController: tileNumberOutlinePresetController,
-            boardInnerBevelPresetController: boardInnerBevelPresetController
+            boardInnerBevelPresetController: boardInnerBevelPresetController,
+            tileGlossAnglePresetController: tileGlossAnglePresetController,
+            boardCornerGlowPresetController: boardCornerGlowPresetController
         )
     }
 
@@ -919,6 +933,8 @@ public final class PuzzleGameAppAssembly {
         boardTintOverlayPresetKey: String = "puzzle_game.board_tint_overlay_preset.v1",
         tileNumberOutlinePresetKey: String = "puzzle_game.tile_number_outline_preset.v1",
         boardInnerBevelPresetKey: String = "puzzle_game.board_inner_bevel_preset.v1",
+        tileGlossAnglePresetKey: String = "puzzle_game.tile_gloss_angle_preset.v1",
+        boardCornerGlowPresetKey: String = "puzzle_game.board_corner_glow_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1370,6 +1386,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardInnerBevelPresetKey
         )
+        let tileGlossAnglePresetStore = UserDefaultsTileGlossAnglePresetStore(
+            userDefaults: userDefaults,
+            key: tileGlossAnglePresetKey
+        )
+        let boardCornerGlowPresetStore = UserDefaultsBoardCornerGlowPresetStore(
+            userDefaults: userDefaults,
+            key: boardCornerGlowPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1483,6 +1507,8 @@ public final class PuzzleGameAppAssembly {
             boardTintOverlayPresetStore: boardTintOverlayPresetStore,
             tileNumberOutlinePresetStore: tileNumberOutlinePresetStore,
             boardInnerBevelPresetStore: boardInnerBevelPresetStore,
+            tileGlossAnglePresetStore: tileGlossAnglePresetStore,
+            boardCornerGlowPresetStore: boardCornerGlowPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -4206,6 +4232,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardInnerBevelPreset()
     }
 
+    public var tileGlossAnglePresetSnapshot: TileGlossAnglePresetSnapshot? {
+        gameViewModel.tileGlossAnglePresetSnapshot
+    }
+
+    public var lastTileGlossAnglePresetError: TileGlossAnglePresetError? {
+        gameViewModel.lastTileGlossAnglePresetError
+    }
+
+    @discardableResult
+    public func selectTileGlossAngle(_ angle: TileGlossAngleOption) -> Bool {
+        gameViewModel.selectTileGlossAngle(angle)
+    }
+
+    @discardableResult
+    public func setTileGlossAngleSoftInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileGlossAngleSoftInDarkMode(enabled)
+    }
+
+    @discardableResult
+    public func setTileGlossAngleHighTilesOnly(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileGlossAngleHighTilesOnly(enabled)
+    }
+
+    public func resetTileGlossAnglePreset() {
+        gameViewModel.resetTileGlossAnglePreset()
+    }
+
+    public var boardCornerGlowPresetSnapshot: BoardCornerGlowPresetSnapshot? {
+        gameViewModel.boardCornerGlowPresetSnapshot
+    }
+
+    public var lastBoardCornerGlowPresetError: BoardCornerGlowPresetError? {
+        gameViewModel.lastBoardCornerGlowPresetError
+    }
+
+    @discardableResult
+    public func selectBoardCornerGlowIntensity(_ intensity: BoardCornerGlowIntensity) -> Bool {
+        gameViewModel.selectBoardCornerGlowIntensity(intensity)
+    }
+
+    @discardableResult
+    public func setBoardCornerGlowPulseOnNewBest(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardCornerGlowPulseOnNewBest(enabled)
+    }
+
+    @discardableResult
+    public func setBoardCornerGlowDisableInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardCornerGlowDisableInLowPowerMode(enabled)
+    }
+
+    public func resetBoardCornerGlowPreset() {
+        gameViewModel.resetBoardCornerGlowPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -4318,6 +4398,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardTintOverlayPreset()
         gameViewModel.resetTileNumberOutlinePreset()
         gameViewModel.resetBoardInnerBevelPreset()
+        gameViewModel.resetTileGlossAnglePreset()
+        gameViewModel.resetBoardCornerGlowPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

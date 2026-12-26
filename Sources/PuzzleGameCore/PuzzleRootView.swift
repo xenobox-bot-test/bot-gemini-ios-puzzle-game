@@ -1495,6 +1495,7 @@ public struct PuzzleRootView: View {
                     snapshot: milestoneCelebrationSnapshot,
                     onDismiss: onDismissMilestoneCelebration
                 )
+                .opacity(secondaryChromeOpacity)
             }
 
             if let statisticsSnapshot {

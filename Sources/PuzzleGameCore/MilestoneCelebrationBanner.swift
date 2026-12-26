@@ -3,14 +3,41 @@ import Foundation
 public struct MilestoneCelebrationSnapshot: Codable, Equatable, Sendable {
     public let shownMilestones: [Int]
     public let activeMilestone: Int?
+    public let pendingMilestones: [Int]
 
-    public init(shownMilestones: [Int] = [], activeMilestone: Int? = nil) {
+    private enum CodingKeys: String, CodingKey {
+        case shownMilestones
+        case activeMilestone
+        case pendingMilestones
+    }
+
+    public init(
+        shownMilestones: [Int] = [],
+        activeMilestone: Int? = nil,
+        pendingMilestones: [Int] = []
+    ) {
         self.shownMilestones = Array(Set(shownMilestones)).sorted()
         self.activeMilestone = activeMilestone
+        var seen = Set<Int>()
+        self.pendingMilestones = pendingMilestones.filter { milestone in
+            milestone != activeMilestone && seen.insert(milestone).inserted
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let shown = try container.decode([Int].self, forKey: .shownMilestones)
+        let active = try container.decodeIfPresent(Int.self, forKey: .activeMilestone)
+        let pending = try container.decodeIfPresent([Int].self, forKey: .pendingMilestones) ?? []
+        self.init(shownMilestones: shown, activeMilestone: active, pendingMilestones: pending)
     }
 
     public var isVisible: Bool {
         activeMilestone != nil
+    }
+
+    public var pendingCount: Int {
+        pendingMilestones.count
     }
 
     public func hasCelebrated(_ milestone: Int) -> Bool {
@@ -129,9 +156,19 @@ public final class MilestoneCelebrationController {
             lastError = nil
             return false
         }
+        let nextActive: Int
+        let nextPending: [Int]
+        if let currentActive = snapshot.activeMilestone {
+            nextActive = currentActive
+            nextPending = snapshot.pendingMilestones + [milestone]
+        } else {
+            nextActive = milestone
+            nextPending = snapshot.pendingMilestones
+        }
         let updated = MilestoneCelebrationSnapshot(
             shownMilestones: snapshot.shownMilestones + [milestone],
-            activeMilestone: milestone
+            activeMilestone: nextActive,
+            pendingMilestones: nextPending
         )
         return persist(updated)
     }
@@ -142,9 +179,12 @@ public final class MilestoneCelebrationController {
             lastError = nil
             return false
         }
+        let nextActive = snapshot.pendingMilestones.first
+        let remaining = Array(snapshot.pendingMilestones.dropFirst())
         let updated = MilestoneCelebrationSnapshot(
             shownMilestones: snapshot.shownMilestones,
-            activeMilestone: nil
+            activeMilestone: nextActive,
+            pendingMilestones: remaining
         )
         return persist(updated)
     }
@@ -197,13 +237,20 @@ public struct MilestoneCelebrationBannerView: View {
         guard let milestone = snapshot.activeMilestone else {
             return "No active milestone celebration"
         }
+        if snapshot.pendingCount > 0 {
+            return "Milestone reached: tile \(milestone), \(snapshot.pendingCount) more waiting"
+        }
         return "Milestone reached: tile \(milestone)"
     }
 
     public var accessibilityHintText: String {
-        visualState == .celebrating
-            ? "Activate Dismiss to close this celebration banner."
-            : "Reach a new milestone tile to trigger a celebration."
+        guard visualState == .celebrating else {
+            return "Reach a new milestone tile to trigger a celebration."
+        }
+        if snapshot.pendingCount > 0 {
+            return "Activate Dismiss to show the next queued milestone celebration."
+        }
+        return "Activate Dismiss to close this celebration banner."
     }
 
     public var body: some View {
@@ -214,9 +261,15 @@ public struct MilestoneCelebrationBannerView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Milestone Reached")
                         .font(.caption.weight(.semibold))
-                    Text("Unlocked tile \(milestone)")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundColor(.secondary)
+                    if snapshot.pendingCount > 0 {
+                        Text("Unlocked tile \(milestone) (+\(snapshot.pendingCount) waiting)")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundColor(.secondary)
+                    } else {
+                        Text("Unlocked tile \(milestone)")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundColor(.secondary)
+                    }
                 }
                 Spacer()
                 if let onDismiss {

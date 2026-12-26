@@ -752,6 +752,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardOuterShadowLiftOnActiveMove: (() -> Void)?
     public let onToggleBoardOuterShadowSoftenInDarkMode: (() -> Void)?
     public let onResetBoardOuterShadowPreset: (() -> Void)?
+    public let tileSatinSheenPresetSnapshot: TileSatinSheenPresetSnapshot?
+    public let tileSatinSheenPresetError: TileSatinSheenPresetError?
+    public let onSelectTileSatinSheenStyle: ((TileSatinSheenStyle) -> Void)?
+    public let onToggleTileSatinSheenBoostOnHighTiles: (() -> Void)?
+    public let onToggleTileSatinSheenMuteInReducedMotion: (() -> Void)?
+    public let onResetTileSatinSheenPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1497,6 +1503,12 @@ public struct PuzzleRootView: View {
         onToggleBoardOuterShadowLiftOnActiveMove: (() -> Void)? = nil,
         onToggleBoardOuterShadowSoftenInDarkMode: (() -> Void)? = nil,
         onResetBoardOuterShadowPreset: (() -> Void)? = nil,
+        tileSatinSheenPresetSnapshot: TileSatinSheenPresetSnapshot? = nil,
+        tileSatinSheenPresetError: TileSatinSheenPresetError? = nil,
+        onSelectTileSatinSheenStyle: ((TileSatinSheenStyle) -> Void)? = nil,
+        onToggleTileSatinSheenBoostOnHighTiles: (() -> Void)? = nil,
+        onToggleTileSatinSheenMuteInReducedMotion: (() -> Void)? = nil,
+        onResetTileSatinSheenPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2240,6 +2252,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardOuterShadowLiftOnActiveMove = onToggleBoardOuterShadowLiftOnActiveMove
         self.onToggleBoardOuterShadowSoftenInDarkMode = onToggleBoardOuterShadowSoftenInDarkMode
         self.onResetBoardOuterShadowPreset = onResetBoardOuterShadowPreset
+        self.tileSatinSheenPresetSnapshot = tileSatinSheenPresetSnapshot
+        self.tileSatinSheenPresetError = tileSatinSheenPresetError
+        self.onSelectTileSatinSheenStyle = onSelectTileSatinSheenStyle
+        self.onToggleTileSatinSheenBoostOnHighTiles = onToggleTileSatinSheenBoostOnHighTiles
+        self.onToggleTileSatinSheenMuteInReducedMotion = onToggleTileSatinSheenMuteInReducedMotion
+        self.onResetTileSatinSheenPreset = onResetTileSatinSheenPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2576,6 +2594,7 @@ public struct PuzzleRootView: View {
         if boardInlayLinePresetError != nil { count += 1 }
         if tileOuterGlowPresetError != nil { count += 1 }
         if boardOuterShadowPresetError != nil { count += 1 }
+        if tileSatinSheenPresetError != nil { count += 1 }
         return count
     }
 
@@ -4886,6 +4905,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardOuterShadowStyle,
                     onToggleLiftOnActiveMove: onToggleBoardOuterShadowLiftOnActiveMove,
                     onToggleSoftenInDarkMode: onToggleBoardOuterShadowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSatinSheenPresetError {
+                TileSatinSheenPresetErrorBannerView(
+                    error: tileSatinSheenPresetError,
+                    onReset: onResetTileSatinSheenPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSatinSheenPresetSnapshot {
+                TileSatinSheenPresetCardView(
+                    snapshot: tileSatinSheenPresetSnapshot,
+                    onSelectStyle: onSelectTileSatinSheenStyle,
+                    onToggleBoostOnHighTiles: onToggleTileSatinSheenBoostOnHighTiles,
+                    onToggleMuteInReducedMotion: onToggleTileSatinSheenMuteInReducedMotion
                 )
                 .opacity(secondaryChromeOpacity)
             }

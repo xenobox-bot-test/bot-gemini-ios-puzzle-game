@@ -193,6 +193,12 @@ public final class PuzzleGameAppAssembly {
     public let tileMergePulsePresetController: TileMergePulsePresetController
     public let boardCornerStylePresetStore: BoardCornerStylePresetStore
     public let boardCornerStylePresetController: BoardCornerStylePresetController
+    public let boardDropShadowPresetStore: BoardDropShadowPresetStore
+    public let boardDropShadowPresetController: BoardDropShadowPresetController
+    public let boardInnerHighlightPresetStore: BoardInnerHighlightPresetStore
+    public let boardInnerHighlightPresetController: BoardInnerHighlightPresetController
+    public let tileLabelWeightPresetStore: TileLabelWeightPresetStore
+    public let tileLabelWeightPresetController: TileLabelWeightPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -296,6 +302,9 @@ public final class PuzzleGameAppAssembly {
         tileSwipeTrailPresetStore: TileSwipeTrailPresetStore = InMemoryTileSwipeTrailPresetStore(),
         tileMergePulsePresetStore: TileMergePulsePresetStore = InMemoryTileMergePulsePresetStore(),
         boardCornerStylePresetStore: BoardCornerStylePresetStore = InMemoryBoardCornerStylePresetStore(),
+        boardDropShadowPresetStore: BoardDropShadowPresetStore = InMemoryBoardDropShadowPresetStore(),
+        boardInnerHighlightPresetStore: BoardInnerHighlightPresetStore = InMemoryBoardInnerHighlightPresetStore(),
+        tileLabelWeightPresetStore: TileLabelWeightPresetStore = InMemoryTileLabelWeightPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -395,6 +404,9 @@ public final class PuzzleGameAppAssembly {
         let tileSwipeTrailPresetController = TileSwipeTrailPresetController(store: tileSwipeTrailPresetStore)
         let tileMergePulsePresetController = TileMergePulsePresetController(store: tileMergePulsePresetStore)
         let boardCornerStylePresetController = BoardCornerStylePresetController(store: boardCornerStylePresetStore)
+        let boardDropShadowPresetController = BoardDropShadowPresetController(store: boardDropShadowPresetStore)
+        let boardInnerHighlightPresetController = BoardInnerHighlightPresetController(store: boardInnerHighlightPresetStore)
+        let tileLabelWeightPresetController = TileLabelWeightPresetController(store: tileLabelWeightPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -595,6 +607,12 @@ public final class PuzzleGameAppAssembly {
         self.tileMergePulsePresetController = tileMergePulsePresetController
         self.boardCornerStylePresetStore = boardCornerStylePresetStore
         self.boardCornerStylePresetController = boardCornerStylePresetController
+        self.boardDropShadowPresetStore = boardDropShadowPresetStore
+        self.boardDropShadowPresetController = boardDropShadowPresetController
+        self.boardInnerHighlightPresetStore = boardInnerHighlightPresetStore
+        self.boardInnerHighlightPresetController = boardInnerHighlightPresetController
+        self.tileLabelWeightPresetStore = tileLabelWeightPresetStore
+        self.tileLabelWeightPresetController = tileLabelWeightPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -692,7 +710,10 @@ public final class PuzzleGameAppAssembly {
             boardGridGapPresetController: boardGridGapPresetController,
             tileSwipeTrailPresetController: tileSwipeTrailPresetController,
             tileMergePulsePresetController: tileMergePulsePresetController,
-            boardCornerStylePresetController: boardCornerStylePresetController
+            boardCornerStylePresetController: boardCornerStylePresetController,
+            boardDropShadowPresetController: boardDropShadowPresetController,
+            boardInnerHighlightPresetController: boardInnerHighlightPresetController,
+            tileLabelWeightPresetController: tileLabelWeightPresetController
         )
     }
 
@@ -799,6 +820,9 @@ public final class PuzzleGameAppAssembly {
         tileSwipeTrailPresetKey: String = "puzzle_game.tile_swipe_trail_preset.v1",
         tileMergePulsePresetKey: String = "puzzle_game.tile_merge_pulse_preset.v1",
         boardCornerStylePresetKey: String = "puzzle_game.board_corner_style_preset.v1",
+        boardDropShadowPresetKey: String = "puzzle_game.board_drop_shadow_preset.v1",
+        boardInnerHighlightPresetKey: String = "puzzle_game.board_inner_highlight_preset.v1",
+        tileLabelWeightPresetKey: String = "puzzle_game.tile_label_weight_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1190,6 +1214,18 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardCornerStylePresetKey
         )
+        let boardDropShadowPresetStore = UserDefaultsBoardDropShadowPresetStore(
+            userDefaults: userDefaults,
+            key: boardDropShadowPresetKey
+        )
+        let boardInnerHighlightPresetStore = UserDefaultsBoardInnerHighlightPresetStore(
+            userDefaults: userDefaults,
+            key: boardInnerHighlightPresetKey
+        )
+        let tileLabelWeightPresetStore = UserDefaultsTileLabelWeightPresetStore(
+            userDefaults: userDefaults,
+            key: tileLabelWeightPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1288,6 +1324,9 @@ public final class PuzzleGameAppAssembly {
             tileSwipeTrailPresetStore: tileSwipeTrailPresetStore,
             tileMergePulsePresetStore: tileMergePulsePresetStore,
             boardCornerStylePresetStore: boardCornerStylePresetStore,
+            boardDropShadowPresetStore: boardDropShadowPresetStore,
+            boardInnerHighlightPresetStore: boardInnerHighlightPresetStore,
+            tileLabelWeightPresetStore: tileLabelWeightPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -3606,6 +3645,87 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardCornerStylePreset()
     }
 
+    public var boardDropShadowPresetSnapshot: BoardDropShadowPresetSnapshot? {
+        gameViewModel.boardDropShadowPresetSnapshot
+    }
+
+    public var lastBoardDropShadowPresetError: BoardDropShadowPresetError? {
+        gameViewModel.lastBoardDropShadowPresetError
+    }
+
+    @discardableResult
+    public func selectBoardDropShadowDepth(_ depth: BoardDropShadowOption) -> Bool {
+        gameViewModel.selectBoardDropShadowDepth(depth)
+    }
+
+    @discardableResult
+    public func setBoardDropShadowSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardDropShadowSoftenInDarkMode(enabled)
+    }
+
+    @discardableResult
+    public func setBoardDropShadowTintWithBoardTheme(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardDropShadowTintWithBoardTheme(enabled)
+    }
+
+    public func resetBoardDropShadowPreset() {
+        gameViewModel.resetBoardDropShadowPreset()
+    }
+
+    public var boardInnerHighlightPresetSnapshot: BoardInnerHighlightPresetSnapshot? {
+        gameViewModel.boardInnerHighlightPresetSnapshot
+    }
+
+    public var lastBoardInnerHighlightPresetError: BoardInnerHighlightPresetError? {
+        gameViewModel.lastBoardInnerHighlightPresetError
+    }
+
+    @discardableResult
+    public func selectBoardInnerHighlightStyle(_ style: BoardInnerHighlightOption) -> Bool {
+        gameViewModel.selectBoardInnerHighlightStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardInnerHighlightSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardInnerHighlightSoftenInDarkMode(enabled)
+    }
+
+    @discardableResult
+    public func setBoardInnerHighlightTopEdgeOnly(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardInnerHighlightTopEdgeOnly(enabled)
+    }
+
+    public func resetBoardInnerHighlightPreset() {
+        gameViewModel.resetBoardInnerHighlightPreset()
+    }
+
+    public var tileLabelWeightPresetSnapshot: TileLabelWeightPresetSnapshot? {
+        gameViewModel.tileLabelWeightPresetSnapshot
+    }
+
+    public var lastTileLabelWeightPresetError: TileLabelWeightPresetError? {
+        gameViewModel.lastTileLabelWeightPresetError
+    }
+
+    @discardableResult
+    public func selectTileLabelWeight(_ weight: TileLabelWeightOption) -> Bool {
+        gameViewModel.selectTileLabelWeight(weight)
+    }
+
+    @discardableResult
+    public func setTileLabelWeightRespectLegibilitySetting(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileLabelWeightRespectLegibilitySetting(enabled)
+    }
+
+    @discardableResult
+    public func setTileLabelWeightLightenHighValueTiles(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileLabelWeightLightenHighValueTiles(enabled)
+    }
+
+    public func resetTileLabelWeightPreset() {
+        gameViewModel.resetTileLabelWeightPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -3703,6 +3823,9 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileSwipeTrailPreset()
         gameViewModel.resetTileMergePulsePreset()
         gameViewModel.resetBoardCornerStylePreset()
+        gameViewModel.resetBoardDropShadowPreset()
+        gameViewModel.resetBoardInnerHighlightPreset()
+        gameViewModel.resetTileLabelWeightPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

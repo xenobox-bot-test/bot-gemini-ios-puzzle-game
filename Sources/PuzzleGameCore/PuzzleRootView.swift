@@ -488,6 +488,24 @@ public struct PuzzleRootView: View {
     public let onToggleBoardCornerContinuousCurve: (() -> Void)?
     public let onToggleBoardCornerSyncWithTileCorners: (() -> Void)?
     public let onResetBoardCornerStylePreset: (() -> Void)?
+    public let boardDropShadowPresetSnapshot: BoardDropShadowPresetSnapshot?
+    public let boardDropShadowPresetError: BoardDropShadowPresetError?
+    public let onSelectBoardDropShadowDepth: ((BoardDropShadowOption) -> Void)?
+    public let onToggleBoardDropShadowSoftenInDarkMode: (() -> Void)?
+    public let onToggleBoardDropShadowTintWithBoardTheme: (() -> Void)?
+    public let onResetBoardDropShadowPreset: (() -> Void)?
+    public let boardInnerHighlightPresetSnapshot: BoardInnerHighlightPresetSnapshot?
+    public let boardInnerHighlightPresetError: BoardInnerHighlightPresetError?
+    public let onSelectBoardInnerHighlightStyle: ((BoardInnerHighlightOption) -> Void)?
+    public let onToggleBoardInnerHighlightSoftenInDarkMode: (() -> Void)?
+    public let onToggleBoardInnerHighlightTopEdgeOnly: (() -> Void)?
+    public let onResetBoardInnerHighlightPreset: (() -> Void)?
+    public let tileLabelWeightPresetSnapshot: TileLabelWeightPresetSnapshot?
+    public let tileLabelWeightPresetError: TileLabelWeightPresetError?
+    public let onSelectTileLabelWeight: ((TileLabelWeightOption) -> Void)?
+    public let onToggleTileLabelWeightRespectLegibilitySetting: (() -> Void)?
+    public let onToggleTileLabelWeightLightenHighValueTiles: (() -> Void)?
+    public let onResetTileLabelWeightPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -969,6 +987,24 @@ public struct PuzzleRootView: View {
         onToggleBoardCornerContinuousCurve: (() -> Void)? = nil,
         onToggleBoardCornerSyncWithTileCorners: (() -> Void)? = nil,
         onResetBoardCornerStylePreset: (() -> Void)? = nil,
+        boardDropShadowPresetSnapshot: BoardDropShadowPresetSnapshot? = nil,
+        boardDropShadowPresetError: BoardDropShadowPresetError? = nil,
+        onSelectBoardDropShadowDepth: ((BoardDropShadowOption) -> Void)? = nil,
+        onToggleBoardDropShadowSoftenInDarkMode: (() -> Void)? = nil,
+        onToggleBoardDropShadowTintWithBoardTheme: (() -> Void)? = nil,
+        onResetBoardDropShadowPreset: (() -> Void)? = nil,
+        boardInnerHighlightPresetSnapshot: BoardInnerHighlightPresetSnapshot? = nil,
+        boardInnerHighlightPresetError: BoardInnerHighlightPresetError? = nil,
+        onSelectBoardInnerHighlightStyle: ((BoardInnerHighlightOption) -> Void)? = nil,
+        onToggleBoardInnerHighlightSoftenInDarkMode: (() -> Void)? = nil,
+        onToggleBoardInnerHighlightTopEdgeOnly: (() -> Void)? = nil,
+        onResetBoardInnerHighlightPreset: (() -> Void)? = nil,
+        tileLabelWeightPresetSnapshot: TileLabelWeightPresetSnapshot? = nil,
+        tileLabelWeightPresetError: TileLabelWeightPresetError? = nil,
+        onSelectTileLabelWeight: ((TileLabelWeightOption) -> Void)? = nil,
+        onToggleTileLabelWeightRespectLegibilitySetting: (() -> Void)? = nil,
+        onToggleTileLabelWeightLightenHighValueTiles: (() -> Void)? = nil,
+        onResetTileLabelWeightPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1448,6 +1484,24 @@ public struct PuzzleRootView: View {
         self.onToggleBoardCornerContinuousCurve = onToggleBoardCornerContinuousCurve
         self.onToggleBoardCornerSyncWithTileCorners = onToggleBoardCornerSyncWithTileCorners
         self.onResetBoardCornerStylePreset = onResetBoardCornerStylePreset
+        self.boardDropShadowPresetSnapshot = boardDropShadowPresetSnapshot
+        self.boardDropShadowPresetError = boardDropShadowPresetError
+        self.onSelectBoardDropShadowDepth = onSelectBoardDropShadowDepth
+        self.onToggleBoardDropShadowSoftenInDarkMode = onToggleBoardDropShadowSoftenInDarkMode
+        self.onToggleBoardDropShadowTintWithBoardTheme = onToggleBoardDropShadowTintWithBoardTheme
+        self.onResetBoardDropShadowPreset = onResetBoardDropShadowPreset
+        self.boardInnerHighlightPresetSnapshot = boardInnerHighlightPresetSnapshot
+        self.boardInnerHighlightPresetError = boardInnerHighlightPresetError
+        self.onSelectBoardInnerHighlightStyle = onSelectBoardInnerHighlightStyle
+        self.onToggleBoardInnerHighlightSoftenInDarkMode = onToggleBoardInnerHighlightSoftenInDarkMode
+        self.onToggleBoardInnerHighlightTopEdgeOnly = onToggleBoardInnerHighlightTopEdgeOnly
+        self.onResetBoardInnerHighlightPreset = onResetBoardInnerHighlightPreset
+        self.tileLabelWeightPresetSnapshot = tileLabelWeightPresetSnapshot
+        self.tileLabelWeightPresetError = tileLabelWeightPresetError
+        self.onSelectTileLabelWeight = onSelectTileLabelWeight
+        self.onToggleTileLabelWeightRespectLegibilitySetting = onToggleTileLabelWeightRespectLegibilitySetting
+        self.onToggleTileLabelWeightLightenHighValueTiles = onToggleTileLabelWeightLightenHighValueTiles
+        self.onResetTileLabelWeightPreset = onResetTileLabelWeightPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1740,6 +1794,9 @@ public struct PuzzleRootView: View {
         if tileSwipeTrailPresetError != nil { count += 1 }
         if tileMergePulsePresetError != nil { count += 1 }
         if boardCornerStylePresetError != nil { count += 1 }
+        if boardDropShadowPresetError != nil { count += 1 }
+        if boardInnerHighlightPresetError != nil { count += 1 }
+        if tileLabelWeightPresetError != nil { count += 1 }
         return count
     }
 
@@ -3365,6 +3422,51 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardCornerStyle,
                     onToggleContinuousCurve: onToggleBoardCornerContinuousCurve,
                     onToggleSyncWithTileCorners: onToggleBoardCornerSyncWithTileCorners
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardDropShadowPresetError {
+                BoardDropShadowPresetErrorBannerView(
+                    error: boardDropShadowPresetError,
+                    onReset: onResetBoardDropShadowPreset
+                )
+            }
+            if let boardDropShadowPresetSnapshot {
+                BoardDropShadowPresetCardView(
+                    snapshot: boardDropShadowPresetSnapshot,
+                    onSelectDepth: onSelectBoardDropShadowDepth,
+                    onToggleSoftenInDarkMode: onToggleBoardDropShadowSoftenInDarkMode,
+                    onToggleTintWithBoardTheme: onToggleBoardDropShadowTintWithBoardTheme
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInnerHighlightPresetError {
+                BoardInnerHighlightPresetErrorBannerView(
+                    error: boardInnerHighlightPresetError,
+                    onReset: onResetBoardInnerHighlightPreset
+                )
+            }
+            if let boardInnerHighlightPresetSnapshot {
+                BoardInnerHighlightPresetCardView(
+                    snapshot: boardInnerHighlightPresetSnapshot,
+                    onSelectStyle: onSelectBoardInnerHighlightStyle,
+                    onToggleSoftenInDarkMode: onToggleBoardInnerHighlightSoftenInDarkMode,
+                    onToggleTopEdgeOnly: onToggleBoardInnerHighlightTopEdgeOnly
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileLabelWeightPresetError {
+                TileLabelWeightPresetErrorBannerView(
+                    error: tileLabelWeightPresetError,
+                    onReset: onResetTileLabelWeightPreset
+                )
+            }
+            if let tileLabelWeightPresetSnapshot {
+                TileLabelWeightPresetCardView(
+                    snapshot: tileLabelWeightPresetSnapshot,
+                    onSelectWeight: onSelectTileLabelWeight,
+                    onToggleRespectLegibilitySetting: onToggleTileLabelWeightRespectLegibilitySetting,
+                    onToggleLightenHighValueTiles: onToggleTileLabelWeightLightenHighValueTiles
                 )
                 .opacity(secondaryChromeOpacity)
             }

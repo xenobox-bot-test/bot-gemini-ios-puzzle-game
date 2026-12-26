@@ -200,6 +200,12 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileMergePulsePresetError: TileMergePulsePresetError?
     @Published public private(set) var boardCornerStylePresetSnapshot: BoardCornerStylePresetSnapshot?
     @Published public private(set) var lastBoardCornerStylePresetError: BoardCornerStylePresetError?
+    @Published public private(set) var boardDropShadowPresetSnapshot: BoardDropShadowPresetSnapshot?
+    @Published public private(set) var lastBoardDropShadowPresetError: BoardDropShadowPresetError?
+    @Published public private(set) var boardInnerHighlightPresetSnapshot: BoardInnerHighlightPresetSnapshot?
+    @Published public private(set) var lastBoardInnerHighlightPresetError: BoardInnerHighlightPresetError?
+    @Published public private(set) var tileLabelWeightPresetSnapshot: TileLabelWeightPresetSnapshot?
+    @Published public private(set) var lastTileLabelWeightPresetError: TileLabelWeightPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -301,6 +307,9 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileSwipeTrailPresetController: TileSwipeTrailPresetController?
     public let tileMergePulsePresetController: TileMergePulsePresetController?
     public let boardCornerStylePresetController: BoardCornerStylePresetController?
+    public let boardDropShadowPresetController: BoardDropShadowPresetController?
+    public let boardInnerHighlightPresetController: BoardInnerHighlightPresetController?
+    public let tileLabelWeightPresetController: TileLabelWeightPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -522,7 +531,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardGridGapPresetController: BoardGridGapPresetController? = nil,
         tileSwipeTrailPresetController: TileSwipeTrailPresetController? = nil,
         tileMergePulsePresetController: TileMergePulsePresetController? = nil,
-        boardCornerStylePresetController: BoardCornerStylePresetController? = nil
+        boardCornerStylePresetController: BoardCornerStylePresetController? = nil,
+        boardDropShadowPresetController: BoardDropShadowPresetController? = nil,
+        boardInnerHighlightPresetController: BoardInnerHighlightPresetController? = nil,
+        tileLabelWeightPresetController: TileLabelWeightPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -805,6 +817,15 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardCornerStylePresetController = boardCornerStylePresetController
         self.boardCornerStylePresetSnapshot = boardCornerStylePresetController?.snapshot
         self.lastBoardCornerStylePresetError = boardCornerStylePresetController?.lastError
+        self.boardDropShadowPresetController = boardDropShadowPresetController
+        self.boardDropShadowPresetSnapshot = boardDropShadowPresetController?.snapshot
+        self.lastBoardDropShadowPresetError = boardDropShadowPresetController?.lastError
+        self.boardInnerHighlightPresetController = boardInnerHighlightPresetController
+        self.boardInnerHighlightPresetSnapshot = boardInnerHighlightPresetController?.snapshot
+        self.lastBoardInnerHighlightPresetError = boardInnerHighlightPresetController?.lastError
+        self.tileLabelWeightPresetController = tileLabelWeightPresetController
+        self.tileLabelWeightPresetSnapshot = tileLabelWeightPresetController?.snapshot
+        self.lastTileLabelWeightPresetError = tileLabelWeightPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3654,6 +3675,96 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardCornerStylePresetError = boardCornerStylePresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardDropShadowDepth(_ depth: BoardDropShadowOption) -> Bool {
+        let didSelect = boardDropShadowPresetController?.selectDepth(depth) ?? false
+        boardDropShadowPresetSnapshot = boardDropShadowPresetController?.snapshot
+        lastBoardDropShadowPresetError = boardDropShadowPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardDropShadowSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardDropShadowPresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardDropShadowPresetSnapshot = boardDropShadowPresetController?.snapshot
+        lastBoardDropShadowPresetError = boardDropShadowPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardDropShadowTintWithBoardTheme(_ enabled: Bool) -> Bool {
+        let didUpdate = boardDropShadowPresetController?.setTintWithBoardTheme(enabled) ?? false
+        boardDropShadowPresetSnapshot = boardDropShadowPresetController?.snapshot
+        lastBoardDropShadowPresetError = boardDropShadowPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardDropShadowPreset() {
+        boardDropShadowPresetController?.reset()
+        boardDropShadowPresetSnapshot = boardDropShadowPresetController?.snapshot
+        lastBoardDropShadowPresetError = boardDropShadowPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardInnerHighlightStyle(_ style: BoardInnerHighlightOption) -> Bool {
+        let didSelect = boardInnerHighlightPresetController?.selectStyle(style) ?? false
+        boardInnerHighlightPresetSnapshot = boardInnerHighlightPresetController?.snapshot
+        lastBoardInnerHighlightPresetError = boardInnerHighlightPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardInnerHighlightSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardInnerHighlightPresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardInnerHighlightPresetSnapshot = boardInnerHighlightPresetController?.snapshot
+        lastBoardInnerHighlightPresetError = boardInnerHighlightPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardInnerHighlightTopEdgeOnly(_ enabled: Bool) -> Bool {
+        let didUpdate = boardInnerHighlightPresetController?.setTopEdgeOnly(enabled) ?? false
+        boardInnerHighlightPresetSnapshot = boardInnerHighlightPresetController?.snapshot
+        lastBoardInnerHighlightPresetError = boardInnerHighlightPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardInnerHighlightPreset() {
+        boardInnerHighlightPresetController?.reset()
+        boardInnerHighlightPresetSnapshot = boardInnerHighlightPresetController?.snapshot
+        lastBoardInnerHighlightPresetError = boardInnerHighlightPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileLabelWeight(_ weight: TileLabelWeightOption) -> Bool {
+        let didSelect = tileLabelWeightPresetController?.selectWeight(weight) ?? false
+        tileLabelWeightPresetSnapshot = tileLabelWeightPresetController?.snapshot
+        lastTileLabelWeightPresetError = tileLabelWeightPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileLabelWeightRespectLegibilitySetting(_ enabled: Bool) -> Bool {
+        let didUpdate = tileLabelWeightPresetController?.setRespectLegibilitySetting(enabled) ?? false
+        tileLabelWeightPresetSnapshot = tileLabelWeightPresetController?.snapshot
+        lastTileLabelWeightPresetError = tileLabelWeightPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileLabelWeightLightenHighValueTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileLabelWeightPresetController?.setLightenHighValueTiles(enabled) ?? false
+        tileLabelWeightPresetSnapshot = tileLabelWeightPresetController?.snapshot
+        lastTileLabelWeightPresetError = tileLabelWeightPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileLabelWeightPreset() {
+        tileLabelWeightPresetController?.reset()
+        tileLabelWeightPresetSnapshot = tileLabelWeightPresetController?.snapshot
+        lastTileLabelWeightPresetError = tileLabelWeightPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -4495,6 +4606,24 @@ public struct PuzzleGameScreen: View {
             onToggleBoardCornerContinuousCurve: { let current = viewModel.boardCornerStylePresetSnapshot?.continuousCurve ?? true; _ = viewModel.setBoardCornerContinuousCurve(!current) },
             onToggleBoardCornerSyncWithTileCorners: { let current = viewModel.boardCornerStylePresetSnapshot?.syncWithTileCorners ?? false; _ = viewModel.setBoardCornerSyncWithTileCorners(!current) },
             onResetBoardCornerStylePreset: { viewModel.resetBoardCornerStylePreset() },
+            boardDropShadowPresetSnapshot: viewModel.boardDropShadowPresetSnapshot,
+            boardDropShadowPresetError: viewModel.lastBoardDropShadowPresetError,
+            onSelectBoardDropShadowDepth: { _ = viewModel.selectBoardDropShadowDepth($0) },
+            onToggleBoardDropShadowSoftenInDarkMode: { let current = viewModel.boardDropShadowPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardDropShadowSoftenInDarkMode(!current) },
+            onToggleBoardDropShadowTintWithBoardTheme: { let current = viewModel.boardDropShadowPresetSnapshot?.tintWithBoardTheme ?? false; _ = viewModel.setBoardDropShadowTintWithBoardTheme(!current) },
+            onResetBoardDropShadowPreset: { viewModel.resetBoardDropShadowPreset() },
+            boardInnerHighlightPresetSnapshot: viewModel.boardInnerHighlightPresetSnapshot,
+            boardInnerHighlightPresetError: viewModel.lastBoardInnerHighlightPresetError,
+            onSelectBoardInnerHighlightStyle: { _ = viewModel.selectBoardInnerHighlightStyle($0) },
+            onToggleBoardInnerHighlightSoftenInDarkMode: { let current = viewModel.boardInnerHighlightPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardInnerHighlightSoftenInDarkMode(!current) },
+            onToggleBoardInnerHighlightTopEdgeOnly: { let current = viewModel.boardInnerHighlightPresetSnapshot?.topEdgeOnly ?? true; _ = viewModel.setBoardInnerHighlightTopEdgeOnly(!current) },
+            onResetBoardInnerHighlightPreset: { viewModel.resetBoardInnerHighlightPreset() },
+            tileLabelWeightPresetSnapshot: viewModel.tileLabelWeightPresetSnapshot,
+            tileLabelWeightPresetError: viewModel.lastTileLabelWeightPresetError,
+            onSelectTileLabelWeight: { _ = viewModel.selectTileLabelWeight($0) },
+            onToggleTileLabelWeightRespectLegibilitySetting: { let current = viewModel.tileLabelWeightPresetSnapshot?.respectLegibilitySetting ?? true; _ = viewModel.setTileLabelWeightRespectLegibilitySetting(!current) },
+            onToggleTileLabelWeightLightenHighValueTiles: { let current = viewModel.tileLabelWeightPresetSnapshot?.lightenHighValueTiles ?? false; _ = viewModel.setTileLabelWeightLightenHighValueTiles(!current) },
+            onResetTileLabelWeightPreset: { viewModel.resetTileLabelWeightPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

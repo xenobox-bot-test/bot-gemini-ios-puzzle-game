@@ -152,6 +152,10 @@ public struct PuzzleRootView: View {
     public let boardPresetFavoritesError: BoardPresetFavoritesError?
     public let onSelectBoardPresetFavorite: ((BoardPresetFavorite) -> Void)?
     public let onResetBoardPresetFavorites: (() -> Void)?
+    public let endlessScoreGoalSnapshot: EndlessScoreGoalSnapshot?
+    public let endlessScoreGoalError: EndlessScoreGoalError?
+    public let onSelectEndlessScoreGoalTarget: ((EndlessScoreTarget) -> Void)?
+    public let onResetEndlessScoreGoal: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -297,6 +301,10 @@ public struct PuzzleRootView: View {
         boardPresetFavoritesError: BoardPresetFavoritesError? = nil,
         onSelectBoardPresetFavorite: ((BoardPresetFavorite) -> Void)? = nil,
         onResetBoardPresetFavorites: (() -> Void)? = nil,
+        endlessScoreGoalSnapshot: EndlessScoreGoalSnapshot? = nil,
+        endlessScoreGoalError: EndlessScoreGoalError? = nil,
+        onSelectEndlessScoreGoalTarget: ((EndlessScoreTarget) -> Void)? = nil,
+        onResetEndlessScoreGoal: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -440,6 +448,10 @@ public struct PuzzleRootView: View {
         self.boardPresetFavoritesError = boardPresetFavoritesError
         self.onSelectBoardPresetFavorite = onSelectBoardPresetFavorite
         self.onResetBoardPresetFavorites = onResetBoardPresetFavorites
+        self.endlessScoreGoalSnapshot = endlessScoreGoalSnapshot
+        self.endlessScoreGoalError = endlessScoreGoalError
+        self.onSelectEndlessScoreGoalTarget = onSelectEndlessScoreGoalTarget
+        self.onResetEndlessScoreGoal = onResetEndlessScoreGoal
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -672,6 +684,7 @@ public struct PuzzleRootView: View {
         if tileGoalTargetError != nil { count += 1 }
         if restReminderError != nil { count += 1 }
         if boardPresetFavoritesError != nil { count += 1 }
+        if endlessScoreGoalError != nil { count += 1 }
         return count
     }
 
@@ -1408,6 +1421,20 @@ public struct PuzzleRootView: View {
                 BoardPresetFavoritesCardView(
                     snapshot: boardPresetFavoritesSnapshot,
                     onSelectPreset: onSelectBoardPresetFavorite
+                )
+            }
+
+            if let endlessScoreGoalError {
+                EndlessScoreGoalErrorBannerView(
+                    error: endlessScoreGoalError,
+                    onReset: onResetEndlessScoreGoal
+                )
+            }
+
+            if let endlessScoreGoalSnapshot {
+                EndlessScoreGoalCardView(
+                    snapshot: endlessScoreGoalSnapshot,
+                    onSelectTarget: onSelectEndlessScoreGoalTarget
                 )
             }
 

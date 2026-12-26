@@ -123,6 +123,13 @@ public struct PuzzleRootView: View {
     public let movePaceSnapshot: MovePaceSnapshot?
     public let movePaceError: MovePaceError?
     public let onResetMovePace: (() -> Void)?
+    public let focusModeSnapshot: FocusModeSnapshot?
+    public let focusModeError: FocusModeError?
+    public let onSelectFocusModePreset: ((FocusModePreset) -> Void)?
+    public let onResetFocusMode: (() -> Void)?
+    public let personalBestArchiveSnapshot: PersonalBestArchiveSnapshot?
+    public let personalBestArchiveError: PersonalBestArchiveError?
+    public let onResetPersonalBestArchive: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -239,6 +246,13 @@ public struct PuzzleRootView: View {
         movePaceSnapshot: MovePaceSnapshot? = nil,
         movePaceError: MovePaceError? = nil,
         onResetMovePace: (() -> Void)? = nil,
+        focusModeSnapshot: FocusModeSnapshot? = nil,
+        focusModeError: FocusModeError? = nil,
+        onSelectFocusModePreset: ((FocusModePreset) -> Void)? = nil,
+        onResetFocusMode: (() -> Void)? = nil,
+        personalBestArchiveSnapshot: PersonalBestArchiveSnapshot? = nil,
+        personalBestArchiveError: PersonalBestArchiveError? = nil,
+        onResetPersonalBestArchive: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -353,6 +367,13 @@ public struct PuzzleRootView: View {
         self.movePaceSnapshot = movePaceSnapshot
         self.movePaceError = movePaceError
         self.onResetMovePace = onResetMovePace
+        self.focusModeSnapshot = focusModeSnapshot
+        self.focusModeError = focusModeError
+        self.onSelectFocusModePreset = onSelectFocusModePreset
+        self.onResetFocusMode = onResetFocusMode
+        self.personalBestArchiveSnapshot = personalBestArchiveSnapshot
+        self.personalBestArchiveError = personalBestArchiveError
+        self.onResetPersonalBestArchive = onResetPersonalBestArchive
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -577,6 +598,8 @@ public struct PuzzleRootView: View {
         if tutorialOnboardingError != nil { count += 1 }
         if sessionBookmarkError != nil { count += 1 }
         if movePaceError != nil { count += 1 }
+        if focusModeError != nil { count += 1 }
+        if personalBestArchiveError != nil { count += 1 }
         return count
     }
 
@@ -1193,6 +1216,31 @@ public struct PuzzleRootView: View {
 
             if let movePaceSnapshot {
                 MovePaceCardView(snapshot: movePaceSnapshot)
+            }
+
+            if let focusModeError {
+                FocusModeErrorBannerView(
+                    error: focusModeError,
+                    onReset: onResetFocusMode
+                )
+            }
+
+            if let focusModeSnapshot {
+                FocusModeCardView(
+                    snapshot: focusModeSnapshot,
+                    onSelectPreset: onSelectFocusModePreset
+                )
+            }
+
+            if let personalBestArchiveError {
+                PersonalBestArchiveErrorBannerView(
+                    error: personalBestArchiveError,
+                    onReset: onResetPersonalBestArchive
+                )
+            }
+
+            if let personalBestArchiveSnapshot {
+                PersonalBestArchiveCardView(snapshot: personalBestArchiveSnapshot)
             }
 
             if let statisticsSnapshot {

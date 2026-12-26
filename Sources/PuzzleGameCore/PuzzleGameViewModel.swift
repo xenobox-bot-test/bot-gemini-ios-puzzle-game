@@ -64,6 +64,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastSessionBookmarkError: SessionBookmarkError?
     @Published public private(set) var movePaceSnapshot: MovePaceSnapshot?
     @Published public private(set) var lastMovePaceError: MovePaceError?
+    @Published public private(set) var focusModeSnapshot: FocusModeSnapshot?
+    @Published public private(set) var lastFocusModeError: FocusModeError?
+    @Published public private(set) var personalBestArchiveSnapshot: PersonalBestArchiveSnapshot?
+    @Published public private(set) var lastPersonalBestArchiveError: PersonalBestArchiveError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -97,6 +101,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tutorialOnboardingController: TutorialOnboardingController?
     public let sessionBookmarkController: SessionBookmarkController?
     public let movePaceController: MovePaceController?
+    public let focusModeController: FocusModeController?
+    public let personalBestArchiveController: PersonalBestArchiveController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -241,7 +247,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         quickPauseController: QuickPauseResumeController? = nil,
         tutorialOnboardingController: TutorialOnboardingController? = nil,
         sessionBookmarkController: SessionBookmarkController? = nil,
-        movePaceController: MovePaceController? = nil
+        movePaceController: MovePaceController? = nil,
+        focusModeController: FocusModeController? = nil,
+        personalBestArchiveController: PersonalBestArchiveController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -320,6 +328,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.movePaceController = movePaceController
         self.movePaceSnapshot = movePaceController?.snapshot
         self.lastMovePaceError = movePaceController?.lastError
+        self.focusModeController = focusModeController
+        self.focusModeSnapshot = focusModeController?.snapshot
+        self.lastFocusModeError = focusModeController?.lastError
+        self.personalBestArchiveController = personalBestArchiveController
+        self.personalBestArchiveSnapshot = personalBestArchiveController?.snapshot
+        self.lastPersonalBestArchiveError = personalBestArchiveController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1147,6 +1161,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastMovePaceError = movePaceController?.lastError
     }
 
+    @discardableResult
+    public func selectFocusModePreset(_ preset: FocusModePreset) -> Bool {
+        guard let focusModeController else { return false }
+        let updated = focusModeController.selectPreset(preset)
+        focusModeSnapshot = focusModeController.snapshot
+        lastFocusModeError = focusModeController.lastError
+        return updated
+    }
+
+    public func resetFocusMode() {
+        focusModeController?.reset()
+        focusModeSnapshot = focusModeController?.snapshot
+        lastFocusModeError = focusModeController?.lastError
+    }
+
+    @discardableResult
+    public func recordPersonalBestRun(boardSize: Int, score: Int, highestTile: Int, achievedAt: Date = Date()) -> Bool {
+        guard let personalBestArchiveController else { return false }
+        let recorded = personalBestArchiveController.recordRun(boardSize: boardSize, score: score, highestTile: highestTile, achievedAt: achievedAt)
+        personalBestArchiveSnapshot = personalBestArchiveController.snapshot
+        lastPersonalBestArchiveError = personalBestArchiveController.lastError
+        return recorded
+    }
+
+    public func resetPersonalBestArchive() {
+        personalBestArchiveController?.reset()
+        personalBestArchiveSnapshot = personalBestArchiveController?.snapshot
+        lastPersonalBestArchiveError = personalBestArchiveController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1623,6 +1667,13 @@ public struct PuzzleGameScreen: View {
             movePaceSnapshot: viewModel.movePaceSnapshot,
             movePaceError: viewModel.lastMovePaceError,
             onResetMovePace: { viewModel.resetMovePace() },
+            focusModeSnapshot: viewModel.focusModeSnapshot,
+            focusModeError: viewModel.lastFocusModeError,
+            onSelectFocusModePreset: { _ = viewModel.selectFocusModePreset($0) },
+            onResetFocusMode: { viewModel.resetFocusMode() },
+            personalBestArchiveSnapshot: viewModel.personalBestArchiveSnapshot,
+            personalBestArchiveError: viewModel.lastPersonalBestArchiveError,
+            onResetPersonalBestArchive: { viewModel.resetPersonalBestArchive() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

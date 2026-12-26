@@ -57,6 +57,10 @@ public final class PuzzleGameAppAssembly {
     public let sessionBookmarkController: SessionBookmarkController
     public let movePaceStore: MovePaceStore
     public let movePaceController: MovePaceController
+    public let focusModeStore: FocusModeStore
+    public let focusModeController: FocusModeController
+    public let personalBestArchiveStore: PersonalBestArchiveStore
+    public let personalBestArchiveController: PersonalBestArchiveController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -92,6 +96,8 @@ public final class PuzzleGameAppAssembly {
         tutorialOnboardingStore: TutorialOnboardingStore = InMemoryTutorialOnboardingStore(),
         sessionBookmarkStore: SessionBookmarkStore = InMemorySessionBookmarkStore(),
         movePaceStore: MovePaceStore = InMemoryMovePaceStore(),
+        focusModeStore: FocusModeStore = InMemoryFocusModeStore(),
+        personalBestArchiveStore: PersonalBestArchiveStore = InMemoryPersonalBestArchiveStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -123,6 +129,8 @@ public final class PuzzleGameAppAssembly {
         let tutorialOnboardingController = TutorialOnboardingController(store: tutorialOnboardingStore)
         let sessionBookmarkController = SessionBookmarkController(store: sessionBookmarkStore)
         let movePaceController = MovePaceController(store: movePaceStore)
+        let focusModeController = FocusModeController(store: focusModeStore)
+        let personalBestArchiveController = PersonalBestArchiveController(store: personalBestArchiveStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -187,6 +195,10 @@ public final class PuzzleGameAppAssembly {
         self.sessionBookmarkController = sessionBookmarkController
         self.movePaceStore = movePaceStore
         self.movePaceController = movePaceController
+        self.focusModeStore = focusModeStore
+        self.focusModeController = focusModeController
+        self.personalBestArchiveStore = personalBestArchiveStore
+        self.personalBestArchiveController = personalBestArchiveController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -216,7 +228,9 @@ public final class PuzzleGameAppAssembly {
             quickPauseController: quickPauseController,
             tutorialOnboardingController: tutorialOnboardingController,
             sessionBookmarkController: sessionBookmarkController,
-            movePaceController: movePaceController
+            movePaceController: movePaceController,
+            focusModeController: focusModeController,
+            personalBestArchiveController: personalBestArchiveController
         )
     }
 
@@ -255,6 +269,8 @@ public final class PuzzleGameAppAssembly {
         tutorialOnboardingKey: String = "puzzle_game.tutorial_onboarding.v1",
         sessionBookmarksKey: String = "puzzle_game.session_bookmarks.v1",
         movePaceKey: String = "puzzle_game.move_pace.v1",
+        focusModeKey: String = "puzzle_game.focus_mode.v1",
+        personalBestArchiveKey: String = "puzzle_game.personal_best_archive.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -374,6 +390,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: movePaceKey
         )
+        let focusModeStore = UserDefaultsFocusModeStore(
+            userDefaults: userDefaults,
+            key: focusModeKey
+        )
+        let personalBestArchiveStore = UserDefaultsPersonalBestArchiveStore(
+            userDefaults: userDefaults,
+            key: personalBestArchiveKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -404,6 +428,8 @@ public final class PuzzleGameAppAssembly {
             tutorialOnboardingStore: tutorialOnboardingStore,
             sessionBookmarkStore: sessionBookmarkStore,
             movePaceStore: movePaceStore,
+            focusModeStore: focusModeStore,
+            personalBestArchiveStore: personalBestArchiveStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1005,6 +1031,40 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMovePace()
     }
 
+    public var focusModeSnapshot: FocusModeSnapshot? {
+        gameViewModel.focusModeSnapshot
+    }
+
+    public var lastFocusModeError: FocusModeError? {
+        gameViewModel.lastFocusModeError
+    }
+
+    @discardableResult
+    public func selectFocusModePreset(_ preset: FocusModePreset) -> Bool {
+        gameViewModel.selectFocusModePreset(preset)
+    }
+
+    public func resetFocusMode() {
+        gameViewModel.resetFocusMode()
+    }
+
+    public var personalBestArchiveSnapshot: PersonalBestArchiveSnapshot? {
+        gameViewModel.personalBestArchiveSnapshot
+    }
+
+    public var lastPersonalBestArchiveError: PersonalBestArchiveError? {
+        gameViewModel.lastPersonalBestArchiveError
+    }
+
+    @discardableResult
+    public func recordPersonalBestRun(boardSize: Int, score: Int, highestTile: Int, achievedAt: Date = Date()) -> Bool {
+        gameViewModel.recordPersonalBestRun(boardSize: boardSize, score: score, highestTile: highestTile, achievedAt: achievedAt)
+    }
+
+    public func resetPersonalBestArchive() {
+        gameViewModel.resetPersonalBestArchive()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1034,6 +1094,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetSwipeSensitivity()
         gameViewModel.resetSessionBookmarks()
         gameViewModel.resetMovePace()
+        gameViewModel.resetFocusMode()
+        gameViewModel.resetPersonalBestArchive()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

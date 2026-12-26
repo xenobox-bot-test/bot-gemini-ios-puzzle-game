@@ -340,6 +340,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardSubtleTintPresetError: BoardSubtleTintPresetError?
     @Published public private(set) var tileEdgeTintPresetSnapshot: TileEdgeTintPresetSnapshot?
     @Published public private(set) var lastTileEdgeTintPresetError: TileEdgeTintPresetError?
+    @Published public private(set) var boardEdgeTintPresetSnapshot: BoardEdgeTintPresetSnapshot?
+    @Published public private(set) var lastBoardEdgeTintPresetError: BoardEdgeTintPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -511,6 +513,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileFaceTintPresetController: TileFaceTintPresetController?
     public let boardSubtleTintPresetController: BoardSubtleTintPresetController?
     public let tileEdgeTintPresetController: TileEdgeTintPresetController?
+    public let boardEdgeTintPresetController: BoardEdgeTintPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -802,7 +805,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardOuterTintPresetController: BoardOuterTintPresetController? = nil,
         tileFaceTintPresetController: TileFaceTintPresetController? = nil,
         boardSubtleTintPresetController: BoardSubtleTintPresetController? = nil,
-        tileEdgeTintPresetController: TileEdgeTintPresetController? = nil
+        tileEdgeTintPresetController: TileEdgeTintPresetController? = nil,
+        boardEdgeTintPresetController: BoardEdgeTintPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1295,6 +1299,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileEdgeTintPresetController = tileEdgeTintPresetController
         self.tileEdgeTintPresetSnapshot = tileEdgeTintPresetController?.snapshot
         self.lastTileEdgeTintPresetError = tileEdgeTintPresetController?.lastError
+        self.boardEdgeTintPresetController = boardEdgeTintPresetController
+        self.boardEdgeTintPresetSnapshot = boardEdgeTintPresetController?.snapshot
+        self.lastBoardEdgeTintPresetError = boardEdgeTintPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -6244,6 +6251,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileEdgeTintPresetError = tileEdgeTintPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardEdgeTintStyle(_ style: BoardEdgeTintStyle) -> Bool {
+        let didSelect = boardEdgeTintPresetController?.selectStyle(style) ?? false
+        boardEdgeTintPresetSnapshot = boardEdgeTintPresetController?.snapshot
+        lastBoardEdgeTintPresetError = boardEdgeTintPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardEdgeTintSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardEdgeTintPresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardEdgeTintPresetSnapshot = boardEdgeTintPresetController?.snapshot
+        lastBoardEdgeTintPresetError = boardEdgeTintPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardEdgeTintMatchAccentColor(_ enabled: Bool) -> Bool {
+        let didUpdate = boardEdgeTintPresetController?.setMatchAccentColor(enabled) ?? false
+        boardEdgeTintPresetSnapshot = boardEdgeTintPresetController?.snapshot
+        lastBoardEdgeTintPresetError = boardEdgeTintPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardEdgeTintPreset() {
+        boardEdgeTintPresetController?.reset()
+        boardEdgeTintPresetSnapshot = boardEdgeTintPresetController?.snapshot
+        lastBoardEdgeTintPresetError = boardEdgeTintPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -7505,6 +7542,12 @@ public struct PuzzleGameScreen: View {
             onToggleTileEdgeTintSoftenInDarkMode: { let current = viewModel.tileEdgeTintPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileEdgeTintSoftenInDarkMode(!current) },
             onToggleTileEdgeTintMatchAccentColor: { let current = viewModel.tileEdgeTintPresetSnapshot?.matchAccentColor ?? true; _ = viewModel.setTileEdgeTintMatchAccentColor(!current) },
             onResetTileEdgeTintPreset: { viewModel.resetTileEdgeTintPreset() },
+            boardEdgeTintPresetSnapshot: viewModel.boardEdgeTintPresetSnapshot,
+            boardEdgeTintPresetError: viewModel.lastBoardEdgeTintPresetError,
+            onSelectBoardEdgeTintStyle: { _ = viewModel.selectBoardEdgeTintStyle($0) },
+            onToggleBoardEdgeTintSoftenInDarkMode: { let current = viewModel.boardEdgeTintPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardEdgeTintSoftenInDarkMode(!current) },
+            onToggleBoardEdgeTintMatchAccentColor: { let current = viewModel.boardEdgeTintPresetSnapshot?.matchAccentColor ?? true; _ = viewModel.setBoardEdgeTintMatchAccentColor(!current) },
+            onResetBoardEdgeTintPreset: { viewModel.resetBoardEdgeTintPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

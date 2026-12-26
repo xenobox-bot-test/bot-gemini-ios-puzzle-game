@@ -268,6 +268,9 @@ public struct MovePreviewHighlightCardView: View {
 
     public var accessibilitySummary: String {
         var parts = ["Move preview highlight: \(snapshot.statusLabel)"]
+        guard snapshot.intensity != .off else {
+            return parts[0]
+        }
         if snapshot.highlightMergeTargets {
             parts.append("Merge targets highlighted")
         }

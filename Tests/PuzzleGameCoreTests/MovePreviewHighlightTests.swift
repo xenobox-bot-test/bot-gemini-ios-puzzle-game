@@ -81,6 +81,7 @@ final class MovePreviewHighlightTests: XCTestCase {
             snapshot: MovePreviewHighlightSnapshot(intensity: .off)
         )
         XCTAssertEqual(inactiveCard.visualState, .inactive)
+        XCTAssertEqual(inactiveCard.accessibilitySummary, "Move preview highlight: Off")
         _ = inactiveCard.body
 
         let subtleCard = MovePreviewHighlightCardView(
@@ -116,4 +117,36 @@ final class MovePreviewHighlightTests: XCTestCase {
         _ = errorBanner.body
     }
     #endif
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveMovePreviewHighlightStore: MovePreviewHighlightStore {
+            private(set) var clearCount = 0
+            private let snapshot = MovePreviewHighlightSnapshot()
+
+            func load() throws -> MovePreviewHighlightSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: MovePreviewHighlightSnapshot) throws {
+                throw MovePreviewHighlightError.saveFailed
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveMovePreviewHighlightStore()
+        let controller = MovePreviewHighlightController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectIntensity(.bright))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, MovePreviewHighlightSnapshot())
+    }
 }

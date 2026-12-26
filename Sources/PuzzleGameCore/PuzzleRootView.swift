@@ -266,6 +266,54 @@ public struct PuzzleRootView: View {
     public let onToggleGridLineCornerGuideDots: (() -> Void)?
     public let onToggleGridLineThickerOuterBorder: (() -> Void)?
     public let onResetGridLineOpacityPreset: (() -> Void)?
+    public let movePreviewHighlightSnapshot: MovePreviewHighlightSnapshot?
+    public let movePreviewHighlightError: MovePreviewHighlightError?
+    public let onSelectMovePreviewIntensity: ((MovePreviewIntensity) -> Void)?
+    public let onToggleMovePreviewMergeTargets: (() -> Void)?
+    public let onToggleMovePreviewEmptyDestinations: (() -> Void)?
+    public let onResetMovePreviewHighlight: (() -> Void)?
+    public let cornerBadgeStyleSnapshot: CornerBadgeStyleSnapshot?
+    public let cornerBadgeStyleError: CornerBadgeStyleError?
+    public let onSelectCornerBadgeVariant: ((CornerBadgeVariant) -> Void)?
+    public let onToggleCornerBadgeMultiplierText: (() -> Void)?
+    public let onToggleCornerBadgePulseOnNewBest: (() -> Void)?
+    public let onResetCornerBadgeStyle: (() -> Void)?
+    public let hapticPatternPresetSnapshot: HapticPatternPresetSnapshot?
+    public let hapticPatternPresetError: HapticPatternPresetError?
+    public let onSelectHapticPatternProfile: ((HapticPatternProfile) -> Void)?
+    public let onToggleHapticPatternMerge: (() -> Void)?
+    public let onToggleHapticPatternBoundaryBump: (() -> Void)?
+    public let onResetHapticPatternPreset: (() -> Void)?
+    public let highScoreBannerStyleSnapshot: HighScoreBannerStyleSnapshot?
+    public let highScoreBannerStyleError: HighScoreBannerStyleError?
+    public let onSelectHighScoreBannerVariant: ((HighScoreBannerVariant) -> Void)?
+    public let onToggleHighScoreBannerDeltaPoints: (() -> Void)?
+    public let onSelectHighScoreBannerAutoDismissSeconds: ((Int) -> Void)?
+    public let onResetHighScoreBannerStyle: (() -> Void)?
+    public let gestureDeadzonePresetSnapshot: GestureDeadzonePresetSnapshot?
+    public let gestureDeadzonePresetError: GestureDeadzonePresetError?
+    public let onSelectGestureDeadzoneDistance: ((Int) -> Void)?
+    public let onToggleGestureDeadzoneDirectionalLock: (() -> Void)?
+    public let onToggleGestureDeadzoneIgnoreEdgeSwipes: (() -> Void)?
+    public let onResetGestureDeadzonePreset: (() -> Void)?
+    public let comboGlowStyleSnapshot: ComboGlowStyleSnapshot?
+    public let comboGlowStyleError: ComboGlowStyleError?
+    public let onSelectComboGlowMode: ((ComboGlowMode) -> Void)?
+    public let onSelectComboGlowMinimumComboCount: ((Int) -> Void)?
+    public let onToggleComboGlowPulseWithSound: (() -> Void)?
+    public let onResetComboGlowStyle: (() -> Void)?
+    public let pauseOverlayStyleSnapshot: PauseOverlayStyleSnapshot?
+    public let pauseOverlayStyleError: PauseOverlayStyleError?
+    public let onSelectPauseOverlayBackdrop: ((PauseOverlayBackdrop) -> Void)?
+    public let onTogglePauseOverlayHideBoardTiles: (() -> Void)?
+    public let onTogglePauseOverlayShowSessionSummary: (() -> Void)?
+    public let onResetPauseOverlayStyle: (() -> Void)?
+    public let moveHistoryDensitySnapshot: MoveHistoryDensitySnapshot?
+    public let moveHistoryDensityError: MoveHistoryDensityError?
+    public let onSelectMoveHistoryLayoutMode: ((MoveHistoryLayoutMode) -> Void)?
+    public let onSelectMoveHistoryMaxEntries: ((Int) -> Void)?
+    public let onToggleMoveHistoryDirectionArrows: (() -> Void)?
+    public let onResetMoveHistoryDensity: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -525,6 +573,54 @@ public struct PuzzleRootView: View {
         onToggleGridLineCornerGuideDots: (() -> Void)? = nil,
         onToggleGridLineThickerOuterBorder: (() -> Void)? = nil,
         onResetGridLineOpacityPreset: (() -> Void)? = nil,
+        movePreviewHighlightSnapshot: MovePreviewHighlightSnapshot? = nil,
+        movePreviewHighlightError: MovePreviewHighlightError? = nil,
+        onSelectMovePreviewIntensity: ((MovePreviewIntensity) -> Void)? = nil,
+        onToggleMovePreviewMergeTargets: (() -> Void)? = nil,
+        onToggleMovePreviewEmptyDestinations: (() -> Void)? = nil,
+        onResetMovePreviewHighlight: (() -> Void)? = nil,
+        cornerBadgeStyleSnapshot: CornerBadgeStyleSnapshot? = nil,
+        cornerBadgeStyleError: CornerBadgeStyleError? = nil,
+        onSelectCornerBadgeVariant: ((CornerBadgeVariant) -> Void)? = nil,
+        onToggleCornerBadgeMultiplierText: (() -> Void)? = nil,
+        onToggleCornerBadgePulseOnNewBest: (() -> Void)? = nil,
+        onResetCornerBadgeStyle: (() -> Void)? = nil,
+        hapticPatternPresetSnapshot: HapticPatternPresetSnapshot? = nil,
+        hapticPatternPresetError: HapticPatternPresetError? = nil,
+        onSelectHapticPatternProfile: ((HapticPatternProfile) -> Void)? = nil,
+        onToggleHapticPatternMerge: (() -> Void)? = nil,
+        onToggleHapticPatternBoundaryBump: (() -> Void)? = nil,
+        onResetHapticPatternPreset: (() -> Void)? = nil,
+        highScoreBannerStyleSnapshot: HighScoreBannerStyleSnapshot? = nil,
+        highScoreBannerStyleError: HighScoreBannerStyleError? = nil,
+        onSelectHighScoreBannerVariant: ((HighScoreBannerVariant) -> Void)? = nil,
+        onToggleHighScoreBannerDeltaPoints: (() -> Void)? = nil,
+        onSelectHighScoreBannerAutoDismissSeconds: ((Int) -> Void)? = nil,
+        onResetHighScoreBannerStyle: (() -> Void)? = nil,
+        gestureDeadzonePresetSnapshot: GestureDeadzonePresetSnapshot? = nil,
+        gestureDeadzonePresetError: GestureDeadzonePresetError? = nil,
+        onSelectGestureDeadzoneDistance: ((Int) -> Void)? = nil,
+        onToggleGestureDeadzoneDirectionalLock: (() -> Void)? = nil,
+        onToggleGestureDeadzoneIgnoreEdgeSwipes: (() -> Void)? = nil,
+        onResetGestureDeadzonePreset: (() -> Void)? = nil,
+        comboGlowStyleSnapshot: ComboGlowStyleSnapshot? = nil,
+        comboGlowStyleError: ComboGlowStyleError? = nil,
+        onSelectComboGlowMode: ((ComboGlowMode) -> Void)? = nil,
+        onSelectComboGlowMinimumComboCount: ((Int) -> Void)? = nil,
+        onToggleComboGlowPulseWithSound: (() -> Void)? = nil,
+        onResetComboGlowStyle: (() -> Void)? = nil,
+        pauseOverlayStyleSnapshot: PauseOverlayStyleSnapshot? = nil,
+        pauseOverlayStyleError: PauseOverlayStyleError? = nil,
+        onSelectPauseOverlayBackdrop: ((PauseOverlayBackdrop) -> Void)? = nil,
+        onTogglePauseOverlayHideBoardTiles: (() -> Void)? = nil,
+        onTogglePauseOverlayShowSessionSummary: (() -> Void)? = nil,
+        onResetPauseOverlayStyle: (() -> Void)? = nil,
+        moveHistoryDensitySnapshot: MoveHistoryDensitySnapshot? = nil,
+        moveHistoryDensityError: MoveHistoryDensityError? = nil,
+        onSelectMoveHistoryLayoutMode: ((MoveHistoryLayoutMode) -> Void)? = nil,
+        onSelectMoveHistoryMaxEntries: ((Int) -> Void)? = nil,
+        onToggleMoveHistoryDirectionArrows: (() -> Void)? = nil,
+        onResetMoveHistoryDensity: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -782,6 +878,54 @@ public struct PuzzleRootView: View {
         self.onToggleGridLineCornerGuideDots = onToggleGridLineCornerGuideDots
         self.onToggleGridLineThickerOuterBorder = onToggleGridLineThickerOuterBorder
         self.onResetGridLineOpacityPreset = onResetGridLineOpacityPreset
+        self.movePreviewHighlightSnapshot = movePreviewHighlightSnapshot
+        self.movePreviewHighlightError = movePreviewHighlightError
+        self.onSelectMovePreviewIntensity = onSelectMovePreviewIntensity
+        self.onToggleMovePreviewMergeTargets = onToggleMovePreviewMergeTargets
+        self.onToggleMovePreviewEmptyDestinations = onToggleMovePreviewEmptyDestinations
+        self.onResetMovePreviewHighlight = onResetMovePreviewHighlight
+        self.cornerBadgeStyleSnapshot = cornerBadgeStyleSnapshot
+        self.cornerBadgeStyleError = cornerBadgeStyleError
+        self.onSelectCornerBadgeVariant = onSelectCornerBadgeVariant
+        self.onToggleCornerBadgeMultiplierText = onToggleCornerBadgeMultiplierText
+        self.onToggleCornerBadgePulseOnNewBest = onToggleCornerBadgePulseOnNewBest
+        self.onResetCornerBadgeStyle = onResetCornerBadgeStyle
+        self.hapticPatternPresetSnapshot = hapticPatternPresetSnapshot
+        self.hapticPatternPresetError = hapticPatternPresetError
+        self.onSelectHapticPatternProfile = onSelectHapticPatternProfile
+        self.onToggleHapticPatternMerge = onToggleHapticPatternMerge
+        self.onToggleHapticPatternBoundaryBump = onToggleHapticPatternBoundaryBump
+        self.onResetHapticPatternPreset = onResetHapticPatternPreset
+        self.highScoreBannerStyleSnapshot = highScoreBannerStyleSnapshot
+        self.highScoreBannerStyleError = highScoreBannerStyleError
+        self.onSelectHighScoreBannerVariant = onSelectHighScoreBannerVariant
+        self.onToggleHighScoreBannerDeltaPoints = onToggleHighScoreBannerDeltaPoints
+        self.onSelectHighScoreBannerAutoDismissSeconds = onSelectHighScoreBannerAutoDismissSeconds
+        self.onResetHighScoreBannerStyle = onResetHighScoreBannerStyle
+        self.gestureDeadzonePresetSnapshot = gestureDeadzonePresetSnapshot
+        self.gestureDeadzonePresetError = gestureDeadzonePresetError
+        self.onSelectGestureDeadzoneDistance = onSelectGestureDeadzoneDistance
+        self.onToggleGestureDeadzoneDirectionalLock = onToggleGestureDeadzoneDirectionalLock
+        self.onToggleGestureDeadzoneIgnoreEdgeSwipes = onToggleGestureDeadzoneIgnoreEdgeSwipes
+        self.onResetGestureDeadzonePreset = onResetGestureDeadzonePreset
+        self.comboGlowStyleSnapshot = comboGlowStyleSnapshot
+        self.comboGlowStyleError = comboGlowStyleError
+        self.onSelectComboGlowMode = onSelectComboGlowMode
+        self.onSelectComboGlowMinimumComboCount = onSelectComboGlowMinimumComboCount
+        self.onToggleComboGlowPulseWithSound = onToggleComboGlowPulseWithSound
+        self.onResetComboGlowStyle = onResetComboGlowStyle
+        self.pauseOverlayStyleSnapshot = pauseOverlayStyleSnapshot
+        self.pauseOverlayStyleError = pauseOverlayStyleError
+        self.onSelectPauseOverlayBackdrop = onSelectPauseOverlayBackdrop
+        self.onTogglePauseOverlayHideBoardTiles = onTogglePauseOverlayHideBoardTiles
+        self.onTogglePauseOverlayShowSessionSummary = onTogglePauseOverlayShowSessionSummary
+        self.onResetPauseOverlayStyle = onResetPauseOverlayStyle
+        self.moveHistoryDensitySnapshot = moveHistoryDensitySnapshot
+        self.moveHistoryDensityError = moveHistoryDensityError
+        self.onSelectMoveHistoryLayoutMode = onSelectMoveHistoryLayoutMode
+        self.onSelectMoveHistoryMaxEntries = onSelectMoveHistoryMaxEntries
+        self.onToggleMoveHistoryDirectionArrows = onToggleMoveHistoryDirectionArrows
+        self.onResetMoveHistoryDensity = onResetMoveHistoryDensity
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1037,6 +1181,14 @@ public struct PuzzleRootView: View {
         if tileSpawnAnimationPresetError != nil { count += 1 }
         if undoConfirmGuardError != nil { count += 1 }
         if gridLineOpacityPresetError != nil { count += 1 }
+        if movePreviewHighlightError != nil { count += 1 }
+        if cornerBadgeStyleError != nil { count += 1 }
+        if hapticPatternPresetError != nil { count += 1 }
+        if highScoreBannerStyleError != nil { count += 1 }
+        if gestureDeadzonePresetError != nil { count += 1 }
+        if comboGlowStyleError != nil { count += 1 }
+        if pauseOverlayStyleError != nil { count += 1 }
+        if moveHistoryDensityError != nil { count += 1 }
         return count
     }
 
@@ -2107,6 +2259,126 @@ public struct PuzzleRootView: View {
                     onSelectLevel: onSelectGridLineOpacityLevel,
                     onToggleCornerGuideDots: onToggleGridLineCornerGuideDots,
                     onToggleThickerOuterBorder: onToggleGridLineThickerOuterBorder
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let movePreviewHighlightError {
+                MovePreviewHighlightErrorBannerView(
+                    error: movePreviewHighlightError,
+                    onReset: onResetMovePreviewHighlight
+                )
+            }
+            if let movePreviewHighlightSnapshot {
+                MovePreviewHighlightCardView(
+                    snapshot: movePreviewHighlightSnapshot,
+                    onSelectIntensity: onSelectMovePreviewIntensity,
+                    onToggleMergeTargets: onToggleMovePreviewMergeTargets,
+                    onToggleEmptyDestinations: onToggleMovePreviewEmptyDestinations
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let cornerBadgeStyleError {
+                CornerBadgeStyleErrorBannerView(
+                    error: cornerBadgeStyleError,
+                    onReset: onResetCornerBadgeStyle
+                )
+            }
+            if let cornerBadgeStyleSnapshot {
+                CornerBadgeStyleCardView(
+                    snapshot: cornerBadgeStyleSnapshot,
+                    onSelectVariant: onSelectCornerBadgeVariant,
+                    onToggleMultiplierText: onToggleCornerBadgeMultiplierText,
+                    onTogglePulseOnNewBest: onToggleCornerBadgePulseOnNewBest
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let hapticPatternPresetError {
+                HapticPatternPresetErrorBannerView(
+                    error: hapticPatternPresetError,
+                    onReset: onResetHapticPatternPreset
+                )
+            }
+            if let hapticPatternPresetSnapshot {
+                HapticPatternPresetCardView(
+                    snapshot: hapticPatternPresetSnapshot,
+                    onSelectProfile: onSelectHapticPatternProfile,
+                    onToggleMergeHaptic: onToggleHapticPatternMerge,
+                    onToggleBoundaryBumpHaptic: onToggleHapticPatternBoundaryBump
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let highScoreBannerStyleError {
+                HighScoreBannerStyleErrorBannerView(
+                    error: highScoreBannerStyleError,
+                    onReset: onResetHighScoreBannerStyle
+                )
+            }
+            if let highScoreBannerStyleSnapshot {
+                HighScoreBannerStyleCardView(
+                    snapshot: highScoreBannerStyleSnapshot,
+                    onSelectVariant: onSelectHighScoreBannerVariant,
+                    onToggleDeltaPoints: onToggleHighScoreBannerDeltaPoints,
+                    onSelectAutoDismissSeconds: onSelectHighScoreBannerAutoDismissSeconds
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let gestureDeadzonePresetError {
+                GestureDeadzonePresetErrorBannerView(
+                    error: gestureDeadzonePresetError,
+                    onReset: onResetGestureDeadzonePreset
+                )
+            }
+            if let gestureDeadzonePresetSnapshot {
+                GestureDeadzonePresetCardView(
+                    snapshot: gestureDeadzonePresetSnapshot,
+                    onSelectDistance: onSelectGestureDeadzoneDistance,
+                    onToggleDirectionalLock: onToggleGestureDeadzoneDirectionalLock,
+                    onToggleIgnoreEdgeSwipes: onToggleGestureDeadzoneIgnoreEdgeSwipes
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let comboGlowStyleError {
+                ComboGlowStyleErrorBannerView(
+                    error: comboGlowStyleError,
+                    onReset: onResetComboGlowStyle
+                )
+            }
+            if let comboGlowStyleSnapshot {
+                ComboGlowStyleCardView(
+                    snapshot: comboGlowStyleSnapshot,
+                    onSelectMode: onSelectComboGlowMode,
+                    onSelectMinimumComboCount: onSelectComboGlowMinimumComboCount,
+                    onTogglePulseWithSound: onToggleComboGlowPulseWithSound
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let pauseOverlayStyleError {
+                PauseOverlayStyleErrorBannerView(
+                    error: pauseOverlayStyleError,
+                    onReset: onResetPauseOverlayStyle
+                )
+            }
+            if let pauseOverlayStyleSnapshot {
+                PauseOverlayStyleCardView(
+                    snapshot: pauseOverlayStyleSnapshot,
+                    onSelectBackdrop: onSelectPauseOverlayBackdrop,
+                    onToggleHideBoardTiles: onTogglePauseOverlayHideBoardTiles,
+                    onToggleShowSessionSummary: onTogglePauseOverlayShowSessionSummary
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let moveHistoryDensityError {
+                MoveHistoryDensityErrorBannerView(
+                    error: moveHistoryDensityError,
+                    onReset: onResetMoveHistoryDensity
+                )
+            }
+            if let moveHistoryDensitySnapshot {
+                MoveHistoryDensityCardView(
+                    snapshot: moveHistoryDensitySnapshot,
+                    onSelectLayoutMode: onSelectMoveHistoryLayoutMode,
+                    onSelectMaxEntries: onSelectMoveHistoryMaxEntries,
+                    onToggleDirectionArrows: onToggleMoveHistoryDirectionArrows
                 )
                 .opacity(secondaryChromeOpacity)
             }

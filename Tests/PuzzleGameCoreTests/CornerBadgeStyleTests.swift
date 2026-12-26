@@ -77,6 +77,7 @@ final class CornerBadgeStyleTests: XCTestCase {
             snapshot: CornerBadgeStyleSnapshot(variant: .hidden)
         )
         XCTAssertEqual(hiddenCard.visualState, .hidden)
+        XCTAssertEqual(hiddenCard.accessibilitySummary, "Corner badge style: Hidden")
         _ = hiddenCard.body
 
         let standardCard = CornerBadgeStyleCardView(
@@ -112,4 +113,36 @@ final class CornerBadgeStyleTests: XCTestCase {
         _ = errorBanner.body
     }
     #endif
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveCornerBadgeStyleStore: CornerBadgeStyleStore {
+            private(set) var clearCount = 0
+            private let snapshot = CornerBadgeStyleSnapshot()
+
+            func load() throws -> CornerBadgeStyleSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: CornerBadgeStyleSnapshot) throws {
+                throw CornerBadgeStyleError.saveFailed
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveCornerBadgeStyleStore()
+        let controller = CornerBadgeStyleController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectVariant(.ribbon))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, CornerBadgeStyleSnapshot())
+    }
 }

@@ -126,6 +126,22 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastUndoConfirmGuardError: UndoConfirmGuardError?
     @Published public private(set) var gridLineOpacityPresetSnapshot: GridLineOpacityPresetSnapshot?
     @Published public private(set) var lastGridLineOpacityPresetError: GridLineOpacityPresetError?
+    @Published public private(set) var movePreviewHighlightSnapshot: MovePreviewHighlightSnapshot?
+    @Published public private(set) var lastMovePreviewHighlightError: MovePreviewHighlightError?
+    @Published public private(set) var cornerBadgeStyleSnapshot: CornerBadgeStyleSnapshot?
+    @Published public private(set) var lastCornerBadgeStyleError: CornerBadgeStyleError?
+    @Published public private(set) var hapticPatternPresetSnapshot: HapticPatternPresetSnapshot?
+    @Published public private(set) var lastHapticPatternPresetError: HapticPatternPresetError?
+    @Published public private(set) var highScoreBannerStyleSnapshot: HighScoreBannerStyleSnapshot?
+    @Published public private(set) var lastHighScoreBannerStyleError: HighScoreBannerStyleError?
+    @Published public private(set) var gestureDeadzonePresetSnapshot: GestureDeadzonePresetSnapshot?
+    @Published public private(set) var lastGestureDeadzonePresetError: GestureDeadzonePresetError?
+    @Published public private(set) var comboGlowStyleSnapshot: ComboGlowStyleSnapshot?
+    @Published public private(set) var lastComboGlowStyleError: ComboGlowStyleError?
+    @Published public private(set) var pauseOverlayStyleSnapshot: PauseOverlayStyleSnapshot?
+    @Published public private(set) var lastPauseOverlayStyleError: PauseOverlayStyleError?
+    @Published public private(set) var moveHistoryDensitySnapshot: MoveHistoryDensitySnapshot?
+    @Published public private(set) var lastMoveHistoryDensityError: MoveHistoryDensityError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -190,6 +206,14 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileSpawnAnimationPresetController: TileSpawnAnimationPresetController?
     public let undoConfirmGuardController: UndoConfirmGuardController?
     public let gridLineOpacityPresetController: GridLineOpacityPresetController?
+    public let movePreviewHighlightController: MovePreviewHighlightController?
+    public let cornerBadgeStyleController: CornerBadgeStyleController?
+    public let hapticPatternPresetController: HapticPatternPresetController?
+    public let highScoreBannerStyleController: HighScoreBannerStyleController?
+    public let gestureDeadzonePresetController: GestureDeadzonePresetController?
+    public let comboGlowStyleController: ComboGlowStyleController?
+    public let pauseOverlayStyleController: PauseOverlayStyleController?
+    public let moveHistoryDensityController: MoveHistoryDensityController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -374,7 +398,15 @@ public final class PuzzleGameViewModel: ObservableObject {
         idleReminderBannerController: IdleReminderBannerController? = nil,
         tileSpawnAnimationPresetController: TileSpawnAnimationPresetController? = nil,
         undoConfirmGuardController: UndoConfirmGuardController? = nil,
-        gridLineOpacityPresetController: GridLineOpacityPresetController? = nil
+        gridLineOpacityPresetController: GridLineOpacityPresetController? = nil,
+        movePreviewHighlightController: MovePreviewHighlightController? = nil,
+        cornerBadgeStyleController: CornerBadgeStyleController? = nil,
+        hapticPatternPresetController: HapticPatternPresetController? = nil,
+        highScoreBannerStyleController: HighScoreBannerStyleController? = nil,
+        gestureDeadzonePresetController: GestureDeadzonePresetController? = nil,
+        comboGlowStyleController: ComboGlowStyleController? = nil,
+        pauseOverlayStyleController: PauseOverlayStyleController? = nil,
+        moveHistoryDensityController: MoveHistoryDensityController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -546,6 +578,30 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.gridLineOpacityPresetController = gridLineOpacityPresetController
         self.gridLineOpacityPresetSnapshot = gridLineOpacityPresetController?.snapshot
         self.lastGridLineOpacityPresetError = gridLineOpacityPresetController?.lastError
+        self.movePreviewHighlightController = movePreviewHighlightController
+        self.movePreviewHighlightSnapshot = movePreviewHighlightController?.snapshot
+        self.lastMovePreviewHighlightError = movePreviewHighlightController?.lastError
+        self.cornerBadgeStyleController = cornerBadgeStyleController
+        self.cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
+        self.lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
+        self.hapticPatternPresetController = hapticPatternPresetController
+        self.hapticPatternPresetSnapshot = hapticPatternPresetController?.snapshot
+        self.lastHapticPatternPresetError = hapticPatternPresetController?.lastError
+        self.highScoreBannerStyleController = highScoreBannerStyleController
+        self.highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
+        self.lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
+        self.gestureDeadzonePresetController = gestureDeadzonePresetController
+        self.gestureDeadzonePresetSnapshot = gestureDeadzonePresetController?.snapshot
+        self.lastGestureDeadzonePresetError = gestureDeadzonePresetController?.lastError
+        self.comboGlowStyleController = comboGlowStyleController
+        self.comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
+        self.lastComboGlowStyleError = comboGlowStyleController?.lastError
+        self.pauseOverlayStyleController = pauseOverlayStyleController
+        self.pauseOverlayStyleSnapshot = pauseOverlayStyleController?.snapshot
+        self.lastPauseOverlayStyleError = pauseOverlayStyleController?.lastError
+        self.moveHistoryDensityController = moveHistoryDensityController
+        self.moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
+        self.lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2277,6 +2333,254 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastGridLineOpacityPresetError = gridLineOpacityPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectMovePreviewIntensity(_ intensity: MovePreviewIntensity) -> Bool {
+        let didSelect = movePreviewHighlightController?.selectIntensity(intensity) ?? false
+        movePreviewHighlightSnapshot = movePreviewHighlightController?.snapshot
+        lastMovePreviewHighlightError = movePreviewHighlightController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setMovePreviewHighlightMergeTargets(_ enabled: Bool) -> Bool {
+        let didUpdate = movePreviewHighlightController?.setHighlightMergeTargets(enabled) ?? false
+        movePreviewHighlightSnapshot = movePreviewHighlightController?.snapshot
+        lastMovePreviewHighlightError = movePreviewHighlightController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setMovePreviewHighlightEmptyDestinations(_ enabled: Bool) -> Bool {
+        let didUpdate = movePreviewHighlightController?.setHighlightEmptyDestinations(enabled) ?? false
+        movePreviewHighlightSnapshot = movePreviewHighlightController?.snapshot
+        lastMovePreviewHighlightError = movePreviewHighlightController?.lastError
+        return didUpdate
+    }
+
+    public func resetMovePreviewHighlight() {
+        movePreviewHighlightController?.reset()
+        movePreviewHighlightSnapshot = movePreviewHighlightController?.snapshot
+        lastMovePreviewHighlightError = movePreviewHighlightController?.lastError
+    }
+
+    @discardableResult
+    public func selectCornerBadgeVariant(_ variant: CornerBadgeVariant) -> Bool {
+        let didSelect = cornerBadgeStyleController?.selectVariant(variant) ?? false
+        cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
+        lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setCornerBadgeShowMultiplierText(_ show: Bool) -> Bool {
+        let didUpdate = cornerBadgeStyleController?.setShowMultiplierText(show) ?? false
+        cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
+        lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setCornerBadgePulseOnNewBest(_ enabled: Bool) -> Bool {
+        let didUpdate = cornerBadgeStyleController?.setPulseOnNewBest(enabled) ?? false
+        cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
+        lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
+        return didUpdate
+    }
+
+    public func resetCornerBadgeStyle() {
+        cornerBadgeStyleController?.reset()
+        cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
+        lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
+    }
+
+    @discardableResult
+    public func selectHapticPatternProfile(_ profile: HapticPatternProfile) -> Bool {
+        let didSelect = hapticPatternPresetController?.selectProfile(profile) ?? false
+        hapticPatternPresetSnapshot = hapticPatternPresetController?.snapshot
+        lastHapticPatternPresetError = hapticPatternPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setHapticPatternVibrateOnMerge(_ enabled: Bool) -> Bool {
+        let didUpdate = hapticPatternPresetController?.setVibrateOnMerge(enabled) ?? false
+        hapticPatternPresetSnapshot = hapticPatternPresetController?.snapshot
+        lastHapticPatternPresetError = hapticPatternPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setHapticPatternVibrateOnBoundaryBump(_ enabled: Bool) -> Bool {
+        let didUpdate = hapticPatternPresetController?.setVibrateOnBoundaryBump(enabled) ?? false
+        hapticPatternPresetSnapshot = hapticPatternPresetController?.snapshot
+        lastHapticPatternPresetError = hapticPatternPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetHapticPatternPreset() {
+        hapticPatternPresetController?.reset()
+        hapticPatternPresetSnapshot = hapticPatternPresetController?.snapshot
+        lastHapticPatternPresetError = hapticPatternPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectHighScoreBannerVariant(_ variant: HighScoreBannerVariant) -> Bool {
+        let didSelect = highScoreBannerStyleController?.selectVariant(variant) ?? false
+        highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
+        lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setHighScoreBannerShowDeltaPoints(_ show: Bool) -> Bool {
+        let didUpdate = highScoreBannerStyleController?.setShowDeltaPoints(show) ?? false
+        highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
+        lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func selectHighScoreBannerAutoDismissSeconds(_ seconds: Int) -> Bool {
+        let didSelect = highScoreBannerStyleController?.selectAutoDismissSeconds(seconds) ?? false
+        highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
+        lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
+        return didSelect
+    }
+
+    public func resetHighScoreBannerStyle() {
+        highScoreBannerStyleController?.reset()
+        highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
+        lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
+    }
+
+    @discardableResult
+    public func selectGestureDeadzoneDistancePoints(_ distance: Int) -> Bool {
+        let didSelect = gestureDeadzonePresetController?.selectMinimumDistancePoints(distance) ?? false
+        gestureDeadzonePresetSnapshot = gestureDeadzonePresetController?.snapshot
+        lastGestureDeadzonePresetError = gestureDeadzonePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setGestureDeadzoneDirectionalLock(_ required: Bool) -> Bool {
+        let didUpdate = gestureDeadzonePresetController?.setRequireDirectionalLock(required) ?? false
+        gestureDeadzonePresetSnapshot = gestureDeadzonePresetController?.snapshot
+        lastGestureDeadzonePresetError = gestureDeadzonePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setGestureDeadzoneIgnoreEdgeSwipes(_ ignore: Bool) -> Bool {
+        let didUpdate = gestureDeadzonePresetController?.setIgnoreEdgeSwipes(ignore) ?? false
+        gestureDeadzonePresetSnapshot = gestureDeadzonePresetController?.snapshot
+        lastGestureDeadzonePresetError = gestureDeadzonePresetController?.lastError
+        return didUpdate
+    }
+
+    public func shouldAcceptSwipe(deltaX: Double, deltaY: Double, startedNearEdge: Bool = false) -> Bool {
+        gestureDeadzonePresetController?.shouldAcceptSwipe(deltaX: deltaX, deltaY: deltaY, startedNearEdge: startedNearEdge) ?? true
+    }
+
+    public func resetGestureDeadzonePreset() {
+        gestureDeadzonePresetController?.reset()
+        gestureDeadzonePresetSnapshot = gestureDeadzonePresetController?.snapshot
+        lastGestureDeadzonePresetError = gestureDeadzonePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectComboGlowMode(_ mode: ComboGlowMode) -> Bool {
+        let didSelect = comboGlowStyleController?.selectMode(mode) ?? false
+        comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
+        lastComboGlowStyleError = comboGlowStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func selectComboGlowMinimumComboCount(_ count: Int) -> Bool {
+        let didSelect = comboGlowStyleController?.selectMinimumComboCount(count) ?? false
+        comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
+        lastComboGlowStyleError = comboGlowStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setComboGlowPulseWithSound(_ enabled: Bool) -> Bool {
+        let didUpdate = comboGlowStyleController?.setPulseWithSound(enabled) ?? false
+        comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
+        lastComboGlowStyleError = comboGlowStyleController?.lastError
+        return didUpdate
+    }
+
+    public func shouldGlow(forComboCount comboCount: Int) -> Bool {
+        comboGlowStyleController?.shouldGlow(forComboCount: comboCount) ?? false
+    }
+
+    public func resetComboGlowStyle() {
+        comboGlowStyleController?.reset()
+        comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
+        lastComboGlowStyleError = comboGlowStyleController?.lastError
+    }
+
+    @discardableResult
+    public func selectPauseOverlayBackdrop(_ backdrop: PauseOverlayBackdrop) -> Bool {
+        let didSelect = pauseOverlayStyleController?.selectBackdrop(backdrop) ?? false
+        pauseOverlayStyleSnapshot = pauseOverlayStyleController?.snapshot
+        lastPauseOverlayStyleError = pauseOverlayStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setPauseOverlayHideBoardTiles(_ hide: Bool) -> Bool {
+        let didUpdate = pauseOverlayStyleController?.setHideBoardTiles(hide) ?? false
+        pauseOverlayStyleSnapshot = pauseOverlayStyleController?.snapshot
+        lastPauseOverlayStyleError = pauseOverlayStyleController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setPauseOverlayShowSessionSummary(_ show: Bool) -> Bool {
+        let didUpdate = pauseOverlayStyleController?.setShowSessionSummary(show) ?? false
+        pauseOverlayStyleSnapshot = pauseOverlayStyleController?.snapshot
+        lastPauseOverlayStyleError = pauseOverlayStyleController?.lastError
+        return didUpdate
+    }
+
+    public func resetPauseOverlayStyle() {
+        pauseOverlayStyleController?.reset()
+        pauseOverlayStyleSnapshot = pauseOverlayStyleController?.snapshot
+        lastPauseOverlayStyleError = pauseOverlayStyleController?.lastError
+    }
+
+    @discardableResult
+    public func selectMoveHistoryLayoutMode(_ mode: MoveHistoryLayoutMode) -> Bool {
+        let didSelect = moveHistoryDensityController?.selectLayoutMode(mode) ?? false
+        moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
+        lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func selectMoveHistoryMaxVisibleEntries(_ count: Int) -> Bool {
+        let didSelect = moveHistoryDensityController?.selectMaxVisibleEntries(count) ?? false
+        moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
+        lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setMoveHistoryShowDirectionArrows(_ show: Bool) -> Bool {
+        let didUpdate = moveHistoryDensityController?.setShowDirectionArrows(show) ?? false
+        moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
+        lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
+        return didUpdate
+    }
+
+    public func resetMoveHistoryDensity() {
+        moveHistoryDensityController?.reset()
+        moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
+        lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2896,6 +3200,54 @@ public struct PuzzleGameScreen: View {
             onToggleGridLineCornerGuideDots: { let current = viewModel.gridLineOpacityPresetSnapshot?.showCornerGuideDots ?? false; _ = viewModel.setGridLineCornerGuideDots(!current) },
             onToggleGridLineThickerOuterBorder: { let current = viewModel.gridLineOpacityPresetSnapshot?.thickerOuterBorder ?? false; _ = viewModel.setGridLineThickerOuterBorder(!current) },
             onResetGridLineOpacityPreset: { viewModel.resetGridLineOpacityPreset() },
+            movePreviewHighlightSnapshot: viewModel.movePreviewHighlightSnapshot,
+            movePreviewHighlightError: viewModel.lastMovePreviewHighlightError,
+            onSelectMovePreviewIntensity: { _ = viewModel.selectMovePreviewIntensity($0) },
+            onToggleMovePreviewMergeTargets: { let current = viewModel.movePreviewHighlightSnapshot?.highlightMergeTargets ?? true; _ = viewModel.setMovePreviewHighlightMergeTargets(!current) },
+            onToggleMovePreviewEmptyDestinations: { let current = viewModel.movePreviewHighlightSnapshot?.highlightEmptyDestinations ?? false; _ = viewModel.setMovePreviewHighlightEmptyDestinations(!current) },
+            onResetMovePreviewHighlight: { viewModel.resetMovePreviewHighlight() },
+            cornerBadgeStyleSnapshot: viewModel.cornerBadgeStyleSnapshot,
+            cornerBadgeStyleError: viewModel.lastCornerBadgeStyleError,
+            onSelectCornerBadgeVariant: { _ = viewModel.selectCornerBadgeVariant($0) },
+            onToggleCornerBadgeMultiplierText: { let current = viewModel.cornerBadgeStyleSnapshot?.showMultiplierText ?? true; _ = viewModel.setCornerBadgeShowMultiplierText(!current) },
+            onToggleCornerBadgePulseOnNewBest: { let current = viewModel.cornerBadgeStyleSnapshot?.pulseOnNewBest ?? false; _ = viewModel.setCornerBadgePulseOnNewBest(!current) },
+            onResetCornerBadgeStyle: { viewModel.resetCornerBadgeStyle() },
+            hapticPatternPresetSnapshot: viewModel.hapticPatternPresetSnapshot,
+            hapticPatternPresetError: viewModel.lastHapticPatternPresetError,
+            onSelectHapticPatternProfile: { _ = viewModel.selectHapticPatternProfile($0) },
+            onToggleHapticPatternMerge: { let current = viewModel.hapticPatternPresetSnapshot?.vibrateOnMerge ?? true; _ = viewModel.setHapticPatternVibrateOnMerge(!current) },
+            onToggleHapticPatternBoundaryBump: { let current = viewModel.hapticPatternPresetSnapshot?.vibrateOnBoundaryBump ?? false; _ = viewModel.setHapticPatternVibrateOnBoundaryBump(!current) },
+            onResetHapticPatternPreset: { viewModel.resetHapticPatternPreset() },
+            highScoreBannerStyleSnapshot: viewModel.highScoreBannerStyleSnapshot,
+            highScoreBannerStyleError: viewModel.lastHighScoreBannerStyleError,
+            onSelectHighScoreBannerVariant: { _ = viewModel.selectHighScoreBannerVariant($0) },
+            onToggleHighScoreBannerDeltaPoints: { let current = viewModel.highScoreBannerStyleSnapshot?.showDeltaPoints ?? true; _ = viewModel.setHighScoreBannerShowDeltaPoints(!current) },
+            onSelectHighScoreBannerAutoDismissSeconds: { _ = viewModel.selectHighScoreBannerAutoDismissSeconds($0) },
+            onResetHighScoreBannerStyle: { viewModel.resetHighScoreBannerStyle() },
+            gestureDeadzonePresetSnapshot: viewModel.gestureDeadzonePresetSnapshot,
+            gestureDeadzonePresetError: viewModel.lastGestureDeadzonePresetError,
+            onSelectGestureDeadzoneDistance: { _ = viewModel.selectGestureDeadzoneDistancePoints($0) },
+            onToggleGestureDeadzoneDirectionalLock: { let current = viewModel.gestureDeadzonePresetSnapshot?.requireDirectionalLock ?? true; _ = viewModel.setGestureDeadzoneDirectionalLock(!current) },
+            onToggleGestureDeadzoneIgnoreEdgeSwipes: { let current = viewModel.gestureDeadzonePresetSnapshot?.ignoreEdgeSwipes ?? false; _ = viewModel.setGestureDeadzoneIgnoreEdgeSwipes(!current) },
+            onResetGestureDeadzonePreset: { viewModel.resetGestureDeadzonePreset() },
+            comboGlowStyleSnapshot: viewModel.comboGlowStyleSnapshot,
+            comboGlowStyleError: viewModel.lastComboGlowStyleError,
+            onSelectComboGlowMode: { _ = viewModel.selectComboGlowMode($0) },
+            onSelectComboGlowMinimumComboCount: { _ = viewModel.selectComboGlowMinimumComboCount($0) },
+            onToggleComboGlowPulseWithSound: { let current = viewModel.comboGlowStyleSnapshot?.pulseWithSound ?? true; _ = viewModel.setComboGlowPulseWithSound(!current) },
+            onResetComboGlowStyle: { viewModel.resetComboGlowStyle() },
+            pauseOverlayStyleSnapshot: viewModel.pauseOverlayStyleSnapshot,
+            pauseOverlayStyleError: viewModel.lastPauseOverlayStyleError,
+            onSelectPauseOverlayBackdrop: { _ = viewModel.selectPauseOverlayBackdrop($0) },
+            onTogglePauseOverlayHideBoardTiles: { let current = viewModel.pauseOverlayStyleSnapshot?.hideBoardTiles ?? true; _ = viewModel.setPauseOverlayHideBoardTiles(!current) },
+            onTogglePauseOverlayShowSessionSummary: { let current = viewModel.pauseOverlayStyleSnapshot?.showSessionSummary ?? true; _ = viewModel.setPauseOverlayShowSessionSummary(!current) },
+            onResetPauseOverlayStyle: { viewModel.resetPauseOverlayStyle() },
+            moveHistoryDensitySnapshot: viewModel.moveHistoryDensitySnapshot,
+            moveHistoryDensityError: viewModel.lastMoveHistoryDensityError,
+            onSelectMoveHistoryLayoutMode: { _ = viewModel.selectMoveHistoryLayoutMode($0) },
+            onSelectMoveHistoryMaxEntries: { _ = viewModel.selectMoveHistoryMaxVisibleEntries($0) },
+            onToggleMoveHistoryDirectionArrows: { let current = viewModel.moveHistoryDensitySnapshot?.showDirectionArrows ?? true; _ = viewModel.setMoveHistoryShowDirectionArrows(!current) },
+            onResetMoveHistoryDensity: { viewModel.resetMoveHistoryDensity() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

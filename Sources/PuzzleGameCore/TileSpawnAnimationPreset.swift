@@ -198,7 +198,7 @@ public final class TileSpawnAnimationPresetController {
         guard lastError != .corruptedData else {
             return false
         }
-        guard snapshot.style != style else {
+        if snapshot.style == style && (style == .none || snapshot.durationMilliseconds > 0) {
             return false
         }
         let nextDuration = style == .none ? 0 : (snapshot.durationMilliseconds == 0 ? style.defaultDurationMilliseconds : snapshot.durationMilliseconds)

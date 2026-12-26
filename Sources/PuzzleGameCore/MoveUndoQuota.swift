@@ -161,27 +161,33 @@ public final class MoveUndoQuotaController {
 
     @discardableResult
     public func consumeUndo() -> Bool {
-        guard snapshot.consumeUndo() else {
+        guard lastError != .corruptedData else {
+            return false
+        }
+        var next = snapshot
+        guard next.consumeUndo() else {
             lastError = .exhausted
             return false
         }
-        lastError = nil
-        persist()
-        return true
+        return persist(next)
     }
 
     public func refillForNewGame() {
-        snapshot.refillForNewGame()
-        lastError = nil
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.refillForNewGame()
+        persist(next)
     }
 
     public func grantBonusCharges(_ count: Int) {
-        snapshot.grantBonusCharges(count)
-        if snapshot.canUndo && lastError == .exhausted {
-            lastError = nil
+        guard lastError != .corruptedData else {
+            return
         }
-        persist()
+        var next = snapshot
+        next.grantBonusCharges(count)
+        persist(next)
     }
 
     public func clearError() {
@@ -194,14 +200,22 @@ public final class MoveUndoQuotaController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: MoveUndoQuotaSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as MoveUndoQuotaError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

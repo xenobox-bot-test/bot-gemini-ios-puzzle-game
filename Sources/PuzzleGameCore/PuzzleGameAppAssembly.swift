@@ -199,6 +199,10 @@ public final class PuzzleGameAppAssembly {
     public let boardInnerHighlightPresetController: BoardInnerHighlightPresetController
     public let tileLabelWeightPresetStore: TileLabelWeightPresetStore
     public let tileLabelWeightPresetController: TileLabelWeightPresetController
+    public let boardSurfaceTexturePresetStore: BoardSurfaceTexturePresetStore
+    public let boardSurfaceTexturePresetController: BoardSurfaceTexturePresetController
+    public let boardFrameThicknessPresetStore: BoardFrameThicknessPresetStore
+    public let boardFrameThicknessPresetController: BoardFrameThicknessPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -305,6 +309,8 @@ public final class PuzzleGameAppAssembly {
         boardDropShadowPresetStore: BoardDropShadowPresetStore = InMemoryBoardDropShadowPresetStore(),
         boardInnerHighlightPresetStore: BoardInnerHighlightPresetStore = InMemoryBoardInnerHighlightPresetStore(),
         tileLabelWeightPresetStore: TileLabelWeightPresetStore = InMemoryTileLabelWeightPresetStore(),
+        boardSurfaceTexturePresetStore: BoardSurfaceTexturePresetStore = InMemoryBoardSurfaceTexturePresetStore(),
+        boardFrameThicknessPresetStore: BoardFrameThicknessPresetStore = InMemoryBoardFrameThicknessPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -407,6 +413,8 @@ public final class PuzzleGameAppAssembly {
         let boardDropShadowPresetController = BoardDropShadowPresetController(store: boardDropShadowPresetStore)
         let boardInnerHighlightPresetController = BoardInnerHighlightPresetController(store: boardInnerHighlightPresetStore)
         let tileLabelWeightPresetController = TileLabelWeightPresetController(store: tileLabelWeightPresetStore)
+        let boardSurfaceTexturePresetController = BoardSurfaceTexturePresetController(store: boardSurfaceTexturePresetStore)
+        let boardFrameThicknessPresetController = BoardFrameThicknessPresetController(store: boardFrameThicknessPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -613,6 +621,10 @@ public final class PuzzleGameAppAssembly {
         self.boardInnerHighlightPresetController = boardInnerHighlightPresetController
         self.tileLabelWeightPresetStore = tileLabelWeightPresetStore
         self.tileLabelWeightPresetController = tileLabelWeightPresetController
+        self.boardSurfaceTexturePresetStore = boardSurfaceTexturePresetStore
+        self.boardSurfaceTexturePresetController = boardSurfaceTexturePresetController
+        self.boardFrameThicknessPresetStore = boardFrameThicknessPresetStore
+        self.boardFrameThicknessPresetController = boardFrameThicknessPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -713,7 +725,9 @@ public final class PuzzleGameAppAssembly {
             boardCornerStylePresetController: boardCornerStylePresetController,
             boardDropShadowPresetController: boardDropShadowPresetController,
             boardInnerHighlightPresetController: boardInnerHighlightPresetController,
-            tileLabelWeightPresetController: tileLabelWeightPresetController
+            tileLabelWeightPresetController: tileLabelWeightPresetController,
+            boardSurfaceTexturePresetController: boardSurfaceTexturePresetController,
+            boardFrameThicknessPresetController: boardFrameThicknessPresetController
         )
     }
 
@@ -823,6 +837,8 @@ public final class PuzzleGameAppAssembly {
         boardDropShadowPresetKey: String = "puzzle_game.board_drop_shadow_preset.v1",
         boardInnerHighlightPresetKey: String = "puzzle_game.board_inner_highlight_preset.v1",
         tileLabelWeightPresetKey: String = "puzzle_game.tile_label_weight_preset.v1",
+        boardSurfaceTexturePresetKey: String = "puzzle_game.board_surface_texture_preset.v1",
+        boardFrameThicknessPresetKey: String = "puzzle_game.board_frame_thickness_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1226,6 +1242,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileLabelWeightPresetKey
         )
+        let boardSurfaceTexturePresetStore = UserDefaultsBoardSurfaceTexturePresetStore(
+            userDefaults: userDefaults,
+            key: boardSurfaceTexturePresetKey
+        )
+        let boardFrameThicknessPresetStore = UserDefaultsBoardFrameThicknessPresetStore(
+            userDefaults: userDefaults,
+            key: boardFrameThicknessPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1327,6 +1351,8 @@ public final class PuzzleGameAppAssembly {
             boardDropShadowPresetStore: boardDropShadowPresetStore,
             boardInnerHighlightPresetStore: boardInnerHighlightPresetStore,
             tileLabelWeightPresetStore: tileLabelWeightPresetStore,
+            boardSurfaceTexturePresetStore: boardSurfaceTexturePresetStore,
+            boardFrameThicknessPresetStore: boardFrameThicknessPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -3726,6 +3752,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileLabelWeightPreset()
     }
 
+    public var boardSurfaceTexturePresetSnapshot: BoardSurfaceTexturePresetSnapshot? {
+        gameViewModel.boardSurfaceTexturePresetSnapshot
+    }
+
+    public var lastBoardSurfaceTexturePresetError: BoardSurfaceTexturePresetError? {
+        gameViewModel.lastBoardSurfaceTexturePresetError
+    }
+
+    @discardableResult
+    public func selectBoardSurfaceTexture(_ texture: BoardSurfaceTextureOption) -> Bool {
+        gameViewModel.selectBoardSurfaceTexture(texture)
+    }
+
+    @discardableResult
+    public func setBoardSurfaceTextureReduceInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardSurfaceTextureReduceInLowPowerMode(enabled)
+    }
+
+    @discardableResult
+    public func setBoardSurfaceTextureSubtleInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardSurfaceTextureSubtleInDarkMode(enabled)
+    }
+
+    public func resetBoardSurfaceTexturePreset() {
+        gameViewModel.resetBoardSurfaceTexturePreset()
+    }
+
+    public var boardFrameThicknessPresetSnapshot: BoardFrameThicknessPresetSnapshot? {
+        gameViewModel.boardFrameThicknessPresetSnapshot
+    }
+
+    public var lastBoardFrameThicknessPresetError: BoardFrameThicknessPresetError? {
+        gameViewModel.lastBoardFrameThicknessPresetError
+    }
+
+    @discardableResult
+    public func selectBoardFrameThickness(_ thickness: BoardFrameThicknessOption) -> Bool {
+        gameViewModel.selectBoardFrameThickness(thickness)
+    }
+
+    @discardableResult
+    public func setBoardFrameThicknessAdaptForCompactWidth(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardFrameThicknessAdaptForCompactWidth(enabled)
+    }
+
+    @discardableResult
+    public func setBoardFrameThicknessHighContrastStroke(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardFrameThicknessHighContrastStroke(enabled)
+    }
+
+    public func resetBoardFrameThicknessPreset() {
+        gameViewModel.resetBoardFrameThicknessPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -3826,6 +3906,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardDropShadowPreset()
         gameViewModel.resetBoardInnerHighlightPreset()
         gameViewModel.resetTileLabelWeightPreset()
+        gameViewModel.resetBoardSurfaceTexturePreset()
+        gameViewModel.resetBoardFrameThicknessPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

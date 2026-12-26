@@ -506,6 +506,18 @@ public struct PuzzleRootView: View {
     public let onToggleTileLabelWeightRespectLegibilitySetting: (() -> Void)?
     public let onToggleTileLabelWeightLightenHighValueTiles: (() -> Void)?
     public let onResetTileLabelWeightPreset: (() -> Void)?
+    public let boardSurfaceTexturePresetSnapshot: BoardSurfaceTexturePresetSnapshot?
+    public let boardSurfaceTexturePresetError: BoardSurfaceTexturePresetError?
+    public let onSelectBoardSurfaceTexture: ((BoardSurfaceTextureOption) -> Void)?
+    public let onToggleBoardSurfaceTextureReduceInLowPowerMode: (() -> Void)?
+    public let onToggleBoardSurfaceTextureSubtleInDarkMode: (() -> Void)?
+    public let onResetBoardSurfaceTexturePreset: (() -> Void)?
+    public let boardFrameThicknessPresetSnapshot: BoardFrameThicknessPresetSnapshot?
+    public let boardFrameThicknessPresetError: BoardFrameThicknessPresetError?
+    public let onSelectBoardFrameThickness: ((BoardFrameThicknessOption) -> Void)?
+    public let onToggleBoardFrameThicknessAdaptForCompactWidth: (() -> Void)?
+    public let onToggleBoardFrameThicknessHighContrastStroke: (() -> Void)?
+    public let onResetBoardFrameThicknessPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1005,6 +1017,18 @@ public struct PuzzleRootView: View {
         onToggleTileLabelWeightRespectLegibilitySetting: (() -> Void)? = nil,
         onToggleTileLabelWeightLightenHighValueTiles: (() -> Void)? = nil,
         onResetTileLabelWeightPreset: (() -> Void)? = nil,
+        boardSurfaceTexturePresetSnapshot: BoardSurfaceTexturePresetSnapshot? = nil,
+        boardSurfaceTexturePresetError: BoardSurfaceTexturePresetError? = nil,
+        onSelectBoardSurfaceTexture: ((BoardSurfaceTextureOption) -> Void)? = nil,
+        onToggleBoardSurfaceTextureReduceInLowPowerMode: (() -> Void)? = nil,
+        onToggleBoardSurfaceTextureSubtleInDarkMode: (() -> Void)? = nil,
+        onResetBoardSurfaceTexturePreset: (() -> Void)? = nil,
+        boardFrameThicknessPresetSnapshot: BoardFrameThicknessPresetSnapshot? = nil,
+        boardFrameThicknessPresetError: BoardFrameThicknessPresetError? = nil,
+        onSelectBoardFrameThickness: ((BoardFrameThicknessOption) -> Void)? = nil,
+        onToggleBoardFrameThicknessAdaptForCompactWidth: (() -> Void)? = nil,
+        onToggleBoardFrameThicknessHighContrastStroke: (() -> Void)? = nil,
+        onResetBoardFrameThicknessPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1502,6 +1526,18 @@ public struct PuzzleRootView: View {
         self.onToggleTileLabelWeightRespectLegibilitySetting = onToggleTileLabelWeightRespectLegibilitySetting
         self.onToggleTileLabelWeightLightenHighValueTiles = onToggleTileLabelWeightLightenHighValueTiles
         self.onResetTileLabelWeightPreset = onResetTileLabelWeightPreset
+        self.boardSurfaceTexturePresetSnapshot = boardSurfaceTexturePresetSnapshot
+        self.boardSurfaceTexturePresetError = boardSurfaceTexturePresetError
+        self.onSelectBoardSurfaceTexture = onSelectBoardSurfaceTexture
+        self.onToggleBoardSurfaceTextureReduceInLowPowerMode = onToggleBoardSurfaceTextureReduceInLowPowerMode
+        self.onToggleBoardSurfaceTextureSubtleInDarkMode = onToggleBoardSurfaceTextureSubtleInDarkMode
+        self.onResetBoardSurfaceTexturePreset = onResetBoardSurfaceTexturePreset
+        self.boardFrameThicknessPresetSnapshot = boardFrameThicknessPresetSnapshot
+        self.boardFrameThicknessPresetError = boardFrameThicknessPresetError
+        self.onSelectBoardFrameThickness = onSelectBoardFrameThickness
+        self.onToggleBoardFrameThicknessAdaptForCompactWidth = onToggleBoardFrameThicknessAdaptForCompactWidth
+        self.onToggleBoardFrameThicknessHighContrastStroke = onToggleBoardFrameThicknessHighContrastStroke
+        self.onResetBoardFrameThicknessPreset = onResetBoardFrameThicknessPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1797,6 +1833,8 @@ public struct PuzzleRootView: View {
         if boardDropShadowPresetError != nil { count += 1 }
         if boardInnerHighlightPresetError != nil { count += 1 }
         if tileLabelWeightPresetError != nil { count += 1 }
+        if boardSurfaceTexturePresetError != nil { count += 1 }
+        if boardFrameThicknessPresetError != nil { count += 1 }
         return count
     }
 
@@ -3467,6 +3505,36 @@ public struct PuzzleRootView: View {
                     onSelectWeight: onSelectTileLabelWeight,
                     onToggleRespectLegibilitySetting: onToggleTileLabelWeightRespectLegibilitySetting,
                     onToggleLightenHighValueTiles: onToggleTileLabelWeightLightenHighValueTiles
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardSurfaceTexturePresetError {
+                BoardSurfaceTexturePresetErrorBannerView(
+                    error: boardSurfaceTexturePresetError,
+                    onReset: onResetBoardSurfaceTexturePreset
+                )
+            }
+            if let boardSurfaceTexturePresetSnapshot {
+                BoardSurfaceTexturePresetCardView(
+                    snapshot: boardSurfaceTexturePresetSnapshot,
+                    onSelectTexture: onSelectBoardSurfaceTexture,
+                    onToggleReduceInLowPowerMode: onToggleBoardSurfaceTextureReduceInLowPowerMode,
+                    onToggleSubtleInDarkMode: onToggleBoardSurfaceTextureSubtleInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardFrameThicknessPresetError {
+                BoardFrameThicknessPresetErrorBannerView(
+                    error: boardFrameThicknessPresetError,
+                    onReset: onResetBoardFrameThicknessPreset
+                )
+            }
+            if let boardFrameThicknessPresetSnapshot {
+                BoardFrameThicknessPresetCardView(
+                    snapshot: boardFrameThicknessPresetSnapshot,
+                    onSelectThickness: onSelectBoardFrameThickness,
+                    onToggleAdaptForCompactWidth: onToggleBoardFrameThicknessAdaptForCompactWidth,
+                    onToggleHighContrastStroke: onToggleBoardFrameThicknessHighContrastStroke
                 )
                 .opacity(secondaryChromeOpacity)
             }

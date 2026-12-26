@@ -206,6 +206,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardInnerHighlightPresetError: BoardInnerHighlightPresetError?
     @Published public private(set) var tileLabelWeightPresetSnapshot: TileLabelWeightPresetSnapshot?
     @Published public private(set) var lastTileLabelWeightPresetError: TileLabelWeightPresetError?
+    @Published public private(set) var boardSurfaceTexturePresetSnapshot: BoardSurfaceTexturePresetSnapshot?
+    @Published public private(set) var lastBoardSurfaceTexturePresetError: BoardSurfaceTexturePresetError?
+    @Published public private(set) var boardFrameThicknessPresetSnapshot: BoardFrameThicknessPresetSnapshot?
+    @Published public private(set) var lastBoardFrameThicknessPresetError: BoardFrameThicknessPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -310,6 +314,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardDropShadowPresetController: BoardDropShadowPresetController?
     public let boardInnerHighlightPresetController: BoardInnerHighlightPresetController?
     public let tileLabelWeightPresetController: TileLabelWeightPresetController?
+    public let boardSurfaceTexturePresetController: BoardSurfaceTexturePresetController?
+    public let boardFrameThicknessPresetController: BoardFrameThicknessPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -534,7 +540,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardCornerStylePresetController: BoardCornerStylePresetController? = nil,
         boardDropShadowPresetController: BoardDropShadowPresetController? = nil,
         boardInnerHighlightPresetController: BoardInnerHighlightPresetController? = nil,
-        tileLabelWeightPresetController: TileLabelWeightPresetController? = nil
+        tileLabelWeightPresetController: TileLabelWeightPresetController? = nil,
+        boardSurfaceTexturePresetController: BoardSurfaceTexturePresetController? = nil,
+        boardFrameThicknessPresetController: BoardFrameThicknessPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -826,6 +834,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileLabelWeightPresetController = tileLabelWeightPresetController
         self.tileLabelWeightPresetSnapshot = tileLabelWeightPresetController?.snapshot
         self.lastTileLabelWeightPresetError = tileLabelWeightPresetController?.lastError
+        self.boardSurfaceTexturePresetController = boardSurfaceTexturePresetController
+        self.boardSurfaceTexturePresetSnapshot = boardSurfaceTexturePresetController?.snapshot
+        self.lastBoardSurfaceTexturePresetError = boardSurfaceTexturePresetController?.lastError
+        self.boardFrameThicknessPresetController = boardFrameThicknessPresetController
+        self.boardFrameThicknessPresetSnapshot = boardFrameThicknessPresetController?.snapshot
+        self.lastBoardFrameThicknessPresetError = boardFrameThicknessPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3765,6 +3779,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileLabelWeightPresetError = tileLabelWeightPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardSurfaceTexture(_ texture: BoardSurfaceTextureOption) -> Bool {
+        let didSelect = boardSurfaceTexturePresetController?.selectTexture(texture) ?? false
+        boardSurfaceTexturePresetSnapshot = boardSurfaceTexturePresetController?.snapshot
+        lastBoardSurfaceTexturePresetError = boardSurfaceTexturePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardSurfaceTextureReduceInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardSurfaceTexturePresetController?.setReduceInLowPowerMode(enabled) ?? false
+        boardSurfaceTexturePresetSnapshot = boardSurfaceTexturePresetController?.snapshot
+        lastBoardSurfaceTexturePresetError = boardSurfaceTexturePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardSurfaceTextureSubtleInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardSurfaceTexturePresetController?.setSubtleInDarkMode(enabled) ?? false
+        boardSurfaceTexturePresetSnapshot = boardSurfaceTexturePresetController?.snapshot
+        lastBoardSurfaceTexturePresetError = boardSurfaceTexturePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardSurfaceTexturePreset() {
+        boardSurfaceTexturePresetController?.reset()
+        boardSurfaceTexturePresetSnapshot = boardSurfaceTexturePresetController?.snapshot
+        lastBoardSurfaceTexturePresetError = boardSurfaceTexturePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardFrameThickness(_ thickness: BoardFrameThicknessOption) -> Bool {
+        let didSelect = boardFrameThicknessPresetController?.selectThickness(thickness) ?? false
+        boardFrameThicknessPresetSnapshot = boardFrameThicknessPresetController?.snapshot
+        lastBoardFrameThicknessPresetError = boardFrameThicknessPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardFrameThicknessAdaptForCompactWidth(_ enabled: Bool) -> Bool {
+        let didUpdate = boardFrameThicknessPresetController?.setAdaptForCompactWidth(enabled) ?? false
+        boardFrameThicknessPresetSnapshot = boardFrameThicknessPresetController?.snapshot
+        lastBoardFrameThicknessPresetError = boardFrameThicknessPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardFrameThicknessHighContrastStroke(_ enabled: Bool) -> Bool {
+        let didUpdate = boardFrameThicknessPresetController?.setHighContrastStroke(enabled) ?? false
+        boardFrameThicknessPresetSnapshot = boardFrameThicknessPresetController?.snapshot
+        lastBoardFrameThicknessPresetError = boardFrameThicknessPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardFrameThicknessPreset() {
+        boardFrameThicknessPresetController?.reset()
+        boardFrameThicknessPresetSnapshot = boardFrameThicknessPresetController?.snapshot
+        lastBoardFrameThicknessPresetError = boardFrameThicknessPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -4624,6 +4698,18 @@ public struct PuzzleGameScreen: View {
             onToggleTileLabelWeightRespectLegibilitySetting: { let current = viewModel.tileLabelWeightPresetSnapshot?.respectLegibilitySetting ?? true; _ = viewModel.setTileLabelWeightRespectLegibilitySetting(!current) },
             onToggleTileLabelWeightLightenHighValueTiles: { let current = viewModel.tileLabelWeightPresetSnapshot?.lightenHighValueTiles ?? false; _ = viewModel.setTileLabelWeightLightenHighValueTiles(!current) },
             onResetTileLabelWeightPreset: { viewModel.resetTileLabelWeightPreset() },
+            boardSurfaceTexturePresetSnapshot: viewModel.boardSurfaceTexturePresetSnapshot,
+            boardSurfaceTexturePresetError: viewModel.lastBoardSurfaceTexturePresetError,
+            onSelectBoardSurfaceTexture: { _ = viewModel.selectBoardSurfaceTexture($0) },
+            onToggleBoardSurfaceTextureReduceInLowPowerMode: { let current = viewModel.boardSurfaceTexturePresetSnapshot?.reduceInLowPowerMode ?? true; _ = viewModel.setBoardSurfaceTextureReduceInLowPowerMode(!current) },
+            onToggleBoardSurfaceTextureSubtleInDarkMode: { let current = viewModel.boardSurfaceTexturePresetSnapshot?.subtleInDarkMode ?? true; _ = viewModel.setBoardSurfaceTextureSubtleInDarkMode(!current) },
+            onResetBoardSurfaceTexturePreset: { viewModel.resetBoardSurfaceTexturePreset() },
+            boardFrameThicknessPresetSnapshot: viewModel.boardFrameThicknessPresetSnapshot,
+            boardFrameThicknessPresetError: viewModel.lastBoardFrameThicknessPresetError,
+            onSelectBoardFrameThickness: { _ = viewModel.selectBoardFrameThickness($0) },
+            onToggleBoardFrameThicknessAdaptForCompactWidth: { let current = viewModel.boardFrameThicknessPresetSnapshot?.adaptForCompactWidth ?? true; _ = viewModel.setBoardFrameThicknessAdaptForCompactWidth(!current) },
+            onToggleBoardFrameThicknessHighContrastStroke: { let current = viewModel.boardFrameThicknessPresetSnapshot?.highContrastStroke ?? false; _ = viewModel.setBoardFrameThicknessHighContrastStroke(!current) },
+            onResetBoardFrameThicknessPreset: { viewModel.resetBoardFrameThicknessPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -279,6 +279,24 @@ public final class PuzzleGameAppAssembly {
     public let boardInlayLinePresetController: BoardInlayLinePresetController
     public let tileOuterGlowPresetStore: TileOuterGlowPresetStore
     public let tileOuterGlowPresetController: TileOuterGlowPresetController
+    public let boardOuterShadowPresetStore: BoardOuterShadowPresetStore
+    public let boardOuterShadowPresetController: BoardOuterShadowPresetController
+    public let tileSatinSheenPresetStore: TileSatinSheenPresetStore
+    public let tileSatinSheenPresetController: TileSatinSheenPresetController
+    public let boardInnerFramePresetStore: BoardInnerFramePresetStore
+    public let boardInnerFramePresetController: BoardInnerFramePresetController
+    public let tileInnerGlowPresetStore: TileInnerGlowPresetStore
+    public let tileInnerGlowPresetController: TileInnerGlowPresetController
+    public let boardSurfaceSheenPresetStore: BoardSurfaceSheenPresetStore
+    public let boardSurfaceSheenPresetController: BoardSurfaceSheenPresetController
+    public let tileMatteFinishPresetStore: TileMatteFinishPresetStore
+    public let tileMatteFinishPresetController: TileMatteFinishPresetController
+    public let boardRimGlowPresetStore: BoardRimGlowPresetStore
+    public let boardRimGlowPresetController: BoardRimGlowPresetController
+    public let tileEdgeGlintPresetStore: TileEdgeGlintPresetStore
+    public let tileEdgeGlintPresetController: TileEdgeGlintPresetController
+    public let boardOuterBevelPresetStore: BoardOuterBevelPresetStore
+    public let boardOuterBevelPresetController: BoardOuterBevelPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -425,6 +443,15 @@ public final class PuzzleGameAppAssembly {
         tileFrostTintPresetStore: TileFrostTintPresetStore = InMemoryTileFrostTintPresetStore(),
         boardInlayLinePresetStore: BoardInlayLinePresetStore = InMemoryBoardInlayLinePresetStore(),
         tileOuterGlowPresetStore: TileOuterGlowPresetStore = InMemoryTileOuterGlowPresetStore(),
+        boardOuterShadowPresetStore: BoardOuterShadowPresetStore = InMemoryBoardOuterShadowPresetStore(),
+        tileSatinSheenPresetStore: TileSatinSheenPresetStore = InMemoryTileSatinSheenPresetStore(),
+        boardInnerFramePresetStore: BoardInnerFramePresetStore = InMemoryBoardInnerFramePresetStore(),
+        tileInnerGlowPresetStore: TileInnerGlowPresetStore = InMemoryTileInnerGlowPresetStore(),
+        boardSurfaceSheenPresetStore: BoardSurfaceSheenPresetStore = InMemoryBoardSurfaceSheenPresetStore(),
+        tileMatteFinishPresetStore: TileMatteFinishPresetStore = InMemoryTileMatteFinishPresetStore(),
+        boardRimGlowPresetStore: BoardRimGlowPresetStore = InMemoryBoardRimGlowPresetStore(),
+        tileEdgeGlintPresetStore: TileEdgeGlintPresetStore = InMemoryTileEdgeGlintPresetStore(),
+        boardOuterBevelPresetStore: BoardOuterBevelPresetStore = InMemoryBoardOuterBevelPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -567,6 +594,15 @@ public final class PuzzleGameAppAssembly {
         let tileFrostTintPresetController = TileFrostTintPresetController(store: tileFrostTintPresetStore)
         let boardInlayLinePresetController = BoardInlayLinePresetController(store: boardInlayLinePresetStore)
         let tileOuterGlowPresetController = TileOuterGlowPresetController(store: tileOuterGlowPresetStore)
+        let boardOuterShadowPresetController = BoardOuterShadowPresetController(store: boardOuterShadowPresetStore)
+        let tileSatinSheenPresetController = TileSatinSheenPresetController(store: tileSatinSheenPresetStore)
+        let boardInnerFramePresetController = BoardInnerFramePresetController(store: boardInnerFramePresetStore)
+        let tileInnerGlowPresetController = TileInnerGlowPresetController(store: tileInnerGlowPresetStore)
+        let boardSurfaceSheenPresetController = BoardSurfaceSheenPresetController(store: boardSurfaceSheenPresetStore)
+        let tileMatteFinishPresetController = TileMatteFinishPresetController(store: tileMatteFinishPresetStore)
+        let boardRimGlowPresetController = BoardRimGlowPresetController(store: boardRimGlowPresetStore)
+        let tileEdgeGlintPresetController = TileEdgeGlintPresetController(store: tileEdgeGlintPresetStore)
+        let boardOuterBevelPresetController = BoardOuterBevelPresetController(store: boardOuterBevelPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -853,6 +889,24 @@ public final class PuzzleGameAppAssembly {
         self.boardInlayLinePresetController = boardInlayLinePresetController
         self.tileOuterGlowPresetStore = tileOuterGlowPresetStore
         self.tileOuterGlowPresetController = tileOuterGlowPresetController
+        self.boardOuterShadowPresetStore = boardOuterShadowPresetStore
+        self.boardOuterShadowPresetController = boardOuterShadowPresetController
+        self.tileSatinSheenPresetStore = tileSatinSheenPresetStore
+        self.tileSatinSheenPresetController = tileSatinSheenPresetController
+        self.boardInnerFramePresetStore = boardInnerFramePresetStore
+        self.boardInnerFramePresetController = boardInnerFramePresetController
+        self.tileInnerGlowPresetStore = tileInnerGlowPresetStore
+        self.tileInnerGlowPresetController = tileInnerGlowPresetController
+        self.boardSurfaceSheenPresetStore = boardSurfaceSheenPresetStore
+        self.boardSurfaceSheenPresetController = boardSurfaceSheenPresetController
+        self.tileMatteFinishPresetStore = tileMatteFinishPresetStore
+        self.tileMatteFinishPresetController = tileMatteFinishPresetController
+        self.boardRimGlowPresetStore = boardRimGlowPresetStore
+        self.boardRimGlowPresetController = boardRimGlowPresetController
+        self.tileEdgeGlintPresetStore = tileEdgeGlintPresetStore
+        self.tileEdgeGlintPresetController = tileEdgeGlintPresetController
+        self.boardOuterBevelPresetStore = boardOuterBevelPresetStore
+        self.boardOuterBevelPresetController = boardOuterBevelPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -993,7 +1047,16 @@ public final class PuzzleGameAppAssembly {
             boardVignetteEdgePresetController: boardVignetteEdgePresetController,
             tileFrostTintPresetController: tileFrostTintPresetController,
             boardInlayLinePresetController: boardInlayLinePresetController,
-            tileOuterGlowPresetController: tileOuterGlowPresetController
+            tileOuterGlowPresetController: tileOuterGlowPresetController,
+            boardOuterShadowPresetController: boardOuterShadowPresetController,
+            tileSatinSheenPresetController: tileSatinSheenPresetController,
+            boardInnerFramePresetController: boardInnerFramePresetController,
+            tileInnerGlowPresetController: tileInnerGlowPresetController,
+            boardSurfaceSheenPresetController: boardSurfaceSheenPresetController,
+            tileMatteFinishPresetController: tileMatteFinishPresetController,
+            boardRimGlowPresetController: boardRimGlowPresetController,
+            tileEdgeGlintPresetController: tileEdgeGlintPresetController,
+            boardOuterBevelPresetController: boardOuterBevelPresetController
         )
     }
 
@@ -1143,6 +1206,15 @@ public final class PuzzleGameAppAssembly {
         tileFrostTintPresetKey: String = "puzzle_game.tile_frost_tint_preset.v1",
         boardInlayLinePresetKey: String = "puzzle_game.board_inlay_line_preset.v1",
         tileOuterGlowPresetKey: String = "puzzle_game.tile_outer_glow_preset.v1",
+        boardOuterShadowPresetKey: String = "puzzle_game.board_outer_shadow_preset.v1",
+        tileSatinSheenPresetKey: String = "puzzle_game.tile_satin_sheen_preset.v1",
+        boardInnerFramePresetKey: String = "puzzle_game.board_inner_frame_preset.v1",
+        tileInnerGlowPresetKey: String = "puzzle_game.tile_inner_glow_preset.v1",
+        boardSurfaceSheenPresetKey: String = "puzzle_game.board_surface_sheen_preset.v1",
+        tileMatteFinishPresetKey: String = "puzzle_game.tile_matte_finish_preset.v1",
+        boardRimGlowPresetKey: String = "puzzle_game.board_rim_glow_preset.v1",
+        tileEdgeGlintPresetKey: String = "puzzle_game.tile_edge_glint_preset.v1",
+        boardOuterBevelPresetKey: String = "puzzle_game.board_outer_bevel_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1706,6 +1778,42 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileOuterGlowPresetKey
         )
+        let boardOuterShadowPresetStore = UserDefaultsBoardOuterShadowPresetStore(
+            userDefaults: userDefaults,
+            key: boardOuterShadowPresetKey
+        )
+        let tileSatinSheenPresetStore = UserDefaultsTileSatinSheenPresetStore(
+            userDefaults: userDefaults,
+            key: tileSatinSheenPresetKey
+        )
+        let boardInnerFramePresetStore = UserDefaultsBoardInnerFramePresetStore(
+            userDefaults: userDefaults,
+            key: boardInnerFramePresetKey
+        )
+        let tileInnerGlowPresetStore = UserDefaultsTileInnerGlowPresetStore(
+            userDefaults: userDefaults,
+            key: tileInnerGlowPresetKey
+        )
+        let boardSurfaceSheenPresetStore = UserDefaultsBoardSurfaceSheenPresetStore(
+            userDefaults: userDefaults,
+            key: boardSurfaceSheenPresetKey
+        )
+        let tileMatteFinishPresetStore = UserDefaultsTileMatteFinishPresetStore(
+            userDefaults: userDefaults,
+            key: tileMatteFinishPresetKey
+        )
+        let boardRimGlowPresetStore = UserDefaultsBoardRimGlowPresetStore(
+            userDefaults: userDefaults,
+            key: boardRimGlowPresetKey
+        )
+        let tileEdgeGlintPresetStore = UserDefaultsTileEdgeGlintPresetStore(
+            userDefaults: userDefaults,
+            key: tileEdgeGlintPresetKey
+        )
+        let boardOuterBevelPresetStore = UserDefaultsBoardOuterBevelPresetStore(
+            userDefaults: userDefaults,
+            key: boardOuterBevelPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1847,6 +1955,15 @@ public final class PuzzleGameAppAssembly {
             tileFrostTintPresetStore: tileFrostTintPresetStore,
             boardInlayLinePresetStore: boardInlayLinePresetStore,
             tileOuterGlowPresetStore: tileOuterGlowPresetStore,
+            boardOuterShadowPresetStore: boardOuterShadowPresetStore,
+            tileSatinSheenPresetStore: tileSatinSheenPresetStore,
+            boardInnerFramePresetStore: boardInnerFramePresetStore,
+            tileInnerGlowPresetStore: tileInnerGlowPresetStore,
+            boardSurfaceSheenPresetStore: boardSurfaceSheenPresetStore,
+            tileMatteFinishPresetStore: tileMatteFinishPresetStore,
+            boardRimGlowPresetStore: boardRimGlowPresetStore,
+            tileEdgeGlintPresetStore: tileEdgeGlintPresetStore,
+            boardOuterBevelPresetStore: boardOuterBevelPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -5326,6 +5443,249 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileOuterGlowPreset()
     }
 
+    public var boardOuterShadowPresetSnapshot: BoardOuterShadowPresetSnapshot? {
+        gameViewModel.boardOuterShadowPresetSnapshot
+    }
+
+    public var lastBoardOuterShadowPresetError: BoardOuterShadowPresetError? {
+        gameViewModel.lastBoardOuterShadowPresetError
+    }
+
+    @discardableResult
+    public func selectBoardOuterShadowStyle(_ style: BoardOuterShadowStyle) -> Bool {
+        gameViewModel.selectBoardOuterShadowStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardOuterShadowLiftOnActiveMove(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardOuterShadowLiftOnActiveMove(enabled)
+    }
+
+    @discardableResult
+    public func setBoardOuterShadowSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardOuterShadowSoftenInDarkMode(enabled)
+    }
+
+    public func resetBoardOuterShadowPreset() {
+        gameViewModel.resetBoardOuterShadowPreset()
+    }
+
+    public var tileSatinSheenPresetSnapshot: TileSatinSheenPresetSnapshot? {
+        gameViewModel.tileSatinSheenPresetSnapshot
+    }
+
+    public var lastTileSatinSheenPresetError: TileSatinSheenPresetError? {
+        gameViewModel.lastTileSatinSheenPresetError
+    }
+
+    @discardableResult
+    public func selectTileSatinSheenStyle(_ style: TileSatinSheenStyle) -> Bool {
+        gameViewModel.selectTileSatinSheenStyle(style)
+    }
+
+    @discardableResult
+    public func setTileSatinSheenBoostOnHighTiles(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileSatinSheenBoostOnHighTiles(enabled)
+    }
+
+    @discardableResult
+    public func setTileSatinSheenMuteInReducedMotion(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileSatinSheenMuteInReducedMotion(enabled)
+    }
+
+    public func resetTileSatinSheenPreset() {
+        gameViewModel.resetTileSatinSheenPreset()
+    }
+
+    public var boardInnerFramePresetSnapshot: BoardInnerFramePresetSnapshot? {
+        gameViewModel.boardInnerFramePresetSnapshot
+    }
+
+    public var lastBoardInnerFramePresetError: BoardInnerFramePresetError? {
+        gameViewModel.lastBoardInnerFramePresetError
+    }
+
+    @discardableResult
+    public func selectBoardInnerFrameStyle(_ style: BoardInnerFrameStyle) -> Bool {
+        gameViewModel.selectBoardInnerFrameStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardInnerFrameEmphasizeOnHighScore(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardInnerFrameEmphasizeOnHighScore(enabled)
+    }
+
+    @discardableResult
+    public func setBoardInnerFrameDimWhenPaused(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardInnerFrameDimWhenPaused(enabled)
+    }
+
+    public func resetBoardInnerFramePreset() {
+        gameViewModel.resetBoardInnerFramePreset()
+    }
+
+    public var tileInnerGlowPresetSnapshot: TileInnerGlowPresetSnapshot? {
+        gameViewModel.tileInnerGlowPresetSnapshot
+    }
+
+    public var lastTileInnerGlowPresetError: TileInnerGlowPresetError? {
+        gameViewModel.lastTileInnerGlowPresetError
+    }
+
+    @discardableResult
+    public func selectTileInnerGlowStyle(_ style: TileInnerGlowStyle) -> Bool {
+        gameViewModel.selectTileInnerGlowStyle(style)
+    }
+
+    @discardableResult
+    public func setTileInnerGlowBoostOnMergeChain(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileInnerGlowBoostOnMergeChain(enabled)
+    }
+
+    @discardableResult
+    public func setTileInnerGlowSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileInnerGlowSoftenInDarkMode(enabled)
+    }
+
+    public func resetTileInnerGlowPreset() {
+        gameViewModel.resetTileInnerGlowPreset()
+    }
+
+    public var boardSurfaceSheenPresetSnapshot: BoardSurfaceSheenPresetSnapshot? {
+        gameViewModel.boardSurfaceSheenPresetSnapshot
+    }
+
+    public var lastBoardSurfaceSheenPresetError: BoardSurfaceSheenPresetError? {
+        gameViewModel.lastBoardSurfaceSheenPresetError
+    }
+
+    @discardableResult
+    public func selectBoardSurfaceSheenStyle(_ style: BoardSurfaceSheenStyle) -> Bool {
+        gameViewModel.selectBoardSurfaceSheenStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardSurfaceSheenShiftWithTheme(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardSurfaceSheenShiftWithTheme(enabled)
+    }
+
+    @discardableResult
+    public func setBoardSurfaceSheenDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardSurfaceSheenDimInLowPowerMode(enabled)
+    }
+
+    public func resetBoardSurfaceSheenPreset() {
+        gameViewModel.resetBoardSurfaceSheenPreset()
+    }
+
+    public var tileMatteFinishPresetSnapshot: TileMatteFinishPresetSnapshot? {
+        gameViewModel.tileMatteFinishPresetSnapshot
+    }
+
+    public var lastTileMatteFinishPresetError: TileMatteFinishPresetError? {
+        gameViewModel.lastTileMatteFinishPresetError
+    }
+
+    @discardableResult
+    public func selectTileMatteFinishStyle(_ style: TileMatteFinishStyle) -> Bool {
+        gameViewModel.selectTileMatteFinishStyle(style)
+    }
+
+    @discardableResult
+    public func setTileMatteFinishEnhanceLowTiles(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileMatteFinishEnhanceLowTiles(enabled)
+    }
+
+    @discardableResult
+    public func setTileMatteFinishReduceWhenPaused(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileMatteFinishReduceWhenPaused(enabled)
+    }
+
+    public func resetTileMatteFinishPreset() {
+        gameViewModel.resetTileMatteFinishPreset()
+    }
+
+    public var boardRimGlowPresetSnapshot: BoardRimGlowPresetSnapshot? {
+        gameViewModel.boardRimGlowPresetSnapshot
+    }
+
+    public var lastBoardRimGlowPresetError: BoardRimGlowPresetError? {
+        gameViewModel.lastBoardRimGlowPresetError
+    }
+
+    @discardableResult
+    public func selectBoardRimGlowStyle(_ style: BoardRimGlowStyle) -> Bool {
+        gameViewModel.selectBoardRimGlowStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardRimGlowPulseOnHighScore(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardRimGlowPulseOnHighScore(enabled)
+    }
+
+    @discardableResult
+    public func setBoardRimGlowDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardRimGlowDimInLowPowerMode(enabled)
+    }
+
+    public func resetBoardRimGlowPreset() {
+        gameViewModel.resetBoardRimGlowPreset()
+    }
+
+    public var tileEdgeGlintPresetSnapshot: TileEdgeGlintPresetSnapshot? {
+        gameViewModel.tileEdgeGlintPresetSnapshot
+    }
+
+    public var lastTileEdgeGlintPresetError: TileEdgeGlintPresetError? {
+        gameViewModel.lastTileEdgeGlintPresetError
+    }
+
+    @discardableResult
+    public func selectTileEdgeGlintStyle(_ style: TileEdgeGlintStyle) -> Bool {
+        gameViewModel.selectTileEdgeGlintStyle(style)
+    }
+
+    @discardableResult
+    public func setTileEdgeGlintBoostOnHighTiles(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileEdgeGlintBoostOnHighTiles(enabled)
+    }
+
+    @discardableResult
+    public func setTileEdgeGlintMuteInReducedMotion(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileEdgeGlintMuteInReducedMotion(enabled)
+    }
+
+    public func resetTileEdgeGlintPreset() {
+        gameViewModel.resetTileEdgeGlintPreset()
+    }
+
+    public var boardOuterBevelPresetSnapshot: BoardOuterBevelPresetSnapshot? {
+        gameViewModel.boardOuterBevelPresetSnapshot
+    }
+
+    public var lastBoardOuterBevelPresetError: BoardOuterBevelPresetError? {
+        gameViewModel.lastBoardOuterBevelPresetError
+    }
+
+    @discardableResult
+    public func selectBoardOuterBevelStyle(_ style: BoardOuterBevelStyle) -> Bool {
+        gameViewModel.selectBoardOuterBevelStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardOuterBevelEmphasizeInFocusMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardOuterBevelEmphasizeInFocusMode(enabled)
+    }
+
+    @discardableResult
+    public func setBoardOuterBevelSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardOuterBevelSoftenInDarkMode(enabled)
+    }
+
+    public func resetBoardOuterBevelPreset() {
+        gameViewModel.resetBoardOuterBevelPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -5466,6 +5826,15 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileFrostTintPreset()
         gameViewModel.resetBoardInlayLinePreset()
         gameViewModel.resetTileOuterGlowPreset()
+        gameViewModel.resetBoardOuterShadowPreset()
+        gameViewModel.resetTileSatinSheenPreset()
+        gameViewModel.resetBoardInnerFramePreset()
+        gameViewModel.resetTileInnerGlowPreset()
+        gameViewModel.resetBoardSurfaceSheenPreset()
+        gameViewModel.resetTileMatteFinishPreset()
+        gameViewModel.resetBoardRimGlowPreset()
+        gameViewModel.resetTileEdgeGlintPreset()
+        gameViewModel.resetBoardOuterBevelPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

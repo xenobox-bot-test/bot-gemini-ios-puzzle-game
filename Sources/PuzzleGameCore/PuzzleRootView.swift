@@ -746,6 +746,60 @@ public struct PuzzleRootView: View {
     public let onToggleTileOuterGlowEmphasizeHighTiles: (() -> Void)?
     public let onToggleTileOuterGlowSoftenInDarkMode: (() -> Void)?
     public let onResetTileOuterGlowPreset: (() -> Void)?
+    public let boardOuterShadowPresetSnapshot: BoardOuterShadowPresetSnapshot?
+    public let boardOuterShadowPresetError: BoardOuterShadowPresetError?
+    public let onSelectBoardOuterShadowStyle: ((BoardOuterShadowStyle) -> Void)?
+    public let onToggleBoardOuterShadowLiftOnActiveMove: (() -> Void)?
+    public let onToggleBoardOuterShadowSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardOuterShadowPreset: (() -> Void)?
+    public let tileSatinSheenPresetSnapshot: TileSatinSheenPresetSnapshot?
+    public let tileSatinSheenPresetError: TileSatinSheenPresetError?
+    public let onSelectTileSatinSheenStyle: ((TileSatinSheenStyle) -> Void)?
+    public let onToggleTileSatinSheenBoostOnHighTiles: (() -> Void)?
+    public let onToggleTileSatinSheenMuteInReducedMotion: (() -> Void)?
+    public let onResetTileSatinSheenPreset: (() -> Void)?
+    public let boardInnerFramePresetSnapshot: BoardInnerFramePresetSnapshot?
+    public let boardInnerFramePresetError: BoardInnerFramePresetError?
+    public let onSelectBoardInnerFrameStyle: ((BoardInnerFrameStyle) -> Void)?
+    public let onToggleBoardInnerFrameEmphasizeOnHighScore: (() -> Void)?
+    public let onToggleBoardInnerFrameDimWhenPaused: (() -> Void)?
+    public let onResetBoardInnerFramePreset: (() -> Void)?
+    public let tileInnerGlowPresetSnapshot: TileInnerGlowPresetSnapshot?
+    public let tileInnerGlowPresetError: TileInnerGlowPresetError?
+    public let onSelectTileInnerGlowStyle: ((TileInnerGlowStyle) -> Void)?
+    public let onToggleTileInnerGlowBoostOnMergeChain: (() -> Void)?
+    public let onToggleTileInnerGlowSoftenInDarkMode: (() -> Void)?
+    public let onResetTileInnerGlowPreset: (() -> Void)?
+    public let boardSurfaceSheenPresetSnapshot: BoardSurfaceSheenPresetSnapshot?
+    public let boardSurfaceSheenPresetError: BoardSurfaceSheenPresetError?
+    public let onSelectBoardSurfaceSheenStyle: ((BoardSurfaceSheenStyle) -> Void)?
+    public let onToggleBoardSurfaceSheenShiftWithTheme: (() -> Void)?
+    public let onToggleBoardSurfaceSheenDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardSurfaceSheenPreset: (() -> Void)?
+    public let tileMatteFinishPresetSnapshot: TileMatteFinishPresetSnapshot?
+    public let tileMatteFinishPresetError: TileMatteFinishPresetError?
+    public let onSelectTileMatteFinishStyle: ((TileMatteFinishStyle) -> Void)?
+    public let onToggleTileMatteFinishEnhanceLowTiles: (() -> Void)?
+    public let onToggleTileMatteFinishReduceWhenPaused: (() -> Void)?
+    public let onResetTileMatteFinishPreset: (() -> Void)?
+    public let boardRimGlowPresetSnapshot: BoardRimGlowPresetSnapshot?
+    public let boardRimGlowPresetError: BoardRimGlowPresetError?
+    public let onSelectBoardRimGlowStyle: ((BoardRimGlowStyle) -> Void)?
+    public let onToggleBoardRimGlowPulseOnHighScore: (() -> Void)?
+    public let onToggleBoardRimGlowDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardRimGlowPreset: (() -> Void)?
+    public let tileEdgeGlintPresetSnapshot: TileEdgeGlintPresetSnapshot?
+    public let tileEdgeGlintPresetError: TileEdgeGlintPresetError?
+    public let onSelectTileEdgeGlintStyle: ((TileEdgeGlintStyle) -> Void)?
+    public let onToggleTileEdgeGlintBoostOnHighTiles: (() -> Void)?
+    public let onToggleTileEdgeGlintMuteInReducedMotion: (() -> Void)?
+    public let onResetTileEdgeGlintPreset: (() -> Void)?
+    public let boardOuterBevelPresetSnapshot: BoardOuterBevelPresetSnapshot?
+    public let boardOuterBevelPresetError: BoardOuterBevelPresetError?
+    public let onSelectBoardOuterBevelStyle: ((BoardOuterBevelStyle) -> Void)?
+    public let onToggleBoardOuterBevelEmphasizeInFocusMode: (() -> Void)?
+    public let onToggleBoardOuterBevelSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardOuterBevelPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1485,6 +1539,60 @@ public struct PuzzleRootView: View {
         onToggleTileOuterGlowEmphasizeHighTiles: (() -> Void)? = nil,
         onToggleTileOuterGlowSoftenInDarkMode: (() -> Void)? = nil,
         onResetTileOuterGlowPreset: (() -> Void)? = nil,
+        boardOuterShadowPresetSnapshot: BoardOuterShadowPresetSnapshot? = nil,
+        boardOuterShadowPresetError: BoardOuterShadowPresetError? = nil,
+        onSelectBoardOuterShadowStyle: ((BoardOuterShadowStyle) -> Void)? = nil,
+        onToggleBoardOuterShadowLiftOnActiveMove: (() -> Void)? = nil,
+        onToggleBoardOuterShadowSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardOuterShadowPreset: (() -> Void)? = nil,
+        tileSatinSheenPresetSnapshot: TileSatinSheenPresetSnapshot? = nil,
+        tileSatinSheenPresetError: TileSatinSheenPresetError? = nil,
+        onSelectTileSatinSheenStyle: ((TileSatinSheenStyle) -> Void)? = nil,
+        onToggleTileSatinSheenBoostOnHighTiles: (() -> Void)? = nil,
+        onToggleTileSatinSheenMuteInReducedMotion: (() -> Void)? = nil,
+        onResetTileSatinSheenPreset: (() -> Void)? = nil,
+        boardInnerFramePresetSnapshot: BoardInnerFramePresetSnapshot? = nil,
+        boardInnerFramePresetError: BoardInnerFramePresetError? = nil,
+        onSelectBoardInnerFrameStyle: ((BoardInnerFrameStyle) -> Void)? = nil,
+        onToggleBoardInnerFrameEmphasizeOnHighScore: (() -> Void)? = nil,
+        onToggleBoardInnerFrameDimWhenPaused: (() -> Void)? = nil,
+        onResetBoardInnerFramePreset: (() -> Void)? = nil,
+        tileInnerGlowPresetSnapshot: TileInnerGlowPresetSnapshot? = nil,
+        tileInnerGlowPresetError: TileInnerGlowPresetError? = nil,
+        onSelectTileInnerGlowStyle: ((TileInnerGlowStyle) -> Void)? = nil,
+        onToggleTileInnerGlowBoostOnMergeChain: (() -> Void)? = nil,
+        onToggleTileInnerGlowSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileInnerGlowPreset: (() -> Void)? = nil,
+        boardSurfaceSheenPresetSnapshot: BoardSurfaceSheenPresetSnapshot? = nil,
+        boardSurfaceSheenPresetError: BoardSurfaceSheenPresetError? = nil,
+        onSelectBoardSurfaceSheenStyle: ((BoardSurfaceSheenStyle) -> Void)? = nil,
+        onToggleBoardSurfaceSheenShiftWithTheme: (() -> Void)? = nil,
+        onToggleBoardSurfaceSheenDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardSurfaceSheenPreset: (() -> Void)? = nil,
+        tileMatteFinishPresetSnapshot: TileMatteFinishPresetSnapshot? = nil,
+        tileMatteFinishPresetError: TileMatteFinishPresetError? = nil,
+        onSelectTileMatteFinishStyle: ((TileMatteFinishStyle) -> Void)? = nil,
+        onToggleTileMatteFinishEnhanceLowTiles: (() -> Void)? = nil,
+        onToggleTileMatteFinishReduceWhenPaused: (() -> Void)? = nil,
+        onResetTileMatteFinishPreset: (() -> Void)? = nil,
+        boardRimGlowPresetSnapshot: BoardRimGlowPresetSnapshot? = nil,
+        boardRimGlowPresetError: BoardRimGlowPresetError? = nil,
+        onSelectBoardRimGlowStyle: ((BoardRimGlowStyle) -> Void)? = nil,
+        onToggleBoardRimGlowPulseOnHighScore: (() -> Void)? = nil,
+        onToggleBoardRimGlowDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardRimGlowPreset: (() -> Void)? = nil,
+        tileEdgeGlintPresetSnapshot: TileEdgeGlintPresetSnapshot? = nil,
+        tileEdgeGlintPresetError: TileEdgeGlintPresetError? = nil,
+        onSelectTileEdgeGlintStyle: ((TileEdgeGlintStyle) -> Void)? = nil,
+        onToggleTileEdgeGlintBoostOnHighTiles: (() -> Void)? = nil,
+        onToggleTileEdgeGlintMuteInReducedMotion: (() -> Void)? = nil,
+        onResetTileEdgeGlintPreset: (() -> Void)? = nil,
+        boardOuterBevelPresetSnapshot: BoardOuterBevelPresetSnapshot? = nil,
+        boardOuterBevelPresetError: BoardOuterBevelPresetError? = nil,
+        onSelectBoardOuterBevelStyle: ((BoardOuterBevelStyle) -> Void)? = nil,
+        onToggleBoardOuterBevelEmphasizeInFocusMode: (() -> Void)? = nil,
+        onToggleBoardOuterBevelSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardOuterBevelPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2222,6 +2330,60 @@ public struct PuzzleRootView: View {
         self.onToggleTileOuterGlowEmphasizeHighTiles = onToggleTileOuterGlowEmphasizeHighTiles
         self.onToggleTileOuterGlowSoftenInDarkMode = onToggleTileOuterGlowSoftenInDarkMode
         self.onResetTileOuterGlowPreset = onResetTileOuterGlowPreset
+        self.boardOuterShadowPresetSnapshot = boardOuterShadowPresetSnapshot
+        self.boardOuterShadowPresetError = boardOuterShadowPresetError
+        self.onSelectBoardOuterShadowStyle = onSelectBoardOuterShadowStyle
+        self.onToggleBoardOuterShadowLiftOnActiveMove = onToggleBoardOuterShadowLiftOnActiveMove
+        self.onToggleBoardOuterShadowSoftenInDarkMode = onToggleBoardOuterShadowSoftenInDarkMode
+        self.onResetBoardOuterShadowPreset = onResetBoardOuterShadowPreset
+        self.tileSatinSheenPresetSnapshot = tileSatinSheenPresetSnapshot
+        self.tileSatinSheenPresetError = tileSatinSheenPresetError
+        self.onSelectTileSatinSheenStyle = onSelectTileSatinSheenStyle
+        self.onToggleTileSatinSheenBoostOnHighTiles = onToggleTileSatinSheenBoostOnHighTiles
+        self.onToggleTileSatinSheenMuteInReducedMotion = onToggleTileSatinSheenMuteInReducedMotion
+        self.onResetTileSatinSheenPreset = onResetTileSatinSheenPreset
+        self.boardInnerFramePresetSnapshot = boardInnerFramePresetSnapshot
+        self.boardInnerFramePresetError = boardInnerFramePresetError
+        self.onSelectBoardInnerFrameStyle = onSelectBoardInnerFrameStyle
+        self.onToggleBoardInnerFrameEmphasizeOnHighScore = onToggleBoardInnerFrameEmphasizeOnHighScore
+        self.onToggleBoardInnerFrameDimWhenPaused = onToggleBoardInnerFrameDimWhenPaused
+        self.onResetBoardInnerFramePreset = onResetBoardInnerFramePreset
+        self.tileInnerGlowPresetSnapshot = tileInnerGlowPresetSnapshot
+        self.tileInnerGlowPresetError = tileInnerGlowPresetError
+        self.onSelectTileInnerGlowStyle = onSelectTileInnerGlowStyle
+        self.onToggleTileInnerGlowBoostOnMergeChain = onToggleTileInnerGlowBoostOnMergeChain
+        self.onToggleTileInnerGlowSoftenInDarkMode = onToggleTileInnerGlowSoftenInDarkMode
+        self.onResetTileInnerGlowPreset = onResetTileInnerGlowPreset
+        self.boardSurfaceSheenPresetSnapshot = boardSurfaceSheenPresetSnapshot
+        self.boardSurfaceSheenPresetError = boardSurfaceSheenPresetError
+        self.onSelectBoardSurfaceSheenStyle = onSelectBoardSurfaceSheenStyle
+        self.onToggleBoardSurfaceSheenShiftWithTheme = onToggleBoardSurfaceSheenShiftWithTheme
+        self.onToggleBoardSurfaceSheenDimInLowPowerMode = onToggleBoardSurfaceSheenDimInLowPowerMode
+        self.onResetBoardSurfaceSheenPreset = onResetBoardSurfaceSheenPreset
+        self.tileMatteFinishPresetSnapshot = tileMatteFinishPresetSnapshot
+        self.tileMatteFinishPresetError = tileMatteFinishPresetError
+        self.onSelectTileMatteFinishStyle = onSelectTileMatteFinishStyle
+        self.onToggleTileMatteFinishEnhanceLowTiles = onToggleTileMatteFinishEnhanceLowTiles
+        self.onToggleTileMatteFinishReduceWhenPaused = onToggleTileMatteFinishReduceWhenPaused
+        self.onResetTileMatteFinishPreset = onResetTileMatteFinishPreset
+        self.boardRimGlowPresetSnapshot = boardRimGlowPresetSnapshot
+        self.boardRimGlowPresetError = boardRimGlowPresetError
+        self.onSelectBoardRimGlowStyle = onSelectBoardRimGlowStyle
+        self.onToggleBoardRimGlowPulseOnHighScore = onToggleBoardRimGlowPulseOnHighScore
+        self.onToggleBoardRimGlowDimInLowPowerMode = onToggleBoardRimGlowDimInLowPowerMode
+        self.onResetBoardRimGlowPreset = onResetBoardRimGlowPreset
+        self.tileEdgeGlintPresetSnapshot = tileEdgeGlintPresetSnapshot
+        self.tileEdgeGlintPresetError = tileEdgeGlintPresetError
+        self.onSelectTileEdgeGlintStyle = onSelectTileEdgeGlintStyle
+        self.onToggleTileEdgeGlintBoostOnHighTiles = onToggleTileEdgeGlintBoostOnHighTiles
+        self.onToggleTileEdgeGlintMuteInReducedMotion = onToggleTileEdgeGlintMuteInReducedMotion
+        self.onResetTileEdgeGlintPreset = onResetTileEdgeGlintPreset
+        self.boardOuterBevelPresetSnapshot = boardOuterBevelPresetSnapshot
+        self.boardOuterBevelPresetError = boardOuterBevelPresetError
+        self.onSelectBoardOuterBevelStyle = onSelectBoardOuterBevelStyle
+        self.onToggleBoardOuterBevelEmphasizeInFocusMode = onToggleBoardOuterBevelEmphasizeInFocusMode
+        self.onToggleBoardOuterBevelSoftenInDarkMode = onToggleBoardOuterBevelSoftenInDarkMode
+        self.onResetBoardOuterBevelPreset = onResetBoardOuterBevelPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2557,6 +2719,15 @@ public struct PuzzleRootView: View {
         if tileFrostTintPresetError != nil { count += 1 }
         if boardInlayLinePresetError != nil { count += 1 }
         if tileOuterGlowPresetError != nil { count += 1 }
+        if boardOuterShadowPresetError != nil { count += 1 }
+        if tileSatinSheenPresetError != nil { count += 1 }
+        if boardInnerFramePresetError != nil { count += 1 }
+        if tileInnerGlowPresetError != nil { count += 1 }
+        if boardSurfaceSheenPresetError != nil { count += 1 }
+        if tileMatteFinishPresetError != nil { count += 1 }
+        if boardRimGlowPresetError != nil { count += 1 }
+        if tileEdgeGlintPresetError != nil { count += 1 }
+        if boardOuterBevelPresetError != nil { count += 1 }
         return count
     }
 
@@ -4851,6 +5022,150 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileOuterGlowStyle,
                     onToggleEmphasizeHighTiles: onToggleTileOuterGlowEmphasizeHighTiles,
                     onToggleSoftenInDarkMode: onToggleTileOuterGlowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterShadowPresetError {
+                BoardOuterShadowPresetErrorBannerView(
+                    error: boardOuterShadowPresetError,
+                    onReset: onResetBoardOuterShadowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterShadowPresetSnapshot {
+                BoardOuterShadowPresetCardView(
+                    snapshot: boardOuterShadowPresetSnapshot,
+                    onSelectStyle: onSelectBoardOuterShadowStyle,
+                    onToggleLiftOnActiveMove: onToggleBoardOuterShadowLiftOnActiveMove,
+                    onToggleSoftenInDarkMode: onToggleBoardOuterShadowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSatinSheenPresetError {
+                TileSatinSheenPresetErrorBannerView(
+                    error: tileSatinSheenPresetError,
+                    onReset: onResetTileSatinSheenPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileSatinSheenPresetSnapshot {
+                TileSatinSheenPresetCardView(
+                    snapshot: tileSatinSheenPresetSnapshot,
+                    onSelectStyle: onSelectTileSatinSheenStyle,
+                    onToggleBoostOnHighTiles: onToggleTileSatinSheenBoostOnHighTiles,
+                    onToggleMuteInReducedMotion: onToggleTileSatinSheenMuteInReducedMotion
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInnerFramePresetError {
+                BoardInnerFramePresetErrorBannerView(
+                    error: boardInnerFramePresetError,
+                    onReset: onResetBoardInnerFramePreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInnerFramePresetSnapshot {
+                BoardInnerFramePresetCardView(
+                    snapshot: boardInnerFramePresetSnapshot,
+                    onSelectStyle: onSelectBoardInnerFrameStyle,
+                    onToggleEmphasizeOnHighScore: onToggleBoardInnerFrameEmphasizeOnHighScore,
+                    onToggleDimWhenPaused: onToggleBoardInnerFrameDimWhenPaused
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileInnerGlowPresetError {
+                TileInnerGlowPresetErrorBannerView(
+                    error: tileInnerGlowPresetError,
+                    onReset: onResetTileInnerGlowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileInnerGlowPresetSnapshot {
+                TileInnerGlowPresetCardView(
+                    snapshot: tileInnerGlowPresetSnapshot,
+                    onSelectStyle: onSelectTileInnerGlowStyle,
+                    onToggleBoostOnMergeChain: onToggleTileInnerGlowBoostOnMergeChain,
+                    onToggleSoftenInDarkMode: onToggleTileInnerGlowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardSurfaceSheenPresetError {
+                BoardSurfaceSheenPresetErrorBannerView(
+                    error: boardSurfaceSheenPresetError,
+                    onReset: onResetBoardSurfaceSheenPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardSurfaceSheenPresetSnapshot {
+                BoardSurfaceSheenPresetCardView(
+                    snapshot: boardSurfaceSheenPresetSnapshot,
+                    onSelectStyle: onSelectBoardSurfaceSheenStyle,
+                    onToggleShiftWithTheme: onToggleBoardSurfaceSheenShiftWithTheme,
+                    onToggleDimInLowPowerMode: onToggleBoardSurfaceSheenDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileMatteFinishPresetError {
+                TileMatteFinishPresetErrorBannerView(
+                    error: tileMatteFinishPresetError,
+                    onReset: onResetTileMatteFinishPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileMatteFinishPresetSnapshot {
+                TileMatteFinishPresetCardView(
+                    snapshot: tileMatteFinishPresetSnapshot,
+                    onSelectStyle: onSelectTileMatteFinishStyle,
+                    onToggleEnhanceLowTiles: onToggleTileMatteFinishEnhanceLowTiles,
+                    onToggleReduceWhenPaused: onToggleTileMatteFinishReduceWhenPaused
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardRimGlowPresetError {
+                BoardRimGlowPresetErrorBannerView(
+                    error: boardRimGlowPresetError,
+                    onReset: onResetBoardRimGlowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardRimGlowPresetSnapshot {
+                BoardRimGlowPresetCardView(
+                    snapshot: boardRimGlowPresetSnapshot,
+                    onSelectStyle: onSelectBoardRimGlowStyle,
+                    onTogglePulseOnHighScore: onToggleBoardRimGlowPulseOnHighScore,
+                    onToggleDimInLowPowerMode: onToggleBoardRimGlowDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileEdgeGlintPresetError {
+                TileEdgeGlintPresetErrorBannerView(
+                    error: tileEdgeGlintPresetError,
+                    onReset: onResetTileEdgeGlintPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileEdgeGlintPresetSnapshot {
+                TileEdgeGlintPresetCardView(
+                    snapshot: tileEdgeGlintPresetSnapshot,
+                    onSelectStyle: onSelectTileEdgeGlintStyle,
+                    onToggleBoostOnHighTiles: onToggleTileEdgeGlintBoostOnHighTiles,
+                    onToggleMuteInReducedMotion: onToggleTileEdgeGlintMuteInReducedMotion
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterBevelPresetError {
+                BoardOuterBevelPresetErrorBannerView(
+                    error: boardOuterBevelPresetError,
+                    onReset: onResetBoardOuterBevelPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterBevelPresetSnapshot {
+                BoardOuterBevelPresetCardView(
+                    snapshot: boardOuterBevelPresetSnapshot,
+                    onSelectStyle: onSelectBoardOuterBevelStyle,
+                    onToggleEmphasizeInFocusMode: onToggleBoardOuterBevelEmphasizeInFocusMode,
+                    onToggleSoftenInDarkMode: onToggleBoardOuterBevelSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

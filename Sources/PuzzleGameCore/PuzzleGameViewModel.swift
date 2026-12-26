@@ -188,6 +188,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMoveCounterStylePresetError: MoveCounterStylePresetError?
     @Published public private(set) var boardPaddingDensityPresetSnapshot: BoardPaddingDensityPresetSnapshot?
     @Published public private(set) var lastBoardPaddingDensityPresetError: BoardPaddingDensityPresetError?
+    @Published public private(set) var boardThemeAccentPresetSnapshot: BoardThemeAccentPresetSnapshot?
+    @Published public private(set) var lastBoardThemeAccentPresetError: BoardThemeAccentPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -283,6 +285,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let undoButtonPlacementPresetController: UndoButtonPlacementPresetController?
     public let moveCounterStylePresetController: MoveCounterStylePresetController?
     public let boardPaddingDensityPresetController: BoardPaddingDensityPresetController?
+    public let boardThemeAccentPresetController: BoardThemeAccentPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -498,7 +501,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         scoreBadgeLayoutPresetController: ScoreBadgeLayoutPresetController? = nil,
         undoButtonPlacementPresetController: UndoButtonPlacementPresetController? = nil,
         moveCounterStylePresetController: MoveCounterStylePresetController? = nil,
-        boardPaddingDensityPresetController: BoardPaddingDensityPresetController? = nil
+        boardPaddingDensityPresetController: BoardPaddingDensityPresetController? = nil,
+        boardThemeAccentPresetController: BoardThemeAccentPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -763,6 +767,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardPaddingDensityPresetController = boardPaddingDensityPresetController
         self.boardPaddingDensityPresetSnapshot = boardPaddingDensityPresetController?.snapshot
         self.lastBoardPaddingDensityPresetError = boardPaddingDensityPresetController?.lastError
+        self.boardThemeAccentPresetController = boardThemeAccentPresetController
+        self.boardThemeAccentPresetSnapshot = boardThemeAccentPresetController?.snapshot
+        self.lastBoardThemeAccentPresetError = boardThemeAccentPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3432,6 +3439,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardPaddingDensityPresetError = boardPaddingDensityPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardThemeAccent(_ accent: BoardThemeAccentOption) -> Bool {
+        let didSelect = boardThemeAccentPresetController?.selectAccent(accent) ?? false
+        boardThemeAccentPresetSnapshot = boardThemeAccentPresetController?.snapshot
+        lastBoardThemeAccentPresetError = boardThemeAccentPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardThemeSyncButtonsWithAccent(_ enabled: Bool) -> Bool {
+        let didUpdate = boardThemeAccentPresetController?.setSyncButtonsWithAccent(enabled) ?? false
+        boardThemeAccentPresetSnapshot = boardThemeAccentPresetController?.snapshot
+        lastBoardThemeAccentPresetError = boardThemeAccentPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardThemeBoostContrastInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardThemeAccentPresetController?.setBoostContrastInDarkMode(enabled) ?? false
+        boardThemeAccentPresetSnapshot = boardThemeAccentPresetController?.snapshot
+        lastBoardThemeAccentPresetError = boardThemeAccentPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardThemeAccentPreset() {
+        boardThemeAccentPresetController?.reset()
+        boardThemeAccentPresetSnapshot = boardThemeAccentPresetController?.snapshot
+        lastBoardThemeAccentPresetError = boardThemeAccentPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -4237,6 +4274,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardPaddingCompactOnSmallScreens: { let current = viewModel.boardPaddingDensityPresetSnapshot?.compactOnSmallScreens ?? true; _ = viewModel.setBoardPaddingCompactOnSmallScreens(!current) },
             onToggleBoardPaddingMirrorInnerSpacing: { let current = viewModel.boardPaddingDensityPresetSnapshot?.mirrorInnerSpacing ?? false; _ = viewModel.setBoardPaddingMirrorInnerSpacing(!current) },
             onResetBoardPaddingDensityPreset: { viewModel.resetBoardPaddingDensityPreset() },
+            boardThemeAccentPresetSnapshot: viewModel.boardThemeAccentPresetSnapshot,
+            boardThemeAccentPresetError: viewModel.lastBoardThemeAccentPresetError,
+            onSelectBoardThemeAccent: { _ = viewModel.selectBoardThemeAccent($0) },
+            onToggleBoardThemeSyncButtonsWithAccent: { let current = viewModel.boardThemeAccentPresetSnapshot?.syncButtonsWithAccent ?? true; _ = viewModel.setBoardThemeSyncButtonsWithAccent(!current) },
+            onToggleBoardThemeBoostContrastInDarkMode: { let current = viewModel.boardThemeAccentPresetSnapshot?.boostContrastInDarkMode ?? true; _ = viewModel.setBoardThemeBoostContrastInDarkMode(!current) },
+            onResetBoardThemeAccentPreset: { viewModel.resetBoardThemeAccentPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

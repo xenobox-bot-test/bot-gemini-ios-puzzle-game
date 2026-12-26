@@ -44,43 +44,61 @@ final class SessionGoalChecklistTests: XCTestCase {
         XCTAssertNil(reloaded.lastError)
     }
 
-    func testCorruptedUserDefaultsDataSetsCorruptedDataError() {
+    func testCorruptedUserDefaultsDataSetsCorruptedDataErrorAndBlocksMutations() {
         let suiteName = "SessionGoalChecklistTests.corrupt.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let key = "test.session_goal_checklist.corrupt"
-        defaults.set(Data("corrupt".utf8), forKey: key)
+        let corruptedBytes = Data("corrupt".utf8)
+        defaults.set(corruptedBytes, forKey: key)
 
         let store = UserDefaultsSessionGoalChecklistStore(userDefaults: defaults, key: key)
         let controller = SessionGoalChecklistController(store: store)
         XCTAssertEqual(controller.lastError, .corruptedData)
         XCTAssertEqual(controller.snapshot, SessionGoalChecklistSnapshot())
 
+        XCTAssertFalse(controller.markCompleted(.makeFirstMerge))
+        XCTAssertFalse(controller.toggle(.reachTile64))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(controller.snapshot, SessionGoalChecklistSnapshot())
+        XCTAssertEqual(defaults.data(forKey: key), corruptedBytes)
+
         controller.reset()
         XCTAssertNil(controller.lastError)
+        XCTAssertTrue(controller.markCompleted(.makeFirstMerge))
+        XCTAssertEqual(controller.snapshot.completedCount, 1)
     }
 
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
-    func testCardViewVisualStatesAndAccessibilitySummary() {
+    func testCardViewVisualStatesBadgeAndAccessibilityStrings() {
         let empty = SessionGoalChecklistCardView(snapshot: SessionGoalChecklistSnapshot())
         XCTAssertEqual(empty.visualState, .empty)
+        XCTAssertNil(empty.completionBadgeTitle)
         XCTAssertEqual(empty.accessibilitySummary, "Session goals: 0 of 3 completed")
+        XCTAssertEqual(empty.accessibilityHintText, "3 remaining for this session.")
         _ = empty.body
 
         let inProgress = SessionGoalChecklistCardView(
             snapshot: SessionGoalChecklistSnapshot(completedItems: [.makeFirstMerge])
         )
         XCTAssertEqual(inProgress.visualState, .inProgress)
+        XCTAssertNil(inProgress.completionBadgeTitle)
         XCTAssertEqual(inProgress.accessibilitySummary, "Session goals: 1 of 3 completed")
+        XCTAssertEqual(inProgress.accessibilityHintText, "2 remaining for this session.")
         _ = inProgress.body
 
         let complete = SessionGoalChecklistCardView(
             snapshot: SessionGoalChecklistSnapshot(completedItems: SessionGoalItemID.allCases)
         )
         XCTAssertEqual(complete.visualState, .complete)
+        XCTAssertEqual(complete.completionBadgeTitle, "All done")
         XCTAssertEqual(complete.accessibilitySummary, "All 3 session goals completed")
+        XCTAssertEqual(
+            complete.accessibilityHintText,
+            "All goals for this session are complete. Start a new game to reset."
+        )
         _ = complete.body
     }
     #endif

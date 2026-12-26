@@ -148,6 +148,9 @@ public final class SessionGoalChecklistController {
 
     @discardableResult
     public func markCompleted(_ item: SessionGoalItemID) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard !snapshot.isCompleted(item) else {
             lastError = nil
             return false
@@ -158,6 +161,9 @@ public final class SessionGoalChecklistController {
 
     @discardableResult
     public func toggle(_ item: SessionGoalItemID) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let nextItems: [SessionGoalItemID]
         if snapshot.isCompleted(item) {
             nextItems = snapshot.completedItems.filter { $0 != item }
@@ -213,6 +219,10 @@ public struct SessionGoalChecklistCardView: View {
         return snapshot.completedCount == 0 ? .empty : .inProgress
     }
 
+    public var completionBadgeTitle: String? {
+        snapshot.isAllComplete ? "All done" : nil
+    }
+
     public var accessibilitySummary: String {
         if snapshot.isAllComplete {
             return "All \(snapshot.totalCount) session goals completed"
@@ -220,16 +230,38 @@ public struct SessionGoalChecklistCardView: View {
         return "Session goals: \(snapshot.completedCount) of \(snapshot.totalCount) completed"
     }
 
+    public var accessibilityHintText: String {
+        if snapshot.isAllComplete {
+            return "All goals for this session are complete. Start a new game to reset."
+        }
+        let remaining = snapshot.totalCount - snapshot.completedCount
+        return "\(remaining) remaining for this session."
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
+            HStack(spacing: 6) {
                 Text("Session Goals")
                     .font(.caption.weight(.semibold))
+                if let completionBadgeTitle {
+                    HStack(spacing: 3) {
+                        Image(systemName: "checkmark.seal.fill")
+                        Text(completionBadgeTitle)
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(.green)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.green.opacity(0.14))
+                    .clipShape(Capsule())
+                }
                 Spacer()
                 Text("\(snapshot.completedCount)/\(snapshot.totalCount)")
                     .font(.caption2.monospacedDigit())
-                    .foregroundColor(.secondary)
+                    .foregroundColor(snapshot.isAllComplete ? .green : .secondary)
             }
+            ProgressView(value: snapshot.progressFraction)
+                .accentColor(snapshot.isAllComplete ? .green : .accentColor)
             ForEach(SessionGoalItemID.allCases, id: \.self) { item in
                 HStack(spacing: 6) {
                     Image(systemName: snapshot.isCompleted(item) ? "checkmark.circle.fill" : "circle")
@@ -242,10 +274,11 @@ public struct SessionGoalChecklistCardView: View {
             }
         }
         .padding(12)
-        .background(Color.secondary.opacity(0.08))
+        .background(snapshot.isAllComplete ? Color.green.opacity(0.08) : Color.secondary.opacity(0.08))
         .cornerRadius(10)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(accessibilitySummary))
+        .accessibilityHint(Text(accessibilityHintText))
     }
 }
 

@@ -26,12 +26,14 @@ final class GameplayEventEndlessAndRestReminderTests: XCTestCase {
 
         let beforeDisabled = viewModel.rootState.board
         viewModel.send(.move(.left))
+        viewModel.send(.finishAnimation)
         XCTAssertNotEqual(viewModel.rootState.board, beforeDisabled)
         XCTAssertEqual(viewModel.restReminderSnapshot?.continuousPlaySeconds, 0)
 
         XCTAssertTrue(assembly.setRestReminderEnabled(true))
         let beforeEnabled = viewModel.rootState.board
         viewModel.send(.move(.right))
+        viewModel.send(.finishAnimation)
         XCTAssertNotEqual(viewModel.rootState.board, beforeEnabled)
         let recordedSeconds = viewModel.restReminderSnapshot?.continuousPlaySeconds ?? 0
         XCTAssertGreaterThan(recordedSeconds, 0)

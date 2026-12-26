@@ -214,6 +214,9 @@ public final class TilePopEffectPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isAnimated else {
+            return false
+        }
         guard snapshot.scaleWithCombo != enabled else {
             return false
         }
@@ -227,6 +230,9 @@ public final class TilePopEffectPresetController {
     @discardableResult
     public func setRespectReduceMotion(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isAnimated else {
             return false
         }
         guard snapshot.respectReduceMotion != enabled else {
@@ -341,10 +347,12 @@ public struct TilePopEffectPresetCardView: View {
                     Text(snapshot.scaleWithCombo ? "Combo Scale: On" : "Combo Scale: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isAnimated)
                 Button(action: { onToggleRespectReduceMotion?() }) {
                     Text(snapshot.respectReduceMotion ? "Motion Safe: On" : "Motion Safe: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isAnimated)
             }
         }
         .padding(12)

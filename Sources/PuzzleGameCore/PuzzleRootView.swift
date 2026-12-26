@@ -764,6 +764,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardInnerFrameEmphasizeOnHighScore: (() -> Void)?
     public let onToggleBoardInnerFrameDimWhenPaused: (() -> Void)?
     public let onResetBoardInnerFramePreset: (() -> Void)?
+    public let tileInnerGlowPresetSnapshot: TileInnerGlowPresetSnapshot?
+    public let tileInnerGlowPresetError: TileInnerGlowPresetError?
+    public let onSelectTileInnerGlowStyle: ((TileInnerGlowStyle) -> Void)?
+    public let onToggleTileInnerGlowBoostOnMergeChain: (() -> Void)?
+    public let onToggleTileInnerGlowSoftenInDarkMode: (() -> Void)?
+    public let onResetTileInnerGlowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1521,6 +1527,12 @@ public struct PuzzleRootView: View {
         onToggleBoardInnerFrameEmphasizeOnHighScore: (() -> Void)? = nil,
         onToggleBoardInnerFrameDimWhenPaused: (() -> Void)? = nil,
         onResetBoardInnerFramePreset: (() -> Void)? = nil,
+        tileInnerGlowPresetSnapshot: TileInnerGlowPresetSnapshot? = nil,
+        tileInnerGlowPresetError: TileInnerGlowPresetError? = nil,
+        onSelectTileInnerGlowStyle: ((TileInnerGlowStyle) -> Void)? = nil,
+        onToggleTileInnerGlowBoostOnMergeChain: (() -> Void)? = nil,
+        onToggleTileInnerGlowSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileInnerGlowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2276,6 +2288,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardInnerFrameEmphasizeOnHighScore = onToggleBoardInnerFrameEmphasizeOnHighScore
         self.onToggleBoardInnerFrameDimWhenPaused = onToggleBoardInnerFrameDimWhenPaused
         self.onResetBoardInnerFramePreset = onResetBoardInnerFramePreset
+        self.tileInnerGlowPresetSnapshot = tileInnerGlowPresetSnapshot
+        self.tileInnerGlowPresetError = tileInnerGlowPresetError
+        self.onSelectTileInnerGlowStyle = onSelectTileInnerGlowStyle
+        self.onToggleTileInnerGlowBoostOnMergeChain = onToggleTileInnerGlowBoostOnMergeChain
+        self.onToggleTileInnerGlowSoftenInDarkMode = onToggleTileInnerGlowSoftenInDarkMode
+        self.onResetTileInnerGlowPreset = onResetTileInnerGlowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2614,6 +2632,7 @@ public struct PuzzleRootView: View {
         if boardOuterShadowPresetError != nil { count += 1 }
         if tileSatinSheenPresetError != nil { count += 1 }
         if boardInnerFramePresetError != nil { count += 1 }
+        if tileInnerGlowPresetError != nil { count += 1 }
         return count
     }
 
@@ -4956,6 +4975,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardInnerFrameStyle,
                     onToggleEmphasizeOnHighScore: onToggleBoardInnerFrameEmphasizeOnHighScore,
                     onToggleDimWhenPaused: onToggleBoardInnerFrameDimWhenPaused
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileInnerGlowPresetError {
+                TileInnerGlowPresetErrorBannerView(
+                    error: tileInnerGlowPresetError,
+                    onReset: onResetTileInnerGlowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileInnerGlowPresetSnapshot {
+                TileInnerGlowPresetCardView(
+                    snapshot: tileInnerGlowPresetSnapshot,
+                    onSelectStyle: onSelectTileInnerGlowStyle,
+                    onToggleBoostOnMergeChain: onToggleTileInnerGlowBoostOnMergeChain,
+                    onToggleSoftenInDarkMode: onToggleTileInnerGlowSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

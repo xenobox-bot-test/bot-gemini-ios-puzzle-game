@@ -136,6 +136,9 @@ public final class MergeEfficiencyController {
             lastError = .invalidRun
             return false
         }
+        guard lastError != .corruptedData else {
+            return false
+        }
         let runEfficiency = Double(scoreGained) / Double(moves)
         let updated = MergeEfficiencySnapshot(
             totalMoves: snapshot.totalMoves + moves,

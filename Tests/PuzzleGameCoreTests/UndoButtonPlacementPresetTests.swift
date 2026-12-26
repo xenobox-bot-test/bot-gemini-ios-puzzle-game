@@ -118,13 +118,17 @@ final class UndoButtonPlacementPresetTests: XCTestCase {
             snapshot: UndoButtonPlacementPresetSnapshot(placement: .hidden, showRemainingCountBadge: true, confirmInBottomBar: true)
         )
         XCTAssertEqual(hiddenCard.visualState, .hidden)
+        XCTAssertEqual(hiddenCard.countBadgeButtonLabel, "Count Badge: Hidden")
+        XCTAssertEqual(hiddenCard.confirmButtonLabel, "Confirm: Hidden")
         XCTAssertEqual(hiddenCard.accessibilitySummary, "Undo button placement: Hidden")
         _ = hiddenCard.body
 
         let headerCard = UndoButtonPlacementPresetCardView(
-            snapshot: UndoButtonPlacementPresetSnapshot(placement: .headerTrailing)
+            snapshot: UndoButtonPlacementPresetSnapshot(placement: .headerTrailing, showRemainingCountBadge: false, confirmInBottomBar: true)
         )
         XCTAssertEqual(headerCard.visualState, .topBar)
+        XCTAssertEqual(headerCard.countBadgeButtonLabel, "Count Badge: Off")
+        XCTAssertEqual(headerCard.confirmButtonLabel, "Confirm: Bottom Only")
         _ = headerCard.body
 
         var selectedPlacement: UndoButtonPlacementOption?
@@ -137,6 +141,8 @@ final class UndoButtonPlacementPresetTests: XCTestCase {
             onToggleConfirmInBottomBar: { toggledConfirm = true }
         )
         XCTAssertEqual(bottomCard.visualState, .thumbZone)
+        XCTAssertEqual(bottomCard.countBadgeButtonLabel, "Count Badge: On")
+        XCTAssertEqual(bottomCard.confirmButtonLabel, "Confirm: On")
         XCTAssertTrue(bottomCard.accessibilitySummary.contains("Remaining count badge enabled"))
         XCTAssertTrue(bottomCard.accessibilitySummary.contains("Bottom bar confirmation enabled"))
         bottomCard.onSelectPlacement?(.bottomLeading)

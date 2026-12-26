@@ -199,6 +199,9 @@ public final class TileEdgeHighlightPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.dimInDarkMode != enabled else {
             return false
         }
@@ -213,6 +216,9 @@ public final class TileEdgeHighlightPresetController {
     @discardableResult
     public func setTopAndLeadingOnly(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.topAndLeadingOnly != enabled else {
@@ -341,10 +347,12 @@ public struct TileEdgeHighlightPresetCardView: View {
                     Text(darkDimButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleTopAndLeadingOnly?() }) {
                     Text(topLeadingButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

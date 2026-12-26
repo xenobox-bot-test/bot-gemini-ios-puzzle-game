@@ -41,6 +41,16 @@ final class BoardTintOverlayPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStrength(.mild))
         XCTAssertTrue(controller.setPauseWhenGameOver(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Mild (auto-appearance)")
+
+        XCTAssertTrue(controller.selectStrength(.none))
+        XCTAssertFalse(controller.setFollowSystemAppearance(false))
+        XCTAssertFalse(controller.setPauseWhenGameOver(true))
+        XCTAssertTrue(controller.snapshot.followSystemAppearance)
+        XCTAssertFalse(controller.snapshot.pauseWhenGameOver)
+
+        XCTAssertTrue(controller.selectStrength(.vivid))
+        XCTAssertTrue(controller.setFollowSystemAppearance(false))
+        XCTAssertFalse(controller.snapshot.followSystemAppearance)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

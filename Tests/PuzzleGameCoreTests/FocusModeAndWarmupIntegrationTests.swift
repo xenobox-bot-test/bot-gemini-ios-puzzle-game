@@ -103,5 +103,35 @@ final class FocusModeAndWarmupIntegrationTests: XCTestCase {
         XCTAssertTrue(viewModel.warmupDrillSnapshot?.completedSteps.isEmpty ?? false)
         XCTAssertEqual(assembly.personalBestArchiveSnapshot?.overallBestScore, 0)
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testHeaderViewMasksScoreAndProgressWhenFocusModeHidesScore() {
+        let visibleHeader = PuzzleHeaderView(
+            currentScore: 1200,
+            bestScore: 2400,
+            canUndo: true,
+            selectedSize: .fourByFour,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in }
+        )
+        XCTAssertFalse(visibleHeader.isScoreHidden)
+        XCTAssertTrue(visibleHeader.shouldShowBestProgress)
+        XCTAssertEqual(visibleHeader.headerAccessibilitySummary, "Score: 1200, Best: 2400, Board size: 4x4")
+
+        let hiddenHeader = PuzzleHeaderView(
+            currentScore: 1200,
+            bestScore: 2400,
+            canUndo: true,
+            selectedSize: .fourByFour,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in },
+            isScoreHidden: true
+        )
+        XCTAssertTrue(hiddenHeader.isScoreHidden)
+        XCTAssertFalse(hiddenHeader.shouldShowBestProgress)
+        XCTAssertEqual(hiddenHeader.headerAccessibilitySummary, "Score hidden in focus mode, Board size: 4x4")
+    }
     #endif
 }

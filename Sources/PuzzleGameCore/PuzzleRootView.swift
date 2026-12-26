@@ -966,7 +966,8 @@ public struct PuzzleRootView: View {
                 selectedSize: state.selectedSize,
                 onUndo: onUndo,
                 onReset: onReset,
-                onSelectSize: onSelectSize
+                onSelectSize: onSelectSize,
+                isScoreHidden: shouldHideScoreInFocusMode
             )
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(state.headerAccessibilityLabel))

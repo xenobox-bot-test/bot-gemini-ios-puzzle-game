@@ -297,6 +297,20 @@ public struct VictoryConfettiPresetCardView: View {
         }
     }
 
+    public var ecoModeButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "Eco Mode: Disabled"
+        }
+        return snapshot.reduceInLowPowerMode ? "Eco Mode: On" : "Eco Mode: Off"
+    }
+
+    public var motionSafeButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "Motion Safe: Disabled"
+        }
+        return snapshot.respectReduceMotion ? "Motion Safe: On" : "Motion Safe: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Victory confetti: \(snapshot.statusLabel)"]
         guard snapshot.isEnabled else {
@@ -334,12 +348,12 @@ public struct VictoryConfettiPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleReduceInLowPowerMode?() }) {
-                    Text(snapshot.reduceInLowPowerMode ? "Eco Mode: On" : "Eco Mode: Off")
+                    Text(ecoModeButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleRespectReduceMotion?() }) {
-                    Text(snapshot.respectReduceMotion ? "Motion Safe: On" : "Motion Safe: Off")
+                    Text(motionSafeButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isEnabled)

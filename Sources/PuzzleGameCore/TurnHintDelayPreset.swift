@@ -298,6 +298,20 @@ public struct TurnHintDelayPresetCardView: View {
         }
     }
 
+    public var beginnerButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "Beginner: Disabled"
+        }
+        return snapshot.shortenForBeginners ? "Beginner: On" : "Beginner: Off"
+    }
+
+    public var idlePauseButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "Idle Pause: Disabled"
+        }
+        return snapshot.pauseWhenIdleOverLimit ? "Idle Pause: On" : "Idle Pause: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Turn hint delay: \(snapshot.statusLabel)"]
         guard snapshot.isEnabled else {
@@ -335,12 +349,12 @@ public struct TurnHintDelayPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleShortenForBeginners?() }) {
-                    Text(snapshot.shortenForBeginners ? "Beginner: On" : "Beginner: Off")
+                    Text(beginnerButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isEnabled)
                 Button(action: { onTogglePauseWhenIdleOverLimit?() }) {
-                    Text(snapshot.pauseWhenIdleOverLimit ? "Idle Pause: On" : "Idle Pause: Off")
+                    Text(idlePauseButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isEnabled)

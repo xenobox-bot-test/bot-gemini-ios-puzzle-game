@@ -147,6 +147,9 @@ public final class PersonalBestArchiveController {
             lastError = .invalidBoardSize
             return false
         }
+        guard lastError != .corruptedData else {
+            return false
+        }
         let existing = snapshot.entriesBySize[boardSize]
         let clampedScore = max(0, score)
         let clampedTile = max(0, highestTile)

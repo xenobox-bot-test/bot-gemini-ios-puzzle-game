@@ -166,6 +166,9 @@ public struct PuzzleRootView: View {
     public let tileDiscoveryLogSnapshot: TileDiscoveryLogSnapshot?
     public let tileDiscoveryLogError: TileDiscoveryLogError?
     public let onResetTileDiscoveryLog: (() -> Void)?
+    public let sessionGoalChecklistSnapshot: SessionGoalChecklistSnapshot?
+    public let sessionGoalChecklistError: SessionGoalChecklistError?
+    public let onResetSessionGoalChecklist: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -325,6 +328,9 @@ public struct PuzzleRootView: View {
         tileDiscoveryLogSnapshot: TileDiscoveryLogSnapshot? = nil,
         tileDiscoveryLogError: TileDiscoveryLogError? = nil,
         onResetTileDiscoveryLog: (() -> Void)? = nil,
+        sessionGoalChecklistSnapshot: SessionGoalChecklistSnapshot? = nil,
+        sessionGoalChecklistError: SessionGoalChecklistError? = nil,
+        onResetSessionGoalChecklist: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -482,6 +488,9 @@ public struct PuzzleRootView: View {
         self.tileDiscoveryLogSnapshot = tileDiscoveryLogSnapshot
         self.tileDiscoveryLogError = tileDiscoveryLogError
         self.onResetTileDiscoveryLog = onResetTileDiscoveryLog
+        self.sessionGoalChecklistSnapshot = sessionGoalChecklistSnapshot
+        self.sessionGoalChecklistError = sessionGoalChecklistError
+        self.onResetSessionGoalChecklist = onResetSessionGoalChecklist
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -718,6 +727,7 @@ public struct PuzzleRootView: View {
         if undoStreakError != nil { count += 1 }
         if milestoneCelebrationError != nil { count += 1 }
         if tileDiscoveryLogError != nil { count += 1 }
+        if sessionGoalChecklistError != nil { count += 1 }
         return count
     }
 
@@ -1517,6 +1527,18 @@ public struct PuzzleRootView: View {
 
             if let tileDiscoveryLogSnapshot {
                 TileDiscoveryLogCardView(snapshot: tileDiscoveryLogSnapshot)
+                    .opacity(secondaryChromeOpacity)
+            }
+
+            if let sessionGoalChecklistError {
+                SessionGoalChecklistErrorBannerView(
+                    error: sessionGoalChecklistError,
+                    onReset: onResetSessionGoalChecklist
+                )
+            }
+
+            if let sessionGoalChecklistSnapshot {
+                SessionGoalChecklistCardView(snapshot: sessionGoalChecklistSnapshot)
                     .opacity(secondaryChromeOpacity)
             }
 

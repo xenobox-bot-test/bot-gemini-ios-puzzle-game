@@ -155,6 +155,13 @@ final class ScoreTargetAlertIntegrationTests: XCTestCase {
         XCTAssertTrue(assembly.scoreTargetAlertSnapshot?.hasReachedTarget ?? false)
         XCTAssertEqual(assembly.scoreTargetAlertSnapshot?.reachedScore, 1024)
         XCTAssertTrue(assembly.scoreTargetAlertSnapshot?.isAlertVisible ?? false)
+
+        XCTAssertTrue(assembly.dismissScoreTargetAlert())
+        XCTAssertFalse(assembly.scoreTargetAlertSnapshot?.isAlertVisible ?? true)
+        XCTAssertFalse(assembly.setScoreTarget(1024))
+        XCTAssertTrue(assembly.scoreTargetAlertSnapshot?.hasReachedTarget ?? false)
+        XCTAssertEqual(assembly.scoreTargetAlertSnapshot?.reachedScore, 1024)
+        XCTAssertFalse(assembly.scoreTargetAlertSnapshot?.isAlertVisible ?? true)
     }
     #endif
 

@@ -41,8 +41,30 @@ final class TileDiscoveryLogTests: XCTestCase {
         XCTAssertEqual(controller.snapshot, TileDiscoveryLogSnapshot())
         XCTAssertEqual(
             TileDiscoveryLogError.invalidTileValue.userFacingMessage,
-            "Discovered tile value must be at least 2."
+            "Discovered tile value must be a power of 2 (at least 2)."
         )
+    }
+
+    func testNonPowerOfTwoTileValuesAreRejectedAndFiltered() {
+        let filteredSnapshot = TileDiscoveryLogSnapshot(entries: [
+            TileDiscoveryEntry(tileValue: 3, firstDiscoveredAt: Date(timeIntervalSince1970: 10)),
+            TileDiscoveryEntry(tileValue: 4, firstDiscoveredAt: Date(timeIntervalSince1970: 20)),
+            TileDiscoveryEntry(tileValue: 6, firstDiscoveredAt: Date(timeIntervalSince1970: 30))
+        ])
+        XCTAssertEqual(filteredSnapshot.totalUniqueTiles, 1)
+        XCTAssertEqual(filteredSnapshot.highestDiscoveredTile, 4)
+
+        let controller = TileDiscoveryLogController(store: InMemoryTileDiscoveryLogStore())
+        XCTAssertFalse(controller.record(tileValue: 3))
+        XCTAssertEqual(controller.lastError, .invalidTileValue)
+        XCTAssertEqual(controller.snapshot, TileDiscoveryLogSnapshot())
+
+        let newlyAdded = controller.recordBoardValues([-2, 0, 1, 3, 6, 8, 100])
+        XCTAssertEqual(newlyAdded, 1)
+        XCTAssertEqual(controller.snapshot.highestDiscoveredTile, 8)
+        XCTAssertTrue(controller.snapshot.hasDiscovered(8))
+        XCTAssertFalse(controller.snapshot.hasDiscovered(3))
+        XCTAssertFalse(controller.snapshot.hasDiscovered(100))
     }
 
     func testUserDefaultsPersistenceAndReset() {

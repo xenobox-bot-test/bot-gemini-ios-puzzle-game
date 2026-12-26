@@ -860,6 +860,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileSurfaceHaloAmplifyOnMerge: (() -> Void)?
     public let onToggleTileSurfaceHaloSoftenInReducedMotion: (() -> Void)?
     public let onResetTileSurfaceHaloPreset: (() -> Void)?
+    public let tileSoftGlowPresetSnapshot: TileSoftGlowPresetSnapshot?
+    public let tileSoftGlowPresetError: TileSoftGlowPresetError?
+    public let onSelectTileSoftGlowStyle: ((TileSoftGlowStyle) -> Void)?
+    public let onToggleTileSoftGlowBoostOnHighTile: (() -> Void)?
+    public let onToggleTileSoftGlowSoftenInNightMode: (() -> Void)?
+    public let onResetTileSoftGlowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1713,6 +1719,12 @@ public struct PuzzleRootView: View {
         onToggleTileSurfaceHaloAmplifyOnMerge: (() -> Void)? = nil,
         onToggleTileSurfaceHaloSoftenInReducedMotion: (() -> Void)? = nil,
         onResetTileSurfaceHaloPreset: (() -> Void)? = nil,
+        tileSoftGlowPresetSnapshot: TileSoftGlowPresetSnapshot? = nil,
+        tileSoftGlowPresetError: TileSoftGlowPresetError? = nil,
+        onSelectTileSoftGlowStyle: ((TileSoftGlowStyle) -> Void)? = nil,
+        onToggleTileSoftGlowBoostOnHighTile: (() -> Void)? = nil,
+        onToggleTileSoftGlowSoftenInNightMode: (() -> Void)? = nil,
+        onResetTileSoftGlowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2564,6 +2576,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileSurfaceHaloAmplifyOnMerge = onToggleTileSurfaceHaloAmplifyOnMerge
         self.onToggleTileSurfaceHaloSoftenInReducedMotion = onToggleTileSurfaceHaloSoftenInReducedMotion
         self.onResetTileSurfaceHaloPreset = onResetTileSurfaceHaloPreset
+        self.tileSoftGlowPresetSnapshot = tileSoftGlowPresetSnapshot
+        self.tileSoftGlowPresetError = tileSoftGlowPresetError
+        self.onSelectTileSoftGlowStyle = onSelectTileSoftGlowStyle
+        self.onToggleTileSoftGlowBoostOnHighTile = onToggleTileSoftGlowBoostOnHighTile
+        self.onToggleTileSoftGlowSoftenInNightMode = onToggleTileSoftGlowSoftenInNightMode
+        self.onResetTileSoftGlowPreset = onResetTileSoftGlowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2918,6 +2936,7 @@ public struct PuzzleRootView: View {
         if tileEdgeFadePresetError != nil { count += 1 }
         if boardInsetGlowPresetError != nil { count += 1 }
         if tileSurfaceHaloPresetError != nil { count += 1 }
+        if tileSoftGlowPresetError != nil { count += 1 }
         return count
     }
 
@@ -5502,6 +5521,14 @@ public struct PuzzleRootView: View {
                 )
                 .opacity(secondaryChromeOpacity)
             }
+
+            if let tileSoftGlowPresetError {
+                TileSoftGlowPresetErrorBannerView(
+                    error: tileSoftGlowPresetError,
+                    onReset: onResetTileSoftGlowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
             if let boardInsetGlowPresetSnapshot {
                 BoardInsetGlowPresetCardView(
                     snapshot: boardInsetGlowPresetSnapshot,
@@ -5518,6 +5545,16 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileSurfaceHaloStyle,
                     onToggleAmplifyOnMerge: onToggleTileSurfaceHaloAmplifyOnMerge,
                     onToggleSoftenInReducedMotion: onToggleTileSurfaceHaloSoftenInReducedMotion
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+
+            if let tileSoftGlowPresetSnapshot {
+                TileSoftGlowPresetCardView(
+                    snapshot: tileSoftGlowPresetSnapshot,
+                    onSelectStyle: onSelectTileSoftGlowStyle,
+                    onToggleBoostOnHighTile: onToggleTileSoftGlowBoostOnHighTile,
+                    onToggleSoftenInNightMode: onToggleTileSoftGlowSoftenInNightMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

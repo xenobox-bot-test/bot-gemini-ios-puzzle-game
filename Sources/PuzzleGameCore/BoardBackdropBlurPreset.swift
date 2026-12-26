@@ -198,6 +198,9 @@ public final class BoardBackdropBlurPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.respectReduceTransparency != enabled else {
             return false
         }
@@ -211,6 +214,9 @@ public final class BoardBackdropBlurPresetController {
     @discardableResult
     public func setTintWithThemeColor(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.tintWithThemeColor != enabled else {
@@ -339,10 +345,12 @@ public struct BoardBackdropBlurPresetCardView: View {
                     Text(transparencySafeButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleTintWithThemeColor?() }) {
                     Text(themeTintButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

@@ -40,6 +40,12 @@ final class BoardInnerHighlightPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.bevel))
         XCTAssertTrue(controller.setTopEdgeOnly(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Bevel (dark-soft)")
+
+        XCTAssertTrue(controller.selectStyle(.none))
+        XCTAssertFalse(controller.setSoftenInDarkMode(false))
+        XCTAssertFalse(controller.setTopEdgeOnly(true))
+        XCTAssertTrue(controller.snapshot.softenInDarkMode)
+        XCTAssertFalse(controller.snapshot.topEdgeOnly)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

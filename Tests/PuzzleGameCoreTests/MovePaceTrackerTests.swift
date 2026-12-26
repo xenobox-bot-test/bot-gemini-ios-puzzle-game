@@ -48,6 +48,10 @@ final class MovePaceTrackerTests: XCTestCase {
         let store = UserDefaultsMovePaceStore(userDefaults: defaults, key: key)
         let controller = MovePaceController(store: store)
         XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertFalse(controller.recordSession(moves: 20, durationSeconds: 60))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(controller.snapshot.totalMoves, 0)
+        XCTAssertEqual(defaults.data(forKey: key), Data("broken".utf8))
 
         XCTAssertFalse(controller.recordSession(moves: 0, durationSeconds: 60))
         XCTAssertEqual(controller.lastError, .invalidSession)
@@ -57,6 +61,45 @@ final class MovePaceTrackerTests: XCTestCase {
 
         controller.reset()
         XCTAssertNil(controller.lastError)
+    }
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveStore: MovePaceStore {
+            enum SimulatedError: Error {
+                case diskFull
+            }
+
+            var shouldFail = false
+            var stored = MovePaceSnapshot()
+
+            func load() throws -> MovePaceSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: MovePaceSnapshot) throws {
+                if shouldFail {
+                    throw SimulatedError.diskFull
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = MovePaceSnapshot()
+            }
+        }
+
+        let store = FailingSaveStore()
+        let controller = MovePaceController(store: store)
+        XCTAssertTrue(controller.recordSession(moves: 40, durationSeconds: 120))
+        XCTAssertEqual(controller.snapshot.totalMoves, 40)
+        XCTAssertEqual(controller.snapshot.totalActiveSeconds, 120, accuracy: 0.001)
+
+        store.shouldFail = true
+        XCTAssertFalse(controller.recordSession(moves: 20, durationSeconds: 30))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot.totalMoves, 40)
+        XCTAssertEqual(controller.snapshot.totalActiveSeconds, 120, accuracy: 0.001)
+        XCTAssertEqual(controller.snapshot.bestMovesPerMinute, 20.0, accuracy: 0.001)
     }
 
     #if canImport(SwiftUI)

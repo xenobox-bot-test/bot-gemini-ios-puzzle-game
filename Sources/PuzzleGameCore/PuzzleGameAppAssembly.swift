@@ -109,6 +109,10 @@ public final class PuzzleGameAppAssembly {
     public let scorePopupStyleController: ScorePopupStyleController
     public let autoSaveIntervalPreferenceStore: AutoSaveIntervalPreferenceStore
     public let autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController
+    public let keyboardShortcutHintBannerStore: KeyboardShortcutHintBannerStore
+    public let keyboardShortcutHintBannerController: KeyboardShortcutHintBannerController
+    public let idleReminderBannerStore: IdleReminderBannerStore
+    public let idleReminderBannerController: IdleReminderBannerController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -170,6 +174,8 @@ public final class PuzzleGameAppAssembly {
         touchTargetSizePreferenceStore: TouchTargetSizePreferenceStore = InMemoryTouchTargetSizePreferenceStore(),
         scorePopupStyleStore: ScorePopupStyleStore = InMemoryScorePopupStyleStore(),
         autoSaveIntervalPreferenceStore: AutoSaveIntervalPreferenceStore = InMemoryAutoSaveIntervalPreferenceStore(),
+        keyboardShortcutHintBannerStore: KeyboardShortcutHintBannerStore = InMemoryKeyboardShortcutHintBannerStore(),
+        idleReminderBannerStore: IdleReminderBannerStore = InMemoryIdleReminderBannerStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -227,6 +233,8 @@ public final class PuzzleGameAppAssembly {
         let touchTargetSizePreferenceController = TouchTargetSizePreferenceController(store: touchTargetSizePreferenceStore)
         let scorePopupStyleController = ScorePopupStyleController(store: scorePopupStyleStore)
         let autoSaveIntervalPreferenceController = AutoSaveIntervalPreferenceController(store: autoSaveIntervalPreferenceStore)
+        let keyboardShortcutHintBannerController = KeyboardShortcutHintBannerController(store: keyboardShortcutHintBannerStore)
+        let idleReminderBannerController = IdleReminderBannerController(store: idleReminderBannerStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -343,6 +351,10 @@ public final class PuzzleGameAppAssembly {
         self.scorePopupStyleController = scorePopupStyleController
         self.autoSaveIntervalPreferenceStore = autoSaveIntervalPreferenceStore
         self.autoSaveIntervalPreferenceController = autoSaveIntervalPreferenceController
+        self.keyboardShortcutHintBannerStore = keyboardShortcutHintBannerStore
+        self.keyboardShortcutHintBannerController = keyboardShortcutHintBannerController
+        self.idleReminderBannerStore = idleReminderBannerStore
+        self.idleReminderBannerController = idleReminderBannerController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -398,7 +410,9 @@ public final class PuzzleGameAppAssembly {
             boardContrastPresetController: boardContrastPresetController,
             touchTargetSizePreferenceController: touchTargetSizePreferenceController,
             scorePopupStyleController: scorePopupStyleController,
-            autoSaveIntervalPreferenceController: autoSaveIntervalPreferenceController
+            autoSaveIntervalPreferenceController: autoSaveIntervalPreferenceController,
+            keyboardShortcutHintBannerController: keyboardShortcutHintBannerController,
+            idleReminderBannerController: idleReminderBannerController
         )
     }
 
@@ -463,6 +477,8 @@ public final class PuzzleGameAppAssembly {
         touchTargetSizePreferenceKey: String = "puzzle_game.touch_target_size_preference.v1",
         scorePopupStyleKey: String = "puzzle_game.score_popup_style.v1",
         autoSaveIntervalPreferenceKey: String = "puzzle_game.auto_save_interval_preference.v1",
+        keyboardShortcutHintBannerKey: String = "puzzle_game.keyboard_shortcut_hint_banner.v1",
+        idleReminderBannerKey: String = "puzzle_game.idle_reminder_banner.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -686,6 +702,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: autoSaveIntervalPreferenceKey
         )
+        let keyboardShortcutHintBannerStore = UserDefaultsKeyboardShortcutHintBannerStore(
+            userDefaults: userDefaults,
+            key: keyboardShortcutHintBannerKey
+        )
+        let idleReminderBannerStore = UserDefaultsIdleReminderBannerStore(
+            userDefaults: userDefaults,
+            key: idleReminderBannerKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -742,6 +766,8 @@ public final class PuzzleGameAppAssembly {
             touchTargetSizePreferenceStore: touchTargetSizePreferenceStore,
             scorePopupStyleStore: scorePopupStyleStore,
             autoSaveIntervalPreferenceStore: autoSaveIntervalPreferenceStore,
+            keyboardShortcutHintBannerStore: keyboardShortcutHintBannerStore,
+            idleReminderBannerStore: idleReminderBannerStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1914,6 +1940,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetAutoSaveIntervalPreference()
     }
 
+    public var keyboardShortcutHintBannerSnapshot: KeyboardShortcutHintBannerSnapshot? {
+        gameViewModel.keyboardShortcutHintBannerSnapshot
+    }
+
+    public var lastKeyboardShortcutHintBannerError: KeyboardShortcutHintBannerError? {
+        gameViewModel.lastKeyboardShortcutHintBannerError
+    }
+
+    @discardableResult
+    public func selectKeyboardShortcutHintLayout(_ layout: KeyboardShortcutHintLayout) -> Bool {
+        gameViewModel.selectKeyboardShortcutHintLayout(layout)
+    }
+
+    @discardableResult
+    public func dismissKeyboardShortcutHintBanner() -> Bool {
+        gameViewModel.dismissKeyboardShortcutHintBanner()
+    }
+
+    @discardableResult
+    public func showKeyboardShortcutHintBanner() -> Bool {
+        gameViewModel.showKeyboardShortcutHintBanner()
+    }
+
+    public func resetKeyboardShortcutHintBanner() {
+        gameViewModel.resetKeyboardShortcutHintBanner()
+    }
+
+    public var idleReminderBannerSnapshot: IdleReminderBannerSnapshot? {
+        gameViewModel.idleReminderBannerSnapshot
+    }
+
+    public var lastIdleReminderBannerError: IdleReminderBannerError? {
+        gameViewModel.lastIdleReminderBannerError
+    }
+
+    @discardableResult
+    public func setIdleReminderBannerEnabled(_ isEnabled: Bool) -> Bool {
+        gameViewModel.setIdleReminderBannerEnabled(isEnabled)
+    }
+
+    @discardableResult
+    public func setIdleReminderBannerDelaySeconds(_ seconds: Int) -> Bool {
+        gameViewModel.setIdleReminderBannerDelaySeconds(seconds)
+    }
+
+    @discardableResult
+    public func recordIdleReminderBannerShown() -> Bool {
+        gameViewModel.recordIdleReminderBannerShown()
+    }
+
+    public func resetIdleReminderBanner() {
+        gameViewModel.resetIdleReminderBanner()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1969,6 +2049,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTouchTargetSizePreference()
         gameViewModel.resetScorePopupStyle()
         gameViewModel.resetAutoSaveIntervalPreference()
+        gameViewModel.resetKeyboardShortcutHintBanner()
+        gameViewModel.resetIdleReminderBanner()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

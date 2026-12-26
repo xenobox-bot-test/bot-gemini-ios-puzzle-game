@@ -558,6 +558,26 @@ public final class PuzzleGameViewModel: ObservableObject {
                 personalBestArchiveSnapshot = personalBestArchiveController.snapshot
                 lastPersonalBestArchiveError = personalBestArchiveController.lastError
             }
+            if let warmupDrillController {
+                let dateFormatter = DateFormatter()
+                dateFormatter.calendar = Calendar(identifier: .gregorian)
+                dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+                dateFormatter.timeZone = TimeZone(secondsFromGMT: 0)
+                dateFormatter.dateFormat = "yyyy-MM-dd"
+                let dateKey = dateFormatter.string(from: now)
+                let mergesDelta = max(0, rootState.comboSnapshot.totalMerges - previousMerges)
+                if mergesDelta > 0 {
+                    _ = warmupDrillController.completeStep(.mergeCombo, dateIdentifier: dateKey)
+                }
+                if cornerAnchorSnapshot?.anchoredCount ?? 0 > 0 {
+                    _ = warmupDrillController.completeStep(.cleanCorner, dateIdentifier: dateKey)
+                }
+                if rootState.currentScore >= 8 {
+                    _ = warmupDrillController.completeStep(.scoreSprint, dateIdentifier: dateKey)
+                }
+                warmupDrillSnapshot = warmupDrillController.snapshot
+                lastWarmupDrillError = warmupDrillController.lastError
+            }
         }
         if let moveReplayTimelineController, rootState.board != previousBoard {
             let scoreDelta = max(0, rootState.currentScore - previousScore)

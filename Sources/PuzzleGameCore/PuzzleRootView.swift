@@ -653,6 +653,18 @@ public struct PuzzleRootView: View {
         activeStoreErrorCount > 0
     }
 
+    public var shouldHideScoreInFocusMode: Bool {
+        focusModeSnapshot?.hideScoreDuringRun == true && state.isBoardPlaying
+    }
+
+    public var shouldHideTimerInFocusMode: Bool {
+        focusModeSnapshot?.hideTimerDuringRun == true && state.isBoardPlaying
+    }
+
+    public var shouldDimChromeInFocusMode: Bool {
+        focusModeSnapshot?.dimBackgroundChrome == true
+    }
+
     public var storeErrorRecoverySeverity: StoreErrorRecoverySeverity {
         switch activeStoreErrorCount {
         case 0:
@@ -960,6 +972,7 @@ public struct PuzzleRootView: View {
             .accessibilityLabel(Text(state.headerAccessibilityLabel))
 
             MergeComboBadgeView(snapshot: state.comboSnapshot, palette: palette)
+                .opacity(shouldDimChromeInFocusMode ? 0.85 : 1.0)
 
             if let summary = storeErrorRecoverySummary, let hint = storeErrorRecoveryHint {
                 StoreErrorRecoverySummaryBannerView(
@@ -1135,7 +1148,7 @@ public struct PuzzleRootView: View {
                 )
             }
 
-            if let playtimeSessionSnapshot {
+            if let playtimeSessionSnapshot, !shouldHideTimerInFocusMode {
                 PlaytimeSummaryCardView(snapshot: playtimeSessionSnapshot)
             }
 

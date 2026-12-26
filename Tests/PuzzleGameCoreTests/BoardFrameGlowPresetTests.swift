@@ -40,6 +40,16 @@ final class BoardFrameGlowPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectLevel(.moderate))
         XCTAssertTrue(controller.setSuppressInFocusMode(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Moderate (themed)")
+
+        XCTAssertTrue(controller.selectLevel(.off))
+        XCTAssertFalse(controller.setTintWithTheme(false))
+        XCTAssertFalse(controller.setSuppressInFocusMode(true))
+        XCTAssertTrue(controller.snapshot.tintWithTheme)
+        XCTAssertFalse(controller.snapshot.suppressInFocusMode)
+
+        XCTAssertTrue(controller.selectLevel(.vivid))
+        XCTAssertTrue(controller.setTintWithTheme(false))
+        XCTAssertFalse(controller.snapshot.tintWithTheme)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

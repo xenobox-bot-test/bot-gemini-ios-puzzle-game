@@ -41,6 +41,16 @@ final class BoardCornerGlowPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectIntensity(.warm))
         XCTAssertTrue(controller.setDisableInLowPowerMode(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Warm (best-pulse)")
+
+        XCTAssertTrue(controller.selectIntensity(.off))
+        XCTAssertFalse(controller.setPulseOnNewBest(false))
+        XCTAssertFalse(controller.setDisableInLowPowerMode(true))
+        XCTAssertTrue(controller.snapshot.pulseOnNewBest)
+        XCTAssertFalse(controller.snapshot.disableInLowPowerMode)
+
+        XCTAssertTrue(controller.selectIntensity(.bright))
+        XCTAssertTrue(controller.setPulseOnNewBest(false))
+        XCTAssertFalse(controller.snapshot.pulseOnNewBest)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

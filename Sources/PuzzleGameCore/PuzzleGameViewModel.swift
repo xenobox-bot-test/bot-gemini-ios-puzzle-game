@@ -316,6 +316,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileSubtleRimPresetError: TileSubtleRimPresetError?
     @Published public private(set) var boardAccentGlowPresetSnapshot: BoardAccentGlowPresetSnapshot?
     @Published public private(set) var lastBoardAccentGlowPresetError: BoardAccentGlowPresetError?
+    @Published public private(set) var boardMatBorderPresetSnapshot: BoardMatBorderPresetSnapshot?
+    @Published public private(set) var lastBoardMatBorderPresetError: BoardMatBorderPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -475,6 +477,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardEdgeShadowPresetController: BoardEdgeShadowPresetController?
     public let tileSubtleRimPresetController: TileSubtleRimPresetController?
     public let boardAccentGlowPresetController: BoardAccentGlowPresetController?
+    public let boardMatBorderPresetController: BoardMatBorderPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -754,7 +757,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileFaceGrainPresetController: TileFaceGrainPresetController? = nil,
         boardEdgeShadowPresetController: BoardEdgeShadowPresetController? = nil,
         tileSubtleRimPresetController: TileSubtleRimPresetController? = nil,
-        boardAccentGlowPresetController: BoardAccentGlowPresetController? = nil
+        boardAccentGlowPresetController: BoardAccentGlowPresetController? = nil,
+        boardMatBorderPresetController: BoardMatBorderPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1211,6 +1215,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardAccentGlowPresetController = boardAccentGlowPresetController
         self.boardAccentGlowPresetSnapshot = boardAccentGlowPresetController?.snapshot
         self.lastBoardAccentGlowPresetError = boardAccentGlowPresetController?.lastError
+        self.boardMatBorderPresetController = boardMatBorderPresetController
+        self.boardMatBorderPresetSnapshot = boardMatBorderPresetController?.snapshot
+        self.lastBoardMatBorderPresetError = boardMatBorderPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -5800,6 +5807,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardAccentGlowPresetError = boardAccentGlowPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardMatBorderStyle(_ style: BoardMatBorderStyle) -> Bool {
+        let didSelect = boardMatBorderPresetController?.selectStyle(style) ?? false
+        boardMatBorderPresetSnapshot = boardMatBorderPresetController?.snapshot
+        lastBoardMatBorderPresetError = boardMatBorderPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardMatBorderExpandOnLargeBoard(_ enabled: Bool) -> Bool {
+        let didUpdate = boardMatBorderPresetController?.setExpandOnLargeBoard(enabled) ?? false
+        boardMatBorderPresetSnapshot = boardMatBorderPresetController?.snapshot
+        lastBoardMatBorderPresetError = boardMatBorderPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardMatBorderMuteInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardMatBorderPresetController?.setMuteInDarkMode(enabled) ?? false
+        boardMatBorderPresetSnapshot = boardMatBorderPresetController?.snapshot
+        lastBoardMatBorderPresetError = boardMatBorderPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardMatBorderPreset() {
+        boardMatBorderPresetController?.reset()
+        boardMatBorderPresetSnapshot = boardMatBorderPresetController?.snapshot
+        lastBoardMatBorderPresetError = boardMatBorderPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -6989,6 +7026,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardAccentGlowReactToNewBest: { let current = viewModel.boardAccentGlowPresetSnapshot?.reactToNewBest ?? true; _ = viewModel.setBoardAccentGlowReactToNewBest(!current) },
             onToggleBoardAccentGlowDimInLowPowerMode: { let current = viewModel.boardAccentGlowPresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardAccentGlowDimInLowPowerMode(!current) },
             onResetBoardAccentGlowPreset: { viewModel.resetBoardAccentGlowPreset() },
+            boardMatBorderPresetSnapshot: viewModel.boardMatBorderPresetSnapshot,
+            boardMatBorderPresetError: viewModel.lastBoardMatBorderPresetError,
+            onSelectBoardMatBorderStyle: { _ = viewModel.selectBoardMatBorderStyle($0) },
+            onToggleBoardMatBorderExpandOnLargeBoard: { let current = viewModel.boardMatBorderPresetSnapshot?.expandOnLargeBoard ?? true; _ = viewModel.setBoardMatBorderExpandOnLargeBoard(!current) },
+            onToggleBoardMatBorderMuteInDarkMode: { let current = viewModel.boardMatBorderPresetSnapshot?.muteInDarkMode ?? true; _ = viewModel.setBoardMatBorderMuteInDarkMode(!current) },
+            onResetBoardMatBorderPreset: { viewModel.resetBoardMatBorderPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

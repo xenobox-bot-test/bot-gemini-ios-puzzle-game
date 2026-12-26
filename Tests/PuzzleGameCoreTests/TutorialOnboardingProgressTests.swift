@@ -62,6 +62,62 @@ final class TutorialOnboardingProgressTests: XCTestCase {
         XCTAssertEqual(brokenController.snapshot.completedSteps, [])
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingTutorialOnboardingStore: TutorialOnboardingStore {
+            var stored: TutorialOnboardingSnapshot?
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> TutorialOnboardingSnapshot? {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: TutorialOnboardingSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let corruptedStore = FailingTutorialOnboardingStore()
+        corruptedStore.loadError = TutorialOnboardingError.corruptedData
+        let corruptedController = TutorialOnboardingController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.completeStep(.swipeBasics))
+        corruptedController.skipTutorial()
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot, TutorialOnboardingSnapshot())
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.restart()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.completeStep(.swipeBasics))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingTutorialOnboardingStore()
+        let saveFailController = TutorialOnboardingController(store: saveFailStore)
+        XCTAssertTrue(saveFailController.completeStep(.swipeBasics))
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = NSError(domain: "TutorialOnboardingProgressTests", code: 1)
+        XCTAssertFalse(saveFailController.completeStep(.mergeMatchingTiles))
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testProgressCardText() {

@@ -185,21 +185,28 @@ public final class TutorialOnboardingController {
 
     @discardableResult
     public func completeStep(_ step: TutorialOnboardingStep) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         if snapshot.isSkipped {
             lastError = .tutorialAlreadySkipped
             return false
         }
-        guard snapshot.complete(step) else {
+        var next = snapshot
+        guard next.complete(step) else {
             lastError = .stepAlreadyCompleted(step)
             return false
         }
-        persist()
-        return true
+        return persist(next)
     }
 
     public func skipTutorial() {
-        snapshot.skipAll()
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.skipAll()
+        persist(next)
     }
 
     public func clearError() {
@@ -212,14 +219,22 @@ public final class TutorialOnboardingController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: TutorialOnboardingSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as TutorialOnboardingError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

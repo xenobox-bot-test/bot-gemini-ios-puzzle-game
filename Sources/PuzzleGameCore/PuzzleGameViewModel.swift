@@ -266,6 +266,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileDropBouncePresetError: TileDropBouncePresetError?
     @Published public private(set) var tileBevelEdgePresetSnapshot: TileBevelEdgePresetSnapshot?
     @Published public private(set) var lastTileBevelEdgePresetError: TileBevelEdgePresetError?
+    @Published public private(set) var boardAmbientGlowPresetSnapshot: BoardAmbientGlowPresetSnapshot?
+    @Published public private(set) var lastBoardAmbientGlowPresetError: BoardAmbientGlowPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -400,6 +402,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController?
     public let tileDropBouncePresetController: TileDropBouncePresetController?
     public let tileBevelEdgePresetController: TileBevelEdgePresetController?
+    public let boardAmbientGlowPresetController: BoardAmbientGlowPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -654,7 +657,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardCornerBevelPresetController: BoardCornerBevelPresetController? = nil,
         boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController? = nil,
         tileDropBouncePresetController: TileDropBouncePresetController? = nil,
-        tileBevelEdgePresetController: TileBevelEdgePresetController? = nil
+        tileBevelEdgePresetController: TileBevelEdgePresetController? = nil,
+        boardAmbientGlowPresetController: BoardAmbientGlowPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1036,6 +1040,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileBevelEdgePresetController = tileBevelEdgePresetController
         self.tileBevelEdgePresetSnapshot = tileBevelEdgePresetController?.snapshot
         self.lastTileBevelEdgePresetError = tileBevelEdgePresetController?.lastError
+        self.boardAmbientGlowPresetController = boardAmbientGlowPresetController
+        self.boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
+        self.lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -4875,6 +4882,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileBevelEdgePresetError = tileBevelEdgePresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardAmbientGlowStyle(_ style: BoardAmbientGlowStyle) -> Bool {
+        let didSelect = boardAmbientGlowPresetController?.selectStyle(style) ?? false
+        boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
+        lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardAmbientGlowFollowScoreTier(_ enabled: Bool) -> Bool {
+        let didUpdate = boardAmbientGlowPresetController?.setFollowScoreTier(enabled) ?? false
+        boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
+        lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardAmbientGlowSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardAmbientGlowPresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
+        lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardAmbientGlowPreset() {
+        boardAmbientGlowPresetController?.reset()
+        boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
+        lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -5914,6 +5951,12 @@ public struct PuzzleGameScreen: View {
             onToggleTileBevelEdgeHighlightTopEdge: { let current = viewModel.tileBevelEdgePresetSnapshot?.highlightTopEdge ?? true; _ = viewModel.setTileBevelEdgeHighlightTopEdge(!current) },
             onToggleTileBevelEdgeSoftenInDarkMode: { let current = viewModel.tileBevelEdgePresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileBevelEdgeSoftenInDarkMode(!current) },
             onResetTileBevelEdgePreset: { viewModel.resetTileBevelEdgePreset() },
+            boardAmbientGlowPresetSnapshot: viewModel.boardAmbientGlowPresetSnapshot,
+            boardAmbientGlowPresetError: viewModel.lastBoardAmbientGlowPresetError,
+            onSelectBoardAmbientGlowStyle: { _ = viewModel.selectBoardAmbientGlowStyle($0) },
+            onToggleBoardAmbientGlowFollowScoreTier: { let current = viewModel.boardAmbientGlowPresetSnapshot?.followScoreTier ?? true; _ = viewModel.setBoardAmbientGlowFollowScoreTier(!current) },
+            onToggleBoardAmbientGlowSoftenInDarkMode: { let current = viewModel.boardAmbientGlowPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardAmbientGlowSoftenInDarkMode(!current) },
+            onResetBoardAmbientGlowPreset: { viewModel.resetBoardAmbientGlowPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

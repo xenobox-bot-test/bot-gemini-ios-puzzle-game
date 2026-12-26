@@ -686,6 +686,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileBevelEdgeHighlightTopEdge: (() -> Void)?
     public let onToggleTileBevelEdgeSoftenInDarkMode: (() -> Void)?
     public let onResetTileBevelEdgePreset: (() -> Void)?
+    public let boardAmbientGlowPresetSnapshot: BoardAmbientGlowPresetSnapshot?
+    public let boardAmbientGlowPresetError: BoardAmbientGlowPresetError?
+    public let onSelectBoardAmbientGlowStyle: ((BoardAmbientGlowStyle) -> Void)?
+    public let onToggleBoardAmbientGlowFollowScoreTier: (() -> Void)?
+    public let onToggleBoardAmbientGlowSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardAmbientGlowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1365,6 +1371,12 @@ public struct PuzzleRootView: View {
         onToggleTileBevelEdgeHighlightTopEdge: (() -> Void)? = nil,
         onToggleTileBevelEdgeSoftenInDarkMode: (() -> Void)? = nil,
         onResetTileBevelEdgePreset: (() -> Void)? = nil,
+        boardAmbientGlowPresetSnapshot: BoardAmbientGlowPresetSnapshot? = nil,
+        boardAmbientGlowPresetError: BoardAmbientGlowPresetError? = nil,
+        onSelectBoardAmbientGlowStyle: ((BoardAmbientGlowStyle) -> Void)? = nil,
+        onToggleBoardAmbientGlowFollowScoreTier: (() -> Void)? = nil,
+        onToggleBoardAmbientGlowSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardAmbientGlowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2042,6 +2054,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileBevelEdgeHighlightTopEdge = onToggleTileBevelEdgeHighlightTopEdge
         self.onToggleTileBevelEdgeSoftenInDarkMode = onToggleTileBevelEdgeSoftenInDarkMode
         self.onResetTileBevelEdgePreset = onResetTileBevelEdgePreset
+        self.boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetSnapshot
+        self.boardAmbientGlowPresetError = boardAmbientGlowPresetError
+        self.onSelectBoardAmbientGlowStyle = onSelectBoardAmbientGlowStyle
+        self.onToggleBoardAmbientGlowFollowScoreTier = onToggleBoardAmbientGlowFollowScoreTier
+        self.onToggleBoardAmbientGlowSoftenInDarkMode = onToggleBoardAmbientGlowSoftenInDarkMode
+        self.onResetBoardAmbientGlowPreset = onResetBoardAmbientGlowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2367,6 +2385,7 @@ public struct PuzzleRootView: View {
         if boardSurfaceGrainPresetError != nil { count += 1 }
         if tileDropBouncePresetError != nil { count += 1 }
         if tileBevelEdgePresetError != nil { count += 1 }
+        if boardAmbientGlowPresetError != nil { count += 1 }
         return count
     }
 
@@ -4501,6 +4520,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileBevelEdgeStyle,
                     onToggleHighlightTopEdge: onToggleTileBevelEdgeHighlightTopEdge,
                     onToggleSoftenInDarkMode: onToggleTileBevelEdgeSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardAmbientGlowPresetError {
+                BoardAmbientGlowPresetErrorBannerView(
+                    error: boardAmbientGlowPresetError,
+                    onReset: onResetBoardAmbientGlowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardAmbientGlowPresetSnapshot {
+                BoardAmbientGlowPresetCardView(
+                    snapshot: boardAmbientGlowPresetSnapshot,
+                    onSelectStyle: onSelectBoardAmbientGlowStyle,
+                    onToggleFollowScoreTier: onToggleBoardAmbientGlowFollowScoreTier,
+                    onToggleSoftenInDarkMode: onToggleBoardAmbientGlowSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

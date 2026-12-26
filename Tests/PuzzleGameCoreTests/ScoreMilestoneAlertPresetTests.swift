@@ -109,6 +109,8 @@ final class ScoreMilestoneAlertPresetTests: XCTestCase {
             snapshot: ScoreMilestoneAlertPresetSnapshot(style: .off, respectDoNotDisturb: true, boostHighContrast: true)
         )
         XCTAssertEqual(offCard.visualState, .muted)
+        XCTAssertEqual(offCard.dndSafeButtonLabel, "DND Safe: Disabled")
+        XCTAssertEqual(offCard.highContrastButtonLabel, "High Contrast: Disabled")
         XCTAssertEqual(offCard.accessibilitySummary, "Score milestone alert: Off")
         _ = offCard.body
 
@@ -116,6 +118,8 @@ final class ScoreMilestoneAlertPresetTests: XCTestCase {
             snapshot: ScoreMilestoneAlertPresetSnapshot(style: .subtle)
         )
         XCTAssertEqual(subtleCard.visualState, .compact)
+        XCTAssertEqual(subtleCard.dndSafeButtonLabel, "DND Safe: On")
+        XCTAssertEqual(subtleCard.highContrastButtonLabel, "High Contrast: On")
         _ = subtleCard.body
 
         var selectedStyle: ScoreMilestoneAlertOption?
@@ -128,6 +132,8 @@ final class ScoreMilestoneAlertPresetTests: XCTestCase {
             onToggleBoostHighContrast: { toggledContrast = true }
         )
         XCTAssertEqual(bannerCard.visualState, .prominent)
+        XCTAssertEqual(bannerCard.dndSafeButtonLabel, "DND Safe: On")
+        XCTAssertEqual(bannerCard.highContrastButtonLabel, "High Contrast: On")
         XCTAssertTrue(bannerCard.accessibilitySummary.contains("Do Not Disturb respected"))
         XCTAssertTrue(bannerCard.accessibilitySummary.contains("High contrast emphasis enabled"))
         bannerCard.onSelectStyle?(.celebration)

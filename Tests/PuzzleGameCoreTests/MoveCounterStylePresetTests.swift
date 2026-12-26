@@ -127,6 +127,8 @@ final class MoveCounterStylePresetTests: XCTestCase {
             snapshot: MoveCounterStylePresetSnapshot(style: .hidden, showMovesPerMinute: true, highlightLowMoves: true)
         )
         XCTAssertEqual(hiddenCard.visualState, .hidden)
+        XCTAssertEqual(hiddenCard.paceButtonLabel, "Pace: Disabled")
+        XCTAssertEqual(hiddenCard.lowAlertButtonLabel, "Low Alert: Disabled")
         XCTAssertEqual(hiddenCard.accessibilitySummary, "Move counter style: Hidden")
         _ = hiddenCard.body
 
@@ -134,6 +136,8 @@ final class MoveCounterStylePresetTests: XCTestCase {
             snapshot: MoveCounterStylePresetSnapshot(style: .numeric)
         )
         XCTAssertEqual(numericCard.visualState, .minimal)
+        XCTAssertEqual(numericCard.paceButtonLabel, "Pace: Off")
+        XCTAssertEqual(numericCard.lowAlertButtonLabel, "Low Alert: On")
         _ = numericCard.body
 
         var selectedStyle: MoveCounterStyleOption?
@@ -146,6 +150,8 @@ final class MoveCounterStylePresetTests: XCTestCase {
             onToggleHighlightLowMoves: { toggledLow = true }
         )
         XCTAssertEqual(pillCard.visualState, .rich)
+        XCTAssertEqual(pillCard.paceButtonLabel, "Pace: On")
+        XCTAssertEqual(pillCard.lowAlertButtonLabel, "Low Alert: On")
         XCTAssertTrue(pillCard.accessibilitySummary.contains("Moves per minute shown"))
         XCTAssertTrue(pillCard.accessibilitySummary.contains("Low move alert enabled"))
         pillCard.onSelectStyle?(.progress)

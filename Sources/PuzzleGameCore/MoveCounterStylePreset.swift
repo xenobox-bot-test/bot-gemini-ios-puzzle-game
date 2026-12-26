@@ -291,6 +291,20 @@ public struct MoveCounterStylePresetCardView: View {
         }
     }
 
+    public var paceButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Pace: Disabled"
+        }
+        return snapshot.showMovesPerMinute ? "Pace: On" : "Pace: Off"
+    }
+
+    public var lowAlertButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Low Alert: Disabled"
+        }
+        return snapshot.highlightLowMoves ? "Low Alert: On" : "Low Alert: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Move counter style: \(snapshot.statusLabel)"]
         guard snapshot.isVisible else {
@@ -328,12 +342,12 @@ public struct MoveCounterStylePresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleShowMovesPerMinute?() }) {
-                    Text(snapshot.showMovesPerMinute ? "Pace: On" : "Pace: Off")
+                    Text(paceButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isVisible)
                 Button(action: { onToggleHighlightLowMoves?() }) {
-                    Text(snapshot.highlightLowMoves ? "Low Alert: On" : "Low Alert: Off")
+                    Text(lowAlertButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isVisible)

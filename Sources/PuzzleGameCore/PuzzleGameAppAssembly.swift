@@ -215,6 +215,10 @@ public final class PuzzleGameAppAssembly {
     public let tileCornerGlossPresetController: TileCornerGlossPresetController
     public let boardOuterRimPresetStore: BoardOuterRimPresetStore
     public let boardOuterRimPresetController: BoardOuterRimPresetController
+    public let tileEdgeHighlightPresetStore: TileEdgeHighlightPresetStore
+    public let tileEdgeHighlightPresetController: TileEdgeHighlightPresetController
+    public let boardTintOverlayPresetStore: BoardTintOverlayPresetStore
+    public let boardTintOverlayPresetController: BoardTintOverlayPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -329,6 +333,8 @@ public final class PuzzleGameAppAssembly {
         boardBackdropPatternPresetStore: BoardBackdropPatternPresetStore = InMemoryBoardBackdropPatternPresetStore(),
         tileCornerGlossPresetStore: TileCornerGlossPresetStore = InMemoryTileCornerGlossPresetStore(),
         boardOuterRimPresetStore: BoardOuterRimPresetStore = InMemoryBoardOuterRimPresetStore(),
+        tileEdgeHighlightPresetStore: TileEdgeHighlightPresetStore = InMemoryTileEdgeHighlightPresetStore(),
+        boardTintOverlayPresetStore: BoardTintOverlayPresetStore = InMemoryBoardTintOverlayPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -439,6 +445,8 @@ public final class PuzzleGameAppAssembly {
         let boardBackdropPatternPresetController = BoardBackdropPatternPresetController(store: boardBackdropPatternPresetStore)
         let tileCornerGlossPresetController = TileCornerGlossPresetController(store: tileCornerGlossPresetStore)
         let boardOuterRimPresetController = BoardOuterRimPresetController(store: boardOuterRimPresetStore)
+        let tileEdgeHighlightPresetController = TileEdgeHighlightPresetController(store: tileEdgeHighlightPresetStore)
+        let boardTintOverlayPresetController = BoardTintOverlayPresetController(store: boardTintOverlayPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -661,6 +669,10 @@ public final class PuzzleGameAppAssembly {
         self.tileCornerGlossPresetController = tileCornerGlossPresetController
         self.boardOuterRimPresetStore = boardOuterRimPresetStore
         self.boardOuterRimPresetController = boardOuterRimPresetController
+        self.tileEdgeHighlightPresetStore = tileEdgeHighlightPresetStore
+        self.tileEdgeHighlightPresetController = tileEdgeHighlightPresetController
+        self.boardTintOverlayPresetStore = boardTintOverlayPresetStore
+        self.boardTintOverlayPresetController = boardTintOverlayPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -769,7 +781,9 @@ public final class PuzzleGameAppAssembly {
             tileInnerBevelPresetController: tileInnerBevelPresetController,
             boardBackdropPatternPresetController: boardBackdropPatternPresetController,
             tileCornerGlossPresetController: tileCornerGlossPresetController,
-            boardOuterRimPresetController: boardOuterRimPresetController
+            boardOuterRimPresetController: boardOuterRimPresetController,
+            tileEdgeHighlightPresetController: tileEdgeHighlightPresetController,
+            boardTintOverlayPresetController: boardTintOverlayPresetController
         )
     }
 
@@ -887,6 +901,8 @@ public final class PuzzleGameAppAssembly {
         boardBackdropPatternPresetKey: String = "puzzle_game.board_backdrop_pattern_preset.v1",
         tileCornerGlossPresetKey: String = "puzzle_game.tile_corner_gloss_preset.v1",
         boardOuterRimPresetKey: String = "puzzle_game.board_outer_rim_preset.v1",
+        tileEdgeHighlightPresetKey: String = "puzzle_game.tile_edge_highlight_preset.v1",
+        boardTintOverlayPresetKey: String = "puzzle_game.board_tint_overlay_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1322,6 +1338,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardOuterRimPresetKey
         )
+        let tileEdgeHighlightPresetStore = UserDefaultsTileEdgeHighlightPresetStore(
+            userDefaults: userDefaults,
+            key: tileEdgeHighlightPresetKey
+        )
+        let boardTintOverlayPresetStore = UserDefaultsBoardTintOverlayPresetStore(
+            userDefaults: userDefaults,
+            key: boardTintOverlayPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1431,6 +1455,8 @@ public final class PuzzleGameAppAssembly {
             boardBackdropPatternPresetStore: boardBackdropPatternPresetStore,
             tileCornerGlossPresetStore: tileCornerGlossPresetStore,
             boardOuterRimPresetStore: boardOuterRimPresetStore,
+            tileEdgeHighlightPresetStore: tileEdgeHighlightPresetStore,
+            boardTintOverlayPresetStore: boardTintOverlayPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -4046,6 +4072,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardOuterRimPreset()
     }
 
+    public var tileEdgeHighlightPresetSnapshot: TileEdgeHighlightPresetSnapshot? {
+        gameViewModel.tileEdgeHighlightPresetSnapshot
+    }
+
+    public var lastTileEdgeHighlightPresetError: TileEdgeHighlightPresetError? {
+        gameViewModel.lastTileEdgeHighlightPresetError
+    }
+
+    @discardableResult
+    public func selectTileEdgeHighlightStyle(_ style: TileEdgeHighlightStyle) -> Bool {
+        gameViewModel.selectTileEdgeHighlightStyle(style)
+    }
+
+    @discardableResult
+    public func setTileEdgeHighlightDimInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileEdgeHighlightDimInDarkMode(enabled)
+    }
+
+    @discardableResult
+    public func setTileEdgeHighlightTopAndLeadingOnly(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileEdgeHighlightTopAndLeadingOnly(enabled)
+    }
+
+    public func resetTileEdgeHighlightPreset() {
+        gameViewModel.resetTileEdgeHighlightPreset()
+    }
+
+    public var boardTintOverlayPresetSnapshot: BoardTintOverlayPresetSnapshot? {
+        gameViewModel.boardTintOverlayPresetSnapshot
+    }
+
+    public var lastBoardTintOverlayPresetError: BoardTintOverlayPresetError? {
+        gameViewModel.lastBoardTintOverlayPresetError
+    }
+
+    @discardableResult
+    public func selectBoardTintOverlayStrength(_ strength: BoardTintOverlayStrength) -> Bool {
+        gameViewModel.selectBoardTintOverlayStrength(strength)
+    }
+
+    @discardableResult
+    public func setBoardTintOverlayFollowSystemAppearance(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardTintOverlayFollowSystemAppearance(enabled)
+    }
+
+    @discardableResult
+    public func setBoardTintOverlayPauseWhenGameOver(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardTintOverlayPauseWhenGameOver(enabled)
+    }
+
+    public func resetBoardTintOverlayPreset() {
+        gameViewModel.resetBoardTintOverlayPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -4154,6 +4234,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardBackdropPatternPreset()
         gameViewModel.resetTileCornerGlossPreset()
         gameViewModel.resetBoardOuterRimPreset()
+        gameViewModel.resetTileEdgeHighlightPreset()
+        gameViewModel.resetBoardTintOverlayPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

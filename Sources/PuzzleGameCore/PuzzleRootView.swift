@@ -554,6 +554,18 @@ public struct PuzzleRootView: View {
     public let onToggleBoardOuterRimScaleForCompactWidth: (() -> Void)?
     public let onToggleBoardOuterRimAccentuateInFocusMode: (() -> Void)?
     public let onResetBoardOuterRimPreset: (() -> Void)?
+    public let tileEdgeHighlightPresetSnapshot: TileEdgeHighlightPresetSnapshot?
+    public let tileEdgeHighlightPresetError: TileEdgeHighlightPresetError?
+    public let onSelectTileEdgeHighlightStyle: ((TileEdgeHighlightStyle) -> Void)?
+    public let onToggleTileEdgeHighlightDimInDarkMode: (() -> Void)?
+    public let onToggleTileEdgeHighlightTopAndLeadingOnly: (() -> Void)?
+    public let onResetTileEdgeHighlightPreset: (() -> Void)?
+    public let boardTintOverlayPresetSnapshot: BoardTintOverlayPresetSnapshot?
+    public let boardTintOverlayPresetError: BoardTintOverlayPresetError?
+    public let onSelectBoardTintOverlayStrength: ((BoardTintOverlayStrength) -> Void)?
+    public let onToggleBoardTintOverlayFollowSystemAppearance: (() -> Void)?
+    public let onToggleBoardTintOverlayPauseWhenGameOver: (() -> Void)?
+    public let onResetBoardTintOverlayPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1101,6 +1113,18 @@ public struct PuzzleRootView: View {
         onToggleBoardOuterRimScaleForCompactWidth: (() -> Void)? = nil,
         onToggleBoardOuterRimAccentuateInFocusMode: (() -> Void)? = nil,
         onResetBoardOuterRimPreset: (() -> Void)? = nil,
+        tileEdgeHighlightPresetSnapshot: TileEdgeHighlightPresetSnapshot? = nil,
+        tileEdgeHighlightPresetError: TileEdgeHighlightPresetError? = nil,
+        onSelectTileEdgeHighlightStyle: ((TileEdgeHighlightStyle) -> Void)? = nil,
+        onToggleTileEdgeHighlightDimInDarkMode: (() -> Void)? = nil,
+        onToggleTileEdgeHighlightTopAndLeadingOnly: (() -> Void)? = nil,
+        onResetTileEdgeHighlightPreset: (() -> Void)? = nil,
+        boardTintOverlayPresetSnapshot: BoardTintOverlayPresetSnapshot? = nil,
+        boardTintOverlayPresetError: BoardTintOverlayPresetError? = nil,
+        onSelectBoardTintOverlayStrength: ((BoardTintOverlayStrength) -> Void)? = nil,
+        onToggleBoardTintOverlayFollowSystemAppearance: (() -> Void)? = nil,
+        onToggleBoardTintOverlayPauseWhenGameOver: (() -> Void)? = nil,
+        onResetBoardTintOverlayPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1646,6 +1670,18 @@ public struct PuzzleRootView: View {
         self.onToggleBoardOuterRimScaleForCompactWidth = onToggleBoardOuterRimScaleForCompactWidth
         self.onToggleBoardOuterRimAccentuateInFocusMode = onToggleBoardOuterRimAccentuateInFocusMode
         self.onResetBoardOuterRimPreset = onResetBoardOuterRimPreset
+        self.tileEdgeHighlightPresetSnapshot = tileEdgeHighlightPresetSnapshot
+        self.tileEdgeHighlightPresetError = tileEdgeHighlightPresetError
+        self.onSelectTileEdgeHighlightStyle = onSelectTileEdgeHighlightStyle
+        self.onToggleTileEdgeHighlightDimInDarkMode = onToggleTileEdgeHighlightDimInDarkMode
+        self.onToggleTileEdgeHighlightTopAndLeadingOnly = onToggleTileEdgeHighlightTopAndLeadingOnly
+        self.onResetTileEdgeHighlightPreset = onResetTileEdgeHighlightPreset
+        self.boardTintOverlayPresetSnapshot = boardTintOverlayPresetSnapshot
+        self.boardTintOverlayPresetError = boardTintOverlayPresetError
+        self.onSelectBoardTintOverlayStrength = onSelectBoardTintOverlayStrength
+        self.onToggleBoardTintOverlayFollowSystemAppearance = onToggleBoardTintOverlayFollowSystemAppearance
+        self.onToggleBoardTintOverlayPauseWhenGameOver = onToggleBoardTintOverlayPauseWhenGameOver
+        self.onResetBoardTintOverlayPreset = onResetBoardTintOverlayPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1949,6 +1985,8 @@ public struct PuzzleRootView: View {
         if boardBackdropPatternPresetError != nil { count += 1 }
         if tileCornerGlossPresetError != nil { count += 1 }
         if boardOuterRimPresetError != nil { count += 1 }
+        if tileEdgeHighlightPresetError != nil { count += 1 }
+        if boardTintOverlayPresetError != nil { count += 1 }
         return count
     }
 
@@ -3739,6 +3777,36 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardOuterRimStyle,
                     onToggleScaleForCompactWidth: onToggleBoardOuterRimScaleForCompactWidth,
                     onToggleAccentuateInFocusMode: onToggleBoardOuterRimAccentuateInFocusMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileEdgeHighlightPresetError {
+                TileEdgeHighlightPresetErrorBannerView(
+                    error: tileEdgeHighlightPresetError,
+                    onReset: onResetTileEdgeHighlightPreset
+                )
+            }
+            if let tileEdgeHighlightPresetSnapshot {
+                TileEdgeHighlightPresetCardView(
+                    snapshot: tileEdgeHighlightPresetSnapshot,
+                    onSelectStyle: onSelectTileEdgeHighlightStyle,
+                    onToggleDimInDarkMode: onToggleTileEdgeHighlightDimInDarkMode,
+                    onToggleTopAndLeadingOnly: onToggleTileEdgeHighlightTopAndLeadingOnly
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardTintOverlayPresetError {
+                BoardTintOverlayPresetErrorBannerView(
+                    error: boardTintOverlayPresetError,
+                    onReset: onResetBoardTintOverlayPreset
+                )
+            }
+            if let boardTintOverlayPresetSnapshot {
+                BoardTintOverlayPresetCardView(
+                    snapshot: boardTintOverlayPresetSnapshot,
+                    onSelectStrength: onSelectBoardTintOverlayStrength,
+                    onToggleFollowSystemAppearance: onToggleBoardTintOverlayFollowSystemAppearance,
+                    onTogglePauseWhenGameOver: onToggleBoardTintOverlayPauseWhenGameOver
                 )
                 .opacity(secondaryChromeOpacity)
             }

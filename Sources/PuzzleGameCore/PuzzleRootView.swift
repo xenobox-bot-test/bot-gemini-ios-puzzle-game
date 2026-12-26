@@ -950,6 +950,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardRightTintSoftenInDarkMode: (() -> Void)?
     public let onToggleBoardRightTintMatchAccentColor: (() -> Void)?
     public let onResetBoardRightTintPreset: (() -> Void)?
+    public let tileRightTintPresetSnapshot: TileRightTintPresetSnapshot?
+    public let tileRightTintPresetError: TileRightTintPresetError?
+    public let onSelectTileRightTintStyle: ((TileRightTintStyle) -> Void)?
+    public let onToggleTileRightTintSoftenInDarkMode: (() -> Void)?
+    public let onToggleTileRightTintMatchAccentColor: (() -> Void)?
+    public let onResetTileRightTintPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1893,6 +1899,12 @@ public struct PuzzleRootView: View {
         onToggleBoardRightTintSoftenInDarkMode: (() -> Void)? = nil,
         onToggleBoardRightTintMatchAccentColor: (() -> Void)? = nil,
         onResetBoardRightTintPreset: (() -> Void)? = nil,
+        tileRightTintPresetSnapshot: TileRightTintPresetSnapshot? = nil,
+        tileRightTintPresetError: TileRightTintPresetError? = nil,
+        onSelectTileRightTintStyle: ((TileRightTintStyle) -> Void)? = nil,
+        onToggleTileRightTintSoftenInDarkMode: (() -> Void)? = nil,
+        onToggleTileRightTintMatchAccentColor: (() -> Void)? = nil,
+        onResetTileRightTintPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2834,6 +2846,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardRightTintSoftenInDarkMode = onToggleBoardRightTintSoftenInDarkMode
         self.onToggleBoardRightTintMatchAccentColor = onToggleBoardRightTintMatchAccentColor
         self.onResetBoardRightTintPreset = onResetBoardRightTintPreset
+        self.tileRightTintPresetSnapshot = tileRightTintPresetSnapshot
+        self.tileRightTintPresetError = tileRightTintPresetError
+        self.onSelectTileRightTintStyle = onSelectTileRightTintStyle
+        self.onToggleTileRightTintSoftenInDarkMode = onToggleTileRightTintSoftenInDarkMode
+        self.onToggleTileRightTintMatchAccentColor = onToggleTileRightTintMatchAccentColor
+        self.onResetTileRightTintPreset = onResetTileRightTintPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -3203,6 +3221,7 @@ public struct PuzzleRootView: View {
         if tileBottomTintPresetError != nil { count += 1 }
         if boardLeftTintPresetError != nil { count += 1 }
         if boardRightTintPresetError != nil { count += 1 }
+        if tileRightTintPresetError != nil { count += 1 }
         return count
     }
 
@@ -5907,6 +5926,14 @@ public struct PuzzleRootView: View {
                 )
                 .opacity(secondaryChromeOpacity)
             }
+
+            if let tileRightTintPresetError {
+                TileRightTintPresetErrorBannerView(
+                    error: tileRightTintPresetError,
+                    onReset: onResetTileRightTintPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
             if let boardInsetGlowPresetSnapshot {
                 BoardInsetGlowPresetCardView(
                     snapshot: boardInsetGlowPresetSnapshot,
@@ -6073,6 +6100,16 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardRightTintStyle,
                     onToggleSoftenInDarkMode: onToggleBoardRightTintSoftenInDarkMode,
                     onToggleMatchAccentColor: onToggleBoardRightTintMatchAccentColor
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+
+            if let tileRightTintPresetSnapshot {
+                TileRightTintPresetCardView(
+                    snapshot: tileRightTintPresetSnapshot,
+                    onSelectStyle: onSelectTileRightTintStyle,
+                    onToggleSoftenInDarkMode: onToggleTileRightTintSoftenInDarkMode,
+                    onToggleMatchAccentColor: onToggleTileRightTintMatchAccentColor
                 )
                 .opacity(secondaryChromeOpacity)
             }

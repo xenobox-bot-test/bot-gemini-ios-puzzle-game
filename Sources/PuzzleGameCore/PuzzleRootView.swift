@@ -428,6 +428,18 @@ public struct PuzzleRootView: View {
     public let onToggleTileElevationShadowFlattenInDarkMode: (() -> Void)?
     public let onToggleTileElevationShadowEmphasizeHighValueTiles: (() -> Void)?
     public let onResetTileElevationShadowPreset: (() -> Void)?
+    public let scoreBadgeLayoutPresetSnapshot: ScoreBadgeLayoutPresetSnapshot?
+    public let scoreBadgeLayoutPresetError: ScoreBadgeLayoutPresetError?
+    public let onSelectScoreBadgeLayout: ((ScoreBadgeLayoutOption) -> Void)?
+    public let onToggleScoreBadgeShowBestDelta: (() -> Void)?
+    public let onToggleScoreBadgeAlignNumbersTrailing: (() -> Void)?
+    public let onResetScoreBadgeLayoutPreset: (() -> Void)?
+    public let undoButtonPlacementPresetSnapshot: UndoButtonPlacementPresetSnapshot?
+    public let undoButtonPlacementPresetError: UndoButtonPlacementPresetError?
+    public let onSelectUndoButtonPlacement: ((UndoButtonPlacementOption) -> Void)?
+    public let onToggleUndoButtonShowRemainingCountBadge: (() -> Void)?
+    public let onToggleUndoButtonConfirmInBottomBar: (() -> Void)?
+    public let onResetUndoButtonPlacementPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -849,6 +861,18 @@ public struct PuzzleRootView: View {
         onToggleTileElevationShadowFlattenInDarkMode: (() -> Void)? = nil,
         onToggleTileElevationShadowEmphasizeHighValueTiles: (() -> Void)? = nil,
         onResetTileElevationShadowPreset: (() -> Void)? = nil,
+        scoreBadgeLayoutPresetSnapshot: ScoreBadgeLayoutPresetSnapshot? = nil,
+        scoreBadgeLayoutPresetError: ScoreBadgeLayoutPresetError? = nil,
+        onSelectScoreBadgeLayout: ((ScoreBadgeLayoutOption) -> Void)? = nil,
+        onToggleScoreBadgeShowBestDelta: (() -> Void)? = nil,
+        onToggleScoreBadgeAlignNumbersTrailing: (() -> Void)? = nil,
+        onResetScoreBadgeLayoutPreset: (() -> Void)? = nil,
+        undoButtonPlacementPresetSnapshot: UndoButtonPlacementPresetSnapshot? = nil,
+        undoButtonPlacementPresetError: UndoButtonPlacementPresetError? = nil,
+        onSelectUndoButtonPlacement: ((UndoButtonPlacementOption) -> Void)? = nil,
+        onToggleUndoButtonShowRemainingCountBadge: (() -> Void)? = nil,
+        onToggleUndoButtonConfirmInBottomBar: (() -> Void)? = nil,
+        onResetUndoButtonPlacementPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1268,6 +1292,18 @@ public struct PuzzleRootView: View {
         self.onToggleTileElevationShadowFlattenInDarkMode = onToggleTileElevationShadowFlattenInDarkMode
         self.onToggleTileElevationShadowEmphasizeHighValueTiles = onToggleTileElevationShadowEmphasizeHighValueTiles
         self.onResetTileElevationShadowPreset = onResetTileElevationShadowPreset
+        self.scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetSnapshot
+        self.scoreBadgeLayoutPresetError = scoreBadgeLayoutPresetError
+        self.onSelectScoreBadgeLayout = onSelectScoreBadgeLayout
+        self.onToggleScoreBadgeShowBestDelta = onToggleScoreBadgeShowBestDelta
+        self.onToggleScoreBadgeAlignNumbersTrailing = onToggleScoreBadgeAlignNumbersTrailing
+        self.onResetScoreBadgeLayoutPreset = onResetScoreBadgeLayoutPreset
+        self.undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetSnapshot
+        self.undoButtonPlacementPresetError = undoButtonPlacementPresetError
+        self.onSelectUndoButtonPlacement = onSelectUndoButtonPlacement
+        self.onToggleUndoButtonShowRemainingCountBadge = onToggleUndoButtonShowRemainingCountBadge
+        self.onToggleUndoButtonConfirmInBottomBar = onToggleUndoButtonConfirmInBottomBar
+        self.onResetUndoButtonPlacementPreset = onResetUndoButtonPlacementPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1550,6 +1586,8 @@ public struct PuzzleRootView: View {
         if tileShimmerEffectPresetError != nil { count += 1 }
         if boardBorderStylePresetError != nil { count += 1 }
         if tileElevationShadowPresetError != nil { count += 1 }
+        if scoreBadgeLayoutPresetError != nil { count += 1 }
+        if undoButtonPlacementPresetError != nil { count += 1 }
         return count
     }
 
@@ -3025,6 +3063,36 @@ public struct PuzzleRootView: View {
                     onSelectDepth: onSelectTileElevationShadowDepth,
                     onToggleFlattenInDarkMode: onToggleTileElevationShadowFlattenInDarkMode,
                     onToggleEmphasizeHighValueTiles: onToggleTileElevationShadowEmphasizeHighValueTiles
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let scoreBadgeLayoutPresetError {
+                ScoreBadgeLayoutPresetErrorBannerView(
+                    error: scoreBadgeLayoutPresetError,
+                    onReset: onResetScoreBadgeLayoutPreset
+                )
+            }
+            if let scoreBadgeLayoutPresetSnapshot {
+                ScoreBadgeLayoutPresetCardView(
+                    snapshot: scoreBadgeLayoutPresetSnapshot,
+                    onSelectLayout: onSelectScoreBadgeLayout,
+                    onToggleShowBestDelta: onToggleScoreBadgeShowBestDelta,
+                    onToggleAlignNumbersTrailing: onToggleScoreBadgeAlignNumbersTrailing
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let undoButtonPlacementPresetError {
+                UndoButtonPlacementPresetErrorBannerView(
+                    error: undoButtonPlacementPresetError,
+                    onReset: onResetUndoButtonPlacementPreset
+                )
+            }
+            if let undoButtonPlacementPresetSnapshot {
+                UndoButtonPlacementPresetCardView(
+                    snapshot: undoButtonPlacementPresetSnapshot,
+                    onSelectPlacement: onSelectUndoButtonPlacement,
+                    onToggleShowRemainingCountBadge: onToggleUndoButtonShowRemainingCountBadge,
+                    onToggleConfirmInBottomBar: onToggleUndoButtonConfirmInBottomBar
                 )
                 .opacity(secondaryChromeOpacity)
             }

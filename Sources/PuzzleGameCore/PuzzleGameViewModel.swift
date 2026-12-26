@@ -180,6 +180,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardBorderStylePresetError: BoardBorderStylePresetError?
     @Published public private(set) var tileElevationShadowPresetSnapshot: TileElevationShadowPresetSnapshot?
     @Published public private(set) var lastTileElevationShadowPresetError: TileElevationShadowPresetError?
+    @Published public private(set) var scoreBadgeLayoutPresetSnapshot: ScoreBadgeLayoutPresetSnapshot?
+    @Published public private(set) var lastScoreBadgeLayoutPresetError: ScoreBadgeLayoutPresetError?
+    @Published public private(set) var undoButtonPlacementPresetSnapshot: UndoButtonPlacementPresetSnapshot?
+    @Published public private(set) var lastUndoButtonPlacementPresetError: UndoButtonPlacementPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -271,6 +275,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileShimmerEffectPresetController: TileShimmerEffectPresetController?
     public let boardBorderStylePresetController: BoardBorderStylePresetController?
     public let tileElevationShadowPresetController: TileElevationShadowPresetController?
+    public let scoreBadgeLayoutPresetController: ScoreBadgeLayoutPresetController?
+    public let undoButtonPlacementPresetController: UndoButtonPlacementPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -482,7 +488,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         gameOverSummaryStylePresetController: GameOverSummaryStylePresetController? = nil,
         tileShimmerEffectPresetController: TileShimmerEffectPresetController? = nil,
         boardBorderStylePresetController: BoardBorderStylePresetController? = nil,
-        tileElevationShadowPresetController: TileElevationShadowPresetController? = nil
+        tileElevationShadowPresetController: TileElevationShadowPresetController? = nil,
+        scoreBadgeLayoutPresetController: ScoreBadgeLayoutPresetController? = nil,
+        undoButtonPlacementPresetController: UndoButtonPlacementPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -735,6 +743,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileElevationShadowPresetController = tileElevationShadowPresetController
         self.tileElevationShadowPresetSnapshot = tileElevationShadowPresetController?.snapshot
         self.lastTileElevationShadowPresetError = tileElevationShadowPresetController?.lastError
+        self.scoreBadgeLayoutPresetController = scoreBadgeLayoutPresetController
+        self.scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetController?.snapshot
+        self.lastScoreBadgeLayoutPresetError = scoreBadgeLayoutPresetController?.lastError
+        self.undoButtonPlacementPresetController = undoButtonPlacementPresetController
+        self.undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
+        self.lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3284,6 +3298,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileElevationShadowPresetError = tileElevationShadowPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectScoreBadgeLayout(_ layout: ScoreBadgeLayoutOption) -> Bool {
+        let didSelect = scoreBadgeLayoutPresetController?.selectLayout(layout) ?? false
+        scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetController?.snapshot
+        lastScoreBadgeLayoutPresetError = scoreBadgeLayoutPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setScoreBadgeShowBestDelta(_ enabled: Bool) -> Bool {
+        let didUpdate = scoreBadgeLayoutPresetController?.setShowBestDelta(enabled) ?? false
+        scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetController?.snapshot
+        lastScoreBadgeLayoutPresetError = scoreBadgeLayoutPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setScoreBadgeAlignNumbersTrailing(_ enabled: Bool) -> Bool {
+        let didUpdate = scoreBadgeLayoutPresetController?.setAlignNumbersTrailing(enabled) ?? false
+        scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetController?.snapshot
+        lastScoreBadgeLayoutPresetError = scoreBadgeLayoutPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetScoreBadgeLayoutPreset() {
+        scoreBadgeLayoutPresetController?.reset()
+        scoreBadgeLayoutPresetSnapshot = scoreBadgeLayoutPresetController?.snapshot
+        lastScoreBadgeLayoutPresetError = scoreBadgeLayoutPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectUndoButtonPlacement(_ placement: UndoButtonPlacementOption) -> Bool {
+        let didSelect = undoButtonPlacementPresetController?.selectPlacement(placement) ?? false
+        undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
+        lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setUndoButtonShowRemainingCountBadge(_ enabled: Bool) -> Bool {
+        let didUpdate = undoButtonPlacementPresetController?.setShowRemainingCountBadge(enabled) ?? false
+        undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
+        lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setUndoButtonConfirmInBottomBar(_ enabled: Bool) -> Bool {
+        let didUpdate = undoButtonPlacementPresetController?.setConfirmInBottomBar(enabled) ?? false
+        undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
+        lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetUndoButtonPlacementPreset() {
+        undoButtonPlacementPresetController?.reset()
+        undoButtonPlacementPresetSnapshot = undoButtonPlacementPresetController?.snapshot
+        lastUndoButtonPlacementPresetError = undoButtonPlacementPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -4065,6 +4139,18 @@ public struct PuzzleGameScreen: View {
             onToggleTileElevationShadowFlattenInDarkMode: { let current = viewModel.tileElevationShadowPresetSnapshot?.flattenInDarkMode ?? false; _ = viewModel.setTileElevationShadowFlattenInDarkMode(!current) },
             onToggleTileElevationShadowEmphasizeHighValueTiles: { let current = viewModel.tileElevationShadowPresetSnapshot?.emphasizeHighValueTiles ?? true; _ = viewModel.setTileElevationShadowEmphasizeHighValueTiles(!current) },
             onResetTileElevationShadowPreset: { viewModel.resetTileElevationShadowPreset() },
+            scoreBadgeLayoutPresetSnapshot: viewModel.scoreBadgeLayoutPresetSnapshot,
+            scoreBadgeLayoutPresetError: viewModel.lastScoreBadgeLayoutPresetError,
+            onSelectScoreBadgeLayout: { _ = viewModel.selectScoreBadgeLayout($0) },
+            onToggleScoreBadgeShowBestDelta: { let current = viewModel.scoreBadgeLayoutPresetSnapshot?.showBestDelta ?? true; _ = viewModel.setScoreBadgeShowBestDelta(!current) },
+            onToggleScoreBadgeAlignNumbersTrailing: { let current = viewModel.scoreBadgeLayoutPresetSnapshot?.alignNumbersTrailing ?? false; _ = viewModel.setScoreBadgeAlignNumbersTrailing(!current) },
+            onResetScoreBadgeLayoutPreset: { viewModel.resetScoreBadgeLayoutPreset() },
+            undoButtonPlacementPresetSnapshot: viewModel.undoButtonPlacementPresetSnapshot,
+            undoButtonPlacementPresetError: viewModel.lastUndoButtonPlacementPresetError,
+            onSelectUndoButtonPlacement: { _ = viewModel.selectUndoButtonPlacement($0) },
+            onToggleUndoButtonShowRemainingCountBadge: { let current = viewModel.undoButtonPlacementPresetSnapshot?.showRemainingCountBadge ?? true; _ = viewModel.setUndoButtonShowRemainingCountBadge(!current) },
+            onToggleUndoButtonConfirmInBottomBar: { let current = viewModel.undoButtonPlacementPresetSnapshot?.confirmInBottomBar ?? false; _ = viewModel.setUndoButtonConfirmInBottomBar(!current) },
+            onResetUndoButtonPlacementPreset: { viewModel.resetUndoButtonPlacementPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

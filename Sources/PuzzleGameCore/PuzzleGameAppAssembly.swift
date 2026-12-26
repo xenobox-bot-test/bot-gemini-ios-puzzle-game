@@ -173,6 +173,10 @@ public final class PuzzleGameAppAssembly {
     public let boardBorderStylePresetController: BoardBorderStylePresetController
     public let tileElevationShadowPresetStore: TileElevationShadowPresetStore
     public let tileElevationShadowPresetController: TileElevationShadowPresetController
+    public let scoreBadgeLayoutPresetStore: ScoreBadgeLayoutPresetStore
+    public let scoreBadgeLayoutPresetController: ScoreBadgeLayoutPresetController
+    public let undoButtonPlacementPresetStore: UndoButtonPlacementPresetStore
+    public let undoButtonPlacementPresetController: UndoButtonPlacementPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -266,6 +270,8 @@ public final class PuzzleGameAppAssembly {
         tileShimmerEffectPresetStore: TileShimmerEffectPresetStore = InMemoryTileShimmerEffectPresetStore(),
         boardBorderStylePresetStore: BoardBorderStylePresetStore = InMemoryBoardBorderStylePresetStore(),
         tileElevationShadowPresetStore: TileElevationShadowPresetStore = InMemoryTileElevationShadowPresetStore(),
+        scoreBadgeLayoutPresetStore: ScoreBadgeLayoutPresetStore = InMemoryScoreBadgeLayoutPresetStore(),
+        undoButtonPlacementPresetStore: UndoButtonPlacementPresetStore = InMemoryUndoButtonPlacementPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -355,6 +361,8 @@ public final class PuzzleGameAppAssembly {
         let tileShimmerEffectPresetController = TileShimmerEffectPresetController(store: tileShimmerEffectPresetStore)
         let boardBorderStylePresetController = BoardBorderStylePresetController(store: boardBorderStylePresetStore)
         let tileElevationShadowPresetController = TileElevationShadowPresetController(store: tileElevationShadowPresetStore)
+        let scoreBadgeLayoutPresetController = ScoreBadgeLayoutPresetController(store: scoreBadgeLayoutPresetStore)
+        let undoButtonPlacementPresetController = UndoButtonPlacementPresetController(store: undoButtonPlacementPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -535,6 +543,10 @@ public final class PuzzleGameAppAssembly {
         self.boardBorderStylePresetController = boardBorderStylePresetController
         self.tileElevationShadowPresetStore = tileElevationShadowPresetStore
         self.tileElevationShadowPresetController = tileElevationShadowPresetController
+        self.scoreBadgeLayoutPresetStore = scoreBadgeLayoutPresetStore
+        self.scoreBadgeLayoutPresetController = scoreBadgeLayoutPresetController
+        self.undoButtonPlacementPresetStore = undoButtonPlacementPresetStore
+        self.undoButtonPlacementPresetController = undoButtonPlacementPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -622,7 +634,9 @@ public final class PuzzleGameAppAssembly {
             gameOverSummaryStylePresetController: gameOverSummaryStylePresetController,
             tileShimmerEffectPresetController: tileShimmerEffectPresetController,
             boardBorderStylePresetController: boardBorderStylePresetController,
-            tileElevationShadowPresetController: tileElevationShadowPresetController
+            tileElevationShadowPresetController: tileElevationShadowPresetController,
+            scoreBadgeLayoutPresetController: scoreBadgeLayoutPresetController,
+            undoButtonPlacementPresetController: undoButtonPlacementPresetController
         )
     }
 
@@ -719,6 +733,8 @@ public final class PuzzleGameAppAssembly {
         tileShimmerEffectPresetKey: String = "puzzle_game.tile_shimmer_effect_preset.v1",
         boardBorderStylePresetKey: String = "puzzle_game.board_border_style_preset.v1",
         tileElevationShadowPresetKey: String = "puzzle_game.tile_elevation_shadow_preset.v1",
+        scoreBadgeLayoutPresetKey: String = "puzzle_game.score_badge_layout_preset.v1",
+        undoButtonPlacementPresetKey: String = "puzzle_game.undo_button_placement_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1070,6 +1086,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileElevationShadowPresetKey
         )
+        let scoreBadgeLayoutPresetStore = UserDefaultsScoreBadgeLayoutPresetStore(
+            userDefaults: userDefaults,
+            key: scoreBadgeLayoutPresetKey
+        )
+        let undoButtonPlacementPresetStore = UserDefaultsUndoButtonPlacementPresetStore(
+            userDefaults: userDefaults,
+            key: undoButtonPlacementPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1158,6 +1182,8 @@ public final class PuzzleGameAppAssembly {
             tileShimmerEffectPresetStore: tileShimmerEffectPresetStore,
             boardBorderStylePresetStore: boardBorderStylePresetStore,
             tileElevationShadowPresetStore: tileElevationShadowPresetStore,
+            scoreBadgeLayoutPresetStore: scoreBadgeLayoutPresetStore,
+            undoButtonPlacementPresetStore: undoButtonPlacementPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -3206,6 +3232,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileElevationShadowPreset()
     }
 
+    public var scoreBadgeLayoutPresetSnapshot: ScoreBadgeLayoutPresetSnapshot? {
+        gameViewModel.scoreBadgeLayoutPresetSnapshot
+    }
+
+    public var lastScoreBadgeLayoutPresetError: ScoreBadgeLayoutPresetError? {
+        gameViewModel.lastScoreBadgeLayoutPresetError
+    }
+
+    @discardableResult
+    public func selectScoreBadgeLayout(_ layout: ScoreBadgeLayoutOption) -> Bool {
+        gameViewModel.selectScoreBadgeLayout(layout)
+    }
+
+    @discardableResult
+    public func setScoreBadgeShowBestDelta(_ enabled: Bool) -> Bool {
+        gameViewModel.setScoreBadgeShowBestDelta(enabled)
+    }
+
+    @discardableResult
+    public func setScoreBadgeAlignNumbersTrailing(_ enabled: Bool) -> Bool {
+        gameViewModel.setScoreBadgeAlignNumbersTrailing(enabled)
+    }
+
+    public func resetScoreBadgeLayoutPreset() {
+        gameViewModel.resetScoreBadgeLayoutPreset()
+    }
+
+    public var undoButtonPlacementPresetSnapshot: UndoButtonPlacementPresetSnapshot? {
+        gameViewModel.undoButtonPlacementPresetSnapshot
+    }
+
+    public var lastUndoButtonPlacementPresetError: UndoButtonPlacementPresetError? {
+        gameViewModel.lastUndoButtonPlacementPresetError
+    }
+
+    @discardableResult
+    public func selectUndoButtonPlacement(_ placement: UndoButtonPlacementOption) -> Bool {
+        gameViewModel.selectUndoButtonPlacement(placement)
+    }
+
+    @discardableResult
+    public func setUndoButtonShowRemainingCountBadge(_ enabled: Bool) -> Bool {
+        gameViewModel.setUndoButtonShowRemainingCountBadge(enabled)
+    }
+
+    @discardableResult
+    public func setUndoButtonConfirmInBottomBar(_ enabled: Bool) -> Bool {
+        gameViewModel.setUndoButtonConfirmInBottomBar(enabled)
+    }
+
+    public func resetUndoButtonPlacementPreset() {
+        gameViewModel.resetUndoButtonPlacementPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -3293,6 +3373,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileShimmerEffectPreset()
         gameViewModel.resetBoardBorderStylePreset()
         gameViewModel.resetTileElevationShadowPreset()
+        gameViewModel.resetScoreBadgeLayoutPreset()
+        gameViewModel.resetUndoButtonPlacementPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

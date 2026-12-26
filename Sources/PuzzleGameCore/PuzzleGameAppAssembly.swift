@@ -6297,7 +6297,6 @@ public final class PuzzleGameAppAssembly {
 
     public func resetBoardOuterTintPreset() {
         gameViewModel.resetBoardOuterTintPreset()
-        gameViewModel.resetTileFaceTintPreset()
     }
 
     public var tileFaceTintPresetSnapshot: TileFaceTintPresetSnapshot? {
@@ -6491,6 +6490,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardEdgeSheenPreset()
         gameViewModel.resetTileInnerTintPreset()
         gameViewModel.resetBoardOuterTintPreset()
+        gameViewModel.resetTileFaceTintPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

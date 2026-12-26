@@ -782,6 +782,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileMatteFinishEnhanceLowTiles: (() -> Void)?
     public let onToggleTileMatteFinishReduceWhenPaused: (() -> Void)?
     public let onResetTileMatteFinishPreset: (() -> Void)?
+    public let boardRimGlowPresetSnapshot: BoardRimGlowPresetSnapshot?
+    public let boardRimGlowPresetError: BoardRimGlowPresetError?
+    public let onSelectBoardRimGlowStyle: ((BoardRimGlowStyle) -> Void)?
+    public let onToggleBoardRimGlowPulseOnHighScore: (() -> Void)?
+    public let onToggleBoardRimGlowDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardRimGlowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1557,6 +1563,12 @@ public struct PuzzleRootView: View {
         onToggleTileMatteFinishEnhanceLowTiles: (() -> Void)? = nil,
         onToggleTileMatteFinishReduceWhenPaused: (() -> Void)? = nil,
         onResetTileMatteFinishPreset: (() -> Void)? = nil,
+        boardRimGlowPresetSnapshot: BoardRimGlowPresetSnapshot? = nil,
+        boardRimGlowPresetError: BoardRimGlowPresetError? = nil,
+        onSelectBoardRimGlowStyle: ((BoardRimGlowStyle) -> Void)? = nil,
+        onToggleBoardRimGlowPulseOnHighScore: (() -> Void)? = nil,
+        onToggleBoardRimGlowDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardRimGlowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2330,6 +2342,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileMatteFinishEnhanceLowTiles = onToggleTileMatteFinishEnhanceLowTiles
         self.onToggleTileMatteFinishReduceWhenPaused = onToggleTileMatteFinishReduceWhenPaused
         self.onResetTileMatteFinishPreset = onResetTileMatteFinishPreset
+        self.boardRimGlowPresetSnapshot = boardRimGlowPresetSnapshot
+        self.boardRimGlowPresetError = boardRimGlowPresetError
+        self.onSelectBoardRimGlowStyle = onSelectBoardRimGlowStyle
+        self.onToggleBoardRimGlowPulseOnHighScore = onToggleBoardRimGlowPulseOnHighScore
+        self.onToggleBoardRimGlowDimInLowPowerMode = onToggleBoardRimGlowDimInLowPowerMode
+        self.onResetBoardRimGlowPreset = onResetBoardRimGlowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2671,6 +2689,7 @@ public struct PuzzleRootView: View {
         if tileInnerGlowPresetError != nil { count += 1 }
         if boardSurfaceSheenPresetError != nil { count += 1 }
         if tileMatteFinishPresetError != nil { count += 1 }
+        if boardRimGlowPresetError != nil { count += 1 }
         return count
     }
 
@@ -5061,6 +5080,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileMatteFinishStyle,
                     onToggleEnhanceLowTiles: onToggleTileMatteFinishEnhanceLowTiles,
                     onToggleReduceWhenPaused: onToggleTileMatteFinishReduceWhenPaused
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardRimGlowPresetError {
+                BoardRimGlowPresetErrorBannerView(
+                    error: boardRimGlowPresetError,
+                    onReset: onResetBoardRimGlowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardRimGlowPresetSnapshot {
+                BoardRimGlowPresetCardView(
+                    snapshot: boardRimGlowPresetSnapshot,
+                    onSelectStyle: onSelectBoardRimGlowStyle,
+                    onTogglePulseOnHighScore: onToggleBoardRimGlowPulseOnHighScore,
+                    onToggleDimInLowPowerMode: onToggleBoardRimGlowDimInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

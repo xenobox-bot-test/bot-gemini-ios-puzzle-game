@@ -298,6 +298,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardSurfaceSheenPresetError: BoardSurfaceSheenPresetError?
     @Published public private(set) var tileMatteFinishPresetSnapshot: TileMatteFinishPresetSnapshot?
     @Published public private(set) var lastTileMatteFinishPresetError: TileMatteFinishPresetError?
+    @Published public private(set) var boardRimGlowPresetSnapshot: BoardRimGlowPresetSnapshot?
+    @Published public private(set) var lastBoardRimGlowPresetError: BoardRimGlowPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -448,6 +450,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileInnerGlowPresetController: TileInnerGlowPresetController?
     public let boardSurfaceSheenPresetController: BoardSurfaceSheenPresetController?
     public let tileMatteFinishPresetController: TileMatteFinishPresetController?
+    public let boardRimGlowPresetController: BoardRimGlowPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -718,7 +721,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardInnerFramePresetController: BoardInnerFramePresetController? = nil,
         tileInnerGlowPresetController: TileInnerGlowPresetController? = nil,
         boardSurfaceSheenPresetController: BoardSurfaceSheenPresetController? = nil,
-        tileMatteFinishPresetController: TileMatteFinishPresetController? = nil
+        tileMatteFinishPresetController: TileMatteFinishPresetController? = nil,
+        boardRimGlowPresetController: BoardRimGlowPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1148,6 +1152,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileMatteFinishPresetController = tileMatteFinishPresetController
         self.tileMatteFinishPresetSnapshot = tileMatteFinishPresetController?.snapshot
         self.lastTileMatteFinishPresetError = tileMatteFinishPresetController?.lastError
+        self.boardRimGlowPresetController = boardRimGlowPresetController
+        self.boardRimGlowPresetSnapshot = boardRimGlowPresetController?.snapshot
+        self.lastBoardRimGlowPresetError = boardRimGlowPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -5467,6 +5474,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileMatteFinishPresetError = tileMatteFinishPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardRimGlowStyle(_ style: BoardRimGlowStyle) -> Bool {
+        let didSelect = boardRimGlowPresetController?.selectStyle(style) ?? false
+        boardRimGlowPresetSnapshot = boardRimGlowPresetController?.snapshot
+        lastBoardRimGlowPresetError = boardRimGlowPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardRimGlowPulseOnHighScore(_ enabled: Bool) -> Bool {
+        let didUpdate = boardRimGlowPresetController?.setPulseOnHighScore(enabled) ?? false
+        boardRimGlowPresetSnapshot = boardRimGlowPresetController?.snapshot
+        lastBoardRimGlowPresetError = boardRimGlowPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardRimGlowDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardRimGlowPresetController?.setDimInLowPowerMode(enabled) ?? false
+        boardRimGlowPresetSnapshot = boardRimGlowPresetController?.snapshot
+        lastBoardRimGlowPresetError = boardRimGlowPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardRimGlowPreset() {
+        boardRimGlowPresetController?.reset()
+        boardRimGlowPresetSnapshot = boardRimGlowPresetController?.snapshot
+        lastBoardRimGlowPresetError = boardRimGlowPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -6602,6 +6639,12 @@ public struct PuzzleGameScreen: View {
             onToggleTileMatteFinishEnhanceLowTiles: { let current = viewModel.tileMatteFinishPresetSnapshot?.enhanceLowTiles ?? true; _ = viewModel.setTileMatteFinishEnhanceLowTiles(!current) },
             onToggleTileMatteFinishReduceWhenPaused: { let current = viewModel.tileMatteFinishPresetSnapshot?.reduceWhenPaused ?? true; _ = viewModel.setTileMatteFinishReduceWhenPaused(!current) },
             onResetTileMatteFinishPreset: { viewModel.resetTileMatteFinishPreset() },
+            boardRimGlowPresetSnapshot: viewModel.boardRimGlowPresetSnapshot,
+            boardRimGlowPresetError: viewModel.lastBoardRimGlowPresetError,
+            onSelectBoardRimGlowStyle: { _ = viewModel.selectBoardRimGlowStyle($0) },
+            onToggleBoardRimGlowPulseOnHighScore: { let current = viewModel.boardRimGlowPresetSnapshot?.pulseOnHighScore ?? true; _ = viewModel.setBoardRimGlowPulseOnHighScore(!current) },
+            onToggleBoardRimGlowDimInLowPowerMode: { let current = viewModel.boardRimGlowPresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardRimGlowDimInLowPowerMode(!current) },
+            onResetBoardRimGlowPreset: { viewModel.resetBoardRimGlowPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

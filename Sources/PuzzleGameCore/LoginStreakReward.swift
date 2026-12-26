@@ -246,13 +246,15 @@ public final class LoginStreakRewardController {
 
     @discardableResult
     public func claimDailyReward(on date: Date = Date()) -> LoginStreakRewardTier? {
-        guard let tier = snapshot.claim(on: date) else {
+        guard lastError != .corruptedData else {
+            return nil
+        }
+        var next = snapshot
+        guard let tier = next.claim(on: date) else {
             lastError = .alreadyClaimedToday
             return nil
         }
-        lastError = nil
-        persist()
-        return tier
+        return persist(next) ? tier : nil
     }
 
     public func clearError() {
@@ -265,14 +267,22 @@ public final class LoginStreakRewardController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: LoginStreakRewardSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as LoginStreakRewardError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

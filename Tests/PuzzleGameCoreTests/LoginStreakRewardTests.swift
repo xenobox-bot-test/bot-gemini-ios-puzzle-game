@@ -87,6 +87,65 @@ final class LoginStreakRewardTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingLoginStreakRewardStore: LoginStreakRewardStore {
+            var stored: LoginStreakRewardSnapshot?
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> LoginStreakRewardSnapshot? {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: LoginStreakRewardSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let day1 = Date(timeIntervalSince1970: 1_700_000_000)
+        let day2 = day1.addingTimeInterval(86_400)
+
+        let corruptedStore = FailingLoginStreakRewardStore()
+        corruptedStore.loadError = LoginStreakRewardError.corruptedData
+        let corruptedController = LoginStreakRewardController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertNil(corruptedController.claimDailyReward(on: day1))
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot.currentStreak, 0)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertNotNil(corruptedController.claimDailyReward(on: day1))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingLoginStreakRewardStore()
+        let saveFailController = LoginStreakRewardController(store: saveFailStore)
+        let claimed = saveFailController.claimDailyReward(on: day1)
+        XCTAssertNotNil(claimed)
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = NSError(domain: "LoginStreakRewardTests", code: 1)
+        XCTAssertNil(saveFailController.claimDailyReward(on: day2))
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testLoginStreakCardViewRewardText() {

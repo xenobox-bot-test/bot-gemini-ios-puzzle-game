@@ -117,7 +117,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileGoalTargetController: TileGoalTargetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
-    private static let utcDayFormatter: DateFormatter = {
+    static let utcDayFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -620,12 +620,7 @@ public final class PuzzleGameViewModel: ObservableObject {
                 let shouldSaveSnapshot = !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0
                 if shouldSaveSnapshot {
                     let now = Date()
-                    let dateFormatter = DateFormatter()
-                    dateFormatter.calendar = Calendar(identifier: .gregorian)
-                    dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-                    dateFormatter.timeZone = TimeZone(secondsFromGMT: 0)
-                    dateFormatter.dateFormat = "yyyy-MM-dd"
-                    let dateKey = dateFormatter.string(from: now)
+                    let dateKey = Self.utcDayFormatter.string(from: now)
                     boardSnapshotGalleryController.record(
                         BoardSnapshotRecord(
                             dateKey: dateKey,
@@ -1819,12 +1814,7 @@ public struct PuzzleGameScreen: View {
             dailyStreakShieldSnapshot: viewModel.dailyStreakShieldSnapshot,
             dailyStreakShieldError: viewModel.lastDailyStreakShieldError,
             onUseDailyStreakShield: {
-                let formatter = DateFormatter()
-                formatter.calendar = Calendar(identifier: .gregorian)
-                formatter.locale = Locale(identifier: "en_US_POSIX")
-                formatter.timeZone = TimeZone(secondsFromGMT: 0)
-                formatter.dateFormat = "yyyy-MM-dd"
-                _ = viewModel.useDailyStreakShield(for: formatter.string(from: Date()))
+                _ = viewModel.useDailyStreakShield(for: PuzzleGameViewModel.utcDayFormatter.string(from: Date()))
             },
             onResetDailyStreakShield: { viewModel.resetDailyStreakShield() },
             moveReplayTimelineSnapshot: viewModel.moveReplayTimelineSnapshot,

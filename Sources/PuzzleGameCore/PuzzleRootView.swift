@@ -665,6 +665,10 @@ public struct PuzzleRootView: View {
         focusModeSnapshot?.dimBackgroundChrome == true
     }
 
+    public var secondaryChromeOpacity: Double {
+        shouldDimChromeInFocusMode ? 0.8 : 1.0
+    }
+
     public var storeErrorRecoverySeverity: StoreErrorRecoverySeverity {
         switch activeStoreErrorCount {
         case 0:
@@ -973,7 +977,7 @@ public struct PuzzleRootView: View {
             .accessibilityLabel(Text(state.headerAccessibilityLabel))
 
             MergeComboBadgeView(snapshot: state.comboSnapshot, palette: palette)
-                .opacity(shouldDimChromeInFocusMode ? 0.85 : 1.0)
+                .opacity(secondaryChromeOpacity)
 
             if let summary = storeErrorRecoverySummary, let hint = storeErrorRecoveryHint {
                 StoreErrorRecoverySummaryBannerView(
@@ -1355,6 +1359,7 @@ public struct PuzzleRootView: View {
 
             if let statisticsSnapshot {
                 GameStatisticsSummaryView(snapshot: statisticsSnapshot)
+                    .opacity(secondaryChromeOpacity)
             }
 
             if let recentGames {

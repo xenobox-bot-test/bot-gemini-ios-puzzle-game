@@ -87,6 +87,10 @@ public final class PuzzleGameAppAssembly {
     public let scoreTargetAlertController: ScoreTargetAlertController
     public let comboBonusBannerStore: ComboBonusBannerStore
     public let comboBonusBannerController: ComboBonusBannerController
+    public let dailyStreakFreezeStore: DailyStreakFreezeStore
+    public let dailyStreakFreezeController: DailyStreakFreezeController
+    public let tileThemeFavoritesStore: TileThemeFavoritesStore
+    public let tileThemeFavoritesController: TileThemeFavoritesController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -137,6 +141,8 @@ public final class PuzzleGameAppAssembly {
         sessionGoalChecklistStore: SessionGoalChecklistStore = InMemorySessionGoalChecklistStore(),
         scoreTargetAlertStore: ScoreTargetAlertStore = InMemoryScoreTargetAlertStore(),
         comboBonusBannerStore: ComboBonusBannerStore = InMemoryComboBonusBannerStore(),
+        dailyStreakFreezeStore: DailyStreakFreezeStore = InMemoryDailyStreakFreezeStore(),
+        tileThemeFavoritesStore: TileThemeFavoritesStore = InMemoryTileThemeFavoritesStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -183,6 +189,8 @@ public final class PuzzleGameAppAssembly {
         let sessionGoalChecklistController = SessionGoalChecklistController(store: sessionGoalChecklistStore)
         let scoreTargetAlertController = ScoreTargetAlertController(store: scoreTargetAlertStore)
         let comboBonusBannerController = ComboBonusBannerController(store: comboBonusBannerStore)
+        let dailyStreakFreezeController = DailyStreakFreezeController(store: dailyStreakFreezeStore)
+        let tileThemeFavoritesController = TileThemeFavoritesController(store: tileThemeFavoritesStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -277,6 +285,10 @@ public final class PuzzleGameAppAssembly {
         self.scoreTargetAlertController = scoreTargetAlertController
         self.comboBonusBannerStore = comboBonusBannerStore
         self.comboBonusBannerController = comboBonusBannerController
+        self.dailyStreakFreezeStore = dailyStreakFreezeStore
+        self.dailyStreakFreezeController = dailyStreakFreezeController
+        self.tileThemeFavoritesStore = tileThemeFavoritesStore
+        self.tileThemeFavoritesController = tileThemeFavoritesController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -321,7 +333,9 @@ public final class PuzzleGameAppAssembly {
             tileDiscoveryLogController: tileDiscoveryLogController,
             sessionGoalChecklistController: sessionGoalChecklistController,
             scoreTargetAlertController: scoreTargetAlertController,
-            comboBonusBannerController: comboBonusBannerController
+            comboBonusBannerController: comboBonusBannerController,
+            dailyStreakFreezeController: dailyStreakFreezeController,
+            tileThemeFavoritesController: tileThemeFavoritesController
         )
     }
 
@@ -375,6 +389,8 @@ public final class PuzzleGameAppAssembly {
         sessionGoalChecklistKey: String = "puzzle_game.session_goal_checklist.v1",
         scoreTargetAlertKey: String = "puzzle_game.score_target_alert.v1",
         comboBonusBannerKey: String = "puzzle_game.combo_bonus_banner.v1",
+        dailyStreakFreezeKey: String = "puzzle_game.daily_streak_freeze.v1",
+        tileThemeFavoritesKey: String = "puzzle_game.tile_theme_favorites.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -554,6 +570,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: comboBonusBannerKey
         )
+        let dailyStreakFreezeStore = UserDefaultsDailyStreakFreezeStore(
+            userDefaults: userDefaults,
+            key: dailyStreakFreezeKey
+        )
+        let tileThemeFavoritesStore = UserDefaultsTileThemeFavoritesStore(
+            userDefaults: userDefaults,
+            key: tileThemeFavoritesKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -599,6 +623,8 @@ public final class PuzzleGameAppAssembly {
             sessionGoalChecklistStore: sessionGoalChecklistStore,
             scoreTargetAlertStore: scoreTargetAlertStore,
             comboBonusBannerStore: comboBonusBannerStore,
+            dailyStreakFreezeStore: dailyStreakFreezeStore,
+            tileThemeFavoritesStore: tileThemeFavoritesStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1484,6 +1510,50 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetComboBonusBanner()
     }
 
+    public var dailyStreakFreezeSnapshot: DailyStreakFreezeSnapshot? {
+        gameViewModel.dailyStreakFreezeSnapshot
+    }
+
+    public var lastDailyStreakFreezeError: DailyStreakFreezeError? {
+        gameViewModel.lastDailyStreakFreezeError
+    }
+
+    @discardableResult
+    public func applyDailyStreakFreeze(dateKey: String) -> Bool {
+        gameViewModel.applyDailyStreakFreeze(dateKey: dateKey)
+    }
+
+    @discardableResult
+    public func grantDailyStreakFreezeCharge() -> Bool {
+        gameViewModel.grantDailyStreakFreezeCharge()
+    }
+
+    public func resetDailyStreakFreeze() {
+        gameViewModel.resetDailyStreakFreeze()
+    }
+
+    public var tileThemeFavoritesSnapshot: TileThemeFavoritesSnapshot? {
+        gameViewModel.tileThemeFavoritesSnapshot
+    }
+
+    public var lastTileThemeFavoritesError: TileThemeFavoritesError? {
+        gameViewModel.lastTileThemeFavoritesError
+    }
+
+    @discardableResult
+    public func toggleFavoriteTileTheme(_ themeID: String) -> Bool {
+        gameViewModel.toggleFavoriteTileTheme(themeID)
+    }
+
+    @discardableResult
+    public func pinFavoriteTileTheme(_ themeID: String) -> Bool {
+        gameViewModel.pinFavoriteTileTheme(themeID)
+    }
+
+    public func resetTileThemeFavorites() {
+        gameViewModel.resetTileThemeFavorites()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1528,6 +1598,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetSessionGoalChecklist()
         gameViewModel.resetScoreTargetAlert()
         gameViewModel.resetComboBonusBanner()
+        gameViewModel.resetDailyStreakFreeze()
+        gameViewModel.resetTileThemeFavorites()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

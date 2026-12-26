@@ -66,12 +66,20 @@ public struct TileLabelFormatPresetSnapshot: Codable, Equatable, Sendable {
         }
     }
 
+    public var supportsUppercaseSuffix: Bool {
+        format == .compact || format == .shortHex
+    }
+
+    public var supportsBasePrefix: Bool {
+        format == .exponent || format == .shortHex
+    }
+
     public var statusLabel: String {
         var flags: [String] = []
-        if uppercaseSuffix && (format == .compact || format == .shortHex) {
+        if uppercaseSuffix && supportsUppercaseSuffix {
             flags.append("upper")
         }
-        if showBasePrefix && (format == .exponent || format == .shortHex) {
+        if showBasePrefix && supportsBasePrefix {
             flags.append("prefix")
         }
         guard !flags.isEmpty else {
@@ -199,6 +207,9 @@ public final class TileLabelFormatPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.supportsUppercaseSuffix else {
+            return false
+        }
         guard snapshot.uppercaseSuffix != enabled else {
             return false
         }
@@ -212,6 +223,9 @@ public final class TileLabelFormatPresetController {
     @discardableResult
     public func setShowBasePrefix(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.supportsBasePrefix else {
             return false
         }
         guard snapshot.showBasePrefix != enabled else {
@@ -286,12 +300,26 @@ public struct TileLabelFormatPresetCardView: View {
         }
     }
 
+    public var uppercaseButtonLabel: String {
+        guard snapshot.supportsUppercaseSuffix else {
+            return "Uppercase: Disabled"
+        }
+        return snapshot.uppercaseSuffix ? "Uppercase: On" : "Uppercase: Off"
+    }
+
+    public var prefixButtonLabel: String {
+        guard snapshot.supportsBasePrefix else {
+            return "Prefix: Disabled"
+        }
+        return snapshot.showBasePrefix ? "Prefix: On" : "Prefix: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Tile label format: \(snapshot.statusLabel)"]
-        if snapshot.uppercaseSuffix && (snapshot.format == .compact || snapshot.format == .shortHex) {
+        if snapshot.uppercaseSuffix && snapshot.supportsUppercaseSuffix {
             parts.append("Uppercase suffix enabled")
         }
-        if snapshot.showBasePrefix && (snapshot.format == .exponent || snapshot.format == .shortHex) {
+        if snapshot.showBasePrefix && snapshot.supportsBasePrefix {
             parts.append("Base prefix enabled")
         }
         return parts.joined(separator: ". ")
@@ -320,13 +348,15 @@ public struct TileLabelFormatPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleUppercaseSuffix?() }) {
-                    Text(snapshot.uppercaseSuffix ? "Uppercase: On" : "Uppercase: Off")
+                    Text(uppercaseButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.supportsUppercaseSuffix)
                 Button(action: { onToggleShowBasePrefix?() }) {
-                    Text(snapshot.showBasePrefix ? "Prefix: On" : "Prefix: Off")
+                    Text(prefixButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.supportsBasePrefix)
             }
         }
         .padding(12)

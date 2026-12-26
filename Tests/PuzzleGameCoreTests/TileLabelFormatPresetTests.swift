@@ -41,8 +41,21 @@ final class TileLabelFormatPresetTests: XCTestCase {
         XCTAssertFalse(controller.setUppercaseSuffix(true))
         XCTAssertFalse(controller.setShowBasePrefix(false))
 
-        XCTAssertTrue(controller.selectFormat(.shortHex))
+        XCTAssertFalse(controller.setUppercaseSuffix(false))
+        XCTAssertFalse(controller.setShowBasePrefix(true))
+
+        XCTAssertTrue(controller.selectFormat(.compact))
+        XCTAssertFalse(controller.setShowBasePrefix(true))
+        XCTAssertTrue(controller.setUppercaseSuffix(false))
+        XCTAssertFalse(controller.snapshot.uppercaseSuffix)
+
+        XCTAssertTrue(controller.selectFormat(.exponent))
+        XCTAssertFalse(controller.setUppercaseSuffix(true))
         XCTAssertTrue(controller.setShowBasePrefix(true))
+        XCTAssertTrue(controller.snapshot.showBasePrefix)
+
+        XCTAssertTrue(controller.selectFormat(.shortHex))
+        XCTAssertTrue(controller.setUppercaseSuffix(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Short Hex (upper, prefix)")
     }
 
@@ -116,13 +129,24 @@ final class TileLabelFormatPresetTests: XCTestCase {
         )
         XCTAssertEqual(standardCard.visualState, .numeric)
         XCTAssertEqual(standardCard.accessibilitySummary, "Tile label format: Standard")
+        XCTAssertEqual(standardCard.uppercaseButtonLabel, "Uppercase: Disabled")
+        XCTAssertEqual(standardCard.prefixButtonLabel, "Prefix: Disabled")
         _ = standardCard.body
 
         let compactCard = TileLabelFormatPresetCardView(
             snapshot: TileLabelFormatPresetSnapshot(format: .compact)
         )
         XCTAssertEqual(compactCard.visualState, .abbreviated)
+        XCTAssertEqual(compactCard.uppercaseButtonLabel, "Uppercase: On")
+        XCTAssertEqual(compactCard.prefixButtonLabel, "Prefix: Disabled")
         _ = compactCard.body
+
+        let exponentCard = TileLabelFormatPresetCardView(
+            snapshot: TileLabelFormatPresetSnapshot(format: .exponent, showBasePrefix: true)
+        )
+        XCTAssertEqual(exponentCard.uppercaseButtonLabel, "Uppercase: Disabled")
+        XCTAssertEqual(exponentCard.prefixButtonLabel, "Prefix: On")
+        _ = exponentCard.body
 
         var selectedFormat: TileLabelFormatOption?
         var toggledUpper = false
@@ -134,6 +158,8 @@ final class TileLabelFormatPresetTests: XCTestCase {
             onToggleShowBasePrefix: { toggledPrefix = true }
         )
         XCTAssertEqual(hexCard.visualState, .technical)
+        XCTAssertEqual(hexCard.uppercaseButtonLabel, "Uppercase: On")
+        XCTAssertEqual(hexCard.prefixButtonLabel, "Prefix: On")
         XCTAssertTrue(hexCard.accessibilitySummary.contains("Uppercase suffix enabled"))
         XCTAssertTrue(hexCard.accessibilitySummary.contains("Base prefix enabled"))
         hexCard.onSelectFormat?(.exponent)

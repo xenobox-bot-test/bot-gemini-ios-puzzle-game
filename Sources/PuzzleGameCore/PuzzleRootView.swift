@@ -842,6 +842,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardMatBorderExpandOnLargeBoard: (() -> Void)?
     public let onToggleBoardMatBorderMuteInDarkMode: (() -> Void)?
     public let onResetBoardMatBorderPreset: (() -> Void)?
+    public let tileEdgeFadePresetSnapshot: TileEdgeFadePresetSnapshot?
+    public let tileEdgeFadePresetError: TileEdgeFadePresetError?
+    public let onSelectTileEdgeFadeStyle: ((TileEdgeFadeStyle) -> Void)?
+    public let onToggleTileEdgeFadeSoftenLowTiles: (() -> Void)?
+    public let onToggleTileEdgeFadeReduceWhenPaused: (() -> Void)?
+    public let onResetTileEdgeFadePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1677,6 +1683,12 @@ public struct PuzzleRootView: View {
         onToggleBoardMatBorderExpandOnLargeBoard: (() -> Void)? = nil,
         onToggleBoardMatBorderMuteInDarkMode: (() -> Void)? = nil,
         onResetBoardMatBorderPreset: (() -> Void)? = nil,
+        tileEdgeFadePresetSnapshot: TileEdgeFadePresetSnapshot? = nil,
+        tileEdgeFadePresetError: TileEdgeFadePresetError? = nil,
+        onSelectTileEdgeFadeStyle: ((TileEdgeFadeStyle) -> Void)? = nil,
+        onToggleTileEdgeFadeSoftenLowTiles: (() -> Void)? = nil,
+        onToggleTileEdgeFadeReduceWhenPaused: (() -> Void)? = nil,
+        onResetTileEdgeFadePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2510,6 +2522,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardMatBorderExpandOnLargeBoard = onToggleBoardMatBorderExpandOnLargeBoard
         self.onToggleBoardMatBorderMuteInDarkMode = onToggleBoardMatBorderMuteInDarkMode
         self.onResetBoardMatBorderPreset = onResetBoardMatBorderPreset
+        self.tileEdgeFadePresetSnapshot = tileEdgeFadePresetSnapshot
+        self.tileEdgeFadePresetError = tileEdgeFadePresetError
+        self.onSelectTileEdgeFadeStyle = onSelectTileEdgeFadeStyle
+        self.onToggleTileEdgeFadeSoftenLowTiles = onToggleTileEdgeFadeSoftenLowTiles
+        self.onToggleTileEdgeFadeReduceWhenPaused = onToggleTileEdgeFadeReduceWhenPaused
+        self.onResetTileEdgeFadePreset = onResetTileEdgeFadePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2861,6 +2879,7 @@ public struct PuzzleRootView: View {
         if tileSubtleRimPresetError != nil { count += 1 }
         if boardAccentGlowPresetError != nil { count += 1 }
         if boardMatBorderPresetError != nil { count += 1 }
+        if tileEdgeFadePresetError != nil { count += 1 }
         return count
     }
 
@@ -5411,6 +5430,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardMatBorderStyle,
                     onToggleExpandOnLargeBoard: onToggleBoardMatBorderExpandOnLargeBoard,
                     onToggleMuteInDarkMode: onToggleBoardMatBorderMuteInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileEdgeFadePresetError {
+                TileEdgeFadePresetErrorBannerView(
+                    error: tileEdgeFadePresetError,
+                    onReset: onResetTileEdgeFadePreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileEdgeFadePresetSnapshot {
+                TileEdgeFadePresetCardView(
+                    snapshot: tileEdgeFadePresetSnapshot,
+                    onSelectStyle: onSelectTileEdgeFadeStyle,
+                    onToggleSoftenLowTiles: onToggleTileEdgeFadeSoftenLowTiles,
+                    onToggleReduceWhenPaused: onToggleTileEdgeFadeReduceWhenPaused
                 )
                 .opacity(secondaryChromeOpacity)
             }

@@ -196,6 +196,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardGridGapPresetError: BoardGridGapPresetError?
     @Published public private(set) var tileSwipeTrailPresetSnapshot: TileSwipeTrailPresetSnapshot?
     @Published public private(set) var lastTileSwipeTrailPresetError: TileSwipeTrailPresetError?
+    @Published public private(set) var tileMergePulsePresetSnapshot: TileMergePulsePresetSnapshot?
+    @Published public private(set) var lastTileMergePulsePresetError: TileMergePulsePresetError?
+    @Published public private(set) var boardCornerStylePresetSnapshot: BoardCornerStylePresetSnapshot?
+    @Published public private(set) var lastBoardCornerStylePresetError: BoardCornerStylePresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -295,6 +299,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardBackdropBlurPresetController: BoardBackdropBlurPresetController?
     public let boardGridGapPresetController: BoardGridGapPresetController?
     public let tileSwipeTrailPresetController: TileSwipeTrailPresetController?
+    public let tileMergePulsePresetController: TileMergePulsePresetController?
+    public let boardCornerStylePresetController: BoardCornerStylePresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -514,7 +520,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardThemeAccentPresetController: BoardThemeAccentPresetController? = nil,
         boardBackdropBlurPresetController: BoardBackdropBlurPresetController? = nil,
         boardGridGapPresetController: BoardGridGapPresetController? = nil,
-        tileSwipeTrailPresetController: TileSwipeTrailPresetController? = nil
+        tileSwipeTrailPresetController: TileSwipeTrailPresetController? = nil,
+        tileMergePulsePresetController: TileMergePulsePresetController? = nil,
+        boardCornerStylePresetController: BoardCornerStylePresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -791,6 +799,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileSwipeTrailPresetController = tileSwipeTrailPresetController
         self.tileSwipeTrailPresetSnapshot = tileSwipeTrailPresetController?.snapshot
         self.lastTileSwipeTrailPresetError = tileSwipeTrailPresetController?.lastError
+        self.tileMergePulsePresetController = tileMergePulsePresetController
+        self.tileMergePulsePresetSnapshot = tileMergePulsePresetController?.snapshot
+        self.lastTileMergePulsePresetError = tileMergePulsePresetController?.lastError
+        self.boardCornerStylePresetController = boardCornerStylePresetController
+        self.boardCornerStylePresetSnapshot = boardCornerStylePresetController?.snapshot
+        self.lastBoardCornerStylePresetError = boardCornerStylePresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3580,6 +3594,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileSwipeTrailPresetError = tileSwipeTrailPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileMergePulseStyle(_ style: TileMergePulseOption) -> Bool {
+        let didSelect = tileMergePulsePresetController?.selectStyle(style) ?? false
+        tileMergePulsePresetSnapshot = tileMergePulsePresetController?.snapshot
+        lastTileMergePulsePresetError = tileMergePulsePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileMergePulseRespectReduceMotion(_ enabled: Bool) -> Bool {
+        let didUpdate = tileMergePulsePresetController?.setRespectReduceMotion(enabled) ?? false
+        tileMergePulsePresetSnapshot = tileMergePulsePresetController?.snapshot
+        lastTileMergePulsePresetError = tileMergePulsePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileMergePulseEmphasizeHighValueMerges(_ enabled: Bool) -> Bool {
+        let didUpdate = tileMergePulsePresetController?.setEmphasizeHighValueMerges(enabled) ?? false
+        tileMergePulsePresetSnapshot = tileMergePulsePresetController?.snapshot
+        lastTileMergePulsePresetError = tileMergePulsePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileMergePulsePreset() {
+        tileMergePulsePresetController?.reset()
+        tileMergePulsePresetSnapshot = tileMergePulsePresetController?.snapshot
+        lastTileMergePulsePresetError = tileMergePulsePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardCornerStyle(_ style: BoardCornerStyleOption) -> Bool {
+        let didSelect = boardCornerStylePresetController?.selectStyle(style) ?? false
+        boardCornerStylePresetSnapshot = boardCornerStylePresetController?.snapshot
+        lastBoardCornerStylePresetError = boardCornerStylePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardCornerContinuousCurve(_ enabled: Bool) -> Bool {
+        let didUpdate = boardCornerStylePresetController?.setContinuousCurve(enabled) ?? false
+        boardCornerStylePresetSnapshot = boardCornerStylePresetController?.snapshot
+        lastBoardCornerStylePresetError = boardCornerStylePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardCornerSyncWithTileCorners(_ enabled: Bool) -> Bool {
+        let didUpdate = boardCornerStylePresetController?.setSyncWithTileCorners(enabled) ?? false
+        boardCornerStylePresetSnapshot = boardCornerStylePresetController?.snapshot
+        lastBoardCornerStylePresetError = boardCornerStylePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardCornerStylePreset() {
+        boardCornerStylePresetController?.reset()
+        boardCornerStylePresetSnapshot = boardCornerStylePresetController?.snapshot
+        lastBoardCornerStylePresetError = boardCornerStylePresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -4409,6 +4483,18 @@ public struct PuzzleGameScreen: View {
             onToggleTileSwipeTrailRespectReduceMotion: { let current = viewModel.tileSwipeTrailPresetSnapshot?.respectReduceMotion ?? true; _ = viewModel.setTileSwipeTrailRespectReduceMotion(!current) },
             onToggleTileSwipeTrailFadeOnMerge: { let current = viewModel.tileSwipeTrailPresetSnapshot?.fadeOnMerge ?? true; _ = viewModel.setTileSwipeTrailFadeOnMerge(!current) },
             onResetTileSwipeTrailPreset: { viewModel.resetTileSwipeTrailPreset() },
+            tileMergePulsePresetSnapshot: viewModel.tileMergePulsePresetSnapshot,
+            tileMergePulsePresetError: viewModel.lastTileMergePulsePresetError,
+            onSelectTileMergePulseStyle: { _ = viewModel.selectTileMergePulseStyle($0) },
+            onToggleTileMergePulseRespectReduceMotion: { let current = viewModel.tileMergePulsePresetSnapshot?.respectReduceMotion ?? true; _ = viewModel.setTileMergePulseRespectReduceMotion(!current) },
+            onToggleTileMergePulseEmphasizeHighValueMerges: { let current = viewModel.tileMergePulsePresetSnapshot?.emphasizeHighValueMerges ?? true; _ = viewModel.setTileMergePulseEmphasizeHighValueMerges(!current) },
+            onResetTileMergePulsePreset: { viewModel.resetTileMergePulsePreset() },
+            boardCornerStylePresetSnapshot: viewModel.boardCornerStylePresetSnapshot,
+            boardCornerStylePresetError: viewModel.lastBoardCornerStylePresetError,
+            onSelectBoardCornerStyle: { _ = viewModel.selectBoardCornerStyle($0) },
+            onToggleBoardCornerContinuousCurve: { let current = viewModel.boardCornerStylePresetSnapshot?.continuousCurve ?? true; _ = viewModel.setBoardCornerContinuousCurve(!current) },
+            onToggleBoardCornerSyncWithTileCorners: { let current = viewModel.boardCornerStylePresetSnapshot?.syncWithTileCorners ?? false; _ = viewModel.setBoardCornerSyncWithTileCorners(!current) },
+            onResetBoardCornerStylePreset: { viewModel.resetBoardCornerStylePreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

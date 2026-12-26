@@ -69,6 +69,74 @@ final class MoveUndoQuotaTests: XCTestCase {
         XCTAssertEqual(controller.snapshot.remainingCharges, 1)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingMoveUndoQuotaStore: MoveUndoQuotaStore {
+            var stored: MoveUndoQuotaSnapshot?
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> MoveUndoQuotaSnapshot? {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: MoveUndoQuotaSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let corruptedStore = FailingMoveUndoQuotaStore()
+        corruptedStore.loadError = MoveUndoQuotaError.corruptedData
+        let corruptedController = MoveUndoQuotaController(store: corruptedStore, maxCharges: 2)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.consumeUndo())
+        corruptedController.refillForNewGame()
+        corruptedController.grantBonusCharges(2)
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot.remainingCharges, 2)
+        XCTAssertEqual(corruptedController.snapshot.totalUndosUsed, 0)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.consumeUndo())
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingMoveUndoQuotaStore()
+        let saveFailController = MoveUndoQuotaController(store: saveFailStore, maxCharges: 2)
+        XCTAssertTrue(saveFailController.consumeUndo())
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = NSError(domain: "MoveUndoQuotaTests", code: 1)
+        XCTAssertFalse(saveFailController.consumeUndo())
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+
+        saveFailController.clearError()
+        saveFailController.refillForNewGame()
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+
+        saveFailController.clearError()
+        saveFailController.grantBonusCharges(1)
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testMoveUndoQuotaBadgeViewText() {

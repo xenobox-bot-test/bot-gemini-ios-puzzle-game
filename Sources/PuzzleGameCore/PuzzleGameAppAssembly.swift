@@ -241,6 +241,10 @@ public final class PuzzleGameAppAssembly {
     public let tileCornerBorderPresetController: TileCornerBorderPresetController
     public let boardEdgeGlowPresetStore: BoardEdgeGlowPresetStore
     public let boardEdgeGlowPresetController: BoardEdgeGlowPresetController
+    public let tileRimLightPresetStore: TileRimLightPresetStore
+    public let tileRimLightPresetController: TileRimLightPresetController
+    public let boardShadowDepthPresetStore: BoardShadowDepthPresetStore
+    public let boardShadowDepthPresetController: BoardShadowDepthPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -368,6 +372,8 @@ public final class PuzzleGameAppAssembly {
         tileCornerHighlightPresetStore: TileCornerHighlightPresetStore = InMemoryTileCornerHighlightPresetStore(),
         tileCornerBorderPresetStore: TileCornerBorderPresetStore = InMemoryTileCornerBorderPresetStore(),
         boardEdgeGlowPresetStore: BoardEdgeGlowPresetStore = InMemoryBoardEdgeGlowPresetStore(),
+        tileRimLightPresetStore: TileRimLightPresetStore = InMemoryTileRimLightPresetStore(),
+        boardShadowDepthPresetStore: BoardShadowDepthPresetStore = InMemoryBoardShadowDepthPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -491,6 +497,8 @@ public final class PuzzleGameAppAssembly {
         let tileCornerHighlightPresetController = TileCornerHighlightPresetController(store: tileCornerHighlightPresetStore)
         let tileCornerBorderPresetController = TileCornerBorderPresetController(store: tileCornerBorderPresetStore)
         let boardEdgeGlowPresetController = BoardEdgeGlowPresetController(store: boardEdgeGlowPresetStore)
+        let tileRimLightPresetController = TileRimLightPresetController(store: tileRimLightPresetStore)
+        let boardShadowDepthPresetController = BoardShadowDepthPresetController(store: boardShadowDepthPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -739,6 +747,10 @@ public final class PuzzleGameAppAssembly {
         self.tileCornerBorderPresetController = tileCornerBorderPresetController
         self.boardEdgeGlowPresetStore = boardEdgeGlowPresetStore
         self.boardEdgeGlowPresetController = boardEdgeGlowPresetController
+        self.tileRimLightPresetStore = tileRimLightPresetStore
+        self.tileRimLightPresetController = tileRimLightPresetController
+        self.boardShadowDepthPresetStore = boardShadowDepthPresetStore
+        self.boardShadowDepthPresetController = boardShadowDepthPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -860,7 +872,9 @@ public final class PuzzleGameAppAssembly {
             boardOuterGlowPresetController: boardOuterGlowPresetController,
             tileCornerHighlightPresetController: tileCornerHighlightPresetController,
             tileCornerBorderPresetController: tileCornerBorderPresetController,
-            boardEdgeGlowPresetController: boardEdgeGlowPresetController
+            boardEdgeGlowPresetController: boardEdgeGlowPresetController,
+            tileRimLightPresetController: tileRimLightPresetController,
+            boardShadowDepthPresetController: boardShadowDepthPresetController
         )
     }
 
@@ -991,6 +1005,8 @@ public final class PuzzleGameAppAssembly {
         tileCornerHighlightPresetKey: String = "puzzle_game.tile_corner_highlight_preset.v1",
         tileCornerBorderPresetKey: String = "puzzle_game.tile_corner_border_preset.v1",
         boardEdgeGlowPresetKey: String = "puzzle_game.board_edge_glow_preset.v1",
+        tileRimLightPresetKey: String = "puzzle_game.tile_rim_light_preset.v1",
+        boardShadowDepthPresetKey: String = "puzzle_game.board_shadow_depth_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1478,6 +1494,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardEdgeGlowPresetKey
         )
+        let tileRimLightPresetStore = UserDefaultsTileRimLightPresetStore(
+            userDefaults: userDefaults,
+            key: tileRimLightPresetKey
+        )
+        let boardShadowDepthPresetStore = UserDefaultsBoardShadowDepthPresetStore(
+            userDefaults: userDefaults,
+            key: boardShadowDepthPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1600,6 +1624,8 @@ public final class PuzzleGameAppAssembly {
             tileCornerHighlightPresetStore: tileCornerHighlightPresetStore,
             tileCornerBorderPresetStore: tileCornerBorderPresetStore,
             boardEdgeGlowPresetStore: boardEdgeGlowPresetStore,
+            tileRimLightPresetStore: tileRimLightPresetStore,
+            boardShadowDepthPresetStore: boardShadowDepthPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -4566,6 +4592,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardEdgeGlowPreset()
     }
 
+    public var tileRimLightPresetSnapshot: TileRimLightPresetSnapshot? {
+        gameViewModel.tileRimLightPresetSnapshot
+    }
+
+    public var lastTileRimLightPresetError: TileRimLightPresetError? {
+        gameViewModel.lastTileRimLightPresetError
+    }
+
+    @discardableResult
+    public func selectTileRimLightIntensity(_ intensity: TileRimLightIntensity) -> Bool {
+        gameViewModel.selectTileRimLightIntensity(intensity)
+    }
+
+    @discardableResult
+    public func setTileRimLightTopEdgeFocus(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileRimLightTopEdgeFocus(enabled)
+    }
+
+    @discardableResult
+    public func setTileRimLightDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileRimLightDimInLowPowerMode(enabled)
+    }
+
+    public func resetTileRimLightPreset() {
+        gameViewModel.resetTileRimLightPreset()
+    }
+
+    public var boardShadowDepthPresetSnapshot: BoardShadowDepthPresetSnapshot? {
+        gameViewModel.boardShadowDepthPresetSnapshot
+    }
+
+    public var lastBoardShadowDepthPresetError: BoardShadowDepthPresetError? {
+        gameViewModel.lastBoardShadowDepthPresetError
+    }
+
+    @discardableResult
+    public func selectBoardShadowDepth(_ depth: BoardShadowDepthOption) -> Bool {
+        gameViewModel.selectBoardShadowDepth(depth)
+    }
+
+    @discardableResult
+    public func setBoardShadowDepthSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardShadowDepthSoftenInDarkMode(enabled)
+    }
+
+    @discardableResult
+    public func setBoardShadowDepthFlattenInLowPowerMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardShadowDepthFlattenInLowPowerMode(enabled)
+    }
+
+    public func resetBoardShadowDepthPreset() {
+        gameViewModel.resetBoardShadowDepthPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -4687,6 +4767,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileCornerHighlightPreset()
         gameViewModel.resetTileCornerBorderPreset()
         gameViewModel.resetBoardEdgeGlowPreset()
+        gameViewModel.resetTileRimLightPreset()
+        gameViewModel.resetBoardShadowDepthPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

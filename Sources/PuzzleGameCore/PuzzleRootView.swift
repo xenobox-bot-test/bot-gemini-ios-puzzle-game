@@ -632,6 +632,18 @@ public struct PuzzleRootView: View {
     public let onToggleBoardEdgeGlowPulseOnBestScore: (() -> Void)?
     public let onToggleBoardEdgeGlowDimInLowPowerMode: (() -> Void)?
     public let onResetBoardEdgeGlowPreset: (() -> Void)?
+    public let tileRimLightPresetSnapshot: TileRimLightPresetSnapshot?
+    public let tileRimLightPresetError: TileRimLightPresetError?
+    public let onSelectTileRimLightIntensity: ((TileRimLightIntensity) -> Void)?
+    public let onToggleTileRimLightTopEdgeFocus: (() -> Void)?
+    public let onToggleTileRimLightDimInLowPowerMode: (() -> Void)?
+    public let onResetTileRimLightPreset: (() -> Void)?
+    public let boardShadowDepthPresetSnapshot: BoardShadowDepthPresetSnapshot?
+    public let boardShadowDepthPresetError: BoardShadowDepthPresetError?
+    public let onSelectBoardShadowDepth: ((BoardShadowDepthOption) -> Void)?
+    public let onToggleBoardShadowDepthSoftenInDarkMode: (() -> Void)?
+    public let onToggleBoardShadowDepthFlattenInLowPowerMode: (() -> Void)?
+    public let onResetBoardShadowDepthPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1257,6 +1269,18 @@ public struct PuzzleRootView: View {
         onToggleBoardEdgeGlowPulseOnBestScore: (() -> Void)? = nil,
         onToggleBoardEdgeGlowDimInLowPowerMode: (() -> Void)? = nil,
         onResetBoardEdgeGlowPreset: (() -> Void)? = nil,
+        tileRimLightPresetSnapshot: TileRimLightPresetSnapshot? = nil,
+        tileRimLightPresetError: TileRimLightPresetError? = nil,
+        onSelectTileRimLightIntensity: ((TileRimLightIntensity) -> Void)? = nil,
+        onToggleTileRimLightTopEdgeFocus: (() -> Void)? = nil,
+        onToggleTileRimLightDimInLowPowerMode: (() -> Void)? = nil,
+        onResetTileRimLightPreset: (() -> Void)? = nil,
+        boardShadowDepthPresetSnapshot: BoardShadowDepthPresetSnapshot? = nil,
+        boardShadowDepthPresetError: BoardShadowDepthPresetError? = nil,
+        onSelectBoardShadowDepth: ((BoardShadowDepthOption) -> Void)? = nil,
+        onToggleBoardShadowDepthSoftenInDarkMode: (() -> Void)? = nil,
+        onToggleBoardShadowDepthFlattenInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardShadowDepthPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1880,6 +1904,18 @@ public struct PuzzleRootView: View {
         self.onToggleBoardEdgeGlowPulseOnBestScore = onToggleBoardEdgeGlowPulseOnBestScore
         self.onToggleBoardEdgeGlowDimInLowPowerMode = onToggleBoardEdgeGlowDimInLowPowerMode
         self.onResetBoardEdgeGlowPreset = onResetBoardEdgeGlowPreset
+        self.tileRimLightPresetSnapshot = tileRimLightPresetSnapshot
+        self.tileRimLightPresetError = tileRimLightPresetError
+        self.onSelectTileRimLightIntensity = onSelectTileRimLightIntensity
+        self.onToggleTileRimLightTopEdgeFocus = onToggleTileRimLightTopEdgeFocus
+        self.onToggleTileRimLightDimInLowPowerMode = onToggleTileRimLightDimInLowPowerMode
+        self.onResetTileRimLightPreset = onResetTileRimLightPreset
+        self.boardShadowDepthPresetSnapshot = boardShadowDepthPresetSnapshot
+        self.boardShadowDepthPresetError = boardShadowDepthPresetError
+        self.onSelectBoardShadowDepth = onSelectBoardShadowDepth
+        self.onToggleBoardShadowDepthSoftenInDarkMode = onToggleBoardShadowDepthSoftenInDarkMode
+        self.onToggleBoardShadowDepthFlattenInLowPowerMode = onToggleBoardShadowDepthFlattenInLowPowerMode
+        self.onResetBoardShadowDepthPreset = onResetBoardShadowDepthPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2196,6 +2232,8 @@ public struct PuzzleRootView: View {
         if tileCornerHighlightPresetError != nil { count += 1 }
         if tileCornerBorderPresetError != nil { count += 1 }
         if boardEdgeGlowPresetError != nil { count += 1 }
+        if tileRimLightPresetError != nil { count += 1 }
+        if boardShadowDepthPresetError != nil { count += 1 }
         return count
     }
 
@@ -4186,6 +4224,38 @@ public struct PuzzleRootView: View {
                     onSelectLevel: onSelectBoardEdgeGlowLevel,
                     onTogglePulseOnBestScore: onToggleBoardEdgeGlowPulseOnBestScore,
                     onToggleDimInLowPowerMode: onToggleBoardEdgeGlowDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileRimLightPresetError {
+                TileRimLightPresetErrorBannerView(
+                    error: tileRimLightPresetError,
+                    onReset: onResetTileRimLightPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileRimLightPresetSnapshot {
+                TileRimLightPresetCardView(
+                    snapshot: tileRimLightPresetSnapshot,
+                    onSelectIntensity: onSelectTileRimLightIntensity,
+                    onToggleTopEdgeFocus: onToggleTileRimLightTopEdgeFocus,
+                    onToggleDimInLowPowerMode: onToggleTileRimLightDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardShadowDepthPresetError {
+                BoardShadowDepthPresetErrorBannerView(
+                    error: boardShadowDepthPresetError,
+                    onReset: onResetBoardShadowDepthPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardShadowDepthPresetSnapshot {
+                BoardShadowDepthPresetCardView(
+                    snapshot: boardShadowDepthPresetSnapshot,
+                    onSelectDepth: onSelectBoardShadowDepth,
+                    onToggleSoftenInDarkMode: onToggleBoardShadowDepthSoftenInDarkMode,
+                    onToggleFlattenInLowPowerMode: onToggleBoardShadowDepthFlattenInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

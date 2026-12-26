@@ -72,6 +72,65 @@ final class BoardSkinUnlockTests: XCTestCase {
         XCTAssertEqual(controller.snapshot.unlockedCount, 1)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() throws {
+        let suiteName = "BoardSkinUnlockTests.guards.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: suiteName) else {
+            XCTFail("Failed to create isolated UserDefaults suite")
+            return
+        }
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let key = "test.board_skins.corrupt.v1"
+        defaults.set(Data("broken".utf8), forKey: key)
+        let corruptStore = UserDefaultsBoardSkinUnlockStore(userDefaults: defaults, key: key)
+        let corruptController = BoardSkinUnlockController(store: corruptStore)
+        XCTAssertEqual(corruptController.lastError, .corruptedData)
+        XCTAssertFalse(corruptController.unlockSkin(.midnight))
+        XCTAssertFalse(corruptController.selectSkin(.classic))
+        XCTAssertEqual(corruptController.lastError, .corruptedData)
+        XCTAssertEqual(corruptController.snapshot.unlockedCount, 1)
+        XCTAssertEqual(defaults.data(forKey: key), Data("broken".utf8))
+
+        final class FailingSaveStore: BoardSkinUnlockStore {
+            enum SimulatedError: Error {
+                case diskFull
+            }
+
+            var shouldFail = false
+            var stored: BoardSkinUnlockSnapshot?
+
+            func load() throws -> BoardSkinUnlockSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: BoardSkinUnlockSnapshot) throws {
+                if shouldFail {
+                    throw SimulatedError.diskFull
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let failingStore = FailingSaveStore()
+        let controller = BoardSkinUnlockController(store: failingStore)
+        XCTAssertTrue(controller.unlockSkin(.forest))
+        XCTAssertEqual(controller.snapshot.unlockedCount, 2)
+
+        failingStore.shouldFail = true
+        XCTAssertFalse(controller.unlockSkin(.ocean))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(controller.snapshot.unlockedCount, 2)
+        XCTAssertFalse(controller.snapshot.isUnlocked(.ocean))
+        XCTAssertFalse(controller.selectSkin(.forest))
+        XCTAssertEqual(controller.snapshot.selectedSkin, .classic)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testBoardSkinGalleryCardProgressText() {

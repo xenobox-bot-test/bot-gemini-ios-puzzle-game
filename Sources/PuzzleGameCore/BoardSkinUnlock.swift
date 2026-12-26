@@ -202,24 +202,28 @@ public final class BoardSkinUnlockController {
 
     @discardableResult
     public func unlockSkin(_ skin: BoardSkinID) -> Bool {
-        guard snapshot.unlock(skin) else {
+        guard lastError != .corruptedData else {
+            return false
+        }
+        var next = snapshot
+        guard next.unlock(skin) else {
             lastError = .skinAlreadyUnlocked(skin)
             return false
         }
-        lastError = nil
-        persist()
-        return true
+        return persist(next)
     }
 
     @discardableResult
     public func selectSkin(_ skin: BoardSkinID) -> Bool {
-        guard snapshot.select(skin) else {
+        guard lastError != .corruptedData else {
+            return false
+        }
+        var next = snapshot
+        guard next.select(skin) else {
             lastError = .skinNotUnlocked(skin)
             return false
         }
-        lastError = nil
-        persist()
-        return true
+        return persist(next)
     }
 
     public func clearError() {
@@ -232,14 +236,19 @@ public final class BoardSkinUnlockController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: BoardSkinUnlockSnapshot) -> Bool {
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as BoardSkinUnlockError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

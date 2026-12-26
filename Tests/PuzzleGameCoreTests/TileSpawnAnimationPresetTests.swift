@@ -36,6 +36,8 @@ final class TileSpawnAnimationPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.none))
         XCTAssertEqual(controller.snapshot.durationMilliseconds, 0)
         XCTAssertEqual(controller.snapshot.statusLabel, "None (0ms)")
+        XCTAssertFalse(controller.selectDurationMilliseconds(220))
+        XCTAssertEqual(controller.snapshot.durationMilliseconds, 0)
         XCTAssertFalse(controller.setReduceMotionOverride(true))
         XCTAssertFalse(controller.snapshot.reduceMotionOverride)
 
@@ -94,13 +96,58 @@ final class TileSpawnAnimationPresetTests: XCTestCase {
         }
     }
 
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveTileSpawnAnimationPresetStore: TileSpawnAnimationPresetStore {
+            private(set) var clearCount = 0
+            var errorToThrow: Error = TileSpawnAnimationPresetError.saveFailed
+            private let snapshot = TileSpawnAnimationPresetSnapshot()
+
+            func load() throws -> TileSpawnAnimationPresetSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: TileSpawnAnimationPresetSnapshot) throws {
+                throw errorToThrow
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveTileSpawnAnimationPresetStore()
+        let controller = TileSpawnAnimationPresetController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectStyle(.fade))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        store.errorToThrow = NSError(domain: "TileSpawnAnimationPresetTests", code: 1)
+        XCTAssertFalse(controller.selectDurationMilliseconds(220))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        XCTAssertFalse(controller.setReduceMotionOverride(true))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, TileSpawnAnimationPresetSnapshot())
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStatesCallbacksAndErrorBanner() {
         let instantCard = TileSpawnAnimationPresetCardView(
-            snapshot: TileSpawnAnimationPresetSnapshot(style: .none, durationMilliseconds: 0)
+            snapshot: TileSpawnAnimationPresetSnapshot(style: .none, durationMilliseconds: 0, reduceMotionOverride: true)
         )
         XCTAssertEqual(instantCard.visualState, .instant)
+        XCTAssertEqual(instantCard.snapshot.statusLabel, "None (0ms)")
+        XCTAssertEqual(instantCard.reduceMotionButtonLabel, "Reduce Motion: Disabled")
+        XCTAssertEqual(instantCard.accessibilitySummary, "Tile spawn animation: None (0ms)")
         _ = instantCard.body
 
         var selectedStyle: TileSpawnAnimationStyle?

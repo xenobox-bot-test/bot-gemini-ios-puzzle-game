@@ -92,6 +92,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastSessionGoalChecklistError: SessionGoalChecklistError?
     @Published public private(set) var scoreTargetAlertSnapshot: ScoreTargetAlertSnapshot?
     @Published public private(set) var lastScoreTargetAlertError: ScoreTargetAlertError?
+    @Published public private(set) var comboBonusBannerSnapshot: ComboBonusBannerSnapshot?
+    @Published public private(set) var lastComboBonusBannerError: ComboBonusBannerError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -139,6 +141,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileDiscoveryLogController: TileDiscoveryLogController?
     public let sessionGoalChecklistController: SessionGoalChecklistController?
     public let scoreTargetAlertController: ScoreTargetAlertController?
+    public let comboBonusBannerController: ComboBonusBannerController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -306,7 +309,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         milestoneCelebrationController: MilestoneCelebrationController? = nil,
         tileDiscoveryLogController: TileDiscoveryLogController? = nil,
         sessionGoalChecklistController: SessionGoalChecklistController? = nil,
-        scoreTargetAlertController: ScoreTargetAlertController? = nil
+        scoreTargetAlertController: ScoreTargetAlertController? = nil,
+        comboBonusBannerController: ComboBonusBannerController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -427,6 +431,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.scoreTargetAlertController = scoreTargetAlertController
         self.scoreTargetAlertSnapshot = scoreTargetAlertController?.snapshot
         self.lastScoreTargetAlertError = scoreTargetAlertController?.lastError
+        self.comboBonusBannerController = comboBonusBannerController
+        self.comboBonusBannerSnapshot = comboBonusBannerController?.snapshot
+        self.lastComboBonusBannerError = comboBonusBannerController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -497,6 +504,11 @@ public final class PuzzleGameViewModel: ObservableObject {
                 _ = scoreTargetAlertController.resetForNewSession()
                 scoreTargetAlertSnapshot = scoreTargetAlertController.snapshot
                 lastScoreTargetAlertError = scoreTargetAlertController.lastError
+            }
+            if let comboBonusBannerController, comboBonusBannerController.lastError == nil {
+                _ = comboBonusBannerController.clearActiveCombo()
+                comboBonusBannerSnapshot = comboBonusBannerController.snapshot
+                lastComboBonusBannerError = comboBonusBannerController.lastError
             }
             if quickPauseController?.snapshot.isPaused == true {
                 _ = quickPauseController?.resume()
@@ -677,6 +689,16 @@ public final class PuzzleGameViewModel: ObservableObject {
                 _ = scoreTargetAlertController.evaluateScore(rootState.currentScore)
                 scoreTargetAlertSnapshot = scoreTargetAlertController.snapshot
                 lastScoreTargetAlertError = scoreTargetAlertController.lastError
+            }
+            if let comboBonusBannerController, comboBonusBannerController.lastError != .corruptedData {
+                let currentCombo = rootState.comboSnapshot.currentCombo
+                if currentCombo >= ComboBonusBannerSnapshot.minimumComboForBanner {
+                    _ = comboBonusBannerController.recordCombo(count: currentCombo, bonusPoints: currentCombo * 10)
+                } else {
+                    _ = comboBonusBannerController.clearActiveCombo()
+                }
+                comboBonusBannerSnapshot = comboBonusBannerController.snapshot
+                lastComboBonusBannerError = comboBonusBannerController.lastError
             }
             if let personalBestArchiveController,
                !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0 {
@@ -1661,6 +1683,20 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastScoreTargetAlertError = scoreTargetAlertController?.lastError
     }
 
+    @discardableResult
+    public func dismissComboBonusBanner() -> Bool {
+        let didDismiss = comboBonusBannerController?.dismissBanner() ?? false
+        comboBonusBannerSnapshot = comboBonusBannerController?.snapshot
+        lastComboBonusBannerError = comboBonusBannerController?.lastError
+        return didDismiss
+    }
+
+    public func resetComboBonusBanner() {
+        comboBonusBannerController?.reset()
+        comboBonusBannerSnapshot = comboBonusBannerController?.snapshot
+        lastComboBonusBannerError = comboBonusBannerController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2188,6 +2224,10 @@ public struct PuzzleGameScreen: View {
             onDismissScoreTargetAlert: { _ = viewModel.dismissScoreTargetAlert() },
             onSelectScoreTarget: { _ = viewModel.setScoreTarget($0) },
             onResetScoreTargetAlert: { viewModel.resetScoreTargetAlert() },
+            comboBonusBannerSnapshot: viewModel.comboBonusBannerSnapshot,
+            comboBonusBannerError: viewModel.lastComboBonusBannerError,
+            onDismissComboBonusBanner: { _ = viewModel.dismissComboBonusBanner() },
+            onResetComboBonusBanner: { viewModel.resetComboBonusBanner() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

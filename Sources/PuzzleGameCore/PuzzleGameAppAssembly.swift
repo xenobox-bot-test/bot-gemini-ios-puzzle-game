@@ -85,6 +85,8 @@ public final class PuzzleGameAppAssembly {
     public let sessionGoalChecklistController: SessionGoalChecklistController
     public let scoreTargetAlertStore: ScoreTargetAlertStore
     public let scoreTargetAlertController: ScoreTargetAlertController
+    public let comboBonusBannerStore: ComboBonusBannerStore
+    public let comboBonusBannerController: ComboBonusBannerController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -134,6 +136,7 @@ public final class PuzzleGameAppAssembly {
         tileDiscoveryLogStore: TileDiscoveryLogStore = InMemoryTileDiscoveryLogStore(),
         sessionGoalChecklistStore: SessionGoalChecklistStore = InMemorySessionGoalChecklistStore(),
         scoreTargetAlertStore: ScoreTargetAlertStore = InMemoryScoreTargetAlertStore(),
+        comboBonusBannerStore: ComboBonusBannerStore = InMemoryComboBonusBannerStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -179,6 +182,7 @@ public final class PuzzleGameAppAssembly {
         let tileDiscoveryLogController = TileDiscoveryLogController(store: tileDiscoveryLogStore)
         let sessionGoalChecklistController = SessionGoalChecklistController(store: sessionGoalChecklistStore)
         let scoreTargetAlertController = ScoreTargetAlertController(store: scoreTargetAlertStore)
+        let comboBonusBannerController = ComboBonusBannerController(store: comboBonusBannerStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -271,6 +275,8 @@ public final class PuzzleGameAppAssembly {
         self.sessionGoalChecklistController = sessionGoalChecklistController
         self.scoreTargetAlertStore = scoreTargetAlertStore
         self.scoreTargetAlertController = scoreTargetAlertController
+        self.comboBonusBannerStore = comboBonusBannerStore
+        self.comboBonusBannerController = comboBonusBannerController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -314,7 +320,8 @@ public final class PuzzleGameAppAssembly {
             milestoneCelebrationController: milestoneCelebrationController,
             tileDiscoveryLogController: tileDiscoveryLogController,
             sessionGoalChecklistController: sessionGoalChecklistController,
-            scoreTargetAlertController: scoreTargetAlertController
+            scoreTargetAlertController: scoreTargetAlertController,
+            comboBonusBannerController: comboBonusBannerController
         )
     }
 
@@ -367,6 +374,7 @@ public final class PuzzleGameAppAssembly {
         tileDiscoveryLogKey: String = "puzzle_game.tile_discovery_log.v1",
         sessionGoalChecklistKey: String = "puzzle_game.session_goal_checklist.v1",
         scoreTargetAlertKey: String = "puzzle_game.score_target_alert.v1",
+        comboBonusBannerKey: String = "puzzle_game.combo_bonus_banner.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -542,6 +550,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: scoreTargetAlertKey
         )
+        let comboBonusBannerStore = UserDefaultsComboBonusBannerStore(
+            userDefaults: userDefaults,
+            key: comboBonusBannerKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -586,6 +598,7 @@ public final class PuzzleGameAppAssembly {
             tileDiscoveryLogStore: tileDiscoveryLogStore,
             sessionGoalChecklistStore: sessionGoalChecklistStore,
             scoreTargetAlertStore: scoreTargetAlertStore,
+            comboBonusBannerStore: comboBonusBannerStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1454,6 +1467,23 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetScoreTargetAlert()
     }
 
+    public var comboBonusBannerSnapshot: ComboBonusBannerSnapshot? {
+        gameViewModel.comboBonusBannerSnapshot
+    }
+
+    public var lastComboBonusBannerError: ComboBonusBannerError? {
+        gameViewModel.lastComboBonusBannerError
+    }
+
+    @discardableResult
+    public func dismissComboBonusBanner() -> Bool {
+        gameViewModel.dismissComboBonusBanner()
+    }
+
+    public func resetComboBonusBanner() {
+        gameViewModel.resetComboBonusBanner()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1497,6 +1527,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileDiscoveryLog()
         gameViewModel.resetSessionGoalChecklist()
         gameViewModel.resetScoreTargetAlert()
+        gameViewModel.resetComboBonusBanner()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

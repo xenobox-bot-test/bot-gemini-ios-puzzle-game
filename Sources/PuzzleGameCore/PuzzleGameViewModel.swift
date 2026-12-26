@@ -260,6 +260,24 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileInnerShadowPresetError: TileInnerShadowPresetError?
     @Published public private(set) var boardCornerBevelPresetSnapshot: BoardCornerBevelPresetSnapshot?
     @Published public private(set) var lastBoardCornerBevelPresetError: BoardCornerBevelPresetError?
+    @Published public private(set) var boardSurfaceGrainPresetSnapshot: BoardSurfaceGrainPresetSnapshot?
+    @Published public private(set) var lastBoardSurfaceGrainPresetError: BoardSurfaceGrainPresetError?
+    @Published public private(set) var tileDropBouncePresetSnapshot: TileDropBouncePresetSnapshot?
+    @Published public private(set) var lastTileDropBouncePresetError: TileDropBouncePresetError?
+    @Published public private(set) var tileBevelEdgePresetSnapshot: TileBevelEdgePresetSnapshot?
+    @Published public private(set) var lastTileBevelEdgePresetError: TileBevelEdgePresetError?
+    @Published public private(set) var boardAmbientGlowPresetSnapshot: BoardAmbientGlowPresetSnapshot?
+    @Published public private(set) var lastBoardAmbientGlowPresetError: BoardAmbientGlowPresetError?
+    @Published public private(set) var tileHighlightRingPresetSnapshot: TileHighlightRingPresetSnapshot?
+    @Published public private(set) var lastTileHighlightRingPresetError: TileHighlightRingPresetError?
+    @Published public private(set) var boardEdgeTrimPresetSnapshot: BoardEdgeTrimPresetSnapshot?
+    @Published public private(set) var lastBoardEdgeTrimPresetError: BoardEdgeTrimPresetError?
+    @Published public private(set) var boardPanelTintPresetSnapshot: BoardPanelTintPresetSnapshot?
+    @Published public private(set) var lastBoardPanelTintPresetError: BoardPanelTintPresetError?
+    @Published public private(set) var tileAccentFramePresetSnapshot: TileAccentFramePresetSnapshot?
+    @Published public private(set) var lastTileAccentFramePresetError: TileAccentFramePresetError?
+    @Published public private(set) var boardDepthRimPresetSnapshot: BoardDepthRimPresetSnapshot?
+    @Published public private(set) var lastBoardDepthRimPresetError: BoardDepthRimPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -391,6 +409,15 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardMatteFinishPresetController: BoardMatteFinishPresetController?
     public let tileInnerShadowPresetController: TileInnerShadowPresetController?
     public let boardCornerBevelPresetController: BoardCornerBevelPresetController?
+    public let boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController?
+    public let tileDropBouncePresetController: TileDropBouncePresetController?
+    public let tileBevelEdgePresetController: TileBevelEdgePresetController?
+    public let boardAmbientGlowPresetController: BoardAmbientGlowPresetController?
+    public let tileHighlightRingPresetController: TileHighlightRingPresetController?
+    public let boardEdgeTrimPresetController: BoardEdgeTrimPresetController?
+    public let boardPanelTintPresetController: BoardPanelTintPresetController?
+    public let tileAccentFramePresetController: TileAccentFramePresetController?
+    public let boardDepthRimPresetController: BoardDepthRimPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -642,7 +669,16 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileSpecularSheenPresetController: TileSpecularSheenPresetController? = nil,
         boardMatteFinishPresetController: BoardMatteFinishPresetController? = nil,
         tileInnerShadowPresetController: TileInnerShadowPresetController? = nil,
-        boardCornerBevelPresetController: BoardCornerBevelPresetController? = nil
+        boardCornerBevelPresetController: BoardCornerBevelPresetController? = nil,
+        boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController? = nil,
+        tileDropBouncePresetController: TileDropBouncePresetController? = nil,
+        tileBevelEdgePresetController: TileBevelEdgePresetController? = nil,
+        boardAmbientGlowPresetController: BoardAmbientGlowPresetController? = nil,
+        tileHighlightRingPresetController: TileHighlightRingPresetController? = nil,
+        boardEdgeTrimPresetController: BoardEdgeTrimPresetController? = nil,
+        boardPanelTintPresetController: BoardPanelTintPresetController? = nil,
+        tileAccentFramePresetController: TileAccentFramePresetController? = nil,
+        boardDepthRimPresetController: BoardDepthRimPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1015,6 +1051,33 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardCornerBevelPresetController = boardCornerBevelPresetController
         self.boardCornerBevelPresetSnapshot = boardCornerBevelPresetController?.snapshot
         self.lastBoardCornerBevelPresetError = boardCornerBevelPresetController?.lastError
+        self.boardSurfaceGrainPresetController = boardSurfaceGrainPresetController
+        self.boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
+        self.lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
+        self.tileDropBouncePresetController = tileDropBouncePresetController
+        self.tileDropBouncePresetSnapshot = tileDropBouncePresetController?.snapshot
+        self.lastTileDropBouncePresetError = tileDropBouncePresetController?.lastError
+        self.tileBevelEdgePresetController = tileBevelEdgePresetController
+        self.tileBevelEdgePresetSnapshot = tileBevelEdgePresetController?.snapshot
+        self.lastTileBevelEdgePresetError = tileBevelEdgePresetController?.lastError
+        self.boardAmbientGlowPresetController = boardAmbientGlowPresetController
+        self.boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
+        self.lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
+        self.tileHighlightRingPresetController = tileHighlightRingPresetController
+        self.tileHighlightRingPresetSnapshot = tileHighlightRingPresetController?.snapshot
+        self.lastTileHighlightRingPresetError = tileHighlightRingPresetController?.lastError
+        self.boardEdgeTrimPresetController = boardEdgeTrimPresetController
+        self.boardEdgeTrimPresetSnapshot = boardEdgeTrimPresetController?.snapshot
+        self.lastBoardEdgeTrimPresetError = boardEdgeTrimPresetController?.lastError
+        self.boardPanelTintPresetController = boardPanelTintPresetController
+        self.boardPanelTintPresetSnapshot = boardPanelTintPresetController?.snapshot
+        self.lastBoardPanelTintPresetError = boardPanelTintPresetController?.lastError
+        self.tileAccentFramePresetController = tileAccentFramePresetController
+        self.tileAccentFramePresetSnapshot = tileAccentFramePresetController?.snapshot
+        self.lastTileAccentFramePresetError = tileAccentFramePresetController?.lastError
+        self.boardDepthRimPresetController = boardDepthRimPresetController
+        self.boardDepthRimPresetSnapshot = boardDepthRimPresetController?.snapshot
+        self.lastBoardDepthRimPresetError = boardDepthRimPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -4764,6 +4827,276 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardCornerBevelPresetError = boardCornerBevelPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardSurfaceGrainStyle(_ style: BoardSurfaceGrainStyle) -> Bool {
+        let didSelect = boardSurfaceGrainPresetController?.selectStyle(style) ?? false
+        boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
+        lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardSurfaceGrainMatchBoardTheme(_ enabled: Bool) -> Bool {
+        let didUpdate = boardSurfaceGrainPresetController?.setMatchBoardTheme(enabled) ?? false
+        boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
+        lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardSurfaceGrainSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardSurfaceGrainPresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
+        lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardSurfaceGrainPreset() {
+        boardSurfaceGrainPresetController?.reset()
+        boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
+        lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileDropBounceStyle(_ style: TileDropBounceStyle) -> Bool {
+        let didSelect = tileDropBouncePresetController?.selectStyle(style) ?? false
+        tileDropBouncePresetSnapshot = tileDropBouncePresetController?.snapshot
+        lastTileDropBouncePresetError = tileDropBouncePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileDropBounceScaleWithTileValue(_ enabled: Bool) -> Bool {
+        let didUpdate = tileDropBouncePresetController?.setScaleWithTileValue(enabled) ?? false
+        tileDropBouncePresetSnapshot = tileDropBouncePresetController?.snapshot
+        lastTileDropBouncePresetError = tileDropBouncePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileDropBounceReduceInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileDropBouncePresetController?.setReduceInLowPowerMode(enabled) ?? false
+        tileDropBouncePresetSnapshot = tileDropBouncePresetController?.snapshot
+        lastTileDropBouncePresetError = tileDropBouncePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileDropBouncePreset() {
+        tileDropBouncePresetController?.reset()
+        tileDropBouncePresetSnapshot = tileDropBouncePresetController?.snapshot
+        lastTileDropBouncePresetError = tileDropBouncePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileBevelEdgeStyle(_ style: TileBevelEdgeStyle) -> Bool {
+        let didSelect = tileBevelEdgePresetController?.selectStyle(style) ?? false
+        tileBevelEdgePresetSnapshot = tileBevelEdgePresetController?.snapshot
+        lastTileBevelEdgePresetError = tileBevelEdgePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileBevelEdgeHighlightTopEdge(_ enabled: Bool) -> Bool {
+        let didUpdate = tileBevelEdgePresetController?.setHighlightTopEdge(enabled) ?? false
+        tileBevelEdgePresetSnapshot = tileBevelEdgePresetController?.snapshot
+        lastTileBevelEdgePresetError = tileBevelEdgePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileBevelEdgeSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileBevelEdgePresetController?.setSoftenInDarkMode(enabled) ?? false
+        tileBevelEdgePresetSnapshot = tileBevelEdgePresetController?.snapshot
+        lastTileBevelEdgePresetError = tileBevelEdgePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileBevelEdgePreset() {
+        tileBevelEdgePresetController?.reset()
+        tileBevelEdgePresetSnapshot = tileBevelEdgePresetController?.snapshot
+        lastTileBevelEdgePresetError = tileBevelEdgePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardAmbientGlowStyle(_ style: BoardAmbientGlowStyle) -> Bool {
+        let didSelect = boardAmbientGlowPresetController?.selectStyle(style) ?? false
+        boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
+        lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardAmbientGlowFollowScoreTier(_ enabled: Bool) -> Bool {
+        let didUpdate = boardAmbientGlowPresetController?.setFollowScoreTier(enabled) ?? false
+        boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
+        lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardAmbientGlowSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardAmbientGlowPresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
+        lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardAmbientGlowPreset() {
+        boardAmbientGlowPresetController?.reset()
+        boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
+        lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileHighlightRingStyle(_ style: TileHighlightRingStyle) -> Bool {
+        let didSelect = tileHighlightRingPresetController?.selectStyle(style) ?? false
+        tileHighlightRingPresetSnapshot = tileHighlightRingPresetController?.snapshot
+        lastTileHighlightRingPresetError = tileHighlightRingPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileHighlightRingEmphasizeHighTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileHighlightRingPresetController?.setEmphasizeHighTiles(enabled) ?? false
+        tileHighlightRingPresetSnapshot = tileHighlightRingPresetController?.snapshot
+        lastTileHighlightRingPresetError = tileHighlightRingPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileHighlightRingSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileHighlightRingPresetController?.setSoftenInDarkMode(enabled) ?? false
+        tileHighlightRingPresetSnapshot = tileHighlightRingPresetController?.snapshot
+        lastTileHighlightRingPresetError = tileHighlightRingPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileHighlightRingPreset() {
+        tileHighlightRingPresetController?.reset()
+        tileHighlightRingPresetSnapshot = tileHighlightRingPresetController?.snapshot
+        lastTileHighlightRingPresetError = tileHighlightRingPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardEdgeTrimStyle(_ style: BoardEdgeTrimStyle) -> Bool {
+        let didSelect = boardEdgeTrimPresetController?.selectStyle(style) ?? false
+        boardEdgeTrimPresetSnapshot = boardEdgeTrimPresetController?.snapshot
+        lastBoardEdgeTrimPresetError = boardEdgeTrimPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardEdgeTrimMatchBoardTheme(_ enabled: Bool) -> Bool {
+        let didUpdate = boardEdgeTrimPresetController?.setMatchBoardTheme(enabled) ?? false
+        boardEdgeTrimPresetSnapshot = boardEdgeTrimPresetController?.snapshot
+        lastBoardEdgeTrimPresetError = boardEdgeTrimPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardEdgeTrimDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardEdgeTrimPresetController?.setDimInLowPowerMode(enabled) ?? false
+        boardEdgeTrimPresetSnapshot = boardEdgeTrimPresetController?.snapshot
+        lastBoardEdgeTrimPresetError = boardEdgeTrimPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardEdgeTrimPreset() {
+        boardEdgeTrimPresetController?.reset()
+        boardEdgeTrimPresetSnapshot = boardEdgeTrimPresetController?.snapshot
+        lastBoardEdgeTrimPresetError = boardEdgeTrimPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardPanelTintStyle(_ style: BoardPanelTintStyle) -> Bool {
+        let didSelect = boardPanelTintPresetController?.selectStyle(style) ?? false
+        boardPanelTintPresetSnapshot = boardPanelTintPresetController?.snapshot
+        lastBoardPanelTintPresetError = boardPanelTintPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardPanelTintMatchBoardTheme(_ enabled: Bool) -> Bool {
+        let didUpdate = boardPanelTintPresetController?.setMatchBoardTheme(enabled) ?? false
+        boardPanelTintPresetSnapshot = boardPanelTintPresetController?.snapshot
+        lastBoardPanelTintPresetError = boardPanelTintPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardPanelTintSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardPanelTintPresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardPanelTintPresetSnapshot = boardPanelTintPresetController?.snapshot
+        lastBoardPanelTintPresetError = boardPanelTintPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardPanelTintPreset() {
+        boardPanelTintPresetController?.reset()
+        boardPanelTintPresetSnapshot = boardPanelTintPresetController?.snapshot
+        lastBoardPanelTintPresetError = boardPanelTintPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileAccentFrameStyle(_ style: TileAccentFrameStyle) -> Bool {
+        let didSelect = tileAccentFramePresetController?.selectStyle(style) ?? false
+        tileAccentFramePresetSnapshot = tileAccentFramePresetController?.snapshot
+        lastTileAccentFramePresetError = tileAccentFramePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileAccentFrameEmphasizeHighTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileAccentFramePresetController?.setEmphasizeHighTiles(enabled) ?? false
+        tileAccentFramePresetSnapshot = tileAccentFramePresetController?.snapshot
+        lastTileAccentFramePresetError = tileAccentFramePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileAccentFrameSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileAccentFramePresetController?.setSoftenInDarkMode(enabled) ?? false
+        tileAccentFramePresetSnapshot = tileAccentFramePresetController?.snapshot
+        lastTileAccentFramePresetError = tileAccentFramePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileAccentFramePreset() {
+        tileAccentFramePresetController?.reset()
+        tileAccentFramePresetSnapshot = tileAccentFramePresetController?.snapshot
+        lastTileAccentFramePresetError = tileAccentFramePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardDepthRimStyle(_ style: BoardDepthRimStyle) -> Bool {
+        let didSelect = boardDepthRimPresetController?.selectStyle(style) ?? false
+        boardDepthRimPresetSnapshot = boardDepthRimPresetController?.snapshot
+        lastBoardDepthRimPresetError = boardDepthRimPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardDepthRimFollowScoreTier(_ enabled: Bool) -> Bool {
+        let didUpdate = boardDepthRimPresetController?.setFollowScoreTier(enabled) ?? false
+        boardDepthRimPresetSnapshot = boardDepthRimPresetController?.snapshot
+        lastBoardDepthRimPresetError = boardDepthRimPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardDepthRimDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardDepthRimPresetController?.setDimInLowPowerMode(enabled) ?? false
+        boardDepthRimPresetSnapshot = boardDepthRimPresetController?.snapshot
+        lastBoardDepthRimPresetError = boardDepthRimPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardDepthRimPreset() {
+        boardDepthRimPresetController?.reset()
+        boardDepthRimPresetSnapshot = boardDepthRimPresetController?.snapshot
+        lastBoardDepthRimPresetError = boardDepthRimPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -5785,6 +6118,60 @@ public struct PuzzleGameScreen: View {
             onToggleBoardCornerBevelMatchBoardTheme: { let current = viewModel.boardCornerBevelPresetSnapshot?.matchBoardTheme ?? true; _ = viewModel.setBoardCornerBevelMatchBoardTheme(!current) },
             onToggleBoardCornerBevelSoftenInDarkMode: { let current = viewModel.boardCornerBevelPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardCornerBevelSoftenInDarkMode(!current) },
             onResetBoardCornerBevelPreset: { viewModel.resetBoardCornerBevelPreset() },
+            boardSurfaceGrainPresetSnapshot: viewModel.boardSurfaceGrainPresetSnapshot,
+            boardSurfaceGrainPresetError: viewModel.lastBoardSurfaceGrainPresetError,
+            onSelectBoardSurfaceGrainStyle: { _ = viewModel.selectBoardSurfaceGrainStyle($0) },
+            onToggleBoardSurfaceGrainMatchBoardTheme: { let current = viewModel.boardSurfaceGrainPresetSnapshot?.matchBoardTheme ?? true; _ = viewModel.setBoardSurfaceGrainMatchBoardTheme(!current) },
+            onToggleBoardSurfaceGrainSoftenInDarkMode: { let current = viewModel.boardSurfaceGrainPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardSurfaceGrainSoftenInDarkMode(!current) },
+            onResetBoardSurfaceGrainPreset: { viewModel.resetBoardSurfaceGrainPreset() },
+            tileDropBouncePresetSnapshot: viewModel.tileDropBouncePresetSnapshot,
+            tileDropBouncePresetError: viewModel.lastTileDropBouncePresetError,
+            onSelectTileDropBounceStyle: { _ = viewModel.selectTileDropBounceStyle($0) },
+            onToggleTileDropBounceScaleWithTileValue: { let current = viewModel.tileDropBouncePresetSnapshot?.scaleWithTileValue ?? true; _ = viewModel.setTileDropBounceScaleWithTileValue(!current) },
+            onToggleTileDropBounceReduceInLowPowerMode: { let current = viewModel.tileDropBouncePresetSnapshot?.reduceInLowPowerMode ?? true; _ = viewModel.setTileDropBounceReduceInLowPowerMode(!current) },
+            onResetTileDropBouncePreset: { viewModel.resetTileDropBouncePreset() },
+            tileBevelEdgePresetSnapshot: viewModel.tileBevelEdgePresetSnapshot,
+            tileBevelEdgePresetError: viewModel.lastTileBevelEdgePresetError,
+            onSelectTileBevelEdgeStyle: { _ = viewModel.selectTileBevelEdgeStyle($0) },
+            onToggleTileBevelEdgeHighlightTopEdge: { let current = viewModel.tileBevelEdgePresetSnapshot?.highlightTopEdge ?? true; _ = viewModel.setTileBevelEdgeHighlightTopEdge(!current) },
+            onToggleTileBevelEdgeSoftenInDarkMode: { let current = viewModel.tileBevelEdgePresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileBevelEdgeSoftenInDarkMode(!current) },
+            onResetTileBevelEdgePreset: { viewModel.resetTileBevelEdgePreset() },
+            boardAmbientGlowPresetSnapshot: viewModel.boardAmbientGlowPresetSnapshot,
+            boardAmbientGlowPresetError: viewModel.lastBoardAmbientGlowPresetError,
+            onSelectBoardAmbientGlowStyle: { _ = viewModel.selectBoardAmbientGlowStyle($0) },
+            onToggleBoardAmbientGlowFollowScoreTier: { let current = viewModel.boardAmbientGlowPresetSnapshot?.followScoreTier ?? true; _ = viewModel.setBoardAmbientGlowFollowScoreTier(!current) },
+            onToggleBoardAmbientGlowSoftenInDarkMode: { let current = viewModel.boardAmbientGlowPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardAmbientGlowSoftenInDarkMode(!current) },
+            onResetBoardAmbientGlowPreset: { viewModel.resetBoardAmbientGlowPreset() },
+            tileHighlightRingPresetSnapshot: viewModel.tileHighlightRingPresetSnapshot,
+            tileHighlightRingPresetError: viewModel.lastTileHighlightRingPresetError,
+            onSelectTileHighlightRingStyle: { _ = viewModel.selectTileHighlightRingStyle($0) },
+            onToggleTileHighlightRingEmphasizeHighTiles: { let current = viewModel.tileHighlightRingPresetSnapshot?.emphasizeHighTiles ?? true; _ = viewModel.setTileHighlightRingEmphasizeHighTiles(!current) },
+            onToggleTileHighlightRingSoftenInDarkMode: { let current = viewModel.tileHighlightRingPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileHighlightRingSoftenInDarkMode(!current) },
+            onResetTileHighlightRingPreset: { viewModel.resetTileHighlightRingPreset() },
+            boardEdgeTrimPresetSnapshot: viewModel.boardEdgeTrimPresetSnapshot,
+            boardEdgeTrimPresetError: viewModel.lastBoardEdgeTrimPresetError,
+            onSelectBoardEdgeTrimStyle: { _ = viewModel.selectBoardEdgeTrimStyle($0) },
+            onToggleBoardEdgeTrimMatchBoardTheme: { let current = viewModel.boardEdgeTrimPresetSnapshot?.matchBoardTheme ?? true; _ = viewModel.setBoardEdgeTrimMatchBoardTheme(!current) },
+            onToggleBoardEdgeTrimDimInLowPowerMode: { let current = viewModel.boardEdgeTrimPresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardEdgeTrimDimInLowPowerMode(!current) },
+            onResetBoardEdgeTrimPreset: { viewModel.resetBoardEdgeTrimPreset() },
+            boardPanelTintPresetSnapshot: viewModel.boardPanelTintPresetSnapshot,
+            boardPanelTintPresetError: viewModel.lastBoardPanelTintPresetError,
+            onSelectBoardPanelTintStyle: { _ = viewModel.selectBoardPanelTintStyle($0) },
+            onToggleBoardPanelTintMatchBoardTheme: { let current = viewModel.boardPanelTintPresetSnapshot?.matchBoardTheme ?? true; _ = viewModel.setBoardPanelTintMatchBoardTheme(!current) },
+            onToggleBoardPanelTintSoftenInDarkMode: { let current = viewModel.boardPanelTintPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardPanelTintSoftenInDarkMode(!current) },
+            onResetBoardPanelTintPreset: { viewModel.resetBoardPanelTintPreset() },
+            tileAccentFramePresetSnapshot: viewModel.tileAccentFramePresetSnapshot,
+            tileAccentFramePresetError: viewModel.lastTileAccentFramePresetError,
+            onSelectTileAccentFrameStyle: { _ = viewModel.selectTileAccentFrameStyle($0) },
+            onToggleTileAccentFrameEmphasizeHighTiles: { let current = viewModel.tileAccentFramePresetSnapshot?.emphasizeHighTiles ?? true; _ = viewModel.setTileAccentFrameEmphasizeHighTiles(!current) },
+            onToggleTileAccentFrameSoftenInDarkMode: { let current = viewModel.tileAccentFramePresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileAccentFrameSoftenInDarkMode(!current) },
+            onResetTileAccentFramePreset: { viewModel.resetTileAccentFramePreset() },
+            boardDepthRimPresetSnapshot: viewModel.boardDepthRimPresetSnapshot,
+            boardDepthRimPresetError: viewModel.lastBoardDepthRimPresetError,
+            onSelectBoardDepthRimStyle: { _ = viewModel.selectBoardDepthRimStyle($0) },
+            onToggleBoardDepthRimFollowScoreTier: { let current = viewModel.boardDepthRimPresetSnapshot?.followScoreTier ?? true; _ = viewModel.setBoardDepthRimFollowScoreTier(!current) },
+            onToggleBoardDepthRimDimInLowPowerMode: { let current = viewModel.boardDepthRimPresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardDepthRimDimInLowPowerMode(!current) },
+            onResetBoardDepthRimPreset: { viewModel.resetBoardDepthRimPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

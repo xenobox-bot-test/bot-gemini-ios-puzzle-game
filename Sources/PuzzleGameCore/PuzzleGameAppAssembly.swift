@@ -253,6 +253,8 @@ public final class PuzzleGameAppAssembly {
     public let tileInnerShadowPresetController: TileInnerShadowPresetController
     public let boardCornerBevelPresetStore: BoardCornerBevelPresetStore
     public let boardCornerBevelPresetController: BoardCornerBevelPresetController
+    public let boardSurfaceGrainPresetStore: BoardSurfaceGrainPresetStore
+    public let boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -386,6 +388,7 @@ public final class PuzzleGameAppAssembly {
         boardMatteFinishPresetStore: BoardMatteFinishPresetStore = InMemoryBoardMatteFinishPresetStore(),
         tileInnerShadowPresetStore: TileInnerShadowPresetStore = InMemoryTileInnerShadowPresetStore(),
         boardCornerBevelPresetStore: BoardCornerBevelPresetStore = InMemoryBoardCornerBevelPresetStore(),
+        boardSurfaceGrainPresetStore: BoardSurfaceGrainPresetStore = InMemoryBoardSurfaceGrainPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -515,6 +518,7 @@ public final class PuzzleGameAppAssembly {
         let boardMatteFinishPresetController = BoardMatteFinishPresetController(store: boardMatteFinishPresetStore)
         let tileInnerShadowPresetController = TileInnerShadowPresetController(store: tileInnerShadowPresetStore)
         let boardCornerBevelPresetController = BoardCornerBevelPresetController(store: boardCornerBevelPresetStore)
+        let boardSurfaceGrainPresetController = BoardSurfaceGrainPresetController(store: boardSurfaceGrainPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -775,6 +779,8 @@ public final class PuzzleGameAppAssembly {
         self.tileInnerShadowPresetController = tileInnerShadowPresetController
         self.boardCornerBevelPresetStore = boardCornerBevelPresetStore
         self.boardCornerBevelPresetController = boardCornerBevelPresetController
+        self.boardSurfaceGrainPresetStore = boardSurfaceGrainPresetStore
+        self.boardSurfaceGrainPresetController = boardSurfaceGrainPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -902,7 +908,8 @@ public final class PuzzleGameAppAssembly {
             tileSpecularSheenPresetController: tileSpecularSheenPresetController,
             boardMatteFinishPresetController: boardMatteFinishPresetController,
             tileInnerShadowPresetController: tileInnerShadowPresetController,
-            boardCornerBevelPresetController: boardCornerBevelPresetController
+            boardCornerBevelPresetController: boardCornerBevelPresetController,
+            boardSurfaceGrainPresetController: boardSurfaceGrainPresetController
         )
     }
 
@@ -1039,6 +1046,7 @@ public final class PuzzleGameAppAssembly {
         boardMatteFinishPresetKey: String = "puzzle_game.board_matte_finish_preset.v1",
         tileInnerShadowPresetKey: String = "puzzle_game.tile_inner_shadow_preset.v1",
         boardCornerBevelPresetKey: String = "puzzle_game.board_corner_bevel_preset.v1",
+        boardSurfaceGrainPresetKey: String = "puzzle_game.board_surface_grain_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1550,6 +1558,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardCornerBevelPresetKey
         )
+        let boardSurfaceGrainPresetStore = UserDefaultsBoardSurfaceGrainPresetStore(
+            userDefaults: userDefaults,
+            key: boardSurfaceGrainPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1678,6 +1690,7 @@ public final class PuzzleGameAppAssembly {
             boardMatteFinishPresetStore: boardMatteFinishPresetStore,
             tileInnerShadowPresetStore: tileInnerShadowPresetStore,
             boardCornerBevelPresetStore: boardCornerBevelPresetStore,
+            boardSurfaceGrainPresetStore: boardSurfaceGrainPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -4806,6 +4819,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardCornerBevelPreset()
     }
 
+    public var boardSurfaceGrainPresetSnapshot: BoardSurfaceGrainPresetSnapshot? {
+        gameViewModel.boardSurfaceGrainPresetSnapshot
+    }
+
+    public var lastBoardSurfaceGrainPresetError: BoardSurfaceGrainPresetError? {
+        gameViewModel.lastBoardSurfaceGrainPresetError
+    }
+
+    @discardableResult
+    public func selectBoardSurfaceGrainStyle(_ style: BoardSurfaceGrainStyle) -> Bool {
+        gameViewModel.selectBoardSurfaceGrainStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardSurfaceGrainMatchBoardTheme(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardSurfaceGrainMatchBoardTheme(enabled)
+    }
+
+    @discardableResult
+    public func setBoardSurfaceGrainSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardSurfaceGrainSoftenInDarkMode(enabled)
+    }
+
+    public func resetBoardSurfaceGrainPreset() {
+        gameViewModel.resetBoardSurfaceGrainPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -4933,6 +4973,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardMatteFinishPreset()
         gameViewModel.resetTileInnerShadowPreset()
         gameViewModel.resetBoardCornerBevelPreset()
+        gameViewModel.resetBoardSurfaceGrainPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

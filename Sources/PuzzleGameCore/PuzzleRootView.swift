@@ -668,6 +668,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardCornerBevelMatchBoardTheme: (() -> Void)?
     public let onToggleBoardCornerBevelSoftenInDarkMode: (() -> Void)?
     public let onResetBoardCornerBevelPreset: (() -> Void)?
+    public let boardSurfaceGrainPresetSnapshot: BoardSurfaceGrainPresetSnapshot?
+    public let boardSurfaceGrainPresetError: BoardSurfaceGrainPresetError?
+    public let onSelectBoardSurfaceGrainStyle: ((BoardSurfaceGrainStyle) -> Void)?
+    public let onToggleBoardSurfaceGrainMatchBoardTheme: (() -> Void)?
+    public let onToggleBoardSurfaceGrainSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardSurfaceGrainPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1329,6 +1335,12 @@ public struct PuzzleRootView: View {
         onToggleBoardCornerBevelMatchBoardTheme: (() -> Void)? = nil,
         onToggleBoardCornerBevelSoftenInDarkMode: (() -> Void)? = nil,
         onResetBoardCornerBevelPreset: (() -> Void)? = nil,
+        boardSurfaceGrainPresetSnapshot: BoardSurfaceGrainPresetSnapshot? = nil,
+        boardSurfaceGrainPresetError: BoardSurfaceGrainPresetError? = nil,
+        onSelectBoardSurfaceGrainStyle: ((BoardSurfaceGrainStyle) -> Void)? = nil,
+        onToggleBoardSurfaceGrainMatchBoardTheme: (() -> Void)? = nil,
+        onToggleBoardSurfaceGrainSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardSurfaceGrainPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1988,6 +2000,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardCornerBevelMatchBoardTheme = onToggleBoardCornerBevelMatchBoardTheme
         self.onToggleBoardCornerBevelSoftenInDarkMode = onToggleBoardCornerBevelSoftenInDarkMode
         self.onResetBoardCornerBevelPreset = onResetBoardCornerBevelPreset
+        self.boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetSnapshot
+        self.boardSurfaceGrainPresetError = boardSurfaceGrainPresetError
+        self.onSelectBoardSurfaceGrainStyle = onSelectBoardSurfaceGrainStyle
+        self.onToggleBoardSurfaceGrainMatchBoardTheme = onToggleBoardSurfaceGrainMatchBoardTheme
+        self.onToggleBoardSurfaceGrainSoftenInDarkMode = onToggleBoardSurfaceGrainSoftenInDarkMode
+        self.onResetBoardSurfaceGrainPreset = onResetBoardSurfaceGrainPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2310,6 +2328,7 @@ public struct PuzzleRootView: View {
         if boardMatteFinishPresetError != nil { count += 1 }
         if tileInnerShadowPresetError != nil { count += 1 }
         if boardCornerBevelPresetError != nil { count += 1 }
+        if boardSurfaceGrainPresetError != nil { count += 1 }
         return count
     }
 
@@ -4396,6 +4415,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardCornerBevelStyle,
                     onToggleMatchBoardTheme: onToggleBoardCornerBevelMatchBoardTheme,
                     onToggleSoftenInDarkMode: onToggleBoardCornerBevelSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardSurfaceGrainPresetError {
+                BoardSurfaceGrainPresetErrorBannerView(
+                    error: boardSurfaceGrainPresetError,
+                    onReset: onResetBoardSurfaceGrainPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardSurfaceGrainPresetSnapshot {
+                BoardSurfaceGrainPresetCardView(
+                    snapshot: boardSurfaceGrainPresetSnapshot,
+                    onSelectStyle: onSelectBoardSurfaceGrainStyle,
+                    onToggleMatchBoardTheme: onToggleBoardSurfaceGrainMatchBoardTheme,
+                    onToggleSoftenInDarkMode: onToggleBoardSurfaceGrainSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

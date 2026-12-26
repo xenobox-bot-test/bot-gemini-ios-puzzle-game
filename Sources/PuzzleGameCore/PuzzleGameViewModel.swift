@@ -260,6 +260,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileInnerShadowPresetError: TileInnerShadowPresetError?
     @Published public private(set) var boardCornerBevelPresetSnapshot: BoardCornerBevelPresetSnapshot?
     @Published public private(set) var lastBoardCornerBevelPresetError: BoardCornerBevelPresetError?
+    @Published public private(set) var boardSurfaceGrainPresetSnapshot: BoardSurfaceGrainPresetSnapshot?
+    @Published public private(set) var lastBoardSurfaceGrainPresetError: BoardSurfaceGrainPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -391,6 +393,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardMatteFinishPresetController: BoardMatteFinishPresetController?
     public let tileInnerShadowPresetController: TileInnerShadowPresetController?
     public let boardCornerBevelPresetController: BoardCornerBevelPresetController?
+    public let boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -642,7 +645,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileSpecularSheenPresetController: TileSpecularSheenPresetController? = nil,
         boardMatteFinishPresetController: BoardMatteFinishPresetController? = nil,
         tileInnerShadowPresetController: TileInnerShadowPresetController? = nil,
-        boardCornerBevelPresetController: BoardCornerBevelPresetController? = nil
+        boardCornerBevelPresetController: BoardCornerBevelPresetController? = nil,
+        boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1015,6 +1019,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardCornerBevelPresetController = boardCornerBevelPresetController
         self.boardCornerBevelPresetSnapshot = boardCornerBevelPresetController?.snapshot
         self.lastBoardCornerBevelPresetError = boardCornerBevelPresetController?.lastError
+        self.boardSurfaceGrainPresetController = boardSurfaceGrainPresetController
+        self.boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
+        self.lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -4764,6 +4771,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardCornerBevelPresetError = boardCornerBevelPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardSurfaceGrainStyle(_ style: BoardSurfaceGrainStyle) -> Bool {
+        let didSelect = boardSurfaceGrainPresetController?.selectStyle(style) ?? false
+        boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
+        lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardSurfaceGrainMatchBoardTheme(_ enabled: Bool) -> Bool {
+        let didUpdate = boardSurfaceGrainPresetController?.setMatchBoardTheme(enabled) ?? false
+        boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
+        lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardSurfaceGrainSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardSurfaceGrainPresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
+        lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardSurfaceGrainPreset() {
+        boardSurfaceGrainPresetController?.reset()
+        boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
+        lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -5785,6 +5822,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardCornerBevelMatchBoardTheme: { let current = viewModel.boardCornerBevelPresetSnapshot?.matchBoardTheme ?? true; _ = viewModel.setBoardCornerBevelMatchBoardTheme(!current) },
             onToggleBoardCornerBevelSoftenInDarkMode: { let current = viewModel.boardCornerBevelPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardCornerBevelSoftenInDarkMode(!current) },
             onResetBoardCornerBevelPreset: { viewModel.resetBoardCornerBevelPreset() },
+            boardSurfaceGrainPresetSnapshot: viewModel.boardSurfaceGrainPresetSnapshot,
+            boardSurfaceGrainPresetError: viewModel.lastBoardSurfaceGrainPresetError,
+            onSelectBoardSurfaceGrainStyle: { _ = viewModel.selectBoardSurfaceGrainStyle($0) },
+            onToggleBoardSurfaceGrainMatchBoardTheme: { let current = viewModel.boardSurfaceGrainPresetSnapshot?.matchBoardTheme ?? true; _ = viewModel.setBoardSurfaceGrainMatchBoardTheme(!current) },
+            onToggleBoardSurfaceGrainSoftenInDarkMode: { let current = viewModel.boardSurfaceGrainPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardSurfaceGrainSoftenInDarkMode(!current) },
+            onResetBoardSurfaceGrainPreset: { viewModel.resetBoardSurfaceGrainPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

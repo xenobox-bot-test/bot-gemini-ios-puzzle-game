@@ -210,6 +210,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardSurfaceTexturePresetError: BoardSurfaceTexturePresetError?
     @Published public private(set) var boardFrameThicknessPresetSnapshot: BoardFrameThicknessPresetSnapshot?
     @Published public private(set) var lastBoardFrameThicknessPresetError: BoardFrameThicknessPresetError?
+    @Published public private(set) var boardCornerAccentPresetSnapshot: BoardCornerAccentPresetSnapshot?
+    @Published public private(set) var lastBoardCornerAccentPresetError: BoardCornerAccentPresetError?
+    @Published public private(set) var tileBorderGlowPresetSnapshot: TileBorderGlowPresetSnapshot?
+    @Published public private(set) var lastTileBorderGlowPresetError: TileBorderGlowPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -316,6 +320,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileLabelWeightPresetController: TileLabelWeightPresetController?
     public let boardSurfaceTexturePresetController: BoardSurfaceTexturePresetController?
     public let boardFrameThicknessPresetController: BoardFrameThicknessPresetController?
+    public let boardCornerAccentPresetController: BoardCornerAccentPresetController?
+    public let tileBorderGlowPresetController: TileBorderGlowPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -542,7 +548,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardInnerHighlightPresetController: BoardInnerHighlightPresetController? = nil,
         tileLabelWeightPresetController: TileLabelWeightPresetController? = nil,
         boardSurfaceTexturePresetController: BoardSurfaceTexturePresetController? = nil,
-        boardFrameThicknessPresetController: BoardFrameThicknessPresetController? = nil
+        boardFrameThicknessPresetController: BoardFrameThicknessPresetController? = nil,
+        boardCornerAccentPresetController: BoardCornerAccentPresetController? = nil,
+        tileBorderGlowPresetController: TileBorderGlowPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -840,6 +848,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardFrameThicknessPresetController = boardFrameThicknessPresetController
         self.boardFrameThicknessPresetSnapshot = boardFrameThicknessPresetController?.snapshot
         self.lastBoardFrameThicknessPresetError = boardFrameThicknessPresetController?.lastError
+        self.boardCornerAccentPresetController = boardCornerAccentPresetController
+        self.boardCornerAccentPresetSnapshot = boardCornerAccentPresetController?.snapshot
+        self.lastBoardCornerAccentPresetError = boardCornerAccentPresetController?.lastError
+        self.tileBorderGlowPresetController = tileBorderGlowPresetController
+        self.tileBorderGlowPresetSnapshot = tileBorderGlowPresetController?.snapshot
+        self.lastTileBorderGlowPresetError = tileBorderGlowPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3839,6 +3853,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardFrameThicknessPresetError = boardFrameThicknessPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardCornerAccentStyle(_ style: BoardCornerAccentStyle) -> Bool {
+        let didSelect = boardCornerAccentPresetController?.selectStyle(style) ?? false
+        boardCornerAccentPresetSnapshot = boardCornerAccentPresetController?.snapshot
+        lastBoardCornerAccentPresetError = boardCornerAccentPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardCornerAccentTintWithTheme(_ enabled: Bool) -> Bool {
+        let didUpdate = boardCornerAccentPresetController?.setTintWithTheme(enabled) ?? false
+        boardCornerAccentPresetSnapshot = boardCornerAccentPresetController?.snapshot
+        lastBoardCornerAccentPresetError = boardCornerAccentPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardCornerAccentEmphasizeOnHighScore(_ enabled: Bool) -> Bool {
+        let didUpdate = boardCornerAccentPresetController?.setEmphasizeOnHighScore(enabled) ?? false
+        boardCornerAccentPresetSnapshot = boardCornerAccentPresetController?.snapshot
+        lastBoardCornerAccentPresetError = boardCornerAccentPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardCornerAccentPreset() {
+        boardCornerAccentPresetController?.reset()
+        boardCornerAccentPresetSnapshot = boardCornerAccentPresetController?.snapshot
+        lastBoardCornerAccentPresetError = boardCornerAccentPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileBorderGlowLevel(_ level: TileBorderGlowLevel) -> Bool {
+        let didSelect = tileBorderGlowPresetController?.selectLevel(level) ?? false
+        tileBorderGlowPresetSnapshot = tileBorderGlowPresetController?.snapshot
+        lastTileBorderGlowPresetError = tileBorderGlowPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileBorderGlowOnlyHighValueTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileBorderGlowPresetController?.setOnlyHighValueTiles(enabled) ?? false
+        tileBorderGlowPresetSnapshot = tileBorderGlowPresetController?.snapshot
+        lastTileBorderGlowPresetError = tileBorderGlowPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileBorderGlowPulseOnMerge(_ enabled: Bool) -> Bool {
+        let didUpdate = tileBorderGlowPresetController?.setPulseOnMerge(enabled) ?? false
+        tileBorderGlowPresetSnapshot = tileBorderGlowPresetController?.snapshot
+        lastTileBorderGlowPresetError = tileBorderGlowPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileBorderGlowPreset() {
+        tileBorderGlowPresetController?.reset()
+        tileBorderGlowPresetSnapshot = tileBorderGlowPresetController?.snapshot
+        lastTileBorderGlowPresetError = tileBorderGlowPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -4710,6 +4784,18 @@ public struct PuzzleGameScreen: View {
             onToggleBoardFrameThicknessAdaptForCompactWidth: { let current = viewModel.boardFrameThicknessPresetSnapshot?.adaptForCompactWidth ?? true; _ = viewModel.setBoardFrameThicknessAdaptForCompactWidth(!current) },
             onToggleBoardFrameThicknessHighContrastStroke: { let current = viewModel.boardFrameThicknessPresetSnapshot?.highContrastStroke ?? false; _ = viewModel.setBoardFrameThicknessHighContrastStroke(!current) },
             onResetBoardFrameThicknessPreset: { viewModel.resetBoardFrameThicknessPreset() },
+            boardCornerAccentPresetSnapshot: viewModel.boardCornerAccentPresetSnapshot,
+            boardCornerAccentPresetError: viewModel.lastBoardCornerAccentPresetError,
+            onSelectBoardCornerAccentStyle: { _ = viewModel.selectBoardCornerAccentStyle($0) },
+            onToggleBoardCornerAccentTintWithTheme: { let current = viewModel.boardCornerAccentPresetSnapshot?.tintWithTheme ?? true; _ = viewModel.setBoardCornerAccentTintWithTheme(!current) },
+            onToggleBoardCornerAccentEmphasizeOnHighScore: { let current = viewModel.boardCornerAccentPresetSnapshot?.emphasizeOnHighScore ?? false; _ = viewModel.setBoardCornerAccentEmphasizeOnHighScore(!current) },
+            onResetBoardCornerAccentPreset: { viewModel.resetBoardCornerAccentPreset() },
+            tileBorderGlowPresetSnapshot: viewModel.tileBorderGlowPresetSnapshot,
+            tileBorderGlowPresetError: viewModel.lastTileBorderGlowPresetError,
+            onSelectTileBorderGlowLevel: { _ = viewModel.selectTileBorderGlowLevel($0) },
+            onToggleTileBorderGlowOnlyHighValueTiles: { let current = viewModel.tileBorderGlowPresetSnapshot?.onlyHighValueTiles ?? true; _ = viewModel.setTileBorderGlowOnlyHighValueTiles(!current) },
+            onToggleTileBorderGlowPulseOnMerge: { let current = viewModel.tileBorderGlowPresetSnapshot?.pulseOnMerge ?? false; _ = viewModel.setTileBorderGlowPulseOnMerge(!current) },
+            onResetTileBorderGlowPreset: { viewModel.resetTileBorderGlowPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

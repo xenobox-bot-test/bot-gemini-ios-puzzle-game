@@ -518,6 +518,18 @@ public struct PuzzleRootView: View {
     public let onToggleBoardFrameThicknessAdaptForCompactWidth: (() -> Void)?
     public let onToggleBoardFrameThicknessHighContrastStroke: (() -> Void)?
     public let onResetBoardFrameThicknessPreset: (() -> Void)?
+    public let boardCornerAccentPresetSnapshot: BoardCornerAccentPresetSnapshot?
+    public let boardCornerAccentPresetError: BoardCornerAccentPresetError?
+    public let onSelectBoardCornerAccentStyle: ((BoardCornerAccentStyle) -> Void)?
+    public let onToggleBoardCornerAccentTintWithTheme: (() -> Void)?
+    public let onToggleBoardCornerAccentEmphasizeOnHighScore: (() -> Void)?
+    public let onResetBoardCornerAccentPreset: (() -> Void)?
+    public let tileBorderGlowPresetSnapshot: TileBorderGlowPresetSnapshot?
+    public let tileBorderGlowPresetError: TileBorderGlowPresetError?
+    public let onSelectTileBorderGlowLevel: ((TileBorderGlowLevel) -> Void)?
+    public let onToggleTileBorderGlowOnlyHighValueTiles: (() -> Void)?
+    public let onToggleTileBorderGlowPulseOnMerge: (() -> Void)?
+    public let onResetTileBorderGlowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1029,6 +1041,18 @@ public struct PuzzleRootView: View {
         onToggleBoardFrameThicknessAdaptForCompactWidth: (() -> Void)? = nil,
         onToggleBoardFrameThicknessHighContrastStroke: (() -> Void)? = nil,
         onResetBoardFrameThicknessPreset: (() -> Void)? = nil,
+        boardCornerAccentPresetSnapshot: BoardCornerAccentPresetSnapshot? = nil,
+        boardCornerAccentPresetError: BoardCornerAccentPresetError? = nil,
+        onSelectBoardCornerAccentStyle: ((BoardCornerAccentStyle) -> Void)? = nil,
+        onToggleBoardCornerAccentTintWithTheme: (() -> Void)? = nil,
+        onToggleBoardCornerAccentEmphasizeOnHighScore: (() -> Void)? = nil,
+        onResetBoardCornerAccentPreset: (() -> Void)? = nil,
+        tileBorderGlowPresetSnapshot: TileBorderGlowPresetSnapshot? = nil,
+        tileBorderGlowPresetError: TileBorderGlowPresetError? = nil,
+        onSelectTileBorderGlowLevel: ((TileBorderGlowLevel) -> Void)? = nil,
+        onToggleTileBorderGlowOnlyHighValueTiles: (() -> Void)? = nil,
+        onToggleTileBorderGlowPulseOnMerge: (() -> Void)? = nil,
+        onResetTileBorderGlowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1538,6 +1562,18 @@ public struct PuzzleRootView: View {
         self.onToggleBoardFrameThicknessAdaptForCompactWidth = onToggleBoardFrameThicknessAdaptForCompactWidth
         self.onToggleBoardFrameThicknessHighContrastStroke = onToggleBoardFrameThicknessHighContrastStroke
         self.onResetBoardFrameThicknessPreset = onResetBoardFrameThicknessPreset
+        self.boardCornerAccentPresetSnapshot = boardCornerAccentPresetSnapshot
+        self.boardCornerAccentPresetError = boardCornerAccentPresetError
+        self.onSelectBoardCornerAccentStyle = onSelectBoardCornerAccentStyle
+        self.onToggleBoardCornerAccentTintWithTheme = onToggleBoardCornerAccentTintWithTheme
+        self.onToggleBoardCornerAccentEmphasizeOnHighScore = onToggleBoardCornerAccentEmphasizeOnHighScore
+        self.onResetBoardCornerAccentPreset = onResetBoardCornerAccentPreset
+        self.tileBorderGlowPresetSnapshot = tileBorderGlowPresetSnapshot
+        self.tileBorderGlowPresetError = tileBorderGlowPresetError
+        self.onSelectTileBorderGlowLevel = onSelectTileBorderGlowLevel
+        self.onToggleTileBorderGlowOnlyHighValueTiles = onToggleTileBorderGlowOnlyHighValueTiles
+        self.onToggleTileBorderGlowPulseOnMerge = onToggleTileBorderGlowPulseOnMerge
+        self.onResetTileBorderGlowPreset = onResetTileBorderGlowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1835,6 +1871,8 @@ public struct PuzzleRootView: View {
         if tileLabelWeightPresetError != nil { count += 1 }
         if boardSurfaceTexturePresetError != nil { count += 1 }
         if boardFrameThicknessPresetError != nil { count += 1 }
+        if boardCornerAccentPresetError != nil { count += 1 }
+        if tileBorderGlowPresetError != nil { count += 1 }
         return count
     }
 
@@ -3535,6 +3573,36 @@ public struct PuzzleRootView: View {
                     onSelectThickness: onSelectBoardFrameThickness,
                     onToggleAdaptForCompactWidth: onToggleBoardFrameThicknessAdaptForCompactWidth,
                     onToggleHighContrastStroke: onToggleBoardFrameThicknessHighContrastStroke
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardCornerAccentPresetError {
+                BoardCornerAccentPresetErrorBannerView(
+                    error: boardCornerAccentPresetError,
+                    onReset: onResetBoardCornerAccentPreset
+                )
+            }
+            if let boardCornerAccentPresetSnapshot {
+                BoardCornerAccentPresetCardView(
+                    snapshot: boardCornerAccentPresetSnapshot,
+                    onSelectStyle: onSelectBoardCornerAccentStyle,
+                    onToggleTintWithTheme: onToggleBoardCornerAccentTintWithTheme,
+                    onToggleEmphasizeOnHighScore: onToggleBoardCornerAccentEmphasizeOnHighScore
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileBorderGlowPresetError {
+                TileBorderGlowPresetErrorBannerView(
+                    error: tileBorderGlowPresetError,
+                    onReset: onResetTileBorderGlowPreset
+                )
+            }
+            if let tileBorderGlowPresetSnapshot {
+                TileBorderGlowPresetCardView(
+                    snapshot: tileBorderGlowPresetSnapshot,
+                    onSelectLevel: onSelectTileBorderGlowLevel,
+                    onToggleOnlyHighValueTiles: onToggleTileBorderGlowOnlyHighValueTiles,
+                    onTogglePulseOnMerge: onToggleTileBorderGlowPulseOnMerge
                 )
                 .opacity(secondaryChromeOpacity)
             }

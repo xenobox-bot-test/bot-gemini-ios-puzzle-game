@@ -41,6 +41,12 @@ final class TileBorderGlowPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectLevel(.vibrant))
         XCTAssertTrue(controller.setPulseOnMerge(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Vibrant (high-tiles-only, merge-pulse)")
+
+        XCTAssertTrue(controller.selectLevel(.off))
+        XCTAssertFalse(controller.setOnlyHighValueTiles(false))
+        XCTAssertFalse(controller.setPulseOnMerge(false))
+        XCTAssertTrue(controller.snapshot.onlyHighValueTiles)
+        XCTAssertTrue(controller.snapshot.pulseOnMerge)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

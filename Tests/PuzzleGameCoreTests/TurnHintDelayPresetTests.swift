@@ -36,6 +36,12 @@ final class TurnHintDelayPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectPreset(.fast))
         XCTAssertTrue(controller.setPauseWhenIdleOverLimit(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Fast (beginner)")
+
+        XCTAssertTrue(controller.selectPreset(.off))
+        XCTAssertFalse(controller.setShortenForBeginners(false))
+        XCTAssertFalse(controller.setPauseWhenIdleOverLimit(true))
+        XCTAssertTrue(controller.snapshot.shortenForBeginners)
+        XCTAssertFalse(controller.snapshot.pauseWhenIdleOverLimit)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

@@ -204,6 +204,9 @@ public final class VictoryConfettiPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.reduceInLowPowerMode != enabled else {
             return false
         }
@@ -217,6 +220,9 @@ public final class VictoryConfettiPresetController {
     @discardableResult
     public func setRespectReduceMotion(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.respectReduceMotion != enabled else {
@@ -331,10 +337,12 @@ public struct VictoryConfettiPresetCardView: View {
                     Text(snapshot.reduceInLowPowerMode ? "Eco Mode: On" : "Eco Mode: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleRespectReduceMotion?() }) {
                     Text(snapshot.respectReduceMotion ? "Motion Safe: On" : "Motion Safe: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

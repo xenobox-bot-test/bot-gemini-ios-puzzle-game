@@ -202,6 +202,9 @@ public final class TileBorderGlowPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.onlyHighValueTiles != enabled else {
             return false
         }
@@ -216,6 +219,9 @@ public final class TileBorderGlowPresetController {
     @discardableResult
     public func setPulseOnMerge(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.pulseOnMerge != enabled else {
@@ -344,10 +350,12 @@ public struct TileBorderGlowPresetCardView: View {
                     Text(highValueOnlyButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onTogglePulseOnMerge?() }) {
                     Text(mergePulseButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

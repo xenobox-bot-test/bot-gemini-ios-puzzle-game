@@ -205,6 +205,9 @@ public final class TurnHintDelayPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.shortenForBeginners != enabled else {
             return false
         }
@@ -218,6 +221,9 @@ public final class TurnHintDelayPresetController {
     @discardableResult
     public func setPauseWhenIdleOverLimit(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.pauseWhenIdleOverLimit != enabled else {
@@ -332,10 +338,12 @@ public struct TurnHintDelayPresetCardView: View {
                     Text(snapshot.shortenForBeginners ? "Beginner: On" : "Beginner: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onTogglePauseWhenIdleOverLimit?() }) {
                     Text(snapshot.pauseWhenIdleOverLimit ? "Idle Pause: On" : "Idle Pause: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

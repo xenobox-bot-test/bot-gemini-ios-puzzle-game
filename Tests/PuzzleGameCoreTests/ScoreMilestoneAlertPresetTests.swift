@@ -32,6 +32,12 @@ final class ScoreMilestoneAlertPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.subtle))
         XCTAssertTrue(controller.setBoostHighContrast(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Subtle (dnd-safe)")
+
+        XCTAssertTrue(controller.selectStyle(.off))
+        XCTAssertFalse(controller.setRespectDoNotDisturb(false))
+        XCTAssertFalse(controller.setBoostHighContrast(true))
+        XCTAssertTrue(controller.snapshot.respectDoNotDisturb)
+        XCTAssertFalse(controller.snapshot.boostHighContrast)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

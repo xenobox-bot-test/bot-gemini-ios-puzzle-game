@@ -205,6 +205,9 @@ public final class TileShimmerEffectPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.pauseForReduceMotion != enabled else {
             return false
         }
@@ -218,6 +221,9 @@ public final class TileShimmerEffectPresetController {
     @discardableResult
     public func setHighlightMergedOnly(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.highlightMergedOnly != enabled else {
@@ -332,10 +338,12 @@ public struct TileShimmerEffectPresetCardView: View {
                     Text(snapshot.pauseForReduceMotion ? "Motion-Safe: On" : "Motion-Safe: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleHighlightMergedOnly?() }) {
                     Text(snapshot.highlightMergedOnly ? "Merged Only: On" : "Merged Only: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

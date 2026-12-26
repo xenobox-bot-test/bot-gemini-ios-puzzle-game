@@ -124,6 +124,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileSpawnAnimationPresetError: TileSpawnAnimationPresetError?
     @Published public private(set) var undoConfirmGuardSnapshot: UndoConfirmGuardSnapshot?
     @Published public private(set) var lastUndoConfirmGuardError: UndoConfirmGuardError?
+    @Published public private(set) var gridLineOpacityPresetSnapshot: GridLineOpacityPresetSnapshot?
+    @Published public private(set) var lastGridLineOpacityPresetError: GridLineOpacityPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -187,6 +189,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let idleReminderBannerController: IdleReminderBannerController?
     public let tileSpawnAnimationPresetController: TileSpawnAnimationPresetController?
     public let undoConfirmGuardController: UndoConfirmGuardController?
+    public let gridLineOpacityPresetController: GridLineOpacityPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -370,7 +373,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         keyboardShortcutHintBannerController: KeyboardShortcutHintBannerController? = nil,
         idleReminderBannerController: IdleReminderBannerController? = nil,
         tileSpawnAnimationPresetController: TileSpawnAnimationPresetController? = nil,
-        undoConfirmGuardController: UndoConfirmGuardController? = nil
+        undoConfirmGuardController: UndoConfirmGuardController? = nil,
+        gridLineOpacityPresetController: GridLineOpacityPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -539,6 +543,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.undoConfirmGuardController = undoConfirmGuardController
         self.undoConfirmGuardSnapshot = undoConfirmGuardController?.snapshot
         self.lastUndoConfirmGuardError = undoConfirmGuardController?.lastError
+        self.gridLineOpacityPresetController = gridLineOpacityPresetController
+        self.gridLineOpacityPresetSnapshot = gridLineOpacityPresetController?.snapshot
+        self.lastGridLineOpacityPresetError = gridLineOpacityPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2240,6 +2247,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastUndoConfirmGuardError = undoConfirmGuardController?.lastError
     }
 
+    @discardableResult
+    public func selectGridLineOpacityLevel(_ level: GridLineOpacityLevel) -> Bool {
+        let didSelect = gridLineOpacityPresetController?.selectLevel(level) ?? false
+        gridLineOpacityPresetSnapshot = gridLineOpacityPresetController?.snapshot
+        lastGridLineOpacityPresetError = gridLineOpacityPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setGridLineCornerGuideDots(_ show: Bool) -> Bool {
+        let didUpdate = gridLineOpacityPresetController?.setShowCornerGuideDots(show) ?? false
+        gridLineOpacityPresetSnapshot = gridLineOpacityPresetController?.snapshot
+        lastGridLineOpacityPresetError = gridLineOpacityPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setGridLineThickerOuterBorder(_ thicker: Bool) -> Bool {
+        let didUpdate = gridLineOpacityPresetController?.setThickerOuterBorder(thicker) ?? false
+        gridLineOpacityPresetSnapshot = gridLineOpacityPresetController?.snapshot
+        lastGridLineOpacityPresetError = gridLineOpacityPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetGridLineOpacityPreset() {
+        gridLineOpacityPresetController?.reset()
+        gridLineOpacityPresetSnapshot = gridLineOpacityPresetController?.snapshot
+        lastGridLineOpacityPresetError = gridLineOpacityPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2853,6 +2890,12 @@ public struct PuzzleGameScreen: View {
             onSelectUndoConfirmGuardThreshold: { _ = viewModel.selectUndoConfirmGuardThreshold($0) },
             onToggleUndoConfirmGuardFirstUndo: { let current = viewModel.undoConfirmGuardSnapshot?.confirmEvenOnFirstUndo ?? false; _ = viewModel.setUndoConfirmGuardConfirmEvenOnFirstUndo(!current) },
             onResetUndoConfirmGuard: { viewModel.resetUndoConfirmGuard() },
+            gridLineOpacityPresetSnapshot: viewModel.gridLineOpacityPresetSnapshot,
+            gridLineOpacityPresetError: viewModel.lastGridLineOpacityPresetError,
+            onSelectGridLineOpacityLevel: { _ = viewModel.selectGridLineOpacityLevel($0) },
+            onToggleGridLineCornerGuideDots: { let current = viewModel.gridLineOpacityPresetSnapshot?.showCornerGuideDots ?? false; _ = viewModel.setGridLineCornerGuideDots(!current) },
+            onToggleGridLineThickerOuterBorder: { let current = viewModel.gridLineOpacityPresetSnapshot?.thickerOuterBorder ?? false; _ = viewModel.setGridLineThickerOuterBorder(!current) },
+            onResetGridLineOpacityPreset: { viewModel.resetGridLineOpacityPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

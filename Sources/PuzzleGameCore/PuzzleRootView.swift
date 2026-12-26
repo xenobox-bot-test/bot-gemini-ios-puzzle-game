@@ -260,6 +260,12 @@ public struct PuzzleRootView: View {
     public let onSelectUndoConfirmGuardThreshold: ((Int) -> Void)?
     public let onToggleUndoConfirmGuardFirstUndo: (() -> Void)?
     public let onResetUndoConfirmGuard: (() -> Void)?
+    public let gridLineOpacityPresetSnapshot: GridLineOpacityPresetSnapshot?
+    public let gridLineOpacityPresetError: GridLineOpacityPresetError?
+    public let onSelectGridLineOpacityLevel: ((GridLineOpacityLevel) -> Void)?
+    public let onToggleGridLineCornerGuideDots: (() -> Void)?
+    public let onToggleGridLineThickerOuterBorder: (() -> Void)?
+    public let onResetGridLineOpacityPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -513,6 +519,12 @@ public struct PuzzleRootView: View {
         onSelectUndoConfirmGuardThreshold: ((Int) -> Void)? = nil,
         onToggleUndoConfirmGuardFirstUndo: (() -> Void)? = nil,
         onResetUndoConfirmGuard: (() -> Void)? = nil,
+        gridLineOpacityPresetSnapshot: GridLineOpacityPresetSnapshot? = nil,
+        gridLineOpacityPresetError: GridLineOpacityPresetError? = nil,
+        onSelectGridLineOpacityLevel: ((GridLineOpacityLevel) -> Void)? = nil,
+        onToggleGridLineCornerGuideDots: (() -> Void)? = nil,
+        onToggleGridLineThickerOuterBorder: (() -> Void)? = nil,
+        onResetGridLineOpacityPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -764,6 +776,12 @@ public struct PuzzleRootView: View {
         self.onSelectUndoConfirmGuardThreshold = onSelectUndoConfirmGuardThreshold
         self.onToggleUndoConfirmGuardFirstUndo = onToggleUndoConfirmGuardFirstUndo
         self.onResetUndoConfirmGuard = onResetUndoConfirmGuard
+        self.gridLineOpacityPresetSnapshot = gridLineOpacityPresetSnapshot
+        self.gridLineOpacityPresetError = gridLineOpacityPresetError
+        self.onSelectGridLineOpacityLevel = onSelectGridLineOpacityLevel
+        self.onToggleGridLineCornerGuideDots = onToggleGridLineCornerGuideDots
+        self.onToggleGridLineThickerOuterBorder = onToggleGridLineThickerOuterBorder
+        self.onResetGridLineOpacityPreset = onResetGridLineOpacityPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1018,6 +1036,7 @@ public struct PuzzleRootView: View {
         if idleReminderBannerError != nil { count += 1 }
         if tileSpawnAnimationPresetError != nil { count += 1 }
         if undoConfirmGuardError != nil { count += 1 }
+        if gridLineOpacityPresetError != nil { count += 1 }
         return count
     }
 
@@ -2073,6 +2092,21 @@ public struct PuzzleRootView: View {
                     onToggleEnabled: onToggleUndoConfirmGuardEnabled,
                     onSelectThreshold: onSelectUndoConfirmGuardThreshold,
                     onToggleConfirmFirstUndo: onToggleUndoConfirmGuardFirstUndo
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let gridLineOpacityPresetError {
+                GridLineOpacityPresetErrorBannerView(
+                    error: gridLineOpacityPresetError,
+                    onReset: onResetGridLineOpacityPreset
+                )
+            }
+            if let gridLineOpacityPresetSnapshot {
+                GridLineOpacityPresetCardView(
+                    snapshot: gridLineOpacityPresetSnapshot,
+                    onSelectLevel: onSelectGridLineOpacityLevel,
+                    onToggleCornerGuideDots: onToggleGridLineCornerGuideDots,
+                    onToggleThickerOuterBorder: onToggleGridLineThickerOuterBorder
                 )
                 .opacity(secondaryChromeOpacity)
             }

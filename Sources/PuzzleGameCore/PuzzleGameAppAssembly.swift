@@ -117,6 +117,8 @@ public final class PuzzleGameAppAssembly {
     public let tileSpawnAnimationPresetController: TileSpawnAnimationPresetController
     public let undoConfirmGuardStore: UndoConfirmGuardStore
     public let undoConfirmGuardController: UndoConfirmGuardController
+    public let gridLineOpacityPresetStore: GridLineOpacityPresetStore
+    public let gridLineOpacityPresetController: GridLineOpacityPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -182,6 +184,7 @@ public final class PuzzleGameAppAssembly {
         idleReminderBannerStore: IdleReminderBannerStore = InMemoryIdleReminderBannerStore(),
         tileSpawnAnimationPresetStore: TileSpawnAnimationPresetStore = InMemoryTileSpawnAnimationPresetStore(),
         undoConfirmGuardStore: UndoConfirmGuardStore = InMemoryUndoConfirmGuardStore(),
+        gridLineOpacityPresetStore: GridLineOpacityPresetStore = InMemoryGridLineOpacityPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -243,6 +246,7 @@ public final class PuzzleGameAppAssembly {
         let idleReminderBannerController = IdleReminderBannerController(store: idleReminderBannerStore)
         let tileSpawnAnimationPresetController = TileSpawnAnimationPresetController(store: tileSpawnAnimationPresetStore)
         let undoConfirmGuardController = UndoConfirmGuardController(store: undoConfirmGuardStore)
+        let gridLineOpacityPresetController = GridLineOpacityPresetController(store: gridLineOpacityPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -367,6 +371,8 @@ public final class PuzzleGameAppAssembly {
         self.tileSpawnAnimationPresetController = tileSpawnAnimationPresetController
         self.undoConfirmGuardStore = undoConfirmGuardStore
         self.undoConfirmGuardController = undoConfirmGuardController
+        self.gridLineOpacityPresetStore = gridLineOpacityPresetStore
+        self.gridLineOpacityPresetController = gridLineOpacityPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -426,7 +432,8 @@ public final class PuzzleGameAppAssembly {
             keyboardShortcutHintBannerController: keyboardShortcutHintBannerController,
             idleReminderBannerController: idleReminderBannerController,
             tileSpawnAnimationPresetController: tileSpawnAnimationPresetController,
-            undoConfirmGuardController: undoConfirmGuardController
+            undoConfirmGuardController: undoConfirmGuardController,
+            gridLineOpacityPresetController: gridLineOpacityPresetController
         )
     }
 
@@ -495,6 +502,7 @@ public final class PuzzleGameAppAssembly {
         idleReminderBannerKey: String = "puzzle_game.idle_reminder_banner.v1",
         tileSpawnAnimationPresetKey: String = "puzzle_game.tile_spawn_animation_preset.v1",
         undoConfirmGuardKey: String = "puzzle_game.undo_confirm_guard.v1",
+        gridLineOpacityPresetKey: String = "puzzle_game.grid_line_opacity_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -734,6 +742,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: undoConfirmGuardKey
         )
+        let gridLineOpacityPresetStore = UserDefaultsGridLineOpacityPresetStore(
+            userDefaults: userDefaults,
+            key: gridLineOpacityPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -794,6 +806,7 @@ public final class PuzzleGameAppAssembly {
             idleReminderBannerStore: idleReminderBannerStore,
             tileSpawnAnimationPresetStore: tileSpawnAnimationPresetStore,
             undoConfirmGuardStore: undoConfirmGuardStore,
+            gridLineOpacityPresetStore: gridLineOpacityPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -2078,6 +2091,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetUndoConfirmGuard()
     }
 
+    public var gridLineOpacityPresetSnapshot: GridLineOpacityPresetSnapshot? {
+        gameViewModel.gridLineOpacityPresetSnapshot
+    }
+
+    public var lastGridLineOpacityPresetError: GridLineOpacityPresetError? {
+        gameViewModel.lastGridLineOpacityPresetError
+    }
+
+    @discardableResult
+    public func selectGridLineOpacityLevel(_ level: GridLineOpacityLevel) -> Bool {
+        gameViewModel.selectGridLineOpacityLevel(level)
+    }
+
+    @discardableResult
+    public func setGridLineCornerGuideDots(_ show: Bool) -> Bool {
+        gameViewModel.setGridLineCornerGuideDots(show)
+    }
+
+    @discardableResult
+    public func setGridLineThickerOuterBorder(_ thicker: Bool) -> Bool {
+        gameViewModel.setGridLineThickerOuterBorder(thicker)
+    }
+
+    public func resetGridLineOpacityPreset() {
+        gameViewModel.resetGridLineOpacityPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2137,6 +2177,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetIdleReminderBanner()
         gameViewModel.resetTileSpawnAnimationPreset()
         gameViewModel.resetUndoConfirmGuard()
+        gameViewModel.resetGridLineOpacityPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

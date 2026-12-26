@@ -36,6 +36,8 @@ final class TileSpawnAnimationPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.none))
         XCTAssertEqual(controller.snapshot.durationMilliseconds, 0)
         XCTAssertEqual(controller.snapshot.statusLabel, "None (0ms)")
+        XCTAssertFalse(controller.setReduceMotionOverride(true))
+        XCTAssertFalse(controller.snapshot.reduceMotionOverride)
 
         XCTAssertTrue(controller.selectStyle(.fade))
         XCTAssertEqual(controller.snapshot.durationMilliseconds, TileSpawnAnimationStyle.fade.defaultDurationMilliseconds)

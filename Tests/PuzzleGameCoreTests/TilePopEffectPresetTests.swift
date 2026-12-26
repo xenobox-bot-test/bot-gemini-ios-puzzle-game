@@ -39,6 +39,12 @@ final class TilePopEffectPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectEffect(.bounce))
         XCTAssertTrue(controller.setRespectReduceMotion(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Bounce (combo)")
+
+        XCTAssertTrue(controller.selectEffect(.none))
+        XCTAssertFalse(controller.setScaleWithCombo(false))
+        XCTAssertFalse(controller.setRespectReduceMotion(true))
+        XCTAssertTrue(controller.snapshot.scaleWithCombo)
+        XCTAssertFalse(controller.snapshot.respectReduceMotion)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

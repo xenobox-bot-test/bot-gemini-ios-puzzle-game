@@ -232,6 +232,9 @@ public final class TileSpawnAnimationPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.style != .none else {
+            return false
+        }
         guard snapshot.reduceMotionOverride != enabled else {
             return false
         }
@@ -347,6 +350,7 @@ public struct TileSpawnAnimationPresetCardView: View {
                 Text(snapshot.reduceMotionOverride ? "Reduce Motion: On" : "Reduce Motion: Off")
                     .font(.caption)
             }
+            .disabled(snapshot.style == .none)
         }
         .padding(12)
         .accessibilityElement(children: .combine)

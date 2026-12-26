@@ -115,6 +115,8 @@ public final class PuzzleGameAppAssembly {
     public let idleReminderBannerController: IdleReminderBannerController
     public let tileSpawnAnimationPresetStore: TileSpawnAnimationPresetStore
     public let tileSpawnAnimationPresetController: TileSpawnAnimationPresetController
+    public let undoConfirmGuardStore: UndoConfirmGuardStore
+    public let undoConfirmGuardController: UndoConfirmGuardController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -179,6 +181,7 @@ public final class PuzzleGameAppAssembly {
         keyboardShortcutHintBannerStore: KeyboardShortcutHintBannerStore = InMemoryKeyboardShortcutHintBannerStore(),
         idleReminderBannerStore: IdleReminderBannerStore = InMemoryIdleReminderBannerStore(),
         tileSpawnAnimationPresetStore: TileSpawnAnimationPresetStore = InMemoryTileSpawnAnimationPresetStore(),
+        undoConfirmGuardStore: UndoConfirmGuardStore = InMemoryUndoConfirmGuardStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -239,6 +242,7 @@ public final class PuzzleGameAppAssembly {
         let keyboardShortcutHintBannerController = KeyboardShortcutHintBannerController(store: keyboardShortcutHintBannerStore)
         let idleReminderBannerController = IdleReminderBannerController(store: idleReminderBannerStore)
         let tileSpawnAnimationPresetController = TileSpawnAnimationPresetController(store: tileSpawnAnimationPresetStore)
+        let undoConfirmGuardController = UndoConfirmGuardController(store: undoConfirmGuardStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -361,6 +365,8 @@ public final class PuzzleGameAppAssembly {
         self.idleReminderBannerController = idleReminderBannerController
         self.tileSpawnAnimationPresetStore = tileSpawnAnimationPresetStore
         self.tileSpawnAnimationPresetController = tileSpawnAnimationPresetController
+        self.undoConfirmGuardStore = undoConfirmGuardStore
+        self.undoConfirmGuardController = undoConfirmGuardController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -419,7 +425,8 @@ public final class PuzzleGameAppAssembly {
             autoSaveIntervalPreferenceController: autoSaveIntervalPreferenceController,
             keyboardShortcutHintBannerController: keyboardShortcutHintBannerController,
             idleReminderBannerController: idleReminderBannerController,
-            tileSpawnAnimationPresetController: tileSpawnAnimationPresetController
+            tileSpawnAnimationPresetController: tileSpawnAnimationPresetController,
+            undoConfirmGuardController: undoConfirmGuardController
         )
     }
 
@@ -487,6 +494,7 @@ public final class PuzzleGameAppAssembly {
         keyboardShortcutHintBannerKey: String = "puzzle_game.keyboard_shortcut_hint_banner.v1",
         idleReminderBannerKey: String = "puzzle_game.idle_reminder_banner.v1",
         tileSpawnAnimationPresetKey: String = "puzzle_game.tile_spawn_animation_preset.v1",
+        undoConfirmGuardKey: String = "puzzle_game.undo_confirm_guard.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -722,6 +730,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileSpawnAnimationPresetKey
         )
+        let undoConfirmGuardStore = UserDefaultsUndoConfirmGuardStore(
+            userDefaults: userDefaults,
+            key: undoConfirmGuardKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -781,6 +793,7 @@ public final class PuzzleGameAppAssembly {
             keyboardShortcutHintBannerStore: keyboardShortcutHintBannerStore,
             idleReminderBannerStore: idleReminderBannerStore,
             tileSpawnAnimationPresetStore: tileSpawnAnimationPresetStore,
+            undoConfirmGuardStore: undoConfirmGuardStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -2034,6 +2047,37 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileSpawnAnimationPreset()
     }
 
+    public var undoConfirmGuardSnapshot: UndoConfirmGuardSnapshot? {
+        gameViewModel.undoConfirmGuardSnapshot
+    }
+
+    public var lastUndoConfirmGuardError: UndoConfirmGuardError? {
+        gameViewModel.lastUndoConfirmGuardError
+    }
+
+    @discardableResult
+    public func setUndoConfirmGuardEnabled(_ enabled: Bool) -> Bool {
+        gameViewModel.setUndoConfirmGuardEnabled(enabled)
+    }
+
+    @discardableResult
+    public func selectUndoConfirmGuardThreshold(_ threshold: Int) -> Bool {
+        gameViewModel.selectUndoConfirmGuardThreshold(threshold)
+    }
+
+    @discardableResult
+    public func setUndoConfirmGuardConfirmEvenOnFirstUndo(_ confirm: Bool) -> Bool {
+        gameViewModel.setUndoConfirmGuardConfirmEvenOnFirstUndo(confirm)
+    }
+
+    public func shouldConfirmUndo(currentScore: Int, undoCountInGame: Int = 0) -> Bool {
+        gameViewModel.shouldConfirmUndo(currentScore: currentScore, undoCountInGame: undoCountInGame)
+    }
+
+    public func resetUndoConfirmGuard() {
+        gameViewModel.resetUndoConfirmGuard()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2092,6 +2136,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetKeyboardShortcutHintBanner()
         gameViewModel.resetIdleReminderBanner()
         gameViewModel.resetTileSpawnAnimationPreset()
+        gameViewModel.resetUndoConfirmGuard()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

@@ -254,6 +254,12 @@ public struct PuzzleRootView: View {
     public let onSelectTileSpawnAnimationDuration: ((Int) -> Void)?
     public let onToggleTileSpawnAnimationReduceMotion: (() -> Void)?
     public let onResetTileSpawnAnimationPreset: (() -> Void)?
+    public let undoConfirmGuardSnapshot: UndoConfirmGuardSnapshot?
+    public let undoConfirmGuardError: UndoConfirmGuardError?
+    public let onToggleUndoConfirmGuardEnabled: (() -> Void)?
+    public let onSelectUndoConfirmGuardThreshold: ((Int) -> Void)?
+    public let onToggleUndoConfirmGuardFirstUndo: (() -> Void)?
+    public let onResetUndoConfirmGuard: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -501,6 +507,12 @@ public struct PuzzleRootView: View {
         onSelectTileSpawnAnimationDuration: ((Int) -> Void)? = nil,
         onToggleTileSpawnAnimationReduceMotion: (() -> Void)? = nil,
         onResetTileSpawnAnimationPreset: (() -> Void)? = nil,
+        undoConfirmGuardSnapshot: UndoConfirmGuardSnapshot? = nil,
+        undoConfirmGuardError: UndoConfirmGuardError? = nil,
+        onToggleUndoConfirmGuardEnabled: (() -> Void)? = nil,
+        onSelectUndoConfirmGuardThreshold: ((Int) -> Void)? = nil,
+        onToggleUndoConfirmGuardFirstUndo: (() -> Void)? = nil,
+        onResetUndoConfirmGuard: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -746,6 +758,12 @@ public struct PuzzleRootView: View {
         self.onSelectTileSpawnAnimationDuration = onSelectTileSpawnAnimationDuration
         self.onToggleTileSpawnAnimationReduceMotion = onToggleTileSpawnAnimationReduceMotion
         self.onResetTileSpawnAnimationPreset = onResetTileSpawnAnimationPreset
+        self.undoConfirmGuardSnapshot = undoConfirmGuardSnapshot
+        self.undoConfirmGuardError = undoConfirmGuardError
+        self.onToggleUndoConfirmGuardEnabled = onToggleUndoConfirmGuardEnabled
+        self.onSelectUndoConfirmGuardThreshold = onSelectUndoConfirmGuardThreshold
+        self.onToggleUndoConfirmGuardFirstUndo = onToggleUndoConfirmGuardFirstUndo
+        self.onResetUndoConfirmGuard = onResetUndoConfirmGuard
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -999,6 +1017,7 @@ public struct PuzzleRootView: View {
         if keyboardShortcutHintBannerError != nil { count += 1 }
         if idleReminderBannerError != nil { count += 1 }
         if tileSpawnAnimationPresetError != nil { count += 1 }
+        if undoConfirmGuardError != nil { count += 1 }
         return count
     }
 
@@ -2039,6 +2058,21 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileSpawnAnimationStyle,
                     onSelectDuration: onSelectTileSpawnAnimationDuration,
                     onToggleReduceMotion: onToggleTileSpawnAnimationReduceMotion
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let undoConfirmGuardError {
+                UndoConfirmGuardErrorBannerView(
+                    error: undoConfirmGuardError,
+                    onReset: onResetUndoConfirmGuard
+                )
+            }
+            if let undoConfirmGuardSnapshot {
+                UndoConfirmGuardCardView(
+                    snapshot: undoConfirmGuardSnapshot,
+                    onToggleEnabled: onToggleUndoConfirmGuardEnabled,
+                    onSelectThreshold: onSelectUndoConfirmGuardThreshold,
+                    onToggleConfirmFirstUndo: onToggleUndoConfirmGuardFirstUndo
                 )
                 .opacity(secondaryChromeOpacity)
             }

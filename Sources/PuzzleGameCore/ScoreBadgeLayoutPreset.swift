@@ -181,6 +181,9 @@ public final class ScoreBadgeLayoutPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.layout != .compact else {
+            return false
+        }
         guard snapshot.showBestDelta != enabled else {
             return false
         }
@@ -315,6 +318,7 @@ public struct ScoreBadgeLayoutPresetCardView: View {
                     Text(bestDeltaButtonLabel)
                         .font(.caption)
                 }
+                .disabled(snapshot.layout == .compact)
                 Button(action: { onToggleAlignNumbersTrailing?() }) {
                     Text(snapshot.alignNumbersTrailing ? "Trailing: On" : "Trailing: Off")
                         .font(.caption)

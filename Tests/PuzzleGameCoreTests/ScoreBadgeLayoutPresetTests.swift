@@ -38,6 +38,12 @@ final class ScoreBadgeLayoutPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectLayout(.wide))
         XCTAssertTrue(controller.setAlignNumbersTrailing(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Wide (delta, trailing)")
+
+        XCTAssertTrue(controller.selectLayout(.compact))
+        XCTAssertFalse(controller.setShowBestDelta(false))
+        XCTAssertTrue(controller.snapshot.showBestDelta)
+        XCTAssertFalse(controller.snapshot.showsDeltaInCurrentLayout)
+        XCTAssertEqual(controller.snapshot.statusLabel, "Compact (trailing)")
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

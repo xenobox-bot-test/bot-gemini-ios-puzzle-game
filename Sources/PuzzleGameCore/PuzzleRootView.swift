@@ -180,6 +180,7 @@ public struct PuzzleRootView: View {
     public let onResetComboBonusBanner: (() -> Void)?
     public let dailyStreakFreezeSnapshot: DailyStreakFreezeSnapshot?
     public let dailyStreakFreezeError: DailyStreakFreezeError?
+    public let dailyStreakFreezeCurrentDateKey: String?
     public let onUseDailyStreakFreeze: (() -> Void)?
     public let onResetDailyStreakFreeze: (() -> Void)?
     public let tileThemeFavoritesSnapshot: TileThemeFavoritesSnapshot?
@@ -359,6 +360,7 @@ public struct PuzzleRootView: View {
         onResetComboBonusBanner: (() -> Void)? = nil,
         dailyStreakFreezeSnapshot: DailyStreakFreezeSnapshot? = nil,
         dailyStreakFreezeError: DailyStreakFreezeError? = nil,
+        dailyStreakFreezeCurrentDateKey: String? = nil,
         onUseDailyStreakFreeze: (() -> Void)? = nil,
         onResetDailyStreakFreeze: (() -> Void)? = nil,
         tileThemeFavoritesSnapshot: TileThemeFavoritesSnapshot? = nil,
@@ -536,6 +538,7 @@ public struct PuzzleRootView: View {
         self.onResetComboBonusBanner = onResetComboBonusBanner
         self.dailyStreakFreezeSnapshot = dailyStreakFreezeSnapshot
         self.dailyStreakFreezeError = dailyStreakFreezeError
+        self.dailyStreakFreezeCurrentDateKey = dailyStreakFreezeCurrentDateKey
         self.onUseDailyStreakFreeze = onUseDailyStreakFreeze
         self.onResetDailyStreakFreeze = onResetDailyStreakFreeze
         self.tileThemeFavoritesSnapshot = tileThemeFavoritesSnapshot
@@ -1633,7 +1636,7 @@ public struct PuzzleRootView: View {
             if let dailyStreakFreezeSnapshot {
                 DailyStreakFreezeCardView(
                     snapshot: dailyStreakFreezeSnapshot,
-                    currentDateKey: dailyDateIdentifier ?? "",
+                    currentDateKey: dailyStreakFreezeCurrentDateKey ?? dailyDateIdentifier ?? "",
                     onUseFreeze: onUseDailyStreakFreeze
                 )
                 .opacity(secondaryChromeOpacity)

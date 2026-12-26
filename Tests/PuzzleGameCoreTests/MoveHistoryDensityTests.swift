@@ -112,4 +112,36 @@ final class MoveHistoryDensityTests: XCTestCase {
         _ = errorBanner.body
     }
     #endif
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveMoveHistoryDensityStore: MoveHistoryDensityStore {
+            private(set) var clearCount = 0
+            private let snapshot = MoveHistoryDensitySnapshot()
+
+            func load() throws -> MoveHistoryDensitySnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: MoveHistoryDensitySnapshot) throws {
+                throw MoveHistoryDensityError.saveFailed
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveMoveHistoryDensityStore()
+        let controller = MoveHistoryDensityController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectLayoutMode(.detailed))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, MoveHistoryDensitySnapshot())
+    }
 }

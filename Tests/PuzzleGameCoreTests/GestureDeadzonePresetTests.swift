@@ -119,4 +119,36 @@ final class GestureDeadzonePresetTests: XCTestCase {
         _ = errorBanner.body
     }
     #endif
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveGestureDeadzonePresetStore: GestureDeadzonePresetStore {
+            private(set) var clearCount = 0
+            private let snapshot = GestureDeadzonePresetSnapshot()
+
+            func load() throws -> GestureDeadzonePresetSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: GestureDeadzonePresetSnapshot) throws {
+                throw GestureDeadzonePresetError.saveFailed
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveGestureDeadzonePresetStore()
+        let controller = GestureDeadzonePresetController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectMinimumDistancePoints(32))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, GestureDeadzonePresetSnapshot())
+    }
 }

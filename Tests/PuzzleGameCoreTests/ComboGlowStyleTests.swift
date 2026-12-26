@@ -117,4 +117,36 @@ final class ComboGlowStyleTests: XCTestCase {
         _ = errorBanner.body
     }
     #endif
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveComboGlowStyleStore: ComboGlowStyleStore {
+            private(set) var clearCount = 0
+            private let snapshot = ComboGlowStyleSnapshot()
+
+            func load() throws -> ComboGlowStyleSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: ComboGlowStyleSnapshot) throws {
+                throw ComboGlowStyleError.saveFailed
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveComboGlowStyleStore()
+        let controller = ComboGlowStyleController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectMode(.electric))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, ComboGlowStyleSnapshot())
+    }
 }

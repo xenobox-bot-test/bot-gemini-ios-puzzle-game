@@ -117,4 +117,36 @@ final class TileShadowDepthTests: XCTestCase {
         _ = errorBanner.body
     }
     #endif
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveTileShadowDepthStore: TileShadowDepthStore {
+            private(set) var clearCount = 0
+            private let snapshot = TileShadowDepthSnapshot()
+
+            func load() throws -> TileShadowDepthSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: TileShadowDepthSnapshot) throws {
+                throw TileShadowDepthError.saveFailed
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveTileShadowDepthStore()
+        let controller = TileShadowDepthController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectLevel(.deep))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, TileShadowDepthSnapshot())
+    }
 }

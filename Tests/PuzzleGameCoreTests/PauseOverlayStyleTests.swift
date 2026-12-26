@@ -108,4 +108,36 @@ final class PauseOverlayStyleTests: XCTestCase {
         _ = errorBanner.body
     }
     #endif
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSavePauseOverlayStyleStore: PauseOverlayStyleStore {
+            private(set) var clearCount = 0
+            private let snapshot = PauseOverlayStyleSnapshot()
+
+            func load() throws -> PauseOverlayStyleSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: PauseOverlayStyleSnapshot) throws {
+                throw PauseOverlayStyleError.saveFailed
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSavePauseOverlayStyleStore()
+        let controller = PauseOverlayStyleController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectBackdrop(.solid))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, PauseOverlayStyleSnapshot())
+    }
 }

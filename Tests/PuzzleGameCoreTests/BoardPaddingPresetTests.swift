@@ -113,4 +113,36 @@ final class BoardPaddingPresetTests: XCTestCase {
         _ = errorBanner.body
     }
     #endif
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveBoardPaddingPresetStore: BoardPaddingPresetStore {
+            private(set) var clearCount = 0
+            private let snapshot = BoardPaddingPresetSnapshot()
+
+            func load() throws -> BoardPaddingPresetSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: BoardPaddingPresetSnapshot) throws {
+                throw BoardPaddingPresetError.saveFailed
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveBoardPaddingPresetStore()
+        let controller = BoardPaddingPresetController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectOption(.roomy))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, BoardPaddingPresetSnapshot())
+    }
 }

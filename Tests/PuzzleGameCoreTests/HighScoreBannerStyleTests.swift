@@ -119,4 +119,36 @@ final class HighScoreBannerStyleTests: XCTestCase {
         _ = errorBanner.body
     }
     #endif
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveHighScoreBannerStyleStore: HighScoreBannerStyleStore {
+            private(set) var clearCount = 0
+            private let snapshot = HighScoreBannerStyleSnapshot()
+
+            func load() throws -> HighScoreBannerStyleSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: HighScoreBannerStyleSnapshot) throws {
+                throw HighScoreBannerStyleError.saveFailed
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveHighScoreBannerStyleStore()
+        let controller = HighScoreBannerStyleController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectVariant(.celebration))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, HighScoreBannerStyleSnapshot())
+    }
 }

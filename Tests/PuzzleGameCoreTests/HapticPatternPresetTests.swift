@@ -114,4 +114,36 @@ final class HapticPatternPresetTests: XCTestCase {
         _ = errorBanner.body
     }
     #endif
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveHapticPatternPresetStore: HapticPatternPresetStore {
+            private(set) var clearCount = 0
+            private let snapshot = HapticPatternPresetSnapshot()
+
+            func load() throws -> HapticPatternPresetSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: HapticPatternPresetSnapshot) throws {
+                throw HapticPatternPresetError.saveFailed
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveHapticPatternPresetStore()
+        let controller = HapticPatternPresetController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectProfile(.punchy))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, HapticPatternPresetSnapshot())
+    }
 }

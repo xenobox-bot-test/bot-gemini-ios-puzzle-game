@@ -314,6 +314,18 @@ public struct PuzzleRootView: View {
     public let onSelectMoveHistoryMaxEntries: ((Int) -> Void)?
     public let onToggleMoveHistoryDirectionArrows: (() -> Void)?
     public let onResetMoveHistoryDensity: (() -> Void)?
+    public let tileShadowDepthSnapshot: TileShadowDepthSnapshot?
+    public let tileShadowDepthError: TileShadowDepthError?
+    public let onSelectTileShadowLevel: ((TileShadowLevel) -> Void)?
+    public let onToggleTileShadowBoostHighValueTiles: (() -> Void)?
+    public let onToggleTileShadowSoftenInDarkMode: (() -> Void)?
+    public let onResetTileShadowDepth: (() -> Void)?
+    public let boardPaddingPresetSnapshot: BoardPaddingPresetSnapshot?
+    public let boardPaddingPresetError: BoardPaddingPresetError?
+    public let onSelectBoardPaddingOption: ((BoardPaddingOption) -> Void)?
+    public let onToggleBoardPaddingCenterVertically: (() -> Void)?
+    public let onToggleBoardPaddingCompactInLandscape: (() -> Void)?
+    public let onResetBoardPaddingPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -621,6 +633,18 @@ public struct PuzzleRootView: View {
         onSelectMoveHistoryMaxEntries: ((Int) -> Void)? = nil,
         onToggleMoveHistoryDirectionArrows: (() -> Void)? = nil,
         onResetMoveHistoryDensity: (() -> Void)? = nil,
+        tileShadowDepthSnapshot: TileShadowDepthSnapshot? = nil,
+        tileShadowDepthError: TileShadowDepthError? = nil,
+        onSelectTileShadowLevel: ((TileShadowLevel) -> Void)? = nil,
+        onToggleTileShadowBoostHighValueTiles: (() -> Void)? = nil,
+        onToggleTileShadowSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileShadowDepth: (() -> Void)? = nil,
+        boardPaddingPresetSnapshot: BoardPaddingPresetSnapshot? = nil,
+        boardPaddingPresetError: BoardPaddingPresetError? = nil,
+        onSelectBoardPaddingOption: ((BoardPaddingOption) -> Void)? = nil,
+        onToggleBoardPaddingCenterVertically: (() -> Void)? = nil,
+        onToggleBoardPaddingCompactInLandscape: (() -> Void)? = nil,
+        onResetBoardPaddingPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -926,6 +950,18 @@ public struct PuzzleRootView: View {
         self.onSelectMoveHistoryMaxEntries = onSelectMoveHistoryMaxEntries
         self.onToggleMoveHistoryDirectionArrows = onToggleMoveHistoryDirectionArrows
         self.onResetMoveHistoryDensity = onResetMoveHistoryDensity
+        self.tileShadowDepthSnapshot = tileShadowDepthSnapshot
+        self.tileShadowDepthError = tileShadowDepthError
+        self.onSelectTileShadowLevel = onSelectTileShadowLevel
+        self.onToggleTileShadowBoostHighValueTiles = onToggleTileShadowBoostHighValueTiles
+        self.onToggleTileShadowSoftenInDarkMode = onToggleTileShadowSoftenInDarkMode
+        self.onResetTileShadowDepth = onResetTileShadowDepth
+        self.boardPaddingPresetSnapshot = boardPaddingPresetSnapshot
+        self.boardPaddingPresetError = boardPaddingPresetError
+        self.onSelectBoardPaddingOption = onSelectBoardPaddingOption
+        self.onToggleBoardPaddingCenterVertically = onToggleBoardPaddingCenterVertically
+        self.onToggleBoardPaddingCompactInLandscape = onToggleBoardPaddingCompactInLandscape
+        self.onResetBoardPaddingPreset = onResetBoardPaddingPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1189,6 +1225,8 @@ public struct PuzzleRootView: View {
         if comboGlowStyleError != nil { count += 1 }
         if pauseOverlayStyleError != nil { count += 1 }
         if moveHistoryDensityError != nil { count += 1 }
+        if tileShadowDepthError != nil { count += 1 }
+        if boardPaddingPresetError != nil { count += 1 }
         return count
     }
 
@@ -2379,6 +2417,36 @@ public struct PuzzleRootView: View {
                     onSelectLayoutMode: onSelectMoveHistoryLayoutMode,
                     onSelectMaxEntries: onSelectMoveHistoryMaxEntries,
                     onToggleDirectionArrows: onToggleMoveHistoryDirectionArrows
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileShadowDepthError {
+                TileShadowDepthErrorBannerView(
+                    error: tileShadowDepthError,
+                    onReset: onResetTileShadowDepth
+                )
+            }
+            if let tileShadowDepthSnapshot {
+                TileShadowDepthCardView(
+                    snapshot: tileShadowDepthSnapshot,
+                    onSelectLevel: onSelectTileShadowLevel,
+                    onToggleBoostHighValueTiles: onToggleTileShadowBoostHighValueTiles,
+                    onToggleSoftenInDarkMode: onToggleTileShadowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardPaddingPresetError {
+                BoardPaddingPresetErrorBannerView(
+                    error: boardPaddingPresetError,
+                    onReset: onResetBoardPaddingPreset
+                )
+            }
+            if let boardPaddingPresetSnapshot {
+                BoardPaddingPresetCardView(
+                    snapshot: boardPaddingPresetSnapshot,
+                    onSelectOption: onSelectBoardPaddingOption,
+                    onToggleCenterVertically: onToggleBoardPaddingCenterVertically,
+                    onToggleCompactInLandscape: onToggleBoardPaddingCompactInLandscape
                 )
                 .opacity(secondaryChromeOpacity)
             }

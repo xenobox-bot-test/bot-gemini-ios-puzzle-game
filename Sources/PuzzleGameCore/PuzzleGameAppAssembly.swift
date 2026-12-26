@@ -135,6 +135,10 @@ public final class PuzzleGameAppAssembly {
     public let pauseOverlayStyleController: PauseOverlayStyleController
     public let moveHistoryDensityStore: MoveHistoryDensityStore
     public let moveHistoryDensityController: MoveHistoryDensityController
+    public let tileShadowDepthStore: TileShadowDepthStore
+    public let tileShadowDepthController: TileShadowDepthController
+    public let boardPaddingPresetStore: BoardPaddingPresetStore
+    public let boardPaddingPresetController: BoardPaddingPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -209,6 +213,8 @@ public final class PuzzleGameAppAssembly {
         comboGlowStyleStore: ComboGlowStyleStore = InMemoryComboGlowStyleStore(),
         pauseOverlayStyleStore: PauseOverlayStyleStore = InMemoryPauseOverlayStyleStore(),
         moveHistoryDensityStore: MoveHistoryDensityStore = InMemoryMoveHistoryDensityStore(),
+        tileShadowDepthStore: TileShadowDepthStore = InMemoryTileShadowDepthStore(),
+        boardPaddingPresetStore: BoardPaddingPresetStore = InMemoryBoardPaddingPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -279,6 +285,8 @@ public final class PuzzleGameAppAssembly {
         let comboGlowStyleController = ComboGlowStyleController(store: comboGlowStyleStore)
         let pauseOverlayStyleController = PauseOverlayStyleController(store: pauseOverlayStyleStore)
         let moveHistoryDensityController = MoveHistoryDensityController(store: moveHistoryDensityStore)
+        let tileShadowDepthController = TileShadowDepthController(store: tileShadowDepthStore)
+        let boardPaddingPresetController = BoardPaddingPresetController(store: boardPaddingPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -421,6 +429,10 @@ public final class PuzzleGameAppAssembly {
         self.pauseOverlayStyleController = pauseOverlayStyleController
         self.moveHistoryDensityStore = moveHistoryDensityStore
         self.moveHistoryDensityController = moveHistoryDensityController
+        self.tileShadowDepthStore = tileShadowDepthStore
+        self.tileShadowDepthController = tileShadowDepthController
+        self.boardPaddingPresetStore = boardPaddingPresetStore
+        self.boardPaddingPresetController = boardPaddingPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -489,7 +501,9 @@ public final class PuzzleGameAppAssembly {
             gestureDeadzonePresetController: gestureDeadzonePresetController,
             comboGlowStyleController: comboGlowStyleController,
             pauseOverlayStyleController: pauseOverlayStyleController,
-            moveHistoryDensityController: moveHistoryDensityController
+            moveHistoryDensityController: moveHistoryDensityController,
+            tileShadowDepthController: tileShadowDepthController,
+            boardPaddingPresetController: boardPaddingPresetController
         )
     }
 
@@ -567,6 +581,8 @@ public final class PuzzleGameAppAssembly {
         comboGlowStyleKey: String = "puzzle_game.combo_glow_style.v1",
         pauseOverlayStyleKey: String = "puzzle_game.pause_overlay_style.v1",
         moveHistoryDensityKey: String = "puzzle_game.move_history_density.v1",
+        tileShadowDepthKey: String = "puzzle_game.tile_shadow_depth.v1",
+        boardPaddingPresetKey: String = "puzzle_game.board_padding_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -842,6 +858,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: moveHistoryDensityKey
         )
+        let tileShadowDepthStore = UserDefaultsTileShadowDepthStore(
+            userDefaults: userDefaults,
+            key: tileShadowDepthKey
+        )
+        let boardPaddingPresetStore = UserDefaultsBoardPaddingPresetStore(
+            userDefaults: userDefaults,
+            key: boardPaddingPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -911,6 +935,8 @@ public final class PuzzleGameAppAssembly {
             comboGlowStyleStore: comboGlowStyleStore,
             pauseOverlayStyleStore: pauseOverlayStyleStore,
             moveHistoryDensityStore: moveHistoryDensityStore,
+            tileShadowDepthStore: tileShadowDepthStore,
+            boardPaddingPresetStore: boardPaddingPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -2446,6 +2472,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMoveHistoryDensity()
     }
 
+    public var tileShadowDepthSnapshot: TileShadowDepthSnapshot? {
+        gameViewModel.tileShadowDepthSnapshot
+    }
+
+    public var lastTileShadowDepthError: TileShadowDepthError? {
+        gameViewModel.lastTileShadowDepthError
+    }
+
+    @discardableResult
+    public func selectTileShadowLevel(_ level: TileShadowLevel) -> Bool {
+        gameViewModel.selectTileShadowLevel(level)
+    }
+
+    @discardableResult
+    public func setTileShadowBoostHighValueTiles(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileShadowBoostHighValueTiles(enabled)
+    }
+
+    @discardableResult
+    public func setTileShadowSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileShadowSoftenInDarkMode(enabled)
+    }
+
+    public func resetTileShadowDepth() {
+        gameViewModel.resetTileShadowDepth()
+    }
+
+    public var boardPaddingPresetSnapshot: BoardPaddingPresetSnapshot? {
+        gameViewModel.boardPaddingPresetSnapshot
+    }
+
+    public var lastBoardPaddingPresetError: BoardPaddingPresetError? {
+        gameViewModel.lastBoardPaddingPresetError
+    }
+
+    @discardableResult
+    public func selectBoardPaddingOption(_ option: BoardPaddingOption) -> Bool {
+        gameViewModel.selectBoardPaddingOption(option)
+    }
+
+    @discardableResult
+    public func setBoardPaddingCenterVertically(_ centered: Bool) -> Bool {
+        gameViewModel.setBoardPaddingCenterVertically(centered)
+    }
+
+    @discardableResult
+    public func setBoardPaddingCompactInLandscape(_ compact: Bool) -> Bool {
+        gameViewModel.setBoardPaddingCompactInLandscape(compact)
+    }
+
+    public func resetBoardPaddingPreset() {
+        gameViewModel.resetBoardPaddingPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2514,6 +2594,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetComboGlowStyle()
         gameViewModel.resetPauseOverlayStyle()
         gameViewModel.resetMoveHistoryDensity()
+        gameViewModel.resetTileShadowDepth()
+        gameViewModel.resetBoardPaddingPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

@@ -142,6 +142,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastPauseOverlayStyleError: PauseOverlayStyleError?
     @Published public private(set) var moveHistoryDensitySnapshot: MoveHistoryDensitySnapshot?
     @Published public private(set) var lastMoveHistoryDensityError: MoveHistoryDensityError?
+    @Published public private(set) var tileShadowDepthSnapshot: TileShadowDepthSnapshot?
+    @Published public private(set) var lastTileShadowDepthError: TileShadowDepthError?
+    @Published public private(set) var boardPaddingPresetSnapshot: BoardPaddingPresetSnapshot?
+    @Published public private(set) var lastBoardPaddingPresetError: BoardPaddingPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -214,6 +218,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let comboGlowStyleController: ComboGlowStyleController?
     public let pauseOverlayStyleController: PauseOverlayStyleController?
     public let moveHistoryDensityController: MoveHistoryDensityController?
+    public let tileShadowDepthController: TileShadowDepthController?
+    public let boardPaddingPresetController: BoardPaddingPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -406,7 +412,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         gestureDeadzonePresetController: GestureDeadzonePresetController? = nil,
         comboGlowStyleController: ComboGlowStyleController? = nil,
         pauseOverlayStyleController: PauseOverlayStyleController? = nil,
-        moveHistoryDensityController: MoveHistoryDensityController? = nil
+        moveHistoryDensityController: MoveHistoryDensityController? = nil,
+        tileShadowDepthController: TileShadowDepthController? = nil,
+        boardPaddingPresetController: BoardPaddingPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -602,6 +610,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.moveHistoryDensityController = moveHistoryDensityController
         self.moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
         self.lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
+        self.tileShadowDepthController = tileShadowDepthController
+        self.tileShadowDepthSnapshot = tileShadowDepthController?.snapshot
+        self.lastTileShadowDepthError = tileShadowDepthController?.lastError
+        self.boardPaddingPresetController = boardPaddingPresetController
+        self.boardPaddingPresetSnapshot = boardPaddingPresetController?.snapshot
+        self.lastBoardPaddingPresetError = boardPaddingPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2581,6 +2595,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
     }
 
+    @discardableResult
+    public func selectTileShadowLevel(_ level: TileShadowLevel) -> Bool {
+        let didSelect = tileShadowDepthController?.selectLevel(level) ?? false
+        tileShadowDepthSnapshot = tileShadowDepthController?.snapshot
+        lastTileShadowDepthError = tileShadowDepthController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileShadowBoostHighValueTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileShadowDepthController?.setBoostHighValueTiles(enabled) ?? false
+        tileShadowDepthSnapshot = tileShadowDepthController?.snapshot
+        lastTileShadowDepthError = tileShadowDepthController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileShadowSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileShadowDepthController?.setSoftenInDarkMode(enabled) ?? false
+        tileShadowDepthSnapshot = tileShadowDepthController?.snapshot
+        lastTileShadowDepthError = tileShadowDepthController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileShadowDepth() {
+        tileShadowDepthController?.reset()
+        tileShadowDepthSnapshot = tileShadowDepthController?.snapshot
+        lastTileShadowDepthError = tileShadowDepthController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardPaddingOption(_ option: BoardPaddingOption) -> Bool {
+        let didSelect = boardPaddingPresetController?.selectOption(option) ?? false
+        boardPaddingPresetSnapshot = boardPaddingPresetController?.snapshot
+        lastBoardPaddingPresetError = boardPaddingPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardPaddingCenterVertically(_ centered: Bool) -> Bool {
+        let didUpdate = boardPaddingPresetController?.setCenterVertically(centered) ?? false
+        boardPaddingPresetSnapshot = boardPaddingPresetController?.snapshot
+        lastBoardPaddingPresetError = boardPaddingPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardPaddingCompactInLandscape(_ compact: Bool) -> Bool {
+        let didUpdate = boardPaddingPresetController?.setCompactInLandscape(compact) ?? false
+        boardPaddingPresetSnapshot = boardPaddingPresetController?.snapshot
+        lastBoardPaddingPresetError = boardPaddingPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardPaddingPreset() {
+        boardPaddingPresetController?.reset()
+        boardPaddingPresetSnapshot = boardPaddingPresetController?.snapshot
+        lastBoardPaddingPresetError = boardPaddingPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3248,6 +3322,18 @@ public struct PuzzleGameScreen: View {
             onSelectMoveHistoryMaxEntries: { _ = viewModel.selectMoveHistoryMaxVisibleEntries($0) },
             onToggleMoveHistoryDirectionArrows: { let current = viewModel.moveHistoryDensitySnapshot?.showDirectionArrows ?? true; _ = viewModel.setMoveHistoryShowDirectionArrows(!current) },
             onResetMoveHistoryDensity: { viewModel.resetMoveHistoryDensity() },
+            tileShadowDepthSnapshot: viewModel.tileShadowDepthSnapshot,
+            tileShadowDepthError: viewModel.lastTileShadowDepthError,
+            onSelectTileShadowLevel: { _ = viewModel.selectTileShadowLevel($0) },
+            onToggleTileShadowBoostHighValueTiles: { let current = viewModel.tileShadowDepthSnapshot?.boostHighValueTiles ?? true; _ = viewModel.setTileShadowBoostHighValueTiles(!current) },
+            onToggleTileShadowSoftenInDarkMode: { let current = viewModel.tileShadowDepthSnapshot?.softenInDarkMode ?? false; _ = viewModel.setTileShadowSoftenInDarkMode(!current) },
+            onResetTileShadowDepth: { viewModel.resetTileShadowDepth() },
+            boardPaddingPresetSnapshot: viewModel.boardPaddingPresetSnapshot,
+            boardPaddingPresetError: viewModel.lastBoardPaddingPresetError,
+            onSelectBoardPaddingOption: { _ = viewModel.selectBoardPaddingOption($0) },
+            onToggleBoardPaddingCenterVertically: { let current = viewModel.boardPaddingPresetSnapshot?.centerVertically ?? true; _ = viewModel.setBoardPaddingCenterVertically(!current) },
+            onToggleBoardPaddingCompactInLandscape: { let current = viewModel.boardPaddingPresetSnapshot?.compactInLandscape ?? true; _ = viewModel.setBoardPaddingCompactInLandscape(!current) },
+            onResetBoardPaddingPreset: { viewModel.resetBoardPaddingPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

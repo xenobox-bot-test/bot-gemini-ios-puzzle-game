@@ -908,6 +908,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileEdgeTintSoftenInDarkMode: (() -> Void)?
     public let onToggleTileEdgeTintMatchAccentColor: (() -> Void)?
     public let onResetTileEdgeTintPreset: (() -> Void)?
+    public let boardEdgeTintPresetSnapshot: BoardEdgeTintPresetSnapshot?
+    public let boardEdgeTintPresetError: BoardEdgeTintPresetError?
+    public let onSelectBoardEdgeTintStyle: ((BoardEdgeTintStyle) -> Void)?
+    public let onToggleBoardEdgeTintSoftenInDarkMode: (() -> Void)?
+    public let onToggleBoardEdgeTintMatchAccentColor: (() -> Void)?
+    public let onResetBoardEdgeTintPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1809,6 +1815,12 @@ public struct PuzzleRootView: View {
         onToggleTileEdgeTintSoftenInDarkMode: (() -> Void)? = nil,
         onToggleTileEdgeTintMatchAccentColor: (() -> Void)? = nil,
         onResetTileEdgeTintPreset: (() -> Void)? = nil,
+        boardEdgeTintPresetSnapshot: BoardEdgeTintPresetSnapshot? = nil,
+        boardEdgeTintPresetError: BoardEdgeTintPresetError? = nil,
+        onSelectBoardEdgeTintStyle: ((BoardEdgeTintStyle) -> Void)? = nil,
+        onToggleBoardEdgeTintSoftenInDarkMode: (() -> Void)? = nil,
+        onToggleBoardEdgeTintMatchAccentColor: (() -> Void)? = nil,
+        onResetBoardEdgeTintPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2708,6 +2720,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileEdgeTintSoftenInDarkMode = onToggleTileEdgeTintSoftenInDarkMode
         self.onToggleTileEdgeTintMatchAccentColor = onToggleTileEdgeTintMatchAccentColor
         self.onResetTileEdgeTintPreset = onResetTileEdgeTintPreset
+        self.boardEdgeTintPresetSnapshot = boardEdgeTintPresetSnapshot
+        self.boardEdgeTintPresetError = boardEdgeTintPresetError
+        self.onSelectBoardEdgeTintStyle = onSelectBoardEdgeTintStyle
+        self.onToggleBoardEdgeTintSoftenInDarkMode = onToggleBoardEdgeTintSoftenInDarkMode
+        self.onToggleBoardEdgeTintMatchAccentColor = onToggleBoardEdgeTintMatchAccentColor
+        self.onResetBoardEdgeTintPreset = onResetBoardEdgeTintPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -3070,6 +3088,7 @@ public struct PuzzleRootView: View {
         if tileFaceTintPresetError != nil { count += 1 }
         if boardSubtleTintPresetError != nil { count += 1 }
         if tileEdgeTintPresetError != nil { count += 1 }
+        if boardEdgeTintPresetError != nil { count += 1 }
         return count
     }
 
@@ -5718,6 +5737,14 @@ public struct PuzzleRootView: View {
                 )
                 .opacity(secondaryChromeOpacity)
             }
+
+            if let boardEdgeTintPresetError {
+                BoardEdgeTintPresetErrorBannerView(
+                    error: boardEdgeTintPresetError,
+                    onReset: onResetBoardEdgeTintPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
             if let boardInsetGlowPresetSnapshot {
                 BoardInsetGlowPresetCardView(
                     snapshot: boardInsetGlowPresetSnapshot,
@@ -5814,6 +5841,16 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileEdgeTintStyle,
                     onToggleSoftenInDarkMode: onToggleTileEdgeTintSoftenInDarkMode,
                     onToggleMatchAccentColor: onToggleTileEdgeTintMatchAccentColor
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+
+            if let boardEdgeTintPresetSnapshot {
+                BoardEdgeTintPresetCardView(
+                    snapshot: boardEdgeTintPresetSnapshot,
+                    onSelectStyle: onSelectBoardEdgeTintStyle,
+                    onToggleSoftenInDarkMode: onToggleBoardEdgeTintSoftenInDarkMode,
+                    onToggleMatchAccentColor: onToggleBoardEdgeTintMatchAccentColor
                 )
                 .opacity(secondaryChromeOpacity)
             }

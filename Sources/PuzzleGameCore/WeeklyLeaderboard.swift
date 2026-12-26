@@ -240,19 +240,26 @@ public final class WeeklyLeaderboardController {
         boardSize: BoardSizeOption,
         at date: Date = Date()
     ) -> Int? {
-        let rank = snapshot.recordEntry(
+        guard lastStoreError != .corruptedData else {
+            return nil
+        }
+        var next = snapshot
+        let rank = next.recordEntry(
             score: score,
             highestTile: highestTile,
             boardSize: boardSize,
             at: date
         )
-        persist()
-        return rank
+        return persist(next) ? rank : nil
     }
 
     public func clearWeek() {
-        snapshot.clearEntries()
-        persist()
+        guard lastStoreError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.clearEntries()
+        persist(next)
     }
 
     public func resetAll(referenceDate: Date = Date()) {
@@ -261,14 +268,22 @@ public final class WeeklyLeaderboardController {
         lastStoreError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: WeeklyLeaderboardSnapshot) -> Bool {
+        guard lastStoreError != .corruptedData else {
+            return false
+        }
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastStoreError = nil
+            return true
         } catch let error as WeeklyLeaderboardStoreError {
             lastStoreError = error
+            return false
         } catch {
             lastStoreError = .corruptedData
+            return false
         }
     }
 }

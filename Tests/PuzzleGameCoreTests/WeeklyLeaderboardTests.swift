@@ -95,4 +95,62 @@ final class WeeklyLeaderboardTests: XCTestCase {
         XCTAssertEqual(snapshot.entries.count, 1)
         XCTAssertEqual(snapshot.personalBestScore, 500)
     }
+
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingWeeklyLeaderboardStore: WeeklyLeaderboardStore {
+            var stored: WeeklyLeaderboardSnapshot?
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> WeeklyLeaderboardSnapshot? {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: WeeklyLeaderboardSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let date = utcDate(2026, 12, 22)
+
+        let corruptedStore = FailingWeeklyLeaderboardStore()
+        corruptedStore.loadError = WeeklyLeaderboardStoreError.corruptedData
+        let corruptedController = WeeklyLeaderboardController(store: corruptedStore, referenceDate: date)
+
+        XCTAssertEqual(corruptedController.lastStoreError, .corruptedData)
+        XCTAssertNil(corruptedController.recordGame(score: 1_500, highestTile: 256, boardSize: .fourByFour, at: date))
+        corruptedController.clearWeek()
+        XCTAssertEqual(corruptedController.lastStoreError, .corruptedData)
+        XCTAssertTrue(corruptedController.snapshot.isEmpty)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.resetAll(referenceDate: date)
+        XCTAssertNil(corruptedController.lastStoreError)
+        XCTAssertEqual(corruptedController.recordGame(score: 1_500, highestTile: 256, boardSize: .fourByFour, at: date), 1)
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingWeeklyLeaderboardStore()
+        let saveFailController = WeeklyLeaderboardController(store: saveFailStore, referenceDate: date)
+        XCTAssertEqual(saveFailController.recordGame(score: 1_000, highestTile: 128, boardSize: .fourByFour, at: date), 1)
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = NSError(domain: "WeeklyLeaderboardTests", code: 1)
+        XCTAssertNil(saveFailController.recordGame(score: 2_000, highestTile: 512, boardSize: .fourByFour, at: date))
+        XCTAssertEqual(saveFailController.lastStoreError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
 }

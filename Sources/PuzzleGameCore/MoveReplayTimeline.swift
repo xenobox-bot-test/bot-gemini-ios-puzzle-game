@@ -250,6 +250,9 @@ public final class MoveReplayTimelineController {
     }
 
     private func persist(_ next: MoveReplayTimelineSnapshot) {
+        guard lastError != .corruptedData else {
+            return
+        }
         do {
             try store.save(next)
             snapshot = next

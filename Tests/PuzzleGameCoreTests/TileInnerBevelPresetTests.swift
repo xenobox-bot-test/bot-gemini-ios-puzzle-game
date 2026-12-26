@@ -41,6 +41,16 @@ final class TileInnerBevelPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectDepth(.sculpted))
         XCTAssertTrue(controller.setFlipInDarkMode(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Sculpted (dark-flip, soft-low)")
+
+        XCTAssertTrue(controller.selectDepth(.flat))
+        XCTAssertFalse(controller.setFlipInDarkMode(false))
+        XCTAssertFalse(controller.setSoftenLowValueTiles(false))
+        XCTAssertTrue(controller.snapshot.flipInDarkMode)
+        XCTAssertTrue(controller.snapshot.softenLowValueTiles)
+
+        XCTAssertTrue(controller.selectDepth(.deep))
+        XCTAssertTrue(controller.setFlipInDarkMode(false))
+        XCTAssertFalse(controller.snapshot.flipInDarkMode)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

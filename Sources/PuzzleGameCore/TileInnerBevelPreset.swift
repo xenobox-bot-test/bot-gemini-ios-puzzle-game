@@ -203,6 +203,9 @@ public final class TileInnerBevelPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.flipInDarkMode != enabled else {
             return false
         }
@@ -217,6 +220,9 @@ public final class TileInnerBevelPresetController {
     @discardableResult
     public func setSoftenLowValueTiles(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.softenLowValueTiles != enabled else {
@@ -345,10 +351,12 @@ public struct TileInnerBevelPresetCardView: View {
                     Text(darkFlipButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleSoftenLowValueTiles?() }) {
                     Text(softLowButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

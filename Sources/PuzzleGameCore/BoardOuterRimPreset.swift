@@ -203,6 +203,9 @@ public final class BoardOuterRimPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isVisible else {
+            return false
+        }
         guard snapshot.scaleForCompactWidth != enabled else {
             return false
         }
@@ -217,6 +220,9 @@ public final class BoardOuterRimPresetController {
     @discardableResult
     public func setAccentuateInFocusMode(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isVisible else {
             return false
         }
         guard snapshot.accentuateInFocusMode != enabled else {
@@ -345,10 +351,12 @@ public struct BoardOuterRimPresetCardView: View {
                     Text(compactScaleButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
                 Button(action: { onToggleAccentuateInFocusMode?() }) {
                     Text(focusAccentButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
             }
         }
         .padding(12)

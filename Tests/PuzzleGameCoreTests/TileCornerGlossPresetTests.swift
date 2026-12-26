@@ -40,6 +40,16 @@ final class TileCornerGlossPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.sheen))
         XCTAssertTrue(controller.setHighlightTopCornerOnly(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Sheen (dark-soft)")
+
+        XCTAssertTrue(controller.selectStyle(.off))
+        XCTAssertFalse(controller.setReduceInDarkMode(false))
+        XCTAssertFalse(controller.setHighlightTopCornerOnly(true))
+        XCTAssertTrue(controller.snapshot.reduceInDarkMode)
+        XCTAssertFalse(controller.snapshot.highlightTopCornerOnly)
+
+        XCTAssertTrue(controller.selectStyle(.crystal))
+        XCTAssertTrue(controller.setReduceInDarkMode(false))
+        XCTAssertFalse(controller.snapshot.reduceInDarkMode)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

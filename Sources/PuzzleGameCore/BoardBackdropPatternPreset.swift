@@ -202,6 +202,9 @@ public final class BoardBackdropPatternPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isVisible else {
+            return false
+        }
         guard snapshot.hideInLowPowerMode != enabled else {
             return false
         }
@@ -216,6 +219,9 @@ public final class BoardBackdropPatternPresetController {
     @discardableResult
     public func setDimBehindTiles(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isVisible else {
             return false
         }
         guard snapshot.dimBehindTiles != enabled else {
@@ -344,10 +350,12 @@ public struct BoardBackdropPatternPresetCardView: View {
                     Text(lowPowerButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
                 Button(action: { onToggleDimBehindTiles?() }) {
                     Text(tileDimButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
             }
         }
         .padding(12)

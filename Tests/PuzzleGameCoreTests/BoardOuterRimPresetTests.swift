@@ -41,6 +41,16 @@ final class BoardOuterRimPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.beveled))
         XCTAssertTrue(controller.setAccentuateInFocusMode(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Beveled (compact-scale, focus-accent)")
+
+        XCTAssertTrue(controller.selectStyle(.none))
+        XCTAssertFalse(controller.setScaleForCompactWidth(false))
+        XCTAssertFalse(controller.setAccentuateInFocusMode(false))
+        XCTAssertTrue(controller.snapshot.scaleForCompactWidth)
+        XCTAssertTrue(controller.snapshot.accentuateInFocusMode)
+
+        XCTAssertTrue(controller.selectStyle(.framed))
+        XCTAssertTrue(controller.setScaleForCompactWidth(false))
+        XCTAssertFalse(controller.snapshot.scaleForCompactWidth)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

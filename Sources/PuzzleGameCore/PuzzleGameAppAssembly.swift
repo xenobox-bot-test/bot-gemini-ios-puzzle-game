@@ -147,6 +147,8 @@ public final class PuzzleGameAppAssembly {
     public let moveSoundPitchPresetController: MoveSoundPitchPresetController
     public let tileFontWeightPresetStore: TileFontWeightPresetStore
     public let tileFontWeightPresetController: TileFontWeightPresetController
+    public let swipeTrailStylePresetStore: SwipeTrailStylePresetStore
+    public let swipeTrailStylePresetController: SwipeTrailStylePresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -227,6 +229,7 @@ public final class PuzzleGameAppAssembly {
         boardBackgroundTexturePresetStore: BoardBackgroundTexturePresetStore = InMemoryBoardBackgroundTexturePresetStore(),
         moveSoundPitchPresetStore: MoveSoundPitchPresetStore = InMemoryMoveSoundPitchPresetStore(),
         tileFontWeightPresetStore: TileFontWeightPresetStore = InMemoryTileFontWeightPresetStore(),
+        swipeTrailStylePresetStore: SwipeTrailStylePresetStore = InMemorySwipeTrailStylePresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -303,6 +306,7 @@ public final class PuzzleGameAppAssembly {
         let boardBackgroundTexturePresetController = BoardBackgroundTexturePresetController(store: boardBackgroundTexturePresetStore)
         let moveSoundPitchPresetController = MoveSoundPitchPresetController(store: moveSoundPitchPresetStore)
         let tileFontWeightPresetController = TileFontWeightPresetController(store: tileFontWeightPresetStore)
+        let swipeTrailStylePresetController = SwipeTrailStylePresetController(store: swipeTrailStylePresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -457,6 +461,8 @@ public final class PuzzleGameAppAssembly {
         self.moveSoundPitchPresetController = moveSoundPitchPresetController
         self.tileFontWeightPresetStore = tileFontWeightPresetStore
         self.tileFontWeightPresetController = tileFontWeightPresetController
+        self.swipeTrailStylePresetStore = swipeTrailStylePresetStore
+        self.swipeTrailStylePresetController = swipeTrailStylePresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -531,7 +537,8 @@ public final class PuzzleGameAppAssembly {
             tileCornerRadiusPresetController: tileCornerRadiusPresetController,
             boardBackgroundTexturePresetController: boardBackgroundTexturePresetController,
             moveSoundPitchPresetController: moveSoundPitchPresetController,
-            tileFontWeightPresetController: tileFontWeightPresetController
+            tileFontWeightPresetController: tileFontWeightPresetController,
+            swipeTrailStylePresetController: swipeTrailStylePresetController
         )
     }
 
@@ -615,6 +622,7 @@ public final class PuzzleGameAppAssembly {
         boardBackgroundTexturePresetKey: String = "puzzle_game.board_background_texture_preset.v1",
         moveSoundPitchPresetKey: String = "puzzle_game.move_sound_pitch_preset.v1",
         tileFontWeightPresetKey: String = "puzzle_game.tile_font_weight_preset.v1",
+        swipeTrailStylePresetKey: String = "puzzle_game.swipe_trail_style_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -914,6 +922,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileFontWeightPresetKey
         )
+        let swipeTrailStylePresetStore = UserDefaultsSwipeTrailStylePresetStore(
+            userDefaults: userDefaults,
+            key: swipeTrailStylePresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -989,6 +1001,7 @@ public final class PuzzleGameAppAssembly {
             boardBackgroundTexturePresetStore: boardBackgroundTexturePresetStore,
             moveSoundPitchPresetStore: moveSoundPitchPresetStore,
             tileFontWeightPresetStore: tileFontWeightPresetStore,
+            swipeTrailStylePresetStore: swipeTrailStylePresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -2686,6 +2699,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileFontWeightPreset()
     }
 
+    public var swipeTrailStylePresetSnapshot: SwipeTrailStylePresetSnapshot? {
+        gameViewModel.swipeTrailStylePresetSnapshot
+    }
+
+    public var lastSwipeTrailStylePresetError: SwipeTrailStylePresetError? {
+        gameViewModel.lastSwipeTrailStylePresetError
+    }
+
+    @discardableResult
+    public func selectSwipeTrailStyle(_ style: SwipeTrailStyleOption) -> Bool {
+        gameViewModel.selectSwipeTrailStyle(style)
+    }
+
+    @discardableResult
+    public func setSwipeTrailScaleWithVelocity(_ enabled: Bool) -> Bool {
+        gameViewModel.setSwipeTrailScaleWithVelocity(enabled)
+    }
+
+    @discardableResult
+    public func setSwipeTrailFadeOnRelease(_ enabled: Bool) -> Bool {
+        gameViewModel.setSwipeTrailFadeOnRelease(enabled)
+    }
+
+    public func resetSwipeTrailStylePreset() {
+        gameViewModel.resetSwipeTrailStylePreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2760,6 +2800,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardBackgroundTexturePreset()
         gameViewModel.resetMoveSoundPitchPreset()
         gameViewModel.resetTileFontWeightPreset()
+        gameViewModel.resetSwipeTrailStylePreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

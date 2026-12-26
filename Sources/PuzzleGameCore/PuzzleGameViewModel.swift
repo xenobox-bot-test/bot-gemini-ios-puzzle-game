@@ -154,6 +154,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMoveSoundPitchPresetError: MoveSoundPitchPresetError?
     @Published public private(set) var tileFontWeightPresetSnapshot: TileFontWeightPresetSnapshot?
     @Published public private(set) var lastTileFontWeightPresetError: TileFontWeightPresetError?
+    @Published public private(set) var swipeTrailStylePresetSnapshot: SwipeTrailStylePresetSnapshot?
+    @Published public private(set) var lastSwipeTrailStylePresetError: SwipeTrailStylePresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -232,6 +234,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardBackgroundTexturePresetController: BoardBackgroundTexturePresetController?
     public let moveSoundPitchPresetController: MoveSoundPitchPresetController?
     public let tileFontWeightPresetController: TileFontWeightPresetController?
+    public let swipeTrailStylePresetController: SwipeTrailStylePresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -430,7 +433,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileCornerRadiusPresetController: TileCornerRadiusPresetController? = nil,
         boardBackgroundTexturePresetController: BoardBackgroundTexturePresetController? = nil,
         moveSoundPitchPresetController: MoveSoundPitchPresetController? = nil,
-        tileFontWeightPresetController: TileFontWeightPresetController? = nil
+        tileFontWeightPresetController: TileFontWeightPresetController? = nil,
+        swipeTrailStylePresetController: SwipeTrailStylePresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -644,6 +648,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileFontWeightPresetController = tileFontWeightPresetController
         self.tileFontWeightPresetSnapshot = tileFontWeightPresetController?.snapshot
         self.lastTileFontWeightPresetError = tileFontWeightPresetController?.lastError
+        self.swipeTrailStylePresetController = swipeTrailStylePresetController
+        self.swipeTrailStylePresetSnapshot = swipeTrailStylePresetController?.snapshot
+        self.lastSwipeTrailStylePresetError = swipeTrailStylePresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2803,6 +2810,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileFontWeightPresetError = tileFontWeightPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectSwipeTrailStyle(_ style: SwipeTrailStyleOption) -> Bool {
+        let didSelect = swipeTrailStylePresetController?.selectStyle(style) ?? false
+        swipeTrailStylePresetSnapshot = swipeTrailStylePresetController?.snapshot
+        lastSwipeTrailStylePresetError = swipeTrailStylePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setSwipeTrailScaleWithVelocity(_ enabled: Bool) -> Bool {
+        let didUpdate = swipeTrailStylePresetController?.setScaleWithVelocity(enabled) ?? false
+        swipeTrailStylePresetSnapshot = swipeTrailStylePresetController?.snapshot
+        lastSwipeTrailStylePresetError = swipeTrailStylePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setSwipeTrailFadeOnRelease(_ enabled: Bool) -> Bool {
+        let didUpdate = swipeTrailStylePresetController?.setFadeOnRelease(enabled) ?? false
+        swipeTrailStylePresetSnapshot = swipeTrailStylePresetController?.snapshot
+        lastSwipeTrailStylePresetError = swipeTrailStylePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetSwipeTrailStylePreset() {
+        swipeTrailStylePresetController?.reset()
+        swipeTrailStylePresetSnapshot = swipeTrailStylePresetController?.snapshot
+        lastSwipeTrailStylePresetError = swipeTrailStylePresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3506,6 +3543,12 @@ public struct PuzzleGameScreen: View {
             onToggleTileFontWeightAutoShrinkLargeValues: { let current = viewModel.tileFontWeightPresetSnapshot?.autoShrinkLargeValues ?? true; _ = viewModel.setTileFontWeightAutoShrinkLargeValues(!current) },
             onToggleTileFontWeightTabularDigits: { let current = viewModel.tileFontWeightPresetSnapshot?.tabularDigits ?? true; _ = viewModel.setTileFontWeightTabularDigits(!current) },
             onResetTileFontWeightPreset: { viewModel.resetTileFontWeightPreset() },
+            swipeTrailStylePresetSnapshot: viewModel.swipeTrailStylePresetSnapshot,
+            swipeTrailStylePresetError: viewModel.lastSwipeTrailStylePresetError,
+            onSelectSwipeTrailStyle: { _ = viewModel.selectSwipeTrailStyle($0) },
+            onToggleSwipeTrailScaleWithVelocity: { let current = viewModel.swipeTrailStylePresetSnapshot?.scaleWithVelocity ?? true; _ = viewModel.setSwipeTrailScaleWithVelocity(!current) },
+            onToggleSwipeTrailFadeOnRelease: { let current = viewModel.swipeTrailStylePresetSnapshot?.fadeOnRelease ?? true; _ = viewModel.setSwipeTrailFadeOnRelease(!current) },
+            onResetSwipeTrailStylePreset: { viewModel.resetSwipeTrailStylePreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

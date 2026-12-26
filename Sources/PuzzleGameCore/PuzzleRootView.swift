@@ -878,6 +878,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardEdgeSheenSoftenInDarkMode: (() -> Void)?
     public let onToggleBoardEdgeSheenBoostOnCombo: (() -> Void)?
     public let onResetBoardEdgeSheenPreset: (() -> Void)?
+    public let tileInnerTintPresetSnapshot: TileInnerTintPresetSnapshot?
+    public let tileInnerTintPresetError: TileInnerTintPresetError?
+    public let onSelectTileInnerTintStyle: ((TileInnerTintStyle) -> Void)?
+    public let onToggleTileInnerTintBoostOnMerge: (() -> Void)?
+    public let onToggleTileInnerTintSoftenInLightMode: (() -> Void)?
+    public let onResetTileInnerTintPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1749,6 +1755,12 @@ public struct PuzzleRootView: View {
         onToggleBoardEdgeSheenSoftenInDarkMode: (() -> Void)? = nil,
         onToggleBoardEdgeSheenBoostOnCombo: (() -> Void)? = nil,
         onResetBoardEdgeSheenPreset: (() -> Void)? = nil,
+        tileInnerTintPresetSnapshot: TileInnerTintPresetSnapshot? = nil,
+        tileInnerTintPresetError: TileInnerTintPresetError? = nil,
+        onSelectTileInnerTintStyle: ((TileInnerTintStyle) -> Void)? = nil,
+        onToggleTileInnerTintBoostOnMerge: (() -> Void)? = nil,
+        onToggleTileInnerTintSoftenInLightMode: (() -> Void)? = nil,
+        onResetTileInnerTintPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2618,6 +2630,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardEdgeSheenSoftenInDarkMode = onToggleBoardEdgeSheenSoftenInDarkMode
         self.onToggleBoardEdgeSheenBoostOnCombo = onToggleBoardEdgeSheenBoostOnCombo
         self.onResetBoardEdgeSheenPreset = onResetBoardEdgeSheenPreset
+        self.tileInnerTintPresetSnapshot = tileInnerTintPresetSnapshot
+        self.tileInnerTintPresetError = tileInnerTintPresetError
+        self.onSelectTileInnerTintStyle = onSelectTileInnerTintStyle
+        self.onToggleTileInnerTintBoostOnMerge = onToggleTileInnerTintBoostOnMerge
+        self.onToggleTileInnerTintSoftenInLightMode = onToggleTileInnerTintSoftenInLightMode
+        self.onResetTileInnerTintPreset = onResetTileInnerTintPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2975,6 +2993,7 @@ public struct PuzzleRootView: View {
         if tileSoftGlowPresetError != nil { count += 1 }
         if tileTopSheenPresetError != nil { count += 1 }
         if boardEdgeSheenPresetError != nil { count += 1 }
+        if tileInnerTintPresetError != nil { count += 1 }
         return count
     }
 
@@ -5583,6 +5602,14 @@ public struct PuzzleRootView: View {
                 )
                 .opacity(secondaryChromeOpacity)
             }
+
+            if let tileInnerTintPresetError {
+                TileInnerTintPresetErrorBannerView(
+                    error: tileInnerTintPresetError,
+                    onReset: onResetTileInnerTintPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
             if let boardInsetGlowPresetSnapshot {
                 BoardInsetGlowPresetCardView(
                     snapshot: boardInsetGlowPresetSnapshot,
@@ -5629,6 +5656,16 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardEdgeSheenStyle,
                     onToggleSoftenInDarkMode: onToggleBoardEdgeSheenSoftenInDarkMode,
                     onToggleBoostOnCombo: onToggleBoardEdgeSheenBoostOnCombo
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+
+            if let tileInnerTintPresetSnapshot {
+                TileInnerTintPresetCardView(
+                    snapshot: tileInnerTintPresetSnapshot,
+                    onSelectStyle: onSelectTileInnerTintStyle,
+                    onToggleBoostOnMerge: onToggleTileInnerTintBoostOnMerge,
+                    onToggleSoftenInLightMode: onToggleTileInnerTintSoftenInLightMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

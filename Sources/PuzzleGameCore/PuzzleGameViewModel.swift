@@ -330,6 +330,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileTopSheenPresetError: TileTopSheenPresetError?
     @Published public private(set) var boardEdgeSheenPresetSnapshot: BoardEdgeSheenPresetSnapshot?
     @Published public private(set) var lastBoardEdgeSheenPresetError: BoardEdgeSheenPresetError?
+    @Published public private(set) var tileInnerTintPresetSnapshot: TileInnerTintPresetSnapshot?
+    @Published public private(set) var lastTileInnerTintPresetError: TileInnerTintPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -496,6 +498,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileSoftGlowPresetController: TileSoftGlowPresetController?
     public let tileTopSheenPresetController: TileTopSheenPresetController?
     public let boardEdgeSheenPresetController: BoardEdgeSheenPresetController?
+    public let tileInnerTintPresetController: TileInnerTintPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -782,7 +785,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileSurfaceHaloPresetController: TileSurfaceHaloPresetController? = nil,
         tileSoftGlowPresetController: TileSoftGlowPresetController? = nil,
         tileTopSheenPresetController: TileTopSheenPresetController? = nil,
-        boardEdgeSheenPresetController: BoardEdgeSheenPresetController? = nil
+        boardEdgeSheenPresetController: BoardEdgeSheenPresetController? = nil,
+        tileInnerTintPresetController: TileInnerTintPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1260,6 +1264,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardEdgeSheenPresetController = boardEdgeSheenPresetController
         self.boardEdgeSheenPresetSnapshot = boardEdgeSheenPresetController?.snapshot
         self.lastBoardEdgeSheenPresetError = boardEdgeSheenPresetController?.lastError
+        self.tileInnerTintPresetController = tileInnerTintPresetController
+        self.tileInnerTintPresetSnapshot = tileInnerTintPresetController?.snapshot
+        self.lastTileInnerTintPresetError = tileInnerTintPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -6059,6 +6066,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardEdgeSheenPresetError = boardEdgeSheenPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileInnerTintStyle(_ style: TileInnerTintStyle) -> Bool {
+        let didSelect = tileInnerTintPresetController?.selectStyle(style) ?? false
+        tileInnerTintPresetSnapshot = tileInnerTintPresetController?.snapshot
+        lastTileInnerTintPresetError = tileInnerTintPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileInnerTintBoostOnMerge(_ enabled: Bool) -> Bool {
+        let didUpdate = tileInnerTintPresetController?.setBoostOnMerge(enabled) ?? false
+        tileInnerTintPresetSnapshot = tileInnerTintPresetController?.snapshot
+        lastTileInnerTintPresetError = tileInnerTintPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileInnerTintSoftenInLightMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileInnerTintPresetController?.setSoftenInLightMode(enabled) ?? false
+        tileInnerTintPresetSnapshot = tileInnerTintPresetController?.snapshot
+        lastTileInnerTintPresetError = tileInnerTintPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileInnerTintPreset() {
+        tileInnerTintPresetController?.reset()
+        tileInnerTintPresetSnapshot = tileInnerTintPresetController?.snapshot
+        lastTileInnerTintPresetError = tileInnerTintPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -7290,6 +7327,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardEdgeSheenSoftenInDarkMode: { let current = viewModel.boardEdgeSheenPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardEdgeSheenSoftenInDarkMode(!current) },
             onToggleBoardEdgeSheenBoostOnCombo: { let current = viewModel.boardEdgeSheenPresetSnapshot?.boostOnCombo ?? true; _ = viewModel.setBoardEdgeSheenBoostOnCombo(!current) },
             onResetBoardEdgeSheenPreset: { viewModel.resetBoardEdgeSheenPreset() },
+            tileInnerTintPresetSnapshot: viewModel.tileInnerTintPresetSnapshot,
+            tileInnerTintPresetError: viewModel.lastTileInnerTintPresetError,
+            onSelectTileInnerTintStyle: { _ = viewModel.selectTileInnerTintStyle($0) },
+            onToggleTileInnerTintBoostOnMerge: { let current = viewModel.tileInnerTintPresetSnapshot?.boostOnMerge ?? true; _ = viewModel.setTileInnerTintBoostOnMerge(!current) },
+            onToggleTileInnerTintSoftenInLightMode: { let current = viewModel.tileInnerTintPresetSnapshot?.softenInLightMode ?? true; _ = viewModel.setTileInnerTintSoftenInLightMode(!current) },
+            onResetTileInnerTintPreset: { viewModel.resetTileInnerTintPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

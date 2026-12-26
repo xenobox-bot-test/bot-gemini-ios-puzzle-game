@@ -123,6 +123,10 @@ public final class PuzzleGameAppAssembly {
     public let movePreviewHighlightController: MovePreviewHighlightController
     public let cornerBadgeStyleStore: CornerBadgeStyleStore
     public let cornerBadgeStyleController: CornerBadgeStyleController
+    public let hapticPatternPresetStore: HapticPatternPresetStore
+    public let hapticPatternPresetController: HapticPatternPresetController
+    public let highScoreBannerStyleStore: HighScoreBannerStyleStore
+    public let highScoreBannerStyleController: HighScoreBannerStyleController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -191,6 +195,8 @@ public final class PuzzleGameAppAssembly {
         gridLineOpacityPresetStore: GridLineOpacityPresetStore = InMemoryGridLineOpacityPresetStore(),
         movePreviewHighlightStore: MovePreviewHighlightStore = InMemoryMovePreviewHighlightStore(),
         cornerBadgeStyleStore: CornerBadgeStyleStore = InMemoryCornerBadgeStyleStore(),
+        hapticPatternPresetStore: HapticPatternPresetStore = InMemoryHapticPatternPresetStore(),
+        highScoreBannerStyleStore: HighScoreBannerStyleStore = InMemoryHighScoreBannerStyleStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -255,6 +261,8 @@ public final class PuzzleGameAppAssembly {
         let gridLineOpacityPresetController = GridLineOpacityPresetController(store: gridLineOpacityPresetStore)
         let movePreviewHighlightController = MovePreviewHighlightController(store: movePreviewHighlightStore)
         let cornerBadgeStyleController = CornerBadgeStyleController(store: cornerBadgeStyleStore)
+        let hapticPatternPresetController = HapticPatternPresetController(store: hapticPatternPresetStore)
+        let highScoreBannerStyleController = HighScoreBannerStyleController(store: highScoreBannerStyleStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -385,6 +393,10 @@ public final class PuzzleGameAppAssembly {
         self.movePreviewHighlightController = movePreviewHighlightController
         self.cornerBadgeStyleStore = cornerBadgeStyleStore
         self.cornerBadgeStyleController = cornerBadgeStyleController
+        self.hapticPatternPresetStore = hapticPatternPresetStore
+        self.hapticPatternPresetController = hapticPatternPresetController
+        self.highScoreBannerStyleStore = highScoreBannerStyleStore
+        self.highScoreBannerStyleController = highScoreBannerStyleController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -447,7 +459,9 @@ public final class PuzzleGameAppAssembly {
             undoConfirmGuardController: undoConfirmGuardController,
             gridLineOpacityPresetController: gridLineOpacityPresetController,
             movePreviewHighlightController: movePreviewHighlightController,
-            cornerBadgeStyleController: cornerBadgeStyleController
+            cornerBadgeStyleController: cornerBadgeStyleController,
+            hapticPatternPresetController: hapticPatternPresetController,
+            highScoreBannerStyleController: highScoreBannerStyleController
         )
     }
 
@@ -519,6 +533,8 @@ public final class PuzzleGameAppAssembly {
         gridLineOpacityPresetKey: String = "puzzle_game.grid_line_opacity_preset.v1",
         movePreviewHighlightKey: String = "puzzle_game.move_preview_highlight.v1",
         cornerBadgeStyleKey: String = "puzzle_game.corner_badge_style.v1",
+        hapticPatternPresetKey: String = "puzzle_game.haptic_pattern_preset.v1",
+        highScoreBannerStyleKey: String = "puzzle_game.high_score_banner_style.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -770,6 +786,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: cornerBadgeStyleKey
         )
+        let hapticPatternPresetStore = UserDefaultsHapticPatternPresetStore(
+            userDefaults: userDefaults,
+            key: hapticPatternPresetKey
+        )
+        let highScoreBannerStyleStore = UserDefaultsHighScoreBannerStyleStore(
+            userDefaults: userDefaults,
+            key: highScoreBannerStyleKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -833,6 +857,8 @@ public final class PuzzleGameAppAssembly {
             gridLineOpacityPresetStore: gridLineOpacityPresetStore,
             movePreviewHighlightStore: movePreviewHighlightStore,
             cornerBadgeStyleStore: cornerBadgeStyleStore,
+            hapticPatternPresetStore: hapticPatternPresetStore,
+            highScoreBannerStyleStore: highScoreBannerStyleStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -2198,6 +2224,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetCornerBadgeStyle()
     }
 
+    public var hapticPatternPresetSnapshot: HapticPatternPresetSnapshot? {
+        gameViewModel.hapticPatternPresetSnapshot
+    }
+
+    public var lastHapticPatternPresetError: HapticPatternPresetError? {
+        gameViewModel.lastHapticPatternPresetError
+    }
+
+    @discardableResult
+    public func selectHapticPatternProfile(_ profile: HapticPatternProfile) -> Bool {
+        gameViewModel.selectHapticPatternProfile(profile)
+    }
+
+    @discardableResult
+    public func setHapticPatternVibrateOnMerge(_ enabled: Bool) -> Bool {
+        gameViewModel.setHapticPatternVibrateOnMerge(enabled)
+    }
+
+    @discardableResult
+    public func setHapticPatternVibrateOnBoundaryBump(_ enabled: Bool) -> Bool {
+        gameViewModel.setHapticPatternVibrateOnBoundaryBump(enabled)
+    }
+
+    public func resetHapticPatternPreset() {
+        gameViewModel.resetHapticPatternPreset()
+    }
+
+    public var highScoreBannerStyleSnapshot: HighScoreBannerStyleSnapshot? {
+        gameViewModel.highScoreBannerStyleSnapshot
+    }
+
+    public var lastHighScoreBannerStyleError: HighScoreBannerStyleError? {
+        gameViewModel.lastHighScoreBannerStyleError
+    }
+
+    @discardableResult
+    public func selectHighScoreBannerVariant(_ variant: HighScoreBannerVariant) -> Bool {
+        gameViewModel.selectHighScoreBannerVariant(variant)
+    }
+
+    @discardableResult
+    public func setHighScoreBannerShowDeltaPoints(_ show: Bool) -> Bool {
+        gameViewModel.setHighScoreBannerShowDeltaPoints(show)
+    }
+
+    @discardableResult
+    public func selectHighScoreBannerAutoDismissSeconds(_ seconds: Int) -> Bool {
+        gameViewModel.selectHighScoreBannerAutoDismissSeconds(seconds)
+    }
+
+    public func resetHighScoreBannerStyle() {
+        gameViewModel.resetHighScoreBannerStyle()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2260,6 +2340,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetGridLineOpacityPreset()
         gameViewModel.resetMovePreviewHighlight()
         gameViewModel.resetCornerBadgeStyle()
+        gameViewModel.resetHapticPatternPreset()
+        gameViewModel.resetHighScoreBannerStyle()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

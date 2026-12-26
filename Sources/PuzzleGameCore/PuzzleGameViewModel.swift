@@ -130,6 +130,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMovePreviewHighlightError: MovePreviewHighlightError?
     @Published public private(set) var cornerBadgeStyleSnapshot: CornerBadgeStyleSnapshot?
     @Published public private(set) var lastCornerBadgeStyleError: CornerBadgeStyleError?
+    @Published public private(set) var hapticPatternPresetSnapshot: HapticPatternPresetSnapshot?
+    @Published public private(set) var lastHapticPatternPresetError: HapticPatternPresetError?
+    @Published public private(set) var highScoreBannerStyleSnapshot: HighScoreBannerStyleSnapshot?
+    @Published public private(set) var lastHighScoreBannerStyleError: HighScoreBannerStyleError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -196,6 +200,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let gridLineOpacityPresetController: GridLineOpacityPresetController?
     public let movePreviewHighlightController: MovePreviewHighlightController?
     public let cornerBadgeStyleController: CornerBadgeStyleController?
+    public let hapticPatternPresetController: HapticPatternPresetController?
+    public let highScoreBannerStyleController: HighScoreBannerStyleController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -382,7 +388,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         undoConfirmGuardController: UndoConfirmGuardController? = nil,
         gridLineOpacityPresetController: GridLineOpacityPresetController? = nil,
         movePreviewHighlightController: MovePreviewHighlightController? = nil,
-        cornerBadgeStyleController: CornerBadgeStyleController? = nil
+        cornerBadgeStyleController: CornerBadgeStyleController? = nil,
+        hapticPatternPresetController: HapticPatternPresetController? = nil,
+        highScoreBannerStyleController: HighScoreBannerStyleController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -560,6 +568,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.cornerBadgeStyleController = cornerBadgeStyleController
         self.cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
         self.lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
+        self.hapticPatternPresetController = hapticPatternPresetController
+        self.hapticPatternPresetSnapshot = hapticPatternPresetController?.snapshot
+        self.lastHapticPatternPresetError = hapticPatternPresetController?.lastError
+        self.highScoreBannerStyleController = highScoreBannerStyleController
+        self.highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
+        self.lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2351,6 +2365,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
     }
 
+    @discardableResult
+    public func selectHapticPatternProfile(_ profile: HapticPatternProfile) -> Bool {
+        let didSelect = hapticPatternPresetController?.selectProfile(profile) ?? false
+        hapticPatternPresetSnapshot = hapticPatternPresetController?.snapshot
+        lastHapticPatternPresetError = hapticPatternPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setHapticPatternVibrateOnMerge(_ enabled: Bool) -> Bool {
+        let didUpdate = hapticPatternPresetController?.setVibrateOnMerge(enabled) ?? false
+        hapticPatternPresetSnapshot = hapticPatternPresetController?.snapshot
+        lastHapticPatternPresetError = hapticPatternPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setHapticPatternVibrateOnBoundaryBump(_ enabled: Bool) -> Bool {
+        let didUpdate = hapticPatternPresetController?.setVibrateOnBoundaryBump(enabled) ?? false
+        hapticPatternPresetSnapshot = hapticPatternPresetController?.snapshot
+        lastHapticPatternPresetError = hapticPatternPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetHapticPatternPreset() {
+        hapticPatternPresetController?.reset()
+        hapticPatternPresetSnapshot = hapticPatternPresetController?.snapshot
+        lastHapticPatternPresetError = hapticPatternPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectHighScoreBannerVariant(_ variant: HighScoreBannerVariant) -> Bool {
+        let didSelect = highScoreBannerStyleController?.selectVariant(variant) ?? false
+        highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
+        lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setHighScoreBannerShowDeltaPoints(_ show: Bool) -> Bool {
+        let didUpdate = highScoreBannerStyleController?.setShowDeltaPoints(show) ?? false
+        highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
+        lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func selectHighScoreBannerAutoDismissSeconds(_ seconds: Int) -> Bool {
+        let didSelect = highScoreBannerStyleController?.selectAutoDismissSeconds(seconds) ?? false
+        highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
+        lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
+        return didSelect
+    }
+
+    public func resetHighScoreBannerStyle() {
+        highScoreBannerStyleController?.reset()
+        highScoreBannerStyleSnapshot = highScoreBannerStyleController?.snapshot
+        lastHighScoreBannerStyleError = highScoreBannerStyleController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2982,6 +3056,18 @@ public struct PuzzleGameScreen: View {
             onToggleCornerBadgeMultiplierText: { let current = viewModel.cornerBadgeStyleSnapshot?.showMultiplierText ?? true; _ = viewModel.setCornerBadgeShowMultiplierText(!current) },
             onToggleCornerBadgePulseOnNewBest: { let current = viewModel.cornerBadgeStyleSnapshot?.pulseOnNewBest ?? false; _ = viewModel.setCornerBadgePulseOnNewBest(!current) },
             onResetCornerBadgeStyle: { viewModel.resetCornerBadgeStyle() },
+            hapticPatternPresetSnapshot: viewModel.hapticPatternPresetSnapshot,
+            hapticPatternPresetError: viewModel.lastHapticPatternPresetError,
+            onSelectHapticPatternProfile: { _ = viewModel.selectHapticPatternProfile($0) },
+            onToggleHapticPatternMerge: { let current = viewModel.hapticPatternPresetSnapshot?.vibrateOnMerge ?? true; _ = viewModel.setHapticPatternVibrateOnMerge(!current) },
+            onToggleHapticPatternBoundaryBump: { let current = viewModel.hapticPatternPresetSnapshot?.vibrateOnBoundaryBump ?? false; _ = viewModel.setHapticPatternVibrateOnBoundaryBump(!current) },
+            onResetHapticPatternPreset: { viewModel.resetHapticPatternPreset() },
+            highScoreBannerStyleSnapshot: viewModel.highScoreBannerStyleSnapshot,
+            highScoreBannerStyleError: viewModel.lastHighScoreBannerStyleError,
+            onSelectHighScoreBannerVariant: { _ = viewModel.selectHighScoreBannerVariant($0) },
+            onToggleHighScoreBannerDeltaPoints: { let current = viewModel.highScoreBannerStyleSnapshot?.showDeltaPoints ?? true; _ = viewModel.setHighScoreBannerShowDeltaPoints(!current) },
+            onSelectHighScoreBannerAutoDismissSeconds: { _ = viewModel.selectHighScoreBannerAutoDismissSeconds($0) },
+            onResetHighScoreBannerStyle: { viewModel.resetHighScoreBannerStyle() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -278,6 +278,18 @@ public struct PuzzleRootView: View {
     public let onToggleCornerBadgeMultiplierText: (() -> Void)?
     public let onToggleCornerBadgePulseOnNewBest: (() -> Void)?
     public let onResetCornerBadgeStyle: (() -> Void)?
+    public let hapticPatternPresetSnapshot: HapticPatternPresetSnapshot?
+    public let hapticPatternPresetError: HapticPatternPresetError?
+    public let onSelectHapticPatternProfile: ((HapticPatternProfile) -> Void)?
+    public let onToggleHapticPatternMerge: (() -> Void)?
+    public let onToggleHapticPatternBoundaryBump: (() -> Void)?
+    public let onResetHapticPatternPreset: (() -> Void)?
+    public let highScoreBannerStyleSnapshot: HighScoreBannerStyleSnapshot?
+    public let highScoreBannerStyleError: HighScoreBannerStyleError?
+    public let onSelectHighScoreBannerVariant: ((HighScoreBannerVariant) -> Void)?
+    public let onToggleHighScoreBannerDeltaPoints: (() -> Void)?
+    public let onSelectHighScoreBannerAutoDismissSeconds: ((Int) -> Void)?
+    public let onResetHighScoreBannerStyle: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -549,6 +561,18 @@ public struct PuzzleRootView: View {
         onToggleCornerBadgeMultiplierText: (() -> Void)? = nil,
         onToggleCornerBadgePulseOnNewBest: (() -> Void)? = nil,
         onResetCornerBadgeStyle: (() -> Void)? = nil,
+        hapticPatternPresetSnapshot: HapticPatternPresetSnapshot? = nil,
+        hapticPatternPresetError: HapticPatternPresetError? = nil,
+        onSelectHapticPatternProfile: ((HapticPatternProfile) -> Void)? = nil,
+        onToggleHapticPatternMerge: (() -> Void)? = nil,
+        onToggleHapticPatternBoundaryBump: (() -> Void)? = nil,
+        onResetHapticPatternPreset: (() -> Void)? = nil,
+        highScoreBannerStyleSnapshot: HighScoreBannerStyleSnapshot? = nil,
+        highScoreBannerStyleError: HighScoreBannerStyleError? = nil,
+        onSelectHighScoreBannerVariant: ((HighScoreBannerVariant) -> Void)? = nil,
+        onToggleHighScoreBannerDeltaPoints: (() -> Void)? = nil,
+        onSelectHighScoreBannerAutoDismissSeconds: ((Int) -> Void)? = nil,
+        onResetHighScoreBannerStyle: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -818,6 +842,18 @@ public struct PuzzleRootView: View {
         self.onToggleCornerBadgeMultiplierText = onToggleCornerBadgeMultiplierText
         self.onToggleCornerBadgePulseOnNewBest = onToggleCornerBadgePulseOnNewBest
         self.onResetCornerBadgeStyle = onResetCornerBadgeStyle
+        self.hapticPatternPresetSnapshot = hapticPatternPresetSnapshot
+        self.hapticPatternPresetError = hapticPatternPresetError
+        self.onSelectHapticPatternProfile = onSelectHapticPatternProfile
+        self.onToggleHapticPatternMerge = onToggleHapticPatternMerge
+        self.onToggleHapticPatternBoundaryBump = onToggleHapticPatternBoundaryBump
+        self.onResetHapticPatternPreset = onResetHapticPatternPreset
+        self.highScoreBannerStyleSnapshot = highScoreBannerStyleSnapshot
+        self.highScoreBannerStyleError = highScoreBannerStyleError
+        self.onSelectHighScoreBannerVariant = onSelectHighScoreBannerVariant
+        self.onToggleHighScoreBannerDeltaPoints = onToggleHighScoreBannerDeltaPoints
+        self.onSelectHighScoreBannerAutoDismissSeconds = onSelectHighScoreBannerAutoDismissSeconds
+        self.onResetHighScoreBannerStyle = onResetHighScoreBannerStyle
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1075,6 +1111,8 @@ public struct PuzzleRootView: View {
         if gridLineOpacityPresetError != nil { count += 1 }
         if movePreviewHighlightError != nil { count += 1 }
         if cornerBadgeStyleError != nil { count += 1 }
+        if hapticPatternPresetError != nil { count += 1 }
+        if highScoreBannerStyleError != nil { count += 1 }
         return count
     }
 
@@ -2175,6 +2213,36 @@ public struct PuzzleRootView: View {
                     onSelectVariant: onSelectCornerBadgeVariant,
                     onToggleMultiplierText: onToggleCornerBadgeMultiplierText,
                     onTogglePulseOnNewBest: onToggleCornerBadgePulseOnNewBest
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let hapticPatternPresetError {
+                HapticPatternPresetErrorBannerView(
+                    error: hapticPatternPresetError,
+                    onReset: onResetHapticPatternPreset
+                )
+            }
+            if let hapticPatternPresetSnapshot {
+                HapticPatternPresetCardView(
+                    snapshot: hapticPatternPresetSnapshot,
+                    onSelectProfile: onSelectHapticPatternProfile,
+                    onToggleMergeHaptic: onToggleHapticPatternMerge,
+                    onToggleBoundaryBumpHaptic: onToggleHapticPatternBoundaryBump
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let highScoreBannerStyleError {
+                HighScoreBannerStyleErrorBannerView(
+                    error: highScoreBannerStyleError,
+                    onReset: onResetHighScoreBannerStyle
+                )
+            }
+            if let highScoreBannerStyleSnapshot {
+                HighScoreBannerStyleCardView(
+                    snapshot: highScoreBannerStyleSnapshot,
+                    onSelectVariant: onSelectHighScoreBannerVariant,
+                    onToggleDeltaPoints: onToggleHighScoreBannerDeltaPoints,
+                    onSelectAutoDismissSeconds: onSelectHighScoreBannerAutoDismissSeconds
                 )
                 .opacity(secondaryChromeOpacity)
             }

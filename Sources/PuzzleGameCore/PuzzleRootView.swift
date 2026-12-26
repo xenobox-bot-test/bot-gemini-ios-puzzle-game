@@ -116,6 +116,34 @@ public struct PuzzleRootView: View {
     public let tutorialOnboardingError: TutorialOnboardingError?
     public let onSkipTutorial: (() -> Void)?
     public let onRestartTutorial: (() -> Void)?
+    public let sessionBookmarkSnapshot: SessionBookmarkSnapshot?
+    public let sessionBookmarkError: SessionBookmarkError?
+    public let onRemoveSessionBookmark: ((String) -> Void)?
+    public let onResetSessionBookmarks: (() -> Void)?
+    public let movePaceSnapshot: MovePaceSnapshot?
+    public let movePaceError: MovePaceError?
+    public let onResetMovePace: (() -> Void)?
+    public let focusModeSnapshot: FocusModeSnapshot?
+    public let focusModeError: FocusModeError?
+    public let onSelectFocusModePreset: ((FocusModePreset) -> Void)?
+    public let onResetFocusMode: (() -> Void)?
+    public let personalBestArchiveSnapshot: PersonalBestArchiveSnapshot?
+    public let personalBestArchiveError: PersonalBestArchiveError?
+    public let onResetPersonalBestArchive: (() -> Void)?
+    public let warmupDrillSnapshot: WarmupDrillSnapshot?
+    public let warmupDrillError: WarmupDrillError?
+    public let onResetWarmupDrill: (() -> Void)?
+    public let cornerAnchorSnapshot: CornerAnchorSnapshot?
+    public let cornerAnchorError: CornerAnchorError?
+    public let onSelectCornerAnchor: ((BoardCornerAnchor) -> Void)?
+    public let onResetCornerAnchor: (() -> Void)?
+    public let mergeEfficiencySnapshot: MergeEfficiencySnapshot?
+    public let mergeEfficiencyError: MergeEfficiencyError?
+    public let onResetMergeEfficiency: (() -> Void)?
+    public let tileGoalTargetSnapshot: TileGoalTargetSnapshot?
+    public let tileGoalTargetError: TileGoalTargetError?
+    public let onSelectTileGoalTarget: ((TileGoalOption) -> Void)?
+    public let onResetTileGoalTarget: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -225,6 +253,34 @@ public struct PuzzleRootView: View {
         tutorialOnboardingError: TutorialOnboardingError? = nil,
         onSkipTutorial: (() -> Void)? = nil,
         onRestartTutorial: (() -> Void)? = nil,
+        sessionBookmarkSnapshot: SessionBookmarkSnapshot? = nil,
+        sessionBookmarkError: SessionBookmarkError? = nil,
+        onRemoveSessionBookmark: ((String) -> Void)? = nil,
+        onResetSessionBookmarks: (() -> Void)? = nil,
+        movePaceSnapshot: MovePaceSnapshot? = nil,
+        movePaceError: MovePaceError? = nil,
+        onResetMovePace: (() -> Void)? = nil,
+        focusModeSnapshot: FocusModeSnapshot? = nil,
+        focusModeError: FocusModeError? = nil,
+        onSelectFocusModePreset: ((FocusModePreset) -> Void)? = nil,
+        onResetFocusMode: (() -> Void)? = nil,
+        personalBestArchiveSnapshot: PersonalBestArchiveSnapshot? = nil,
+        personalBestArchiveError: PersonalBestArchiveError? = nil,
+        onResetPersonalBestArchive: (() -> Void)? = nil,
+        warmupDrillSnapshot: WarmupDrillSnapshot? = nil,
+        warmupDrillError: WarmupDrillError? = nil,
+        onResetWarmupDrill: (() -> Void)? = nil,
+        cornerAnchorSnapshot: CornerAnchorSnapshot? = nil,
+        cornerAnchorError: CornerAnchorError? = nil,
+        onSelectCornerAnchor: ((BoardCornerAnchor) -> Void)? = nil,
+        onResetCornerAnchor: (() -> Void)? = nil,
+        mergeEfficiencySnapshot: MergeEfficiencySnapshot? = nil,
+        mergeEfficiencyError: MergeEfficiencyError? = nil,
+        onResetMergeEfficiency: (() -> Void)? = nil,
+        tileGoalTargetSnapshot: TileGoalTargetSnapshot? = nil,
+        tileGoalTargetError: TileGoalTargetError? = nil,
+        onSelectTileGoalTarget: ((TileGoalOption) -> Void)? = nil,
+        onResetTileGoalTarget: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -332,6 +388,34 @@ public struct PuzzleRootView: View {
         self.tutorialOnboardingError = tutorialOnboardingError
         self.onSkipTutorial = onSkipTutorial
         self.onRestartTutorial = onRestartTutorial
+        self.sessionBookmarkSnapshot = sessionBookmarkSnapshot
+        self.sessionBookmarkError = sessionBookmarkError
+        self.onRemoveSessionBookmark = onRemoveSessionBookmark
+        self.onResetSessionBookmarks = onResetSessionBookmarks
+        self.movePaceSnapshot = movePaceSnapshot
+        self.movePaceError = movePaceError
+        self.onResetMovePace = onResetMovePace
+        self.focusModeSnapshot = focusModeSnapshot
+        self.focusModeError = focusModeError
+        self.onSelectFocusModePreset = onSelectFocusModePreset
+        self.onResetFocusMode = onResetFocusMode
+        self.personalBestArchiveSnapshot = personalBestArchiveSnapshot
+        self.personalBestArchiveError = personalBestArchiveError
+        self.onResetPersonalBestArchive = onResetPersonalBestArchive
+        self.warmupDrillSnapshot = warmupDrillSnapshot
+        self.warmupDrillError = warmupDrillError
+        self.onResetWarmupDrill = onResetWarmupDrill
+        self.cornerAnchorSnapshot = cornerAnchorSnapshot
+        self.cornerAnchorError = cornerAnchorError
+        self.onSelectCornerAnchor = onSelectCornerAnchor
+        self.onResetCornerAnchor = onResetCornerAnchor
+        self.mergeEfficiencySnapshot = mergeEfficiencySnapshot
+        self.mergeEfficiencyError = mergeEfficiencyError
+        self.onResetMergeEfficiency = onResetMergeEfficiency
+        self.tileGoalTargetSnapshot = tileGoalTargetSnapshot
+        self.tileGoalTargetError = tileGoalTargetError
+        self.onSelectTileGoalTarget = onSelectTileGoalTarget
+        self.onResetTileGoalTarget = onResetTileGoalTarget
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -554,6 +638,14 @@ public struct PuzzleRootView: View {
         if swipeSensitivityError != nil { count += 1 }
         if quickPauseError != nil { count += 1 }
         if tutorialOnboardingError != nil { count += 1 }
+        if sessionBookmarkError != nil { count += 1 }
+        if movePaceError != nil { count += 1 }
+        if focusModeError != nil { count += 1 }
+        if personalBestArchiveError != nil { count += 1 }
+        if warmupDrillError != nil { count += 1 }
+        if cornerAnchorError != nil { count += 1 }
+        if mergeEfficiencyError != nil { count += 1 }
+        if tileGoalTargetError != nil { count += 1 }
         return count
     }
 
@@ -1144,6 +1236,106 @@ public struct PuzzleRootView: View {
                 TutorialProgressCardView(
                     snapshot: tutorialOnboardingSnapshot,
                     onSkip: onSkipTutorial
+                )
+            }
+
+            if let sessionBookmarkError {
+                SessionBookmarkErrorBannerView(
+                    error: sessionBookmarkError,
+                    onReset: onResetSessionBookmarks
+                )
+            }
+
+            if let sessionBookmarkSnapshot {
+                SessionBookmarkCardView(
+                    snapshot: sessionBookmarkSnapshot,
+                    onRemove: onRemoveSessionBookmark
+                )
+            }
+
+            if let movePaceError {
+                MovePaceErrorBannerView(
+                    error: movePaceError,
+                    onReset: onResetMovePace
+                )
+            }
+
+            if let movePaceSnapshot {
+                MovePaceCardView(snapshot: movePaceSnapshot)
+            }
+
+            if let focusModeError {
+                FocusModeErrorBannerView(
+                    error: focusModeError,
+                    onReset: onResetFocusMode
+                )
+            }
+
+            if let focusModeSnapshot {
+                FocusModeCardView(
+                    snapshot: focusModeSnapshot,
+                    onSelectPreset: onSelectFocusModePreset
+                )
+            }
+
+            if let personalBestArchiveError {
+                PersonalBestArchiveErrorBannerView(
+                    error: personalBestArchiveError,
+                    onReset: onResetPersonalBestArchive
+                )
+            }
+
+            if let personalBestArchiveSnapshot {
+                PersonalBestArchiveCardView(snapshot: personalBestArchiveSnapshot)
+            }
+
+            if let warmupDrillError {
+                WarmupDrillErrorBannerView(
+                    error: warmupDrillError,
+                    onReset: onResetWarmupDrill
+                )
+            }
+
+            if let warmupDrillSnapshot {
+                WarmupDrillCardView(snapshot: warmupDrillSnapshot)
+            }
+
+            if let cornerAnchorError {
+                CornerAnchorErrorBannerView(
+                    error: cornerAnchorError,
+                    onReset: onResetCornerAnchor
+                )
+            }
+
+            if let cornerAnchorSnapshot {
+                CornerAnchorCardView(
+                    snapshot: cornerAnchorSnapshot,
+                    onSelectCorner: onSelectCornerAnchor
+                )
+            }
+
+            if let mergeEfficiencyError {
+                MergeEfficiencyErrorBannerView(
+                    error: mergeEfficiencyError,
+                    onReset: onResetMergeEfficiency
+                )
+            }
+
+            if let mergeEfficiencySnapshot {
+                MergeEfficiencyCardView(snapshot: mergeEfficiencySnapshot)
+            }
+
+            if let tileGoalTargetError {
+                TileGoalTargetErrorBannerView(
+                    error: tileGoalTargetError,
+                    onReset: onResetTileGoalTarget
+                )
+            }
+
+            if let tileGoalTargetSnapshot {
+                TileGoalTargetCardView(
+                    snapshot: tileGoalTargetSnapshot,
+                    onSelectTarget: onSelectTileGoalTarget
                 )
             }
 

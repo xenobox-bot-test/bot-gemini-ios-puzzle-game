@@ -53,6 +53,22 @@ public final class PuzzleGameAppAssembly {
     public let quickPauseController: QuickPauseResumeController
     public let tutorialOnboardingStore: TutorialOnboardingStore
     public let tutorialOnboardingController: TutorialOnboardingController
+    public let sessionBookmarkStore: SessionBookmarkStore
+    public let sessionBookmarkController: SessionBookmarkController
+    public let movePaceStore: MovePaceStore
+    public let movePaceController: MovePaceController
+    public let focusModeStore: FocusModeStore
+    public let focusModeController: FocusModeController
+    public let personalBestArchiveStore: PersonalBestArchiveStore
+    public let personalBestArchiveController: PersonalBestArchiveController
+    public let warmupDrillStore: WarmupDrillStore
+    public let warmupDrillController: WarmupDrillController
+    public let cornerAnchorStore: CornerAnchorStore
+    public let cornerAnchorController: CornerAnchorController
+    public let mergeEfficiencyStore: MergeEfficiencyStore
+    public let mergeEfficiencyController: MergeEfficiencyController
+    public let tileGoalTargetStore: TileGoalTargetStore
+    public let tileGoalTargetController: TileGoalTargetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -86,6 +102,14 @@ public final class PuzzleGameAppAssembly {
         swipeSensitivityStore: SwipeSensitivityStore = InMemorySwipeSensitivityStore(),
         quickPauseStore: QuickPauseResumeStore = InMemoryQuickPauseResumeStore(),
         tutorialOnboardingStore: TutorialOnboardingStore = InMemoryTutorialOnboardingStore(),
+        sessionBookmarkStore: SessionBookmarkStore = InMemorySessionBookmarkStore(),
+        movePaceStore: MovePaceStore = InMemoryMovePaceStore(),
+        focusModeStore: FocusModeStore = InMemoryFocusModeStore(),
+        personalBestArchiveStore: PersonalBestArchiveStore = InMemoryPersonalBestArchiveStore(),
+        warmupDrillStore: WarmupDrillStore = InMemoryWarmupDrillStore(),
+        cornerAnchorStore: CornerAnchorStore = InMemoryCornerAnchorStore(),
+        mergeEfficiencyStore: MergeEfficiencyStore = InMemoryMergeEfficiencyStore(),
+        tileGoalTargetStore: TileGoalTargetStore = InMemoryTileGoalTargetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -115,6 +139,14 @@ public final class PuzzleGameAppAssembly {
         let swipeSensitivityController = SwipeSensitivityController(store: swipeSensitivityStore)
         let quickPauseController = QuickPauseResumeController(store: quickPauseStore)
         let tutorialOnboardingController = TutorialOnboardingController(store: tutorialOnboardingStore)
+        let sessionBookmarkController = SessionBookmarkController(store: sessionBookmarkStore)
+        let movePaceController = MovePaceController(store: movePaceStore)
+        let focusModeController = FocusModeController(store: focusModeStore)
+        let personalBestArchiveController = PersonalBestArchiveController(store: personalBestArchiveStore)
+        let warmupDrillController = WarmupDrillController(store: warmupDrillStore)
+        let cornerAnchorController = CornerAnchorController(store: cornerAnchorStore)
+        let mergeEfficiencyController = MergeEfficiencyController(store: mergeEfficiencyStore)
+        let tileGoalTargetController = TileGoalTargetController(store: tileGoalTargetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -175,6 +207,22 @@ public final class PuzzleGameAppAssembly {
         self.quickPauseController = quickPauseController
         self.tutorialOnboardingStore = tutorialOnboardingStore
         self.tutorialOnboardingController = tutorialOnboardingController
+        self.sessionBookmarkStore = sessionBookmarkStore
+        self.sessionBookmarkController = sessionBookmarkController
+        self.movePaceStore = movePaceStore
+        self.movePaceController = movePaceController
+        self.focusModeStore = focusModeStore
+        self.focusModeController = focusModeController
+        self.personalBestArchiveStore = personalBestArchiveStore
+        self.personalBestArchiveController = personalBestArchiveController
+        self.warmupDrillStore = warmupDrillStore
+        self.warmupDrillController = warmupDrillController
+        self.cornerAnchorStore = cornerAnchorStore
+        self.cornerAnchorController = cornerAnchorController
+        self.mergeEfficiencyStore = mergeEfficiencyStore
+        self.mergeEfficiencyController = mergeEfficiencyController
+        self.tileGoalTargetStore = tileGoalTargetStore
+        self.tileGoalTargetController = tileGoalTargetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -202,7 +250,15 @@ public final class PuzzleGameAppAssembly {
             gameOverInsightController: gameOverInsightController,
             swipeSensitivityController: swipeSensitivityController,
             quickPauseController: quickPauseController,
-            tutorialOnboardingController: tutorialOnboardingController
+            tutorialOnboardingController: tutorialOnboardingController,
+            sessionBookmarkController: sessionBookmarkController,
+            movePaceController: movePaceController,
+            focusModeController: focusModeController,
+            personalBestArchiveController: personalBestArchiveController,
+            warmupDrillController: warmupDrillController,
+            cornerAnchorController: cornerAnchorController,
+            mergeEfficiencyController: mergeEfficiencyController,
+            tileGoalTargetController: tileGoalTargetController
         )
     }
 
@@ -239,6 +295,14 @@ public final class PuzzleGameAppAssembly {
         swipeSensitivityKey: String = "puzzle_game.swipe_sensitivity.v1",
         quickPauseKey: String = "puzzle_game.quick_pause.v1",
         tutorialOnboardingKey: String = "puzzle_game.tutorial_onboarding.v1",
+        sessionBookmarksKey: String = "puzzle_game.session_bookmarks.v1",
+        movePaceKey: String = "puzzle_game.move_pace.v1",
+        focusModeKey: String = "puzzle_game.focus_mode.v1",
+        personalBestArchiveKey: String = "puzzle_game.personal_best_archive.v1",
+        warmupDrillKey: String = "puzzle_game.warmup_drill.v1",
+        cornerAnchorKey: String = "puzzle_game.corner_anchor.v1",
+        mergeEfficiencyKey: String = "puzzle_game.merge_efficiency.v1",
+        tileGoalTargetKey: String = "puzzle_game.tile_goal_target.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -350,6 +414,38 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tutorialOnboardingKey
         )
+        let sessionBookmarkStore = UserDefaultsSessionBookmarkStore(
+            userDefaults: userDefaults,
+            key: sessionBookmarksKey
+        )
+        let movePaceStore = UserDefaultsMovePaceStore(
+            userDefaults: userDefaults,
+            key: movePaceKey
+        )
+        let focusModeStore = UserDefaultsFocusModeStore(
+            userDefaults: userDefaults,
+            key: focusModeKey
+        )
+        let personalBestArchiveStore = UserDefaultsPersonalBestArchiveStore(
+            userDefaults: userDefaults,
+            key: personalBestArchiveKey
+        )
+        let warmupDrillStore = UserDefaultsWarmupDrillStore(
+            userDefaults: userDefaults,
+            key: warmupDrillKey
+        )
+        let cornerAnchorStore = UserDefaultsCornerAnchorStore(
+            userDefaults: userDefaults,
+            key: cornerAnchorKey
+        )
+        let mergeEfficiencyStore = UserDefaultsMergeEfficiencyStore(
+            userDefaults: userDefaults,
+            key: mergeEfficiencyKey
+        )
+        let tileGoalTargetStore = UserDefaultsTileGoalTargetStore(
+            userDefaults: userDefaults,
+            key: tileGoalTargetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -378,6 +474,14 @@ public final class PuzzleGameAppAssembly {
             swipeSensitivityStore: swipeSensitivityStore,
             quickPauseStore: quickPauseStore,
             tutorialOnboardingStore: tutorialOnboardingStore,
+            sessionBookmarkStore: sessionBookmarkStore,
+            movePaceStore: movePaceStore,
+            focusModeStore: focusModeStore,
+            personalBestArchiveStore: personalBestArchiveStore,
+            warmupDrillStore: warmupDrillStore,
+            cornerAnchorStore: cornerAnchorStore,
+            mergeEfficiencyStore: mergeEfficiencyStore,
+            tileGoalTargetStore: tileGoalTargetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -945,6 +1049,152 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.restartTutorialOnboarding()
     }
 
+    public var sessionBookmarkSnapshot: SessionBookmarkSnapshot? {
+        gameViewModel.sessionBookmarkSnapshot
+    }
+
+    public var lastSessionBookmarkError: SessionBookmarkError? {
+        gameViewModel.lastSessionBookmarkError
+    }
+
+    @discardableResult
+    public func addSessionBookmark(label: String, score: Int, highestTile: Int, boardSize: Int, savedAt: Date = Date()) -> Bool {
+        gameViewModel.addSessionBookmark(label: label, score: score, highestTile: highestTile, boardSize: boardSize, savedAt: savedAt)
+    }
+
+    public func resetSessionBookmarks() {
+        gameViewModel.resetSessionBookmarks()
+    }
+
+    public var movePaceSnapshot: MovePaceSnapshot? {
+        gameViewModel.movePaceSnapshot
+    }
+
+    public var lastMovePaceError: MovePaceError? {
+        gameViewModel.lastMovePaceError
+    }
+
+    @discardableResult
+    public func recordMovePaceSession(moves: Int, durationSeconds: Double) -> Bool {
+        gameViewModel.recordMovePaceSession(moves: moves, durationSeconds: durationSeconds)
+    }
+
+    public func resetMovePace() {
+        gameViewModel.resetMovePace()
+    }
+
+    public var focusModeSnapshot: FocusModeSnapshot? {
+        gameViewModel.focusModeSnapshot
+    }
+
+    public var lastFocusModeError: FocusModeError? {
+        gameViewModel.lastFocusModeError
+    }
+
+    @discardableResult
+    public func selectFocusModePreset(_ preset: FocusModePreset) -> Bool {
+        gameViewModel.selectFocusModePreset(preset)
+    }
+
+    public func resetFocusMode() {
+        gameViewModel.resetFocusMode()
+    }
+
+    public var personalBestArchiveSnapshot: PersonalBestArchiveSnapshot? {
+        gameViewModel.personalBestArchiveSnapshot
+    }
+
+    public var lastPersonalBestArchiveError: PersonalBestArchiveError? {
+        gameViewModel.lastPersonalBestArchiveError
+    }
+
+    @discardableResult
+    public func recordPersonalBestRun(boardSize: Int, score: Int, highestTile: Int, achievedAt: Date = Date()) -> Bool {
+        gameViewModel.recordPersonalBestRun(boardSize: boardSize, score: score, highestTile: highestTile, achievedAt: achievedAt)
+    }
+
+    public func resetPersonalBestArchive() {
+        gameViewModel.resetPersonalBestArchive()
+    }
+
+    public var warmupDrillSnapshot: WarmupDrillSnapshot? {
+        gameViewModel.warmupDrillSnapshot
+    }
+
+    public var lastWarmupDrillError: WarmupDrillError? {
+        gameViewModel.lastWarmupDrillError
+    }
+
+    @discardableResult
+    public func completeWarmupDrillStep(_ step: WarmupDrillStep, dateIdentifier: String) -> Bool {
+        gameViewModel.completeWarmupDrillStep(step, dateIdentifier: dateIdentifier)
+    }
+
+    public func resetWarmupDrill() {
+        gameViewModel.resetWarmupDrill()
+    }
+
+    public var cornerAnchorSnapshot: CornerAnchorSnapshot? {
+        gameViewModel.cornerAnchorSnapshot
+    }
+
+    public var lastCornerAnchorError: CornerAnchorError? {
+        gameViewModel.lastCornerAnchorError
+    }
+
+    @discardableResult
+    public func selectPreferredCornerAnchor(_ corner: BoardCornerAnchor) -> Bool {
+        gameViewModel.selectPreferredCornerAnchor(corner)
+    }
+
+    @discardableResult
+    public func recordCornerAnchorCheck(isHighestTileAnchored: Bool) -> Bool {
+        gameViewModel.recordCornerAnchorCheck(isHighestTileAnchored: isHighestTileAnchored)
+    }
+
+    public func resetCornerAnchor() {
+        gameViewModel.resetCornerAnchor()
+    }
+
+    public var mergeEfficiencySnapshot: MergeEfficiencySnapshot? {
+        gameViewModel.mergeEfficiencySnapshot
+    }
+
+    public var lastMergeEfficiencyError: MergeEfficiencyError? {
+        gameViewModel.lastMergeEfficiencyError
+    }
+
+    @discardableResult
+    public func recordMergeEfficiencyRun(moves: Int, scoreGained: Int) -> Bool {
+        gameViewModel.recordMergeEfficiencyRun(moves: moves, scoreGained: scoreGained)
+    }
+
+    public func resetMergeEfficiency() {
+        gameViewModel.resetMergeEfficiency()
+    }
+
+    public var tileGoalTargetSnapshot: TileGoalTargetSnapshot? {
+        gameViewModel.tileGoalTargetSnapshot
+    }
+
+    public var lastTileGoalTargetError: TileGoalTargetError? {
+        gameViewModel.lastTileGoalTargetError
+    }
+
+    @discardableResult
+    public func selectTileGoalTarget(_ target: TileGoalOption) -> Bool {
+        gameViewModel.selectTileGoalTarget(target)
+    }
+
+    @discardableResult
+    public func recordTileGoalReachedTile(_ tileValue: Int) -> Bool {
+        gameViewModel.recordTileGoalReachedTile(tileValue)
+    }
+
+    public func resetTileGoalTarget() {
+        gameViewModel.resetTileGoalTarget()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -972,6 +1222,14 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMoveReplayTimeline()
         gameViewModel.resetGameOverInsights()
         gameViewModel.resetSwipeSensitivity()
+        gameViewModel.resetSessionBookmarks()
+        gameViewModel.resetMovePace()
+        gameViewModel.resetFocusMode()
+        gameViewModel.resetPersonalBestArchive()
+        gameViewModel.resetWarmupDrill()
+        gameViewModel.resetCornerAnchor()
+        gameViewModel.resetMergeEfficiency()
+        gameViewModel.resetTileGoalTarget()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

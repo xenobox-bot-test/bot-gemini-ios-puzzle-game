@@ -60,6 +60,22 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastQuickPauseError: QuickPauseResumeError?
     @Published public private(set) var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
     @Published public private(set) var lastTutorialOnboardingError: TutorialOnboardingError?
+    @Published public private(set) var sessionBookmarkSnapshot: SessionBookmarkSnapshot?
+    @Published public private(set) var lastSessionBookmarkError: SessionBookmarkError?
+    @Published public private(set) var movePaceSnapshot: MovePaceSnapshot?
+    @Published public private(set) var lastMovePaceError: MovePaceError?
+    @Published public private(set) var focusModeSnapshot: FocusModeSnapshot?
+    @Published public private(set) var lastFocusModeError: FocusModeError?
+    @Published public private(set) var personalBestArchiveSnapshot: PersonalBestArchiveSnapshot?
+    @Published public private(set) var lastPersonalBestArchiveError: PersonalBestArchiveError?
+    @Published public private(set) var warmupDrillSnapshot: WarmupDrillSnapshot?
+    @Published public private(set) var lastWarmupDrillError: WarmupDrillError?
+    @Published public private(set) var cornerAnchorSnapshot: CornerAnchorSnapshot?
+    @Published public private(set) var lastCornerAnchorError: CornerAnchorError?
+    @Published public private(set) var mergeEfficiencySnapshot: MergeEfficiencySnapshot?
+    @Published public private(set) var lastMergeEfficiencyError: MergeEfficiencyError?
+    @Published public private(set) var tileGoalTargetSnapshot: TileGoalTargetSnapshot?
+    @Published public private(set) var lastTileGoalTargetError: TileGoalTargetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -91,6 +107,14 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let swipeSensitivityController: SwipeSensitivityController?
     public let quickPauseController: QuickPauseResumeController?
     public let tutorialOnboardingController: TutorialOnboardingController?
+    public let sessionBookmarkController: SessionBookmarkController?
+    public let movePaceController: MovePaceController?
+    public let focusModeController: FocusModeController?
+    public let personalBestArchiveController: PersonalBestArchiveController?
+    public let warmupDrillController: WarmupDrillController?
+    public let cornerAnchorController: CornerAnchorController?
+    public let mergeEfficiencyController: MergeEfficiencyController?
+    public let tileGoalTargetController: TileGoalTargetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -233,7 +257,15 @@ public final class PuzzleGameViewModel: ObservableObject {
         gameOverInsightController: GameOverInsightController? = nil,
         swipeSensitivityController: SwipeSensitivityController? = nil,
         quickPauseController: QuickPauseResumeController? = nil,
-        tutorialOnboardingController: TutorialOnboardingController? = nil
+        tutorialOnboardingController: TutorialOnboardingController? = nil,
+        sessionBookmarkController: SessionBookmarkController? = nil,
+        movePaceController: MovePaceController? = nil,
+        focusModeController: FocusModeController? = nil,
+        personalBestArchiveController: PersonalBestArchiveController? = nil,
+        warmupDrillController: WarmupDrillController? = nil,
+        cornerAnchorController: CornerAnchorController? = nil,
+        mergeEfficiencyController: MergeEfficiencyController? = nil,
+        tileGoalTargetController: TileGoalTargetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -306,6 +338,30 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tutorialOnboardingController = tutorialOnboardingController
         self.tutorialOnboardingSnapshot = tutorialOnboardingController?.snapshot
         self.lastTutorialOnboardingError = tutorialOnboardingController?.lastError
+        self.sessionBookmarkController = sessionBookmarkController
+        self.sessionBookmarkSnapshot = sessionBookmarkController?.snapshot
+        self.lastSessionBookmarkError = sessionBookmarkController?.lastError
+        self.movePaceController = movePaceController
+        self.movePaceSnapshot = movePaceController?.snapshot
+        self.lastMovePaceError = movePaceController?.lastError
+        self.focusModeController = focusModeController
+        self.focusModeSnapshot = focusModeController?.snapshot
+        self.lastFocusModeError = focusModeController?.lastError
+        self.personalBestArchiveController = personalBestArchiveController
+        self.personalBestArchiveSnapshot = personalBestArchiveController?.snapshot
+        self.lastPersonalBestArchiveError = personalBestArchiveController?.lastError
+        self.warmupDrillController = warmupDrillController
+        self.warmupDrillSnapshot = warmupDrillController?.snapshot
+        self.lastWarmupDrillError = warmupDrillController?.lastError
+        self.cornerAnchorController = cornerAnchorController
+        self.cornerAnchorSnapshot = cornerAnchorController?.snapshot
+        self.lastCornerAnchorError = cornerAnchorController?.lastError
+        self.mergeEfficiencyController = mergeEfficiencyController
+        self.mergeEfficiencySnapshot = mergeEfficiencyController?.snapshot
+        self.lastMergeEfficiencyError = mergeEfficiencyController?.lastError
+        self.tileGoalTargetController = tileGoalTargetController
+        self.tileGoalTargetSnapshot = tileGoalTargetController?.snapshot
+        self.lastTileGoalTargetError = tileGoalTargetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1094,6 +1150,153 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTutorialOnboardingError = tutorialOnboardingController?.lastError
     }
 
+    @discardableResult
+    public func addSessionBookmark(label: String, score: Int, highestTile: Int, boardSize: Int, savedAt: Date = Date()) -> Bool {
+        guard let sessionBookmarkController else { return false }
+        let added = sessionBookmarkController.addBookmark(label: label, score: score, highestTile: highestTile, boardSize: boardSize, savedAt: savedAt)
+        sessionBookmarkSnapshot = sessionBookmarkController.snapshot
+        lastSessionBookmarkError = sessionBookmarkController.lastError
+        return added
+    }
+
+    @discardableResult
+    public func removeSessionBookmark(id: String) -> Bool {
+        guard let sessionBookmarkController else { return false }
+        let removed = sessionBookmarkController.removeBookmark(id: id)
+        sessionBookmarkSnapshot = sessionBookmarkController.snapshot
+        lastSessionBookmarkError = sessionBookmarkController.lastError
+        return removed
+    }
+
+    public func resetSessionBookmarks() {
+        sessionBookmarkController?.reset()
+        sessionBookmarkSnapshot = sessionBookmarkController?.snapshot
+        lastSessionBookmarkError = sessionBookmarkController?.lastError
+    }
+
+    @discardableResult
+    public func recordMovePaceSession(moves: Int, durationSeconds: Double) -> Bool {
+        guard let movePaceController else { return false }
+        let recorded = movePaceController.recordSession(moves: moves, durationSeconds: durationSeconds)
+        movePaceSnapshot = movePaceController.snapshot
+        lastMovePaceError = movePaceController.lastError
+        return recorded
+    }
+
+    public func resetMovePace() {
+        movePaceController?.reset()
+        movePaceSnapshot = movePaceController?.snapshot
+        lastMovePaceError = movePaceController?.lastError
+    }
+
+    @discardableResult
+    public func selectFocusModePreset(_ preset: FocusModePreset) -> Bool {
+        guard let focusModeController else { return false }
+        let updated = focusModeController.selectPreset(preset)
+        focusModeSnapshot = focusModeController.snapshot
+        lastFocusModeError = focusModeController.lastError
+        return updated
+    }
+
+    public func resetFocusMode() {
+        focusModeController?.reset()
+        focusModeSnapshot = focusModeController?.snapshot
+        lastFocusModeError = focusModeController?.lastError
+    }
+
+    @discardableResult
+    public func recordPersonalBestRun(boardSize: Int, score: Int, highestTile: Int, achievedAt: Date = Date()) -> Bool {
+        guard let personalBestArchiveController else { return false }
+        let recorded = personalBestArchiveController.recordRun(boardSize: boardSize, score: score, highestTile: highestTile, achievedAt: achievedAt)
+        personalBestArchiveSnapshot = personalBestArchiveController.snapshot
+        lastPersonalBestArchiveError = personalBestArchiveController.lastError
+        return recorded
+    }
+
+    public func resetPersonalBestArchive() {
+        personalBestArchiveController?.reset()
+        personalBestArchiveSnapshot = personalBestArchiveController?.snapshot
+        lastPersonalBestArchiveError = personalBestArchiveController?.lastError
+    }
+
+    @discardableResult
+    public func completeWarmupDrillStep(_ step: WarmupDrillStep, dateIdentifier: String) -> Bool {
+        guard let warmupDrillController else { return false }
+        let completed = warmupDrillController.completeStep(step, dateIdentifier: dateIdentifier)
+        warmupDrillSnapshot = warmupDrillController.snapshot
+        lastWarmupDrillError = warmupDrillController.lastError
+        return completed
+    }
+
+    public func resetWarmupDrill() {
+        warmupDrillController?.reset()
+        warmupDrillSnapshot = warmupDrillController?.snapshot
+        lastWarmupDrillError = warmupDrillController?.lastError
+    }
+
+    @discardableResult
+    public func selectPreferredCornerAnchor(_ corner: BoardCornerAnchor) -> Bool {
+        guard let cornerAnchorController else { return false }
+        let updated = cornerAnchorController.selectPreferredCorner(corner)
+        cornerAnchorSnapshot = cornerAnchorController.snapshot
+        lastCornerAnchorError = cornerAnchorController.lastError
+        return updated
+    }
+
+    @discardableResult
+    public func recordCornerAnchorCheck(isHighestTileAnchored: Bool) -> Bool {
+        guard let cornerAnchorController else { return false }
+        let recorded = cornerAnchorController.recordCheck(isHighestTileAnchored: isHighestTileAnchored)
+        cornerAnchorSnapshot = cornerAnchorController.snapshot
+        lastCornerAnchorError = cornerAnchorController.lastError
+        return recorded
+    }
+
+    public func resetCornerAnchor() {
+        cornerAnchorController?.reset()
+        cornerAnchorSnapshot = cornerAnchorController?.snapshot
+        lastCornerAnchorError = cornerAnchorController?.lastError
+    }
+
+    @discardableResult
+    public func recordMergeEfficiencyRun(moves: Int, scoreGained: Int) -> Bool {
+        guard let mergeEfficiencyController else { return false }
+        let recorded = mergeEfficiencyController.recordRun(moves: moves, scoreGained: scoreGained)
+        mergeEfficiencySnapshot = mergeEfficiencyController.snapshot
+        lastMergeEfficiencyError = mergeEfficiencyController.lastError
+        return recorded
+    }
+
+    public func resetMergeEfficiency() {
+        mergeEfficiencyController?.reset()
+        mergeEfficiencySnapshot = mergeEfficiencyController?.snapshot
+        lastMergeEfficiencyError = mergeEfficiencyController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileGoalTarget(_ target: TileGoalOption) -> Bool {
+        guard let tileGoalTargetController else { return false }
+        let updated = tileGoalTargetController.selectTarget(target)
+        tileGoalTargetSnapshot = tileGoalTargetController.snapshot
+        lastTileGoalTargetError = tileGoalTargetController.lastError
+        return updated
+    }
+
+    @discardableResult
+    public func recordTileGoalReachedTile(_ tileValue: Int) -> Bool {
+        guard let tileGoalTargetController else { return false }
+        let recorded = tileGoalTargetController.recordReachedTile(tileValue)
+        tileGoalTargetSnapshot = tileGoalTargetController.snapshot
+        lastTileGoalTargetError = tileGoalTargetController.lastError
+        return recorded
+    }
+
+    public func resetTileGoalTarget() {
+        tileGoalTargetController?.reset()
+        tileGoalTargetSnapshot = tileGoalTargetController?.snapshot
+        lastTileGoalTargetError = tileGoalTargetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1563,6 +1766,34 @@ public struct PuzzleGameScreen: View {
             tutorialOnboardingError: viewModel.lastTutorialOnboardingError,
             onSkipTutorial: { viewModel.skipTutorialOnboarding() },
             onRestartTutorial: { viewModel.restartTutorialOnboarding() },
+            sessionBookmarkSnapshot: viewModel.sessionBookmarkSnapshot,
+            sessionBookmarkError: viewModel.lastSessionBookmarkError,
+            onRemoveSessionBookmark: { _ = viewModel.removeSessionBookmark(id: $0) },
+            onResetSessionBookmarks: { viewModel.resetSessionBookmarks() },
+            movePaceSnapshot: viewModel.movePaceSnapshot,
+            movePaceError: viewModel.lastMovePaceError,
+            onResetMovePace: { viewModel.resetMovePace() },
+            focusModeSnapshot: viewModel.focusModeSnapshot,
+            focusModeError: viewModel.lastFocusModeError,
+            onSelectFocusModePreset: { _ = viewModel.selectFocusModePreset($0) },
+            onResetFocusMode: { viewModel.resetFocusMode() },
+            personalBestArchiveSnapshot: viewModel.personalBestArchiveSnapshot,
+            personalBestArchiveError: viewModel.lastPersonalBestArchiveError,
+            onResetPersonalBestArchive: { viewModel.resetPersonalBestArchive() },
+            warmupDrillSnapshot: viewModel.warmupDrillSnapshot,
+            warmupDrillError: viewModel.lastWarmupDrillError,
+            onResetWarmupDrill: { viewModel.resetWarmupDrill() },
+            cornerAnchorSnapshot: viewModel.cornerAnchorSnapshot,
+            cornerAnchorError: viewModel.lastCornerAnchorError,
+            onSelectCornerAnchor: { _ = viewModel.selectPreferredCornerAnchor($0) },
+            onResetCornerAnchor: { viewModel.resetCornerAnchor() },
+            mergeEfficiencySnapshot: viewModel.mergeEfficiencySnapshot,
+            mergeEfficiencyError: viewModel.lastMergeEfficiencyError,
+            onResetMergeEfficiency: { viewModel.resetMergeEfficiency() },
+            tileGoalTargetSnapshot: viewModel.tileGoalTargetSnapshot,
+            tileGoalTargetError: viewModel.lastTileGoalTargetError,
+            onSelectTileGoalTarget: { _ = viewModel.selectTileGoalTarget($0) },
+            onResetTileGoalTarget: { viewModel.resetTileGoalTarget() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

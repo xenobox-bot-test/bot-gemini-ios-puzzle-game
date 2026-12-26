@@ -50,6 +50,62 @@ final class GameOverInsightSummaryTests: XCTestCase {
         XCTAssertNil(broken.lastError)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class CountingGameOverInsightStore: GameOverInsightStore {
+            var stored: GameOverInsightSnapshot?
+            var shouldThrowCorrupted = false
+            var shouldThrowOnSave = false
+            var saveCalls = 0
+
+            func load() throws -> GameOverInsightSnapshot? {
+                if shouldThrowCorrupted {
+                    throw GameOverInsightError.corruptedData
+                }
+                return stored
+            }
+
+            func save(_ snapshot: GameOverInsightSnapshot) throws {
+                saveCalls += 1
+                if shouldThrowOnSave {
+                    throw GameOverInsightError.saveFailed
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                shouldThrowCorrupted = false
+                shouldThrowOnSave = false
+            }
+        }
+
+        let corruptedStore = CountingGameOverInsightStore()
+        corruptedStore.shouldThrowCorrupted = true
+        let corruptedController = GameOverInsightController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.record(score: 1200, highestTile: 128, totalMerges: 40)
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertTrue(corruptedController.snapshot.isEmpty)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        corruptedController.record(score: 1200, highestTile: 128, totalMerges: 40)
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+        XCTAssertEqual(corruptedController.snapshot.latest?.score, 1200)
+
+        let saveFailStore = CountingGameOverInsightStore()
+        let saveFailController = GameOverInsightController(store: saveFailStore)
+        saveFailController.record(score: 600, highestTile: 64, totalMerges: 20)
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.shouldThrowOnSave = true
+        saveFailController.record(score: 1500, highestTile: 256, totalMerges: 50)
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewHeadlineText() {

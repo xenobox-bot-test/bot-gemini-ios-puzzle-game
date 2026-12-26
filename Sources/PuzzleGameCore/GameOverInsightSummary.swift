@@ -171,6 +171,9 @@ public final class GameOverInsightController {
     }
 
     public func record(score: Int, highestTile: Int, totalMerges: Int, recordedAt: Date = Date()) {
+        guard lastError != .corruptedData else {
+            return
+        }
         let clampedScore = max(0, score)
         let delta = clampedScore - (snapshot.latest?.score ?? 0)
         let entry = GameOverInsightEntry(
@@ -193,6 +196,9 @@ public final class GameOverInsightController {
     }
 
     private func persist(_ next: GameOverInsightSnapshot) {
+        guard lastError != .corruptedData else {
+            return
+        }
         do {
             try store.save(next)
             snapshot = next

@@ -202,6 +202,9 @@ public final class TileElevationShadowPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.hasShadow else {
+            return false
+        }
         guard snapshot.flattenInDarkMode != enabled else {
             return false
         }
@@ -215,6 +218,9 @@ public final class TileElevationShadowPresetController {
     @discardableResult
     public func setEmphasizeHighValueTiles(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.hasShadow else {
             return false
         }
         guard snapshot.emphasizeHighValueTiles != enabled else {
@@ -343,10 +349,12 @@ public struct TileElevationShadowPresetCardView: View {
                     Text(darkFlatButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.hasShadow)
                 Button(action: { onToggleEmphasizeHighValueTiles?() }) {
                     Text(highTileBoostButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.hasShadow)
             }
         }
         .padding(12)

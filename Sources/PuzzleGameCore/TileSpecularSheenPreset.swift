@@ -63,7 +63,7 @@ public struct TileSpecularSheenPresetSnapshot: Codable, Equatable, Sendable {
         if softenInDarkMode && isDarkMode {
             value *= 0.6
         }
-        return value
+        return min(max(value, 0.0), 1.0)
     }
 
     public var statusLabel: String {

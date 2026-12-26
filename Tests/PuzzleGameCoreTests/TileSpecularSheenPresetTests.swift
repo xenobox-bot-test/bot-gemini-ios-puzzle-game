@@ -27,6 +27,16 @@ final class TileSpecularSheenPresetTests: XCTestCase {
         )
         XCTAssertEqual(mirrorPlain.effectiveOpacity(tileValue: 1024, isDarkMode: true), 0.38, accuracy: 0.0001)
         XCTAssertEqual(mirrorPlain.statusLabel, "Mirror")
+
+        let mirrorScaled = TileSpecularSheenPresetSnapshot(
+            style: .mirror,
+            followTileValue: true,
+            softenInDarkMode: true
+        )
+        let scaledOpacity = mirrorScaled.effectiveOpacity(tileValue: 2048, isDarkMode: false)
+        XCTAssertEqual(scaledOpacity, 0.437, accuracy: 0.0001)
+        XCTAssertGreaterThanOrEqual(scaledOpacity, 0.0)
+        XCTAssertLessThanOrEqual(scaledOpacity, 1.0)
     }
 
     func testControllerTransitionsNoOpAndDisabledGuards() {

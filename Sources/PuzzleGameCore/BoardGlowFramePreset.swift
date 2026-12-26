@@ -207,6 +207,9 @@ public final class BoardGlowFramePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isVisible else {
+            return false
+        }
         guard snapshot.pulseOnCombo != enabled else {
             return false
         }
@@ -220,6 +223,9 @@ public final class BoardGlowFramePresetController {
     @discardableResult
     public func setDimInLowPowerMode(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isVisible else {
             return false
         }
         guard snapshot.dimInLowPowerMode != enabled else {
@@ -334,10 +340,12 @@ public struct BoardGlowFramePresetCardView: View {
                     Text(snapshot.pulseOnCombo ? "Combo Pulse: On" : "Combo Pulse: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
                 Button(action: { onToggleDimInLowPowerMode?() }) {
                     Text(snapshot.dimInLowPowerMode ? "Eco Dim: On" : "Eco Dim: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
             }
         }
         .padding(12)

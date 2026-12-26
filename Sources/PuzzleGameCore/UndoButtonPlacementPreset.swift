@@ -188,6 +188,9 @@ public final class UndoButtonPlacementPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isVisible else {
+            return false
+        }
         guard snapshot.showRemainingCountBadge != enabled else {
             return false
         }
@@ -201,6 +204,9 @@ public final class UndoButtonPlacementPresetController {
     @discardableResult
     public func setConfirmInBottomBar(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isVisible else {
             return false
         }
         guard snapshot.confirmInBottomBar != enabled else {
@@ -329,10 +335,12 @@ public struct UndoButtonPlacementPresetCardView: View {
                     Text(countBadgeButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
                 Button(action: { onToggleConfirmInBottomBar?() }) {
                     Text(confirmButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
             }
         }
         .padding(12)

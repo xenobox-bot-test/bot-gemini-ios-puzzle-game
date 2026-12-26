@@ -35,6 +35,12 @@ final class SwipeTrailStylePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.spark))
         XCTAssertTrue(controller.setFadeOnRelease(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Spark (velocity)")
+
+        XCTAssertTrue(controller.selectStyle(.off))
+        XCTAssertFalse(controller.setScaleWithVelocity(false))
+        XCTAssertFalse(controller.setFadeOnRelease(true))
+        XCTAssertTrue(controller.snapshot.scaleWithVelocity)
+        XCTAssertFalse(controller.snapshot.fadeOnRelease)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

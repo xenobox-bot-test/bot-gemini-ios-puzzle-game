@@ -47,6 +47,12 @@ final class UndoButtonPlacementPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectPlacement(.bottomTrailing))
         XCTAssertTrue(controller.setConfirmInBottomBar(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Bottom Trailing (badge, confirm)")
+
+        XCTAssertTrue(controller.selectPlacement(.hidden))
+        XCTAssertFalse(controller.setShowRemainingCountBadge(false))
+        XCTAssertFalse(controller.setConfirmInBottomBar(false))
+        XCTAssertTrue(controller.snapshot.showRemainingCountBadge)
+        XCTAssertTrue(controller.snapshot.confirmInBottomBar)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

@@ -530,6 +530,18 @@ public struct PuzzleRootView: View {
     public let onToggleTileBorderGlowOnlyHighValueTiles: (() -> Void)?
     public let onToggleTileBorderGlowPulseOnMerge: (() -> Void)?
     public let onResetTileBorderGlowPreset: (() -> Void)?
+    public let tileInnerBevelPresetSnapshot: TileInnerBevelPresetSnapshot?
+    public let tileInnerBevelPresetError: TileInnerBevelPresetError?
+    public let onSelectTileInnerBevelDepth: ((TileInnerBevelDepth) -> Void)?
+    public let onToggleTileInnerBevelFlipInDarkMode: (() -> Void)?
+    public let onToggleTileInnerBevelSoftenLowValueTiles: (() -> Void)?
+    public let onResetTileInnerBevelPreset: (() -> Void)?
+    public let boardBackdropPatternPresetSnapshot: BoardBackdropPatternPresetSnapshot?
+    public let boardBackdropPatternPresetError: BoardBackdropPatternPresetError?
+    public let onSelectBoardBackdropPattern: ((BoardBackdropPatternStyle) -> Void)?
+    public let onToggleBoardBackdropPatternHideInLowPowerMode: (() -> Void)?
+    public let onToggleBoardBackdropPatternDimBehindTiles: (() -> Void)?
+    public let onResetBoardBackdropPatternPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1053,6 +1065,18 @@ public struct PuzzleRootView: View {
         onToggleTileBorderGlowOnlyHighValueTiles: (() -> Void)? = nil,
         onToggleTileBorderGlowPulseOnMerge: (() -> Void)? = nil,
         onResetTileBorderGlowPreset: (() -> Void)? = nil,
+        tileInnerBevelPresetSnapshot: TileInnerBevelPresetSnapshot? = nil,
+        tileInnerBevelPresetError: TileInnerBevelPresetError? = nil,
+        onSelectTileInnerBevelDepth: ((TileInnerBevelDepth) -> Void)? = nil,
+        onToggleTileInnerBevelFlipInDarkMode: (() -> Void)? = nil,
+        onToggleTileInnerBevelSoftenLowValueTiles: (() -> Void)? = nil,
+        onResetTileInnerBevelPreset: (() -> Void)? = nil,
+        boardBackdropPatternPresetSnapshot: BoardBackdropPatternPresetSnapshot? = nil,
+        boardBackdropPatternPresetError: BoardBackdropPatternPresetError? = nil,
+        onSelectBoardBackdropPattern: ((BoardBackdropPatternStyle) -> Void)? = nil,
+        onToggleBoardBackdropPatternHideInLowPowerMode: (() -> Void)? = nil,
+        onToggleBoardBackdropPatternDimBehindTiles: (() -> Void)? = nil,
+        onResetBoardBackdropPatternPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1574,6 +1598,18 @@ public struct PuzzleRootView: View {
         self.onToggleTileBorderGlowOnlyHighValueTiles = onToggleTileBorderGlowOnlyHighValueTiles
         self.onToggleTileBorderGlowPulseOnMerge = onToggleTileBorderGlowPulseOnMerge
         self.onResetTileBorderGlowPreset = onResetTileBorderGlowPreset
+        self.tileInnerBevelPresetSnapshot = tileInnerBevelPresetSnapshot
+        self.tileInnerBevelPresetError = tileInnerBevelPresetError
+        self.onSelectTileInnerBevelDepth = onSelectTileInnerBevelDepth
+        self.onToggleTileInnerBevelFlipInDarkMode = onToggleTileInnerBevelFlipInDarkMode
+        self.onToggleTileInnerBevelSoftenLowValueTiles = onToggleTileInnerBevelSoftenLowValueTiles
+        self.onResetTileInnerBevelPreset = onResetTileInnerBevelPreset
+        self.boardBackdropPatternPresetSnapshot = boardBackdropPatternPresetSnapshot
+        self.boardBackdropPatternPresetError = boardBackdropPatternPresetError
+        self.onSelectBoardBackdropPattern = onSelectBoardBackdropPattern
+        self.onToggleBoardBackdropPatternHideInLowPowerMode = onToggleBoardBackdropPatternHideInLowPowerMode
+        self.onToggleBoardBackdropPatternDimBehindTiles = onToggleBoardBackdropPatternDimBehindTiles
+        self.onResetBoardBackdropPatternPreset = onResetBoardBackdropPatternPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1873,6 +1909,8 @@ public struct PuzzleRootView: View {
         if boardFrameThicknessPresetError != nil { count += 1 }
         if boardCornerAccentPresetError != nil { count += 1 }
         if tileBorderGlowPresetError != nil { count += 1 }
+        if tileInnerBevelPresetError != nil { count += 1 }
+        if boardBackdropPatternPresetError != nil { count += 1 }
         return count
     }
 
@@ -3603,6 +3641,36 @@ public struct PuzzleRootView: View {
                     onSelectLevel: onSelectTileBorderGlowLevel,
                     onToggleOnlyHighValueTiles: onToggleTileBorderGlowOnlyHighValueTiles,
                     onTogglePulseOnMerge: onToggleTileBorderGlowPulseOnMerge
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileInnerBevelPresetError {
+                TileInnerBevelPresetErrorBannerView(
+                    error: tileInnerBevelPresetError,
+                    onReset: onResetTileInnerBevelPreset
+                )
+            }
+            if let tileInnerBevelPresetSnapshot {
+                TileInnerBevelPresetCardView(
+                    snapshot: tileInnerBevelPresetSnapshot,
+                    onSelectDepth: onSelectTileInnerBevelDepth,
+                    onToggleFlipInDarkMode: onToggleTileInnerBevelFlipInDarkMode,
+                    onToggleSoftenLowValueTiles: onToggleTileInnerBevelSoftenLowValueTiles
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardBackdropPatternPresetError {
+                BoardBackdropPatternPresetErrorBannerView(
+                    error: boardBackdropPatternPresetError,
+                    onReset: onResetBoardBackdropPatternPreset
+                )
+            }
+            if let boardBackdropPatternPresetSnapshot {
+                BoardBackdropPatternPresetCardView(
+                    snapshot: boardBackdropPatternPresetSnapshot,
+                    onSelectPattern: onSelectBoardBackdropPattern,
+                    onToggleHideInLowPowerMode: onToggleBoardBackdropPatternHideInLowPowerMode,
+                    onToggleDimBehindTiles: onToggleBoardBackdropPatternDimBehindTiles
                 )
                 .opacity(secondaryChromeOpacity)
             }

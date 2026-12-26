@@ -214,6 +214,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardCornerAccentPresetError: BoardCornerAccentPresetError?
     @Published public private(set) var tileBorderGlowPresetSnapshot: TileBorderGlowPresetSnapshot?
     @Published public private(set) var lastTileBorderGlowPresetError: TileBorderGlowPresetError?
+    @Published public private(set) var tileInnerBevelPresetSnapshot: TileInnerBevelPresetSnapshot?
+    @Published public private(set) var lastTileInnerBevelPresetError: TileInnerBevelPresetError?
+    @Published public private(set) var boardBackdropPatternPresetSnapshot: BoardBackdropPatternPresetSnapshot?
+    @Published public private(set) var lastBoardBackdropPatternPresetError: BoardBackdropPatternPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -322,6 +326,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardFrameThicknessPresetController: BoardFrameThicknessPresetController?
     public let boardCornerAccentPresetController: BoardCornerAccentPresetController?
     public let tileBorderGlowPresetController: TileBorderGlowPresetController?
+    public let tileInnerBevelPresetController: TileInnerBevelPresetController?
+    public let boardBackdropPatternPresetController: BoardBackdropPatternPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -550,7 +556,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardSurfaceTexturePresetController: BoardSurfaceTexturePresetController? = nil,
         boardFrameThicknessPresetController: BoardFrameThicknessPresetController? = nil,
         boardCornerAccentPresetController: BoardCornerAccentPresetController? = nil,
-        tileBorderGlowPresetController: TileBorderGlowPresetController? = nil
+        tileBorderGlowPresetController: TileBorderGlowPresetController? = nil,
+        tileInnerBevelPresetController: TileInnerBevelPresetController? = nil,
+        boardBackdropPatternPresetController: BoardBackdropPatternPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -854,6 +862,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileBorderGlowPresetController = tileBorderGlowPresetController
         self.tileBorderGlowPresetSnapshot = tileBorderGlowPresetController?.snapshot
         self.lastTileBorderGlowPresetError = tileBorderGlowPresetController?.lastError
+        self.tileInnerBevelPresetController = tileInnerBevelPresetController
+        self.tileInnerBevelPresetSnapshot = tileInnerBevelPresetController?.snapshot
+        self.lastTileInnerBevelPresetError = tileInnerBevelPresetController?.lastError
+        self.boardBackdropPatternPresetController = boardBackdropPatternPresetController
+        self.boardBackdropPatternPresetSnapshot = boardBackdropPatternPresetController?.snapshot
+        self.lastBoardBackdropPatternPresetError = boardBackdropPatternPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3913,6 +3927,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileBorderGlowPresetError = tileBorderGlowPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileInnerBevelDepth(_ depth: TileInnerBevelDepth) -> Bool {
+        let didSelect = tileInnerBevelPresetController?.selectDepth(depth) ?? false
+        tileInnerBevelPresetSnapshot = tileInnerBevelPresetController?.snapshot
+        lastTileInnerBevelPresetError = tileInnerBevelPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileInnerBevelFlipInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileInnerBevelPresetController?.setFlipInDarkMode(enabled) ?? false
+        tileInnerBevelPresetSnapshot = tileInnerBevelPresetController?.snapshot
+        lastTileInnerBevelPresetError = tileInnerBevelPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileInnerBevelSoftenLowValueTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileInnerBevelPresetController?.setSoftenLowValueTiles(enabled) ?? false
+        tileInnerBevelPresetSnapshot = tileInnerBevelPresetController?.snapshot
+        lastTileInnerBevelPresetError = tileInnerBevelPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileInnerBevelPreset() {
+        tileInnerBevelPresetController?.reset()
+        tileInnerBevelPresetSnapshot = tileInnerBevelPresetController?.snapshot
+        lastTileInnerBevelPresetError = tileInnerBevelPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardBackdropPattern(_ pattern: BoardBackdropPatternStyle) -> Bool {
+        let didSelect = boardBackdropPatternPresetController?.selectPattern(pattern) ?? false
+        boardBackdropPatternPresetSnapshot = boardBackdropPatternPresetController?.snapshot
+        lastBoardBackdropPatternPresetError = boardBackdropPatternPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardBackdropPatternHideInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardBackdropPatternPresetController?.setHideInLowPowerMode(enabled) ?? false
+        boardBackdropPatternPresetSnapshot = boardBackdropPatternPresetController?.snapshot
+        lastBoardBackdropPatternPresetError = boardBackdropPatternPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardBackdropPatternDimBehindTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = boardBackdropPatternPresetController?.setDimBehindTiles(enabled) ?? false
+        boardBackdropPatternPresetSnapshot = boardBackdropPatternPresetController?.snapshot
+        lastBoardBackdropPatternPresetError = boardBackdropPatternPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardBackdropPatternPreset() {
+        boardBackdropPatternPresetController?.reset()
+        boardBackdropPatternPresetSnapshot = boardBackdropPatternPresetController?.snapshot
+        lastBoardBackdropPatternPresetError = boardBackdropPatternPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -4796,6 +4870,18 @@ public struct PuzzleGameScreen: View {
             onToggleTileBorderGlowOnlyHighValueTiles: { let current = viewModel.tileBorderGlowPresetSnapshot?.onlyHighValueTiles ?? true; _ = viewModel.setTileBorderGlowOnlyHighValueTiles(!current) },
             onToggleTileBorderGlowPulseOnMerge: { let current = viewModel.tileBorderGlowPresetSnapshot?.pulseOnMerge ?? false; _ = viewModel.setTileBorderGlowPulseOnMerge(!current) },
             onResetTileBorderGlowPreset: { viewModel.resetTileBorderGlowPreset() },
+            tileInnerBevelPresetSnapshot: viewModel.tileInnerBevelPresetSnapshot,
+            tileInnerBevelPresetError: viewModel.lastTileInnerBevelPresetError,
+            onSelectTileInnerBevelDepth: { _ = viewModel.selectTileInnerBevelDepth($0) },
+            onToggleTileInnerBevelFlipInDarkMode: { let current = viewModel.tileInnerBevelPresetSnapshot?.flipInDarkMode ?? false; _ = viewModel.setTileInnerBevelFlipInDarkMode(!current) },
+            onToggleTileInnerBevelSoftenLowValueTiles: { let current = viewModel.tileInnerBevelPresetSnapshot?.softenLowValueTiles ?? true; _ = viewModel.setTileInnerBevelSoftenLowValueTiles(!current) },
+            onResetTileInnerBevelPreset: { viewModel.resetTileInnerBevelPreset() },
+            boardBackdropPatternPresetSnapshot: viewModel.boardBackdropPatternPresetSnapshot,
+            boardBackdropPatternPresetError: viewModel.lastBoardBackdropPatternPresetError,
+            onSelectBoardBackdropPattern: { _ = viewModel.selectBoardBackdropPattern($0) },
+            onToggleBoardBackdropPatternHideInLowPowerMode: { let current = viewModel.boardBackdropPatternPresetSnapshot?.hideInLowPowerMode ?? true; _ = viewModel.setBoardBackdropPatternHideInLowPowerMode(!current) },
+            onToggleBoardBackdropPatternDimBehindTiles: { let current = viewModel.boardBackdropPatternPresetSnapshot?.dimBehindTiles ?? true; _ = viewModel.setBoardBackdropPatternDimBehindTiles(!current) },
+            onResetBoardBackdropPatternPreset: { viewModel.resetBoardBackdropPatternPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

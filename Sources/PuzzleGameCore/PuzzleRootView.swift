@@ -758,6 +758,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileSatinSheenBoostOnHighTiles: (() -> Void)?
     public let onToggleTileSatinSheenMuteInReducedMotion: (() -> Void)?
     public let onResetTileSatinSheenPreset: (() -> Void)?
+    public let boardInnerFramePresetSnapshot: BoardInnerFramePresetSnapshot?
+    public let boardInnerFramePresetError: BoardInnerFramePresetError?
+    public let onSelectBoardInnerFrameStyle: ((BoardInnerFrameStyle) -> Void)?
+    public let onToggleBoardInnerFrameEmphasizeOnHighScore: (() -> Void)?
+    public let onToggleBoardInnerFrameDimWhenPaused: (() -> Void)?
+    public let onResetBoardInnerFramePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1509,6 +1515,12 @@ public struct PuzzleRootView: View {
         onToggleTileSatinSheenBoostOnHighTiles: (() -> Void)? = nil,
         onToggleTileSatinSheenMuteInReducedMotion: (() -> Void)? = nil,
         onResetTileSatinSheenPreset: (() -> Void)? = nil,
+        boardInnerFramePresetSnapshot: BoardInnerFramePresetSnapshot? = nil,
+        boardInnerFramePresetError: BoardInnerFramePresetError? = nil,
+        onSelectBoardInnerFrameStyle: ((BoardInnerFrameStyle) -> Void)? = nil,
+        onToggleBoardInnerFrameEmphasizeOnHighScore: (() -> Void)? = nil,
+        onToggleBoardInnerFrameDimWhenPaused: (() -> Void)? = nil,
+        onResetBoardInnerFramePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2258,6 +2270,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileSatinSheenBoostOnHighTiles = onToggleTileSatinSheenBoostOnHighTiles
         self.onToggleTileSatinSheenMuteInReducedMotion = onToggleTileSatinSheenMuteInReducedMotion
         self.onResetTileSatinSheenPreset = onResetTileSatinSheenPreset
+        self.boardInnerFramePresetSnapshot = boardInnerFramePresetSnapshot
+        self.boardInnerFramePresetError = boardInnerFramePresetError
+        self.onSelectBoardInnerFrameStyle = onSelectBoardInnerFrameStyle
+        self.onToggleBoardInnerFrameEmphasizeOnHighScore = onToggleBoardInnerFrameEmphasizeOnHighScore
+        self.onToggleBoardInnerFrameDimWhenPaused = onToggleBoardInnerFrameDimWhenPaused
+        self.onResetBoardInnerFramePreset = onResetBoardInnerFramePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2595,6 +2613,7 @@ public struct PuzzleRootView: View {
         if tileOuterGlowPresetError != nil { count += 1 }
         if boardOuterShadowPresetError != nil { count += 1 }
         if tileSatinSheenPresetError != nil { count += 1 }
+        if boardInnerFramePresetError != nil { count += 1 }
         return count
     }
 
@@ -4921,6 +4940,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileSatinSheenStyle,
                     onToggleBoostOnHighTiles: onToggleTileSatinSheenBoostOnHighTiles,
                     onToggleMuteInReducedMotion: onToggleTileSatinSheenMuteInReducedMotion
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInnerFramePresetError {
+                BoardInnerFramePresetErrorBannerView(
+                    error: boardInnerFramePresetError,
+                    onReset: onResetBoardInnerFramePreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInnerFramePresetSnapshot {
+                BoardInnerFramePresetCardView(
+                    snapshot: boardInnerFramePresetSnapshot,
+                    onSelectStyle: onSelectBoardInnerFrameStyle,
+                    onToggleEmphasizeOnHighScore: onToggleBoardInnerFrameEmphasizeOnHighScore,
+                    onToggleDimWhenPaused: onToggleBoardInnerFrameDimWhenPaused
                 )
                 .opacity(secondaryChromeOpacity)
             }

@@ -72,7 +72,8 @@ final class PuzzleGameAppAssemblyErrorRecoveryIntegrationTests: XCTestCase {
             "puzzle_game.combo_bonus_banner.v1",
             "puzzle_game.daily_streak_freeze.v1",
             "puzzle_game.tile_theme_favorites.v1",
-            "puzzle_game.milestone_audio_cue_preferences.v1"
+            "puzzle_game.milestone_audio_cue_preferences.v1",
+            "puzzle_game.board_rotation_hint.v1"
         ]
         for key in keys {
             defaults.set(corrupted, forKey: key)
@@ -85,10 +86,10 @@ final class PuzzleGameAppAssemblyErrorRecoveryIntegrationTests: XCTestCase {
         )
         let rootView = assembly.makeScreen().makeRootView()
 
-        XCTAssertEqual(rootView.activeStoreErrorCount, 42)
+        XCTAssertEqual(rootView.activeStoreErrorCount, 43)
         XCTAssertTrue(rootView.hasActiveStoreErrors)
         XCTAssertEqual(rootView.storeErrorRecoverySeverity, .multiple)
-        XCTAssertEqual(rootView.storeErrorRecoverySummary, "42 features need attention")
+        XCTAssertEqual(rootView.storeErrorRecoverySummary, "43 features need attention")
         XCTAssertEqual(rootView.storeErrorRecoveryHint, "Review the highlighted error banners below to reset or retry.")
 
         assembly.resetAllPlayerProgress()

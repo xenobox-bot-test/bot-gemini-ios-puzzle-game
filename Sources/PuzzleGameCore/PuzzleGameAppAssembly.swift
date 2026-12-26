@@ -93,6 +93,8 @@ public final class PuzzleGameAppAssembly {
     public let tileThemeFavoritesController: TileThemeFavoritesController
     public let milestoneAudioCuePreferencesStore: MilestoneAudioCuePreferencesStore
     public let milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController
+    public let boardRotationHintStore: BoardRotationHintStore
+    public let boardRotationHintController: BoardRotationHintController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -146,6 +148,7 @@ public final class PuzzleGameAppAssembly {
         dailyStreakFreezeStore: DailyStreakFreezeStore = InMemoryDailyStreakFreezeStore(),
         tileThemeFavoritesStore: TileThemeFavoritesStore = InMemoryTileThemeFavoritesStore(),
         milestoneAudioCuePreferencesStore: MilestoneAudioCuePreferencesStore = InMemoryMilestoneAudioCuePreferencesStore(),
+        boardRotationHintStore: BoardRotationHintStore = InMemoryBoardRotationHintStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -195,6 +198,7 @@ public final class PuzzleGameAppAssembly {
         let dailyStreakFreezeController = DailyStreakFreezeController(store: dailyStreakFreezeStore)
         let tileThemeFavoritesController = TileThemeFavoritesController(store: tileThemeFavoritesStore)
         let milestoneAudioCuePreferencesController = MilestoneAudioCuePreferencesController(store: milestoneAudioCuePreferencesStore)
+        let boardRotationHintController = BoardRotationHintController(store: boardRotationHintStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -295,6 +299,8 @@ public final class PuzzleGameAppAssembly {
         self.tileThemeFavoritesController = tileThemeFavoritesController
         self.milestoneAudioCuePreferencesStore = milestoneAudioCuePreferencesStore
         self.milestoneAudioCuePreferencesController = milestoneAudioCuePreferencesController
+        self.boardRotationHintStore = boardRotationHintStore
+        self.boardRotationHintController = boardRotationHintController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -342,7 +348,8 @@ public final class PuzzleGameAppAssembly {
             comboBonusBannerController: comboBonusBannerController,
             dailyStreakFreezeController: dailyStreakFreezeController,
             tileThemeFavoritesController: tileThemeFavoritesController,
-            milestoneAudioCuePreferencesController: milestoneAudioCuePreferencesController
+            milestoneAudioCuePreferencesController: milestoneAudioCuePreferencesController,
+            boardRotationHintController: boardRotationHintController
         )
     }
 
@@ -399,6 +406,7 @@ public final class PuzzleGameAppAssembly {
         dailyStreakFreezeKey: String = "puzzle_game.daily_streak_freeze.v1",
         tileThemeFavoritesKey: String = "puzzle_game.tile_theme_favorites.v1",
         milestoneAudioCuePreferencesKey: String = "puzzle_game.milestone_audio_cue_preferences.v1",
+        boardRotationHintKey: String = "puzzle_game.board_rotation_hint.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -590,6 +598,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: milestoneAudioCuePreferencesKey
         )
+        let boardRotationHintStore = UserDefaultsBoardRotationHintStore(
+            userDefaults: userDefaults,
+            key: boardRotationHintKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -638,6 +650,7 @@ public final class PuzzleGameAppAssembly {
             dailyStreakFreezeStore: dailyStreakFreezeStore,
             tileThemeFavoritesStore: tileThemeFavoritesStore,
             milestoneAudioCuePreferencesStore: milestoneAudioCuePreferencesStore,
+            boardRotationHintStore: boardRotationHintStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1594,6 +1607,38 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMilestoneAudioCuePreferences()
     }
 
+    public var boardRotationHintSnapshot: BoardRotationHintSnapshot? {
+        gameViewModel.boardRotationHintSnapshot
+    }
+
+    public var lastBoardRotationHintError: BoardRotationHintError? {
+        gameViewModel.lastBoardRotationHintError
+    }
+
+    @discardableResult
+    public func setBoardRotationHintEnabled(_ isEnabled: Bool) -> Bool {
+        gameViewModel.setBoardRotationHintEnabled(isEnabled)
+    }
+
+    @discardableResult
+    public func showBoardRotationHint(direction: BoardRotationDirection? = nil) -> Bool {
+        gameViewModel.showBoardRotationHint(direction: direction)
+    }
+
+    @discardableResult
+    public func dismissBoardRotationHint() -> Bool {
+        gameViewModel.dismissBoardRotationHint()
+    }
+
+    @discardableResult
+    public func selectBoardRotationHintDirection(_ direction: BoardRotationDirection) -> Bool {
+        gameViewModel.selectBoardRotationHintDirection(direction)
+    }
+
+    public func resetBoardRotationHint() {
+        gameViewModel.resetBoardRotationHint()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1641,6 +1686,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetDailyStreakFreeze()
         gameViewModel.resetTileThemeFavorites()
         gameViewModel.resetMilestoneAudioCuePreferences()
+        gameViewModel.resetBoardRotationHint()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

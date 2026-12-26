@@ -56,6 +56,44 @@ final class AutoSaveIntervalPreferenceTests: XCTestCase {
         }
     }
 
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveAutoSaveIntervalPreferenceStore: AutoSaveIntervalPreferenceStore {
+            private(set) var clearCount = 0
+            var errorToThrow: Error = AutoSaveIntervalPreferenceError.saveFailed
+            private let snapshot = AutoSaveIntervalPreferenceSnapshot()
+
+            func load() throws -> AutoSaveIntervalPreferenceSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: AutoSaveIntervalPreferenceSnapshot) throws {
+                throw errorToThrow
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveAutoSaveIntervalPreferenceStore()
+        let controller = AutoSaveIntervalPreferenceController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectInterval(.every15Seconds))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        store.errorToThrow = NSError(domain: "AutoSaveIntervalPreferenceTests", code: 1)
+        XCTAssertFalse(controller.setSaveOnBackground(false))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, AutoSaveIntervalPreferenceSnapshot())
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStatesCallbacksAndErrorBanner() {

@@ -166,6 +166,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardGridStylePresetError: BoardGridStylePresetError?
     @Published public private(set) var scoreMilestoneAlertPresetSnapshot: ScoreMilestoneAlertPresetSnapshot?
     @Published public private(set) var lastScoreMilestoneAlertPresetError: ScoreMilestoneAlertPresetError?
+    @Published public private(set) var turnHintDelayPresetSnapshot: TurnHintDelayPresetSnapshot?
+    @Published public private(set) var lastTurnHintDelayPresetError: TurnHintDelayPresetError?
+    @Published public private(set) var tileLabelFormatPresetSnapshot: TileLabelFormatPresetSnapshot?
+    @Published public private(set) var lastTileLabelFormatPresetError: TileLabelFormatPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -250,6 +254,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let victoryConfettiPresetController: VictoryConfettiPresetController?
     public let boardGridStylePresetController: BoardGridStylePresetController?
     public let scoreMilestoneAlertPresetController: ScoreMilestoneAlertPresetController?
+    public let turnHintDelayPresetController: TurnHintDelayPresetController?
+    public let tileLabelFormatPresetController: TileLabelFormatPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -454,7 +460,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         tilePopEffectPresetController: TilePopEffectPresetController? = nil,
         victoryConfettiPresetController: VictoryConfettiPresetController? = nil,
         boardGridStylePresetController: BoardGridStylePresetController? = nil,
-        scoreMilestoneAlertPresetController: ScoreMilestoneAlertPresetController? = nil
+        scoreMilestoneAlertPresetController: ScoreMilestoneAlertPresetController? = nil,
+        turnHintDelayPresetController: TurnHintDelayPresetController? = nil,
+        tileLabelFormatPresetController: TileLabelFormatPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -686,6 +694,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.scoreMilestoneAlertPresetController = scoreMilestoneAlertPresetController
         self.scoreMilestoneAlertPresetSnapshot = scoreMilestoneAlertPresetController?.snapshot
         self.lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
+        self.turnHintDelayPresetController = turnHintDelayPresetController
+        self.turnHintDelayPresetSnapshot = turnHintDelayPresetController?.snapshot
+        self.lastTurnHintDelayPresetError = turnHintDelayPresetController?.lastError
+        self.tileLabelFormatPresetController = tileLabelFormatPresetController
+        self.tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
+        self.lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3025,6 +3039,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastScoreMilestoneAlertPresetError = scoreMilestoneAlertPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTurnHintDelayPreset(_ preset: TurnHintDelayOption) -> Bool {
+        let didSelect = turnHintDelayPresetController?.selectPreset(preset) ?? false
+        turnHintDelayPresetSnapshot = turnHintDelayPresetController?.snapshot
+        lastTurnHintDelayPresetError = turnHintDelayPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTurnHintDelayShortenForBeginners(_ enabled: Bool) -> Bool {
+        let didUpdate = turnHintDelayPresetController?.setShortenForBeginners(enabled) ?? false
+        turnHintDelayPresetSnapshot = turnHintDelayPresetController?.snapshot
+        lastTurnHintDelayPresetError = turnHintDelayPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTurnHintDelayPauseWhenIdleOverLimit(_ enabled: Bool) -> Bool {
+        let didUpdate = turnHintDelayPresetController?.setPauseWhenIdleOverLimit(enabled) ?? false
+        turnHintDelayPresetSnapshot = turnHintDelayPresetController?.snapshot
+        lastTurnHintDelayPresetError = turnHintDelayPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTurnHintDelayPreset() {
+        turnHintDelayPresetController?.reset()
+        turnHintDelayPresetSnapshot = turnHintDelayPresetController?.snapshot
+        lastTurnHintDelayPresetError = turnHintDelayPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileLabelFormat(_ format: TileLabelFormatOption) -> Bool {
+        let didSelect = tileLabelFormatPresetController?.selectFormat(format) ?? false
+        tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
+        lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileLabelFormatUppercaseSuffix(_ enabled: Bool) -> Bool {
+        let didUpdate = tileLabelFormatPresetController?.setUppercaseSuffix(enabled) ?? false
+        tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
+        lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileLabelFormatShowBasePrefix(_ enabled: Bool) -> Bool {
+        let didUpdate = tileLabelFormatPresetController?.setShowBasePrefix(enabled) ?? false
+        tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
+        lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileLabelFormatPreset() {
+        tileLabelFormatPresetController?.reset()
+        tileLabelFormatPresetSnapshot = tileLabelFormatPresetController?.snapshot
+        lastTileLabelFormatPresetError = tileLabelFormatPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3764,6 +3838,18 @@ public struct PuzzleGameScreen: View {
             onToggleScoreMilestoneAlertRespectDoNotDisturb: { let current = viewModel.scoreMilestoneAlertPresetSnapshot?.respectDoNotDisturb ?? true; _ = viewModel.setScoreMilestoneAlertRespectDoNotDisturb(!current) },
             onToggleScoreMilestoneAlertBoostHighContrast: { let current = viewModel.scoreMilestoneAlertPresetSnapshot?.boostHighContrast ?? true; _ = viewModel.setScoreMilestoneAlertBoostHighContrast(!current) },
             onResetScoreMilestoneAlertPreset: { viewModel.resetScoreMilestoneAlertPreset() },
+            turnHintDelayPresetSnapshot: viewModel.turnHintDelayPresetSnapshot,
+            turnHintDelayPresetError: viewModel.lastTurnHintDelayPresetError,
+            onSelectTurnHintDelayPreset: { _ = viewModel.selectTurnHintDelayPreset($0) },
+            onToggleTurnHintDelayShortenForBeginners: { let current = viewModel.turnHintDelayPresetSnapshot?.shortenForBeginners ?? true; _ = viewModel.setTurnHintDelayShortenForBeginners(!current) },
+            onToggleTurnHintDelayPauseWhenIdleOverLimit: { let current = viewModel.turnHintDelayPresetSnapshot?.pauseWhenIdleOverLimit ?? true; _ = viewModel.setTurnHintDelayPauseWhenIdleOverLimit(!current) },
+            onResetTurnHintDelayPreset: { viewModel.resetTurnHintDelayPreset() },
+            tileLabelFormatPresetSnapshot: viewModel.tileLabelFormatPresetSnapshot,
+            tileLabelFormatPresetError: viewModel.lastTileLabelFormatPresetError,
+            onSelectTileLabelFormat: { _ = viewModel.selectTileLabelFormat($0) },
+            onToggleTileLabelFormatUppercaseSuffix: { let current = viewModel.tileLabelFormatPresetSnapshot?.uppercaseSuffix ?? true; _ = viewModel.setTileLabelFormatUppercaseSuffix(!current) },
+            onToggleTileLabelFormatShowBasePrefix: { let current = viewModel.tileLabelFormatPresetSnapshot?.showBasePrefix ?? false; _ = viewModel.setTileLabelFormatShowBasePrefix(!current) },
+            onResetTileLabelFormatPreset: { viewModel.resetTileLabelFormatPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

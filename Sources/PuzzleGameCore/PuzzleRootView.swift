@@ -386,6 +386,18 @@ public struct PuzzleRootView: View {
     public let onToggleScoreMilestoneAlertRespectDoNotDisturb: (() -> Void)?
     public let onToggleScoreMilestoneAlertBoostHighContrast: (() -> Void)?
     public let onResetScoreMilestoneAlertPreset: (() -> Void)?
+    public let turnHintDelayPresetSnapshot: TurnHintDelayPresetSnapshot?
+    public let turnHintDelayPresetError: TurnHintDelayPresetError?
+    public let onSelectTurnHintDelayPreset: ((TurnHintDelayOption) -> Void)?
+    public let onToggleTurnHintDelayShortenForBeginners: (() -> Void)?
+    public let onToggleTurnHintDelayPauseWhenIdleOverLimit: (() -> Void)?
+    public let onResetTurnHintDelayPreset: (() -> Void)?
+    public let tileLabelFormatPresetSnapshot: TileLabelFormatPresetSnapshot?
+    public let tileLabelFormatPresetError: TileLabelFormatPresetError?
+    public let onSelectTileLabelFormat: ((TileLabelFormatOption) -> Void)?
+    public let onToggleTileLabelFormatUppercaseSuffix: (() -> Void)?
+    public let onToggleTileLabelFormatShowBasePrefix: (() -> Void)?
+    public let onResetTileLabelFormatPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -765,6 +777,18 @@ public struct PuzzleRootView: View {
         onToggleScoreMilestoneAlertRespectDoNotDisturb: (() -> Void)? = nil,
         onToggleScoreMilestoneAlertBoostHighContrast: (() -> Void)? = nil,
         onResetScoreMilestoneAlertPreset: (() -> Void)? = nil,
+        turnHintDelayPresetSnapshot: TurnHintDelayPresetSnapshot? = nil,
+        turnHintDelayPresetError: TurnHintDelayPresetError? = nil,
+        onSelectTurnHintDelayPreset: ((TurnHintDelayOption) -> Void)? = nil,
+        onToggleTurnHintDelayShortenForBeginners: (() -> Void)? = nil,
+        onToggleTurnHintDelayPauseWhenIdleOverLimit: (() -> Void)? = nil,
+        onResetTurnHintDelayPreset: (() -> Void)? = nil,
+        tileLabelFormatPresetSnapshot: TileLabelFormatPresetSnapshot? = nil,
+        tileLabelFormatPresetError: TileLabelFormatPresetError? = nil,
+        onSelectTileLabelFormat: ((TileLabelFormatOption) -> Void)? = nil,
+        onToggleTileLabelFormatUppercaseSuffix: (() -> Void)? = nil,
+        onToggleTileLabelFormatShowBasePrefix: (() -> Void)? = nil,
+        onResetTileLabelFormatPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1142,6 +1166,18 @@ public struct PuzzleRootView: View {
         self.onToggleScoreMilestoneAlertRespectDoNotDisturb = onToggleScoreMilestoneAlertRespectDoNotDisturb
         self.onToggleScoreMilestoneAlertBoostHighContrast = onToggleScoreMilestoneAlertBoostHighContrast
         self.onResetScoreMilestoneAlertPreset = onResetScoreMilestoneAlertPreset
+        self.turnHintDelayPresetSnapshot = turnHintDelayPresetSnapshot
+        self.turnHintDelayPresetError = turnHintDelayPresetError
+        self.onSelectTurnHintDelayPreset = onSelectTurnHintDelayPreset
+        self.onToggleTurnHintDelayShortenForBeginners = onToggleTurnHintDelayShortenForBeginners
+        self.onToggleTurnHintDelayPauseWhenIdleOverLimit = onToggleTurnHintDelayPauseWhenIdleOverLimit
+        self.onResetTurnHintDelayPreset = onResetTurnHintDelayPreset
+        self.tileLabelFormatPresetSnapshot = tileLabelFormatPresetSnapshot
+        self.tileLabelFormatPresetError = tileLabelFormatPresetError
+        self.onSelectTileLabelFormat = onSelectTileLabelFormat
+        self.onToggleTileLabelFormatUppercaseSuffix = onToggleTileLabelFormatUppercaseSuffix
+        self.onToggleTileLabelFormatShowBasePrefix = onToggleTileLabelFormatShowBasePrefix
+        self.onResetTileLabelFormatPreset = onResetTileLabelFormatPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1417,6 +1453,8 @@ public struct PuzzleRootView: View {
         if victoryConfettiPresetError != nil { count += 1 }
         if boardGridStylePresetError != nil { count += 1 }
         if scoreMilestoneAlertPresetError != nil { count += 1 }
+        if turnHintDelayPresetError != nil { count += 1 }
+        if tileLabelFormatPresetError != nil { count += 1 }
         return count
     }
 
@@ -2787,6 +2825,36 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectScoreMilestoneAlertStyle,
                     onToggleRespectDoNotDisturb: onToggleScoreMilestoneAlertRespectDoNotDisturb,
                     onToggleBoostHighContrast: onToggleScoreMilestoneAlertBoostHighContrast
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let turnHintDelayPresetError {
+                TurnHintDelayPresetErrorBannerView(
+                    error: turnHintDelayPresetError,
+                    onReset: onResetTurnHintDelayPreset
+                )
+            }
+            if let turnHintDelayPresetSnapshot {
+                TurnHintDelayPresetCardView(
+                    snapshot: turnHintDelayPresetSnapshot,
+                    onSelectPreset: onSelectTurnHintDelayPreset,
+                    onToggleShortenForBeginners: onToggleTurnHintDelayShortenForBeginners,
+                    onTogglePauseWhenIdleOverLimit: onToggleTurnHintDelayPauseWhenIdleOverLimit
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileLabelFormatPresetError {
+                TileLabelFormatPresetErrorBannerView(
+                    error: tileLabelFormatPresetError,
+                    onReset: onResetTileLabelFormatPreset
+                )
+            }
+            if let tileLabelFormatPresetSnapshot {
+                TileLabelFormatPresetCardView(
+                    snapshot: tileLabelFormatPresetSnapshot,
+                    onSelectFormat: onSelectTileLabelFormat,
+                    onToggleUppercaseSuffix: onToggleTileLabelFormatUppercaseSuffix,
+                    onToggleShowBasePrefix: onToggleTileLabelFormatShowBasePrefix
                 )
                 .opacity(secondaryChromeOpacity)
             }

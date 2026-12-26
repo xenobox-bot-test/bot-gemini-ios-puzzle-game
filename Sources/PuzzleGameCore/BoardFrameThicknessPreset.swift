@@ -199,6 +199,9 @@ public final class BoardFrameThicknessPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isVisible else {
+            return false
+        }
         guard snapshot.adaptForCompactWidth != enabled else {
             return false
         }
@@ -213,6 +216,9 @@ public final class BoardFrameThicknessPresetController {
     @discardableResult
     public func setHighContrastStroke(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isVisible else {
             return false
         }
         guard snapshot.highContrastStroke != enabled else {
@@ -341,10 +347,12 @@ public struct BoardFrameThicknessPresetCardView: View {
                     Text(compactFitButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
                 Button(action: { onToggleHighContrastStroke?() }) {
                     Text(highContrastButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
             }
         }
         .padding(12)

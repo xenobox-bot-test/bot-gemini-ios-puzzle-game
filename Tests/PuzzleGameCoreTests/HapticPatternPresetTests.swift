@@ -34,6 +34,12 @@ final class HapticPatternPresetTests: XCTestCase {
 
         XCTAssertTrue(controller.setVibrateOnMerge(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Punchy (bump)")
+
+        XCTAssertTrue(controller.selectProfile(.off))
+        XCTAssertFalse(controller.setVibrateOnMerge(true))
+        XCTAssertFalse(controller.setVibrateOnBoundaryBump(false))
+        XCTAssertFalse(controller.snapshot.vibrateOnMerge)
+        XCTAssertTrue(controller.snapshot.vibrateOnBoundaryBump)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

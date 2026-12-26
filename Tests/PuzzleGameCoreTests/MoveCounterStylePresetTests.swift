@@ -50,6 +50,12 @@ final class MoveCounterStylePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.pill))
         XCTAssertTrue(controller.setShowMovesPerMinute(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Pill (pace, low-alert)")
+
+        XCTAssertTrue(controller.selectStyle(.hidden))
+        XCTAssertFalse(controller.setShowMovesPerMinute(false))
+        XCTAssertFalse(controller.setHighlightLowMoves(false))
+        XCTAssertTrue(controller.snapshot.showMovesPerMinute)
+        XCTAssertTrue(controller.snapshot.highlightLowMoves)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

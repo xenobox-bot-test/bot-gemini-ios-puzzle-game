@@ -40,6 +40,12 @@ final class BoardFrameThicknessPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectThickness(.hairline))
         XCTAssertTrue(controller.setHighContrastStroke(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Hairline (compact-fit, high-contrast)")
+
+        XCTAssertTrue(controller.selectThickness(.none))
+        XCTAssertFalse(controller.setAdaptForCompactWidth(false))
+        XCTAssertFalse(controller.setHighContrastStroke(false))
+        XCTAssertTrue(controller.snapshot.adaptForCompactWidth)
+        XCTAssertTrue(controller.snapshot.highContrastStroke)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

@@ -198,6 +198,9 @@ public final class MoveCounterStylePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isVisible else {
+            return false
+        }
         guard snapshot.showMovesPerMinute != enabled else {
             return false
         }
@@ -211,6 +214,9 @@ public final class MoveCounterStylePresetController {
     @discardableResult
     public func setHighlightLowMoves(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isVisible else {
             return false
         }
         guard snapshot.highlightLowMoves != enabled else {
@@ -325,10 +331,12 @@ public struct MoveCounterStylePresetCardView: View {
                     Text(snapshot.showMovesPerMinute ? "Pace: On" : "Pace: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
                 Button(action: { onToggleHighlightLowMoves?() }) {
                     Text(snapshot.highlightLowMoves ? "Low Alert: On" : "Low Alert: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
             }
         }
         .padding(12)

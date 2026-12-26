@@ -34,6 +34,12 @@ final class BoardGlowFramePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.aurora))
         XCTAssertTrue(controller.setDimInLowPowerMode(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Aurora (combo)")
+
+        XCTAssertTrue(controller.selectStyle(.off))
+        XCTAssertFalse(controller.setPulseOnCombo(false))
+        XCTAssertFalse(controller.setDimInLowPowerMode(true))
+        XCTAssertTrue(controller.snapshot.pulseOnCombo)
+        XCTAssertFalse(controller.snapshot.dimInLowPowerMode)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

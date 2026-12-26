@@ -188,6 +188,9 @@ public final class HapticPatternPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.profile != .off else {
+            return false
+        }
         guard snapshot.vibrateOnMerge != enabled else {
             return false
         }
@@ -201,6 +204,9 @@ public final class HapticPatternPresetController {
     @discardableResult
     public func setVibrateOnBoundaryBump(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.profile != .off else {
             return false
         }
         guard snapshot.vibrateOnBoundaryBump != enabled else {
@@ -311,10 +317,12 @@ public struct HapticPatternPresetCardView: View {
                     Text(snapshot.vibrateOnMerge ? "Merge: On" : "Merge: Off")
                         .font(.caption)
                 }
+                .disabled(snapshot.profile == .off)
                 Button(action: { onToggleBoundaryBumpHaptic?() }) {
                     Text(snapshot.vibrateOnBoundaryBump ? "Bump: On" : "Bump: Off")
                         .font(.caption)
                 }
+                .disabled(snapshot.profile == .off)
             }
         }
         .padding(12)

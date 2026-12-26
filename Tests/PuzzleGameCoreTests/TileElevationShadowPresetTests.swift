@@ -47,6 +47,12 @@ final class TileElevationShadowPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectDepth(.lifted))
         XCTAssertTrue(controller.setFlattenInDarkMode(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Lifted (dark-flat, high-tile-boost)")
+
+        XCTAssertTrue(controller.selectDepth(.flat))
+        XCTAssertFalse(controller.setFlattenInDarkMode(false))
+        XCTAssertFalse(controller.setEmphasizeHighValueTiles(false))
+        XCTAssertTrue(controller.snapshot.flattenInDarkMode)
+        XCTAssertTrue(controller.snapshot.emphasizeHighValueTiles)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

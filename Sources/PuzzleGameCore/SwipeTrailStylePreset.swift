@@ -199,6 +199,9 @@ public final class SwipeTrailStylePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isVisible else {
+            return false
+        }
         guard snapshot.scaleWithVelocity != enabled else {
             return false
         }
@@ -212,6 +215,9 @@ public final class SwipeTrailStylePresetController {
     @discardableResult
     public func setFadeOnRelease(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isVisible else {
             return false
         }
         guard snapshot.fadeOnRelease != enabled else {
@@ -326,10 +332,12 @@ public struct SwipeTrailStylePresetCardView: View {
                     Text(snapshot.scaleWithVelocity ? "Velocity: On" : "Velocity: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
                 Button(action: { onToggleFadeOnRelease?() }) {
                     Text(snapshot.fadeOnRelease ? "Fade: On" : "Fade: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
             }
         }
         .padding(12)

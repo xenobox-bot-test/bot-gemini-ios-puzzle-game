@@ -88,6 +88,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMilestoneCelebrationError: MilestoneCelebrationError?
     @Published public private(set) var tileDiscoveryLogSnapshot: TileDiscoveryLogSnapshot?
     @Published public private(set) var lastTileDiscoveryLogError: TileDiscoveryLogError?
+    @Published public private(set) var sessionGoalChecklistSnapshot: SessionGoalChecklistSnapshot?
+    @Published public private(set) var lastSessionGoalChecklistError: SessionGoalChecklistError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -133,6 +135,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let undoStreakController: UndoStreakController?
     public let milestoneCelebrationController: MilestoneCelebrationController?
     public let tileDiscoveryLogController: TileDiscoveryLogController?
+    public let sessionGoalChecklistController: SessionGoalChecklistController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -298,7 +301,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         endlessScoreGoalController: EndlessScoreGoalController? = nil,
         undoStreakController: UndoStreakController? = nil,
         milestoneCelebrationController: MilestoneCelebrationController? = nil,
-        tileDiscoveryLogController: TileDiscoveryLogController? = nil
+        tileDiscoveryLogController: TileDiscoveryLogController? = nil,
+        sessionGoalChecklistController: SessionGoalChecklistController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -413,6 +417,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileDiscoveryLogController = tileDiscoveryLogController
         self.tileDiscoveryLogSnapshot = tileDiscoveryLogController?.snapshot
         self.lastTileDiscoveryLogError = tileDiscoveryLogController?.lastError
+        self.sessionGoalChecklistController = sessionGoalChecklistController
+        self.sessionGoalChecklistSnapshot = sessionGoalChecklistController?.snapshot
+        self.lastSessionGoalChecklistError = sessionGoalChecklistController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -635,6 +642,19 @@ public final class PuzzleGameViewModel: ObservableObject {
                 _ = tileDiscoveryLogController.recordBoardValues(rootState.board.cells.flatMap { $0 })
                 tileDiscoveryLogSnapshot = tileDiscoveryLogController.snapshot
                 lastTileDiscoveryLogError = tileDiscoveryLogController.lastError
+            }
+            if let sessionGoalChecklistController {
+                if scoreDelta > 0 {
+                    _ = sessionGoalChecklistController.markCompleted(.makeFirstMerge)
+                }
+                if highestTile >= 64 {
+                    _ = sessionGoalChecklistController.markCompleted(.reachTile64)
+                }
+                if (undoStreakSnapshot?.currentNoUndoMoves ?? 0) >= 5 {
+                    _ = sessionGoalChecklistController.markCompleted(.completeCleanStreak5)
+                }
+                sessionGoalChecklistSnapshot = sessionGoalChecklistController.snapshot
+                lastSessionGoalChecklistError = sessionGoalChecklistController.lastError
             }
             if let personalBestArchiveController,
                !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0 {
@@ -1585,6 +1605,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileDiscoveryLogError = tileDiscoveryLogController?.lastError
     }
 
+    public func resetSessionGoalChecklist() {
+        sessionGoalChecklistController?.reset()
+        sessionGoalChecklistSnapshot = sessionGoalChecklistController?.snapshot
+        lastSessionGoalChecklistError = sessionGoalChecklistController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2104,6 +2130,9 @@ public struct PuzzleGameScreen: View {
             tileDiscoveryLogSnapshot: viewModel.tileDiscoveryLogSnapshot,
             tileDiscoveryLogError: viewModel.lastTileDiscoveryLogError,
             onResetTileDiscoveryLog: { viewModel.resetTileDiscoveryLog() },
+            sessionGoalChecklistSnapshot: viewModel.sessionGoalChecklistSnapshot,
+            sessionGoalChecklistError: viewModel.lastSessionGoalChecklistError,
+            onResetSessionGoalChecklist: { viewModel.resetSessionGoalChecklist() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

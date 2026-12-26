@@ -337,6 +337,8 @@ public final class PuzzleGameAppAssembly {
     public let boardEdgeTintPresetController: BoardEdgeTintPresetController
     public let boardTopTintPresetStore: BoardTopTintPresetStore
     public let boardTopTintPresetController: BoardTopTintPresetController
+    public let tileTopTintPresetStore: TileTopTintPresetStore
+    public let tileTopTintPresetController: TileTopTintPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -512,6 +514,7 @@ public final class PuzzleGameAppAssembly {
         tileEdgeTintPresetStore: TileEdgeTintPresetStore = InMemoryTileEdgeTintPresetStore(),
         boardEdgeTintPresetStore: BoardEdgeTintPresetStore = InMemoryBoardEdgeTintPresetStore(),
         boardTopTintPresetStore: BoardTopTintPresetStore = InMemoryBoardTopTintPresetStore(),
+        tileTopTintPresetStore: TileTopTintPresetStore = InMemoryTileTopTintPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -683,6 +686,7 @@ public final class PuzzleGameAppAssembly {
         let tileEdgeTintPresetController = TileEdgeTintPresetController(store: tileEdgeTintPresetStore)
         let boardEdgeTintPresetController = BoardEdgeTintPresetController(store: boardEdgeTintPresetStore)
         let boardTopTintPresetController = BoardTopTintPresetController(store: boardTopTintPresetStore)
+        let tileTopTintPresetController = TileTopTintPresetController(store: tileTopTintPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -1027,6 +1031,8 @@ public final class PuzzleGameAppAssembly {
         self.boardEdgeTintPresetController = boardEdgeTintPresetController
         self.boardTopTintPresetStore = boardTopTintPresetStore
         self.boardTopTintPresetController = boardTopTintPresetController
+        self.tileTopTintPresetStore = tileTopTintPresetStore
+        self.tileTopTintPresetController = tileTopTintPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -1196,7 +1202,8 @@ public final class PuzzleGameAppAssembly {
             boardSubtleTintPresetController: boardSubtleTintPresetController,
             tileEdgeTintPresetController: tileEdgeTintPresetController,
             boardEdgeTintPresetController: boardEdgeTintPresetController,
-            boardTopTintPresetController: boardTopTintPresetController
+            boardTopTintPresetController: boardTopTintPresetController,
+            tileTopTintPresetController: tileTopTintPresetController
         )
     }
 
@@ -1375,6 +1382,7 @@ public final class PuzzleGameAppAssembly {
         tileEdgeTintPresetKey: String = "puzzle_game.tile_edge_tint_preset.v1",
         boardEdgeTintPresetKey: String = "puzzle_game.board_edge_tint_preset.v1",
         boardTopTintPresetKey: String = "puzzle_game.board_top_tint_preset.v1",
+        tileTopTintPresetKey: String = "puzzle_game.tile_top_tint_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -2054,6 +2062,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardTopTintPresetKey
         )
+        let tileTopTintPresetStore = UserDefaultsTileTopTintPresetStore(
+            userDefaults: userDefaults,
+            key: tileTopTintPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -2224,6 +2236,7 @@ public final class PuzzleGameAppAssembly {
             tileEdgeTintPresetStore: tileEdgeTintPresetStore,
             boardEdgeTintPresetStore: boardEdgeTintPresetStore,
             boardTopTintPresetStore: boardTopTintPresetStore,
+            tileTopTintPresetStore: tileTopTintPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -6486,6 +6499,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardTopTintPreset()
     }
 
+    public var tileTopTintPresetSnapshot: TileTopTintPresetSnapshot? {
+        gameViewModel.tileTopTintPresetSnapshot
+    }
+
+    public var lastTileTopTintPresetError: TileTopTintPresetError? {
+        gameViewModel.lastTileTopTintPresetError
+    }
+
+    @discardableResult
+    public func selectTileTopTintStyle(_ style: TileTopTintStyle) -> Bool {
+        gameViewModel.selectTileTopTintStyle(style)
+    }
+
+    @discardableResult
+    public func setTileTopTintSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileTopTintSoftenInDarkMode(enabled)
+    }
+
+    @discardableResult
+    public func setTileTopTintMatchAccentColor(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileTopTintMatchAccentColor(enabled)
+    }
+
+    public func resetTileTopTintPreset() {
+        gameViewModel.resetTileTopTintPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -6655,6 +6695,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileEdgeTintPreset()
         gameViewModel.resetBoardEdgeTintPreset()
         gameViewModel.resetBoardTopTintPreset()
+        gameViewModel.resetTileTopTintPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

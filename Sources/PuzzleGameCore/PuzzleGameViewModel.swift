@@ -2288,7 +2288,7 @@ public struct PuzzleGameScreen: View {
             onResetComboBonusBanner: { viewModel.resetComboBonusBanner() },
             dailyStreakFreezeSnapshot: viewModel.dailyStreakFreezeSnapshot,
             dailyStreakFreezeError: viewModel.lastDailyStreakFreezeError,
-            onUseDailyStreakFreeze: { _ = viewModel.applyDailyStreakFreeze(dateKey: viewModel.activeDailyDateIdentifier ?? Self.utcDayFormatter.string(from: Date())) },
+            onUseDailyStreakFreeze: { _ = viewModel.applyDailyStreakFreeze(dateKey: viewModel.activeDailyDateIdentifier ?? PuzzleGameViewModel.utcDayFormatter.string(from: Date())) },
             onResetDailyStreakFreeze: { viewModel.resetDailyStreakFreeze() },
             tileThemeFavoritesSnapshot: viewModel.tileThemeFavoritesSnapshot,
             tileThemeFavoritesError: viewModel.lastTileThemeFavoritesError,

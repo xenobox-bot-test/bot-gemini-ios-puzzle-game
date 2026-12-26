@@ -230,6 +230,12 @@ import SwiftUI
 
 @available(macOS 11.0, iOS 14.0, *)
 public struct ComboStreakBadgeView: View {
+    public enum VisualState: Equatable {
+        case idle
+        case active
+        case personalBest
+    }
+
     public let snapshot: ComboStreakSnapshot
 
     public init(snapshot: ComboStreakSnapshot) {
@@ -238,6 +244,24 @@ public struct ComboStreakBadgeView: View {
 
     public var isPersonalBest: Bool {
         snapshot.currentCombo > 0 && snapshot.currentCombo >= snapshot.bestCombo
+    }
+
+    public var visualState: VisualState {
+        guard snapshot.isHighlightVisible else {
+            return .idle
+        }
+        return isPersonalBest ? .personalBest : .active
+    }
+
+    public var accentColor: Color {
+        switch visualState {
+        case .personalBest:
+            return .yellow
+        case .active:
+            return .orange
+        case .idle:
+            return .secondary
+        }
     }
 
     public var badgeText: String {
@@ -255,25 +279,37 @@ public struct ComboStreakBadgeView: View {
     }
 
     public var accessibilityHint: String {
-        snapshot.isHighlightVisible
-            ? "Keep merging tiles to extend your combo streak"
-            : "Merge tiles consecutively to start a combo streak"
+        switch visualState {
+        case .personalBest:
+            return "Personal best combo active. Keep merging tiles to set a new record"
+        case .active:
+            return "Keep merging tiles to extend your combo streak"
+        case .idle:
+            return "Merge tiles consecutively to start a combo streak"
+        }
     }
 
     public var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: snapshot.isHighlightVisible ? "flame.fill" : "sparkles")
+            Image(systemName: visualState == .personalBest ? "crown.fill" : (visualState == .active ? "flame.fill" : "sparkles"))
                 .font(.caption.weight(.bold))
-                .foregroundColor(snapshot.isHighlightVisible ? .orange : .secondary)
+                .foregroundColor(accentColor)
                 .accessibilityHidden(true)
             Text(badgeText)
                 .font(.caption.weight(.bold))
-                .foregroundColor(snapshot.isHighlightVisible ? .orange : .primary)
+                .foregroundColor(visualState == .idle ? .primary : accentColor)
                 .lineLimit(1)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background((snapshot.isHighlightVisible ? Color.orange : Color.secondary).opacity(0.14))
+        .background(accentColor.opacity(0.14))
+        .overlay(
+            Capsule()
+                .strokeBorder(
+                    visualState == .personalBest ? accentColor.opacity(0.55) : Color.clear,
+                    lineWidth: 1
+                )
+        )
         .clipShape(Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)

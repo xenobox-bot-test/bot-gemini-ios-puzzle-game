@@ -63,12 +63,23 @@ final class SessionTimerModeTests: XCTestCase {
         XCTAssertEqual(hiddenCard.visualState, .hidden)
         _ = hiddenCard.body
 
+        var didToggleSeconds = false
         let elapsedCard = SessionTimerModeCardView(
-            snapshot: SessionTimerModeSnapshot(style: .elapsed),
-            onSelectStyle: { _ in }
+            snapshot: SessionTimerModeSnapshot(style: .elapsed, showSeconds: true),
+            onSelectStyle: { _ in },
+            onToggleShowSeconds: { didToggleSeconds = true }
         )
         XCTAssertEqual(elapsedCard.visualState, .elapsed)
+        elapsedCard.onToggleShowSeconds?()
+        XCTAssertTrue(didToggleSeconds)
         _ = elapsedCard.body
+
+        let elapsedMinutesCard = SessionTimerModeCardView(
+            snapshot: SessionTimerModeSnapshot(style: .elapsed, showSeconds: false),
+            onToggleShowSeconds: {}
+        )
+        XCTAssertTrue(elapsedMinutesCard.accessibilitySummary.contains("minutes"))
+        _ = elapsedMinutesCard.body
 
         let countdownCard = SessionTimerModeCardView(
             snapshot: SessionTimerModeSnapshot(style: .countdown, countdownMinutes: 10),

@@ -19,6 +19,9 @@ final class SessionTimerModeIntegrationTests: XCTestCase {
         XCTAssertNil(rootView.sessionTimerModeError)
         _ = rootView.body
 
+        rootView.onToggleSessionTimerShowSeconds?()
+        XCTAssertTrue(assembly.sessionTimerModeSnapshot?.showSeconds ?? false)
+
         rootView.onSelectSessionTimerStyle?(.countdown)
         XCTAssertEqual(assembly.sessionTimerModeSnapshot?.style, .countdown)
 

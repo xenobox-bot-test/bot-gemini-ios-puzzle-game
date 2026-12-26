@@ -272,17 +272,23 @@ public final class WeeklyQuestController {
     }
 
     public func record(metric: WeeklyQuestMetric, delta: Int, on date: Date = Date()) {
-        snapshot.recordProgress(metric: metric, delta: delta, on: date)
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.recordProgress(metric: metric, delta: delta, on: date)
+        persist(next)
     }
 
     @discardableResult
     public func claim(questID: String, on date: Date = Date()) -> Int? {
-        switch snapshot.claimReward(questID: questID, on: date) {
+        guard lastError != .corruptedData else {
+            return nil
+        }
+        var next = snapshot
+        switch next.claimReward(questID: questID, on: date) {
         case .success(let coins):
-            lastError = nil
-            persist()
-            return coins
+            return persist(next) ? coins : nil
         case .failure(let error):
             lastError = error
             return nil
@@ -299,14 +305,22 @@ public final class WeeklyQuestController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: WeeklyQuestSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as WeeklyQuestError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

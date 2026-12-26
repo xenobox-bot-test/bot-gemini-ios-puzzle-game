@@ -101,9 +101,50 @@ final class BoardSnapshotGalleryTests: XCTestCase {
         )
         XCTAssertEqual(brokenController.lastError, .corruptedData)
         XCTAssertTrue(brokenController.snapshot.isEmpty)
+        brokenController.record(
+            BoardSnapshotRecord(
+                dateKey: "2026-12-26",
+                boardSize: 4,
+                score: 512,
+                highestTile: 64,
+                moveCount: 30
+            )
+        )
+        XCTAssertEqual(brokenController.lastError, .corruptedData)
+        XCTAssertTrue(brokenController.snapshot.isEmpty)
+        XCTAssertEqual(defaults.data(forKey: key), Data("invalid-json".utf8))
 
         brokenController.reset()
         XCTAssertNil(brokenController.lastError)
+    }
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        let store = InMemoryBoardSnapshotGalleryStore()
+        let controller = BoardSnapshotGalleryController(store: store, maxCapacity: 4)
+        controller.record(
+            BoardSnapshotRecord(
+                dateKey: "2026-12-25",
+                boardSize: 4,
+                score: 1024,
+                highestTile: 128,
+                moveCount: 80
+            )
+        )
+        XCTAssertEqual(controller.snapshot.records.count, 1)
+
+        store.shouldThrowOnSave = true
+        controller.record(
+            BoardSnapshotRecord(
+                dateKey: "2026-12-26",
+                boardSize: 4,
+                score: 2048,
+                highestTile: 256,
+                moveCount: 120
+            )
+        )
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot.records.count, 1)
+        XCTAssertEqual(controller.snapshot.bestScore, 1024)
     }
 
     #if canImport(SwiftUI)

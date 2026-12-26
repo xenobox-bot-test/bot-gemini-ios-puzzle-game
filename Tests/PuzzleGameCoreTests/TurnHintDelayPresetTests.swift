@@ -113,6 +113,8 @@ final class TurnHintDelayPresetTests: XCTestCase {
             snapshot: TurnHintDelayPresetSnapshot(preset: .off, shortenForBeginners: true, pauseWhenIdleOverLimit: true)
         )
         XCTAssertEqual(offCard.visualState, .disabled)
+        XCTAssertEqual(offCard.beginnerButtonLabel, "Beginner: Disabled")
+        XCTAssertEqual(offCard.idlePauseButtonLabel, "Idle Pause: Disabled")
         XCTAssertEqual(offCard.accessibilitySummary, "Turn hint delay: Off")
         _ = offCard.body
 
@@ -120,6 +122,8 @@ final class TurnHintDelayPresetTests: XCTestCase {
             snapshot: TurnHintDelayPresetSnapshot(preset: .fast)
         )
         XCTAssertEqual(fastCard.visualState, .responsive)
+        XCTAssertEqual(fastCard.beginnerButtonLabel, "Beginner: On")
+        XCTAssertEqual(fastCard.idlePauseButtonLabel, "Idle Pause: On")
         _ = fastCard.body
 
         var selectedPreset: TurnHintDelayOption?
@@ -132,6 +136,8 @@ final class TurnHintDelayPresetTests: XCTestCase {
             onTogglePauseWhenIdleOverLimit: { toggledIdle = true }
         )
         XCTAssertEqual(normalCard.visualState, .patient)
+        XCTAssertEqual(normalCard.beginnerButtonLabel, "Beginner: On")
+        XCTAssertEqual(normalCard.idlePauseButtonLabel, "Idle Pause: On")
         XCTAssertTrue(normalCard.accessibilitySummary.contains("Beginner boost enabled"))
         XCTAssertTrue(normalCard.accessibilitySummary.contains("Idle limit pause enabled"))
         normalCard.onSelectPreset?(.relaxed)

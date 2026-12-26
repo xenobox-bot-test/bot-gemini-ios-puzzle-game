@@ -110,6 +110,8 @@ final class VictoryConfettiPresetTests: XCTestCase {
             snapshot: VictoryConfettiPresetSnapshot(style: .off, reduceInLowPowerMode: true, respectReduceMotion: true)
         )
         XCTAssertEqual(offCard.visualState, .disabled)
+        XCTAssertEqual(offCard.ecoModeButtonLabel, "Eco Mode: Disabled")
+        XCTAssertEqual(offCard.motionSafeButtonLabel, "Motion Safe: Disabled")
         XCTAssertEqual(offCard.accessibilitySummary, "Victory confetti: Off")
         _ = offCard.body
 
@@ -117,6 +119,8 @@ final class VictoryConfettiPresetTests: XCTestCase {
             snapshot: VictoryConfettiPresetSnapshot(style: .classic)
         )
         XCTAssertEqual(classicCard.visualState, .festive)
+        XCTAssertEqual(classicCard.ecoModeButtonLabel, "Eco Mode: On")
+        XCTAssertEqual(classicCard.motionSafeButtonLabel, "Motion Safe: On")
         _ = classicCard.body
 
         var selectedStyle: VictoryConfettiOption?
@@ -129,6 +133,8 @@ final class VictoryConfettiPresetTests: XCTestCase {
             onToggleRespectReduceMotion: { toggledMotion = true }
         )
         XCTAssertEqual(goldCard.visualState, .grand)
+        XCTAssertEqual(goldCard.ecoModeButtonLabel, "Eco Mode: On")
+        XCTAssertEqual(goldCard.motionSafeButtonLabel, "Motion Safe: On")
         XCTAssertTrue(goldCard.accessibilitySummary.contains("Low power reduction enabled"))
         XCTAssertTrue(goldCard.accessibilitySummary.contains("Reduce motion respected"))
         goldCard.onSelectStyle?(.burst)

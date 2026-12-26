@@ -199,6 +199,16 @@ public struct PuzzleRootView: View {
     public let onToggleBoardRotationHintEnabled: (() -> Void)?
     public let onSelectBoardRotationHintDirection: ((BoardRotationDirection) -> Void)?
     public let onResetBoardRotationHint: (() -> Void)?
+    public let sessionTimerModeSnapshot: SessionTimerModeSnapshot?
+    public let sessionTimerModeError: SessionTimerModeError?
+    public let onSelectSessionTimerStyle: ((SessionTimerStyle) -> Void)?
+    public let onSelectSessionTimerCountdownMinutes: ((Int) -> Void)?
+    public let onResetSessionTimerMode: (() -> Void)?
+    public let quickRestartGuardSnapshot: QuickRestartGuardSnapshot?
+    public let quickRestartGuardError: QuickRestartGuardError?
+    public let onToggleQuickRestartGuardEnabled: (() -> Void)?
+    public let onSelectQuickRestartGuardThreshold: ((Int) -> Void)?
+    public let onResetQuickRestartGuard: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -391,6 +401,16 @@ public struct PuzzleRootView: View {
         onToggleBoardRotationHintEnabled: (() -> Void)? = nil,
         onSelectBoardRotationHintDirection: ((BoardRotationDirection) -> Void)? = nil,
         onResetBoardRotationHint: (() -> Void)? = nil,
+        sessionTimerModeSnapshot: SessionTimerModeSnapshot? = nil,
+        sessionTimerModeError: SessionTimerModeError? = nil,
+        onSelectSessionTimerStyle: ((SessionTimerStyle) -> Void)? = nil,
+        onSelectSessionTimerCountdownMinutes: ((Int) -> Void)? = nil,
+        onResetSessionTimerMode: (() -> Void)? = nil,
+        quickRestartGuardSnapshot: QuickRestartGuardSnapshot? = nil,
+        quickRestartGuardError: QuickRestartGuardError? = nil,
+        onToggleQuickRestartGuardEnabled: (() -> Void)? = nil,
+        onSelectQuickRestartGuardThreshold: ((Int) -> Void)? = nil,
+        onResetQuickRestartGuard: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -581,6 +601,16 @@ public struct PuzzleRootView: View {
         self.onToggleBoardRotationHintEnabled = onToggleBoardRotationHintEnabled
         self.onSelectBoardRotationHintDirection = onSelectBoardRotationHintDirection
         self.onResetBoardRotationHint = onResetBoardRotationHint
+        self.sessionTimerModeSnapshot = sessionTimerModeSnapshot
+        self.sessionTimerModeError = sessionTimerModeError
+        self.onSelectSessionTimerStyle = onSelectSessionTimerStyle
+        self.onSelectSessionTimerCountdownMinutes = onSelectSessionTimerCountdownMinutes
+        self.onResetSessionTimerMode = onResetSessionTimerMode
+        self.quickRestartGuardSnapshot = quickRestartGuardSnapshot
+        self.quickRestartGuardError = quickRestartGuardError
+        self.onToggleQuickRestartGuardEnabled = onToggleQuickRestartGuardEnabled
+        self.onSelectQuickRestartGuardThreshold = onSelectQuickRestartGuardThreshold
+        self.onResetQuickRestartGuard = onResetQuickRestartGuard
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -824,6 +854,8 @@ public struct PuzzleRootView: View {
         if tileThemeFavoritesError != nil { count += 1 }
         if milestoneAudioCuePreferencesError != nil { count += 1 }
         if boardRotationHintError != nil { count += 1 }
+        if sessionTimerModeError != nil { count += 1 }
+        if quickRestartGuardError != nil { count += 1 }
         return count
     }
 
@@ -1719,6 +1751,34 @@ public struct PuzzleRootView: View {
                     onDismiss: onDismissBoardRotationHint,
                     onToggleEnabled: onToggleBoardRotationHintEnabled,
                     onSelectDirection: onSelectBoardRotationHintDirection
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let sessionTimerModeError {
+                SessionTimerModeErrorBannerView(
+                    error: sessionTimerModeError,
+                    onReset: onResetSessionTimerMode
+                )
+            }
+            if let sessionTimerModeSnapshot {
+                SessionTimerModeCardView(
+                    snapshot: sessionTimerModeSnapshot,
+                    onSelectStyle: onSelectSessionTimerStyle,
+                    onSelectCountdownMinutes: onSelectSessionTimerCountdownMinutes
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let quickRestartGuardError {
+                QuickRestartGuardErrorBannerView(
+                    error: quickRestartGuardError,
+                    onReset: onResetQuickRestartGuard
+                )
+            }
+            if let quickRestartGuardSnapshot {
+                QuickRestartGuardCardView(
+                    snapshot: quickRestartGuardSnapshot,
+                    onToggleEnabled: onToggleQuickRestartGuardEnabled,
+                    onSelectThreshold: onSelectQuickRestartGuardThreshold
                 )
                 .opacity(secondaryChromeOpacity)
             }

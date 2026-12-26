@@ -102,6 +102,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMilestoneAudioCuePreferencesError: MilestoneAudioCuePreferencesError?
     @Published public private(set) var boardRotationHintSnapshot: BoardRotationHintSnapshot?
     @Published public private(set) var lastBoardRotationHintError: BoardRotationHintError?
+    @Published public private(set) var sessionTimerModeSnapshot: SessionTimerModeSnapshot?
+    @Published public private(set) var lastSessionTimerModeError: SessionTimerModeError?
+    @Published public private(set) var quickRestartGuardSnapshot: QuickRestartGuardSnapshot?
+    @Published public private(set) var lastQuickRestartGuardError: QuickRestartGuardError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -154,6 +158,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileThemeFavoritesController: TileThemeFavoritesController?
     public let milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController?
     public let boardRotationHintController: BoardRotationHintController?
+    public let sessionTimerModeController: SessionTimerModeController?
+    public let quickRestartGuardController: QuickRestartGuardController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -326,7 +332,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         dailyStreakFreezeController: DailyStreakFreezeController? = nil,
         tileThemeFavoritesController: TileThemeFavoritesController? = nil,
         milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController? = nil,
-        boardRotationHintController: BoardRotationHintController? = nil
+        boardRotationHintController: BoardRotationHintController? = nil,
+        sessionTimerModeController: SessionTimerModeController? = nil,
+        quickRestartGuardController: QuickRestartGuardController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -462,6 +470,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardRotationHintController = boardRotationHintController
         self.boardRotationHintSnapshot = boardRotationHintController?.snapshot
         self.lastBoardRotationHintError = boardRotationHintController?.lastError
+        self.sessionTimerModeController = sessionTimerModeController
+        self.sessionTimerModeSnapshot = sessionTimerModeController?.snapshot
+        self.lastSessionTimerModeError = sessionTimerModeController?.lastError
+        self.quickRestartGuardController = quickRestartGuardController
+        self.quickRestartGuardSnapshot = quickRestartGuardController?.snapshot
+        self.lastQuickRestartGuardError = quickRestartGuardController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1837,6 +1851,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardRotationHintError = boardRotationHintController?.lastError
     }
 
+    @discardableResult
+    public func selectSessionTimerStyle(_ style: SessionTimerStyle) -> Bool {
+        let didSelect = sessionTimerModeController?.selectStyle(style) ?? false
+        sessionTimerModeSnapshot = sessionTimerModeController?.snapshot
+        lastSessionTimerModeError = sessionTimerModeController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setSessionTimerCountdownMinutes(_ minutes: Int) -> Bool {
+        let didUpdate = sessionTimerModeController?.setCountdownMinutes(minutes) ?? false
+        sessionTimerModeSnapshot = sessionTimerModeController?.snapshot
+        lastSessionTimerModeError = sessionTimerModeController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setSessionTimerShowSeconds(_ showSeconds: Bool) -> Bool {
+        let didUpdate = sessionTimerModeController?.setShowSeconds(showSeconds) ?? false
+        sessionTimerModeSnapshot = sessionTimerModeController?.snapshot
+        lastSessionTimerModeError = sessionTimerModeController?.lastError
+        return didUpdate
+    }
+
+    public func resetSessionTimerMode() {
+        sessionTimerModeController?.reset()
+        sessionTimerModeSnapshot = sessionTimerModeController?.snapshot
+        lastSessionTimerModeError = sessionTimerModeController?.lastError
+    }
+
+    @discardableResult
+    public func setQuickRestartGuardEnabled(_ isEnabled: Bool) -> Bool {
+        let didUpdate = quickRestartGuardController?.setEnabled(isEnabled) ?? false
+        quickRestartGuardSnapshot = quickRestartGuardController?.snapshot
+        lastQuickRestartGuardError = quickRestartGuardController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setQuickRestartGuardMinimumScoreThreshold(_ threshold: Int) -> Bool {
+        let didUpdate = quickRestartGuardController?.setMinimumScoreThreshold(threshold) ?? false
+        quickRestartGuardSnapshot = quickRestartGuardController?.snapshot
+        lastQuickRestartGuardError = quickRestartGuardController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func recordPreventedQuickRestart() -> Bool {
+        let didRecord = quickRestartGuardController?.recordPreventedRestart() ?? false
+        quickRestartGuardSnapshot = quickRestartGuardController?.snapshot
+        lastQuickRestartGuardError = quickRestartGuardController?.lastError
+        return didRecord
+    }
+
+    public func resetQuickRestartGuard() {
+        quickRestartGuardController?.reset()
+        quickRestartGuardSnapshot = quickRestartGuardController?.snapshot
+        lastQuickRestartGuardError = quickRestartGuardController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2389,6 +2463,16 @@ public struct PuzzleGameScreen: View {
             onToggleBoardRotationHintEnabled: { let current = viewModel.boardRotationHintSnapshot?.isEnabled ?? true; _ = viewModel.setBoardRotationHintEnabled(!current) },
             onSelectBoardRotationHintDirection: { _ = viewModel.selectBoardRotationHintDirection($0) },
             onResetBoardRotationHint: { viewModel.resetBoardRotationHint() },
+            sessionTimerModeSnapshot: viewModel.sessionTimerModeSnapshot,
+            sessionTimerModeError: viewModel.lastSessionTimerModeError,
+            onSelectSessionTimerStyle: { _ = viewModel.selectSessionTimerStyle($0) },
+            onSelectSessionTimerCountdownMinutes: { _ = viewModel.setSessionTimerCountdownMinutes($0) },
+            onResetSessionTimerMode: { viewModel.resetSessionTimerMode() },
+            quickRestartGuardSnapshot: viewModel.quickRestartGuardSnapshot,
+            quickRestartGuardError: viewModel.lastQuickRestartGuardError,
+            onToggleQuickRestartGuardEnabled: { let current = viewModel.quickRestartGuardSnapshot?.isEnabled ?? true; _ = viewModel.setQuickRestartGuardEnabled(!current) },
+            onSelectQuickRestartGuardThreshold: { _ = viewModel.setQuickRestartGuardMinimumScoreThreshold($0) },
+            onResetQuickRestartGuard: { viewModel.resetQuickRestartGuard() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

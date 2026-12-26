@@ -722,6 +722,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardDepthRimFollowScoreTier: (() -> Void)?
     public let onToggleBoardDepthRimDimInLowPowerMode: (() -> Void)?
     public let onResetBoardDepthRimPreset: (() -> Void)?
+    public let boardVignetteEdgePresetSnapshot: BoardVignetteEdgePresetSnapshot?
+    public let boardVignetteEdgePresetError: BoardVignetteEdgePresetError?
+    public let onSelectBoardVignetteEdgeStyle: ((BoardVignetteEdgeStyle) -> Void)?
+    public let onToggleBoardVignetteEdgeMatchBoardTheme: (() -> Void)?
+    public let onToggleBoardVignetteEdgeSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardVignetteEdgePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1437,6 +1443,12 @@ public struct PuzzleRootView: View {
         onToggleBoardDepthRimFollowScoreTier: (() -> Void)? = nil,
         onToggleBoardDepthRimDimInLowPowerMode: (() -> Void)? = nil,
         onResetBoardDepthRimPreset: (() -> Void)? = nil,
+        boardVignetteEdgePresetSnapshot: BoardVignetteEdgePresetSnapshot? = nil,
+        boardVignetteEdgePresetError: BoardVignetteEdgePresetError? = nil,
+        onSelectBoardVignetteEdgeStyle: ((BoardVignetteEdgeStyle) -> Void)? = nil,
+        onToggleBoardVignetteEdgeMatchBoardTheme: (() -> Void)? = nil,
+        onToggleBoardVignetteEdgeSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardVignetteEdgePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2150,6 +2162,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardDepthRimFollowScoreTier = onToggleBoardDepthRimFollowScoreTier
         self.onToggleBoardDepthRimDimInLowPowerMode = onToggleBoardDepthRimDimInLowPowerMode
         self.onResetBoardDepthRimPreset = onResetBoardDepthRimPreset
+        self.boardVignetteEdgePresetSnapshot = boardVignetteEdgePresetSnapshot
+        self.boardVignetteEdgePresetError = boardVignetteEdgePresetError
+        self.onSelectBoardVignetteEdgeStyle = onSelectBoardVignetteEdgeStyle
+        self.onToggleBoardVignetteEdgeMatchBoardTheme = onToggleBoardVignetteEdgeMatchBoardTheme
+        self.onToggleBoardVignetteEdgeSoftenInDarkMode = onToggleBoardVignetteEdgeSoftenInDarkMode
+        self.onResetBoardVignetteEdgePreset = onResetBoardVignetteEdgePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2481,6 +2499,7 @@ public struct PuzzleRootView: View {
         if boardPanelTintPresetError != nil { count += 1 }
         if tileAccentFramePresetError != nil { count += 1 }
         if boardDepthRimPresetError != nil { count += 1 }
+        if boardVignetteEdgePresetError != nil { count += 1 }
         return count
     }
 
@@ -4711,6 +4730,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardDepthRimStyle,
                     onToggleFollowScoreTier: onToggleBoardDepthRimFollowScoreTier,
                     onToggleDimInLowPowerMode: onToggleBoardDepthRimDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardVignetteEdgePresetError {
+                BoardVignetteEdgePresetErrorBannerView(
+                    error: boardVignetteEdgePresetError,
+                    onReset: onResetBoardVignetteEdgePreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardVignetteEdgePresetSnapshot {
+                BoardVignetteEdgePresetCardView(
+                    snapshot: boardVignetteEdgePresetSnapshot,
+                    onSelectStyle: onSelectBoardVignetteEdgeStyle,
+                    onToggleMatchBoardTheme: onToggleBoardVignetteEdgeMatchBoardTheme,
+                    onToggleSoftenInDarkMode: onToggleBoardVignetteEdgeSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

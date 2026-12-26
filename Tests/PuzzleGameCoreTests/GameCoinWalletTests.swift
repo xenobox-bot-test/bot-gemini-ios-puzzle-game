@@ -83,6 +83,66 @@ final class GameCoinWalletTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        let suiteName = "GameCoinWalletTests.guards.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: suiteName) else {
+            XCTFail("Failed to create isolated UserDefaults suite")
+            return
+        }
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let key = "test.coin_wallet.corrupt.v1"
+        defaults.set(Data("corrupt".utf8), forKey: key)
+        let corruptStore = UserDefaultsCoinWalletStore(userDefaults: defaults, key: key)
+        let corruptController = CoinWalletController(store: corruptStore, startingBalance: 50)
+        XCTAssertEqual(corruptController.lastError, .corruptedData)
+        XCTAssertFalse(corruptController.earn(25, kind: .dailyBonus))
+        XCTAssertFalse(corruptController.spend(10, kind: .hintPurchase))
+        XCTAssertEqual(corruptController.lastError, .corruptedData)
+        XCTAssertEqual(corruptController.snapshot.balance, 50)
+        XCTAssertEqual(defaults.data(forKey: key), Data("corrupt".utf8))
+
+        final class FailingSaveStore: CoinWalletStore {
+            enum SimulatedError: Error {
+                case diskFull
+            }
+
+            var shouldFail = false
+            var stored: CoinWalletSnapshot?
+
+            func load() throws -> CoinWalletSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: CoinWalletSnapshot) throws {
+                if shouldFail {
+                    throw SimulatedError.diskFull
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let failingStore = FailingSaveStore()
+        let controller = CoinWalletController(store: failingStore, startingBalance: 100)
+        XCTAssertTrue(controller.earn(50, kind: .gameReward))
+        XCTAssertEqual(controller.snapshot.balance, 150)
+
+        failingStore.shouldFail = true
+        XCTAssertFalse(controller.earn(25, kind: .milestoneBonus))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(controller.snapshot.balance, 150)
+        XCTAssertEqual(controller.snapshot.lifetimeEarned, 150)
+        XCTAssertFalse(controller.spend(40, kind: .powerUpPurchase))
+        XCTAssertEqual(controller.snapshot.balance, 150)
+        XCTAssertEqual(controller.snapshot.lifetimeSpent, 0)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCoinWalletBadgeViewFormatting() {

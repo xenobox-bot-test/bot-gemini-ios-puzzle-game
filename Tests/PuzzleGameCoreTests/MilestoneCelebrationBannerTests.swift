@@ -137,6 +137,62 @@ final class MilestoneCelebrationBannerTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingMilestoneCelebrationStore: MilestoneCelebrationStore {
+            var stored = MilestoneCelebrationSnapshot()
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> MilestoneCelebrationSnapshot {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: MilestoneCelebrationSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = MilestoneCelebrationSnapshot()
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let corruptedStore = FailingMilestoneCelebrationStore()
+        corruptedStore.loadError = MilestoneCelebrationError.corruptedData
+        let corruptedController = MilestoneCelebrationController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.triggerIfNew(milestone: 512))
+        XCTAssertFalse(corruptedController.dismissActive())
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot, MilestoneCelebrationSnapshot())
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.triggerIfNew(milestone: 512))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingMilestoneCelebrationStore()
+        let saveFailController = MilestoneCelebrationController(store: saveFailStore)
+        XCTAssertTrue(saveFailController.triggerIfNew(milestone: 256))
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = MilestoneCelebrationError.saveFailed
+        XCTAssertFalse(saveFailController.triggerIfNew(milestone: 512))
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testBannerViewVisualStateAndAccessibilitySummary() {

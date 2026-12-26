@@ -54,6 +54,64 @@ final class TilePaletteAccessibilityTests: XCTestCase {
         XCTAssertEqual(brokenController.snapshot.paletteMode, .standard)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingTilePaletteAccessibilityStore: TilePaletteAccessibilityStore {
+            var stored: TilePaletteAccessibilitySnapshot?
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> TilePaletteAccessibilitySnapshot? {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: TilePaletteAccessibilitySnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let corruptedStore = FailingTilePaletteAccessibilityStore()
+        corruptedStore.loadError = TilePaletteAccessibilityError.corruptedData
+        let corruptedController = TilePaletteAccessibilityController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.selectPaletteMode(.highContrast)
+        corruptedController.setUsesBoldLabels(true)
+        corruptedController.setReducesMotion(true)
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertTrue(corruptedController.snapshot.isDefault)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        corruptedController.selectPaletteMode(.highContrast)
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+        XCTAssertEqual(corruptedController.snapshot.paletteMode, .highContrast)
+
+        let saveFailStore = FailingTilePaletteAccessibilityStore()
+        let saveFailController = TilePaletteAccessibilityController(store: saveFailStore)
+        saveFailController.selectPaletteMode(.deuteranopia)
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = NSError(domain: "TilePaletteAccessibilityTests", code: 1)
+        saveFailController.setUsesBoldLabels(true)
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardSummaryText() {

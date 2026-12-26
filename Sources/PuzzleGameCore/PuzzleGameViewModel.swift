@@ -278,6 +278,12 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileAccentFramePresetError: TileAccentFramePresetError?
     @Published public private(set) var boardDepthRimPresetSnapshot: BoardDepthRimPresetSnapshot?
     @Published public private(set) var lastBoardDepthRimPresetError: BoardDepthRimPresetError?
+    @Published public private(set) var boardVignetteEdgePresetSnapshot: BoardVignetteEdgePresetSnapshot?
+    @Published public private(set) var lastBoardVignetteEdgePresetError: BoardVignetteEdgePresetError?
+    @Published public private(set) var tileFrostTintPresetSnapshot: TileFrostTintPresetSnapshot?
+    @Published public private(set) var lastTileFrostTintPresetError: TileFrostTintPresetError?
+    @Published public private(set) var boardInlayLinePresetSnapshot: BoardInlayLinePresetSnapshot?
+    @Published public private(set) var lastBoardInlayLinePresetError: BoardInlayLinePresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -418,6 +424,9 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardPanelTintPresetController: BoardPanelTintPresetController?
     public let tileAccentFramePresetController: TileAccentFramePresetController?
     public let boardDepthRimPresetController: BoardDepthRimPresetController?
+    public let boardVignetteEdgePresetController: BoardVignetteEdgePresetController?
+    public let tileFrostTintPresetController: TileFrostTintPresetController?
+    public let boardInlayLinePresetController: BoardInlayLinePresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -678,7 +687,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardEdgeTrimPresetController: BoardEdgeTrimPresetController? = nil,
         boardPanelTintPresetController: BoardPanelTintPresetController? = nil,
         tileAccentFramePresetController: TileAccentFramePresetController? = nil,
-        boardDepthRimPresetController: BoardDepthRimPresetController? = nil
+        boardDepthRimPresetController: BoardDepthRimPresetController? = nil,
+        boardVignetteEdgePresetController: BoardVignetteEdgePresetController? = nil,
+        tileFrostTintPresetController: TileFrostTintPresetController? = nil,
+        boardInlayLinePresetController: BoardInlayLinePresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1078,6 +1090,15 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardDepthRimPresetController = boardDepthRimPresetController
         self.boardDepthRimPresetSnapshot = boardDepthRimPresetController?.snapshot
         self.lastBoardDepthRimPresetError = boardDepthRimPresetController?.lastError
+        self.boardVignetteEdgePresetController = boardVignetteEdgePresetController
+        self.boardVignetteEdgePresetSnapshot = boardVignetteEdgePresetController?.snapshot
+        self.lastBoardVignetteEdgePresetError = boardVignetteEdgePresetController?.lastError
+        self.tileFrostTintPresetController = tileFrostTintPresetController
+        self.tileFrostTintPresetSnapshot = tileFrostTintPresetController?.snapshot
+        self.lastTileFrostTintPresetError = tileFrostTintPresetController?.lastError
+        self.boardInlayLinePresetController = boardInlayLinePresetController
+        self.boardInlayLinePresetSnapshot = boardInlayLinePresetController?.snapshot
+        self.lastBoardInlayLinePresetError = boardInlayLinePresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -5097,6 +5118,96 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardDepthRimPresetError = boardDepthRimPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardVignetteEdgeStyle(_ style: BoardVignetteEdgeStyle) -> Bool {
+        let didSelect = boardVignetteEdgePresetController?.selectStyle(style) ?? false
+        boardVignetteEdgePresetSnapshot = boardVignetteEdgePresetController?.snapshot
+        lastBoardVignetteEdgePresetError = boardVignetteEdgePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardVignetteEdgeMatchBoardTheme(_ enabled: Bool) -> Bool {
+        let didUpdate = boardVignetteEdgePresetController?.setMatchBoardTheme(enabled) ?? false
+        boardVignetteEdgePresetSnapshot = boardVignetteEdgePresetController?.snapshot
+        lastBoardVignetteEdgePresetError = boardVignetteEdgePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardVignetteEdgeSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardVignetteEdgePresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardVignetteEdgePresetSnapshot = boardVignetteEdgePresetController?.snapshot
+        lastBoardVignetteEdgePresetError = boardVignetteEdgePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardVignetteEdgePreset() {
+        boardVignetteEdgePresetController?.reset()
+        boardVignetteEdgePresetSnapshot = boardVignetteEdgePresetController?.snapshot
+        lastBoardVignetteEdgePresetError = boardVignetteEdgePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileFrostTintStyle(_ style: TileFrostTintStyle) -> Bool {
+        let didSelect = tileFrostTintPresetController?.selectStyle(style) ?? false
+        tileFrostTintPresetSnapshot = tileFrostTintPresetController?.snapshot
+        lastTileFrostTintPresetError = tileFrostTintPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileFrostTintEmphasizeHighTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileFrostTintPresetController?.setEmphasizeHighTiles(enabled) ?? false
+        tileFrostTintPresetSnapshot = tileFrostTintPresetController?.snapshot
+        lastTileFrostTintPresetError = tileFrostTintPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileFrostTintSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileFrostTintPresetController?.setSoftenInDarkMode(enabled) ?? false
+        tileFrostTintPresetSnapshot = tileFrostTintPresetController?.snapshot
+        lastTileFrostTintPresetError = tileFrostTintPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileFrostTintPreset() {
+        tileFrostTintPresetController?.reset()
+        tileFrostTintPresetSnapshot = tileFrostTintPresetController?.snapshot
+        lastTileFrostTintPresetError = tileFrostTintPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardInlayLineStyle(_ style: BoardInlayLineStyle) -> Bool {
+        let didSelect = boardInlayLinePresetController?.selectStyle(style) ?? false
+        boardInlayLinePresetSnapshot = boardInlayLinePresetController?.snapshot
+        lastBoardInlayLinePresetError = boardInlayLinePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardInlayLineFollowScoreTier(_ enabled: Bool) -> Bool {
+        let didUpdate = boardInlayLinePresetController?.setFollowScoreTier(enabled) ?? false
+        boardInlayLinePresetSnapshot = boardInlayLinePresetController?.snapshot
+        lastBoardInlayLinePresetError = boardInlayLinePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardInlayLineDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardInlayLinePresetController?.setDimInLowPowerMode(enabled) ?? false
+        boardInlayLinePresetSnapshot = boardInlayLinePresetController?.snapshot
+        lastBoardInlayLinePresetError = boardInlayLinePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardInlayLinePreset() {
+        boardInlayLinePresetController?.reset()
+        boardInlayLinePresetSnapshot = boardInlayLinePresetController?.snapshot
+        lastBoardInlayLinePresetError = boardInlayLinePresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -6172,6 +6283,24 @@ public struct PuzzleGameScreen: View {
             onToggleBoardDepthRimFollowScoreTier: { let current = viewModel.boardDepthRimPresetSnapshot?.followScoreTier ?? true; _ = viewModel.setBoardDepthRimFollowScoreTier(!current) },
             onToggleBoardDepthRimDimInLowPowerMode: { let current = viewModel.boardDepthRimPresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardDepthRimDimInLowPowerMode(!current) },
             onResetBoardDepthRimPreset: { viewModel.resetBoardDepthRimPreset() },
+            boardVignetteEdgePresetSnapshot: viewModel.boardVignetteEdgePresetSnapshot,
+            boardVignetteEdgePresetError: viewModel.lastBoardVignetteEdgePresetError,
+            onSelectBoardVignetteEdgeStyle: { _ = viewModel.selectBoardVignetteEdgeStyle($0) },
+            onToggleBoardVignetteEdgeMatchBoardTheme: { let current = viewModel.boardVignetteEdgePresetSnapshot?.matchBoardTheme ?? true; _ = viewModel.setBoardVignetteEdgeMatchBoardTheme(!current) },
+            onToggleBoardVignetteEdgeSoftenInDarkMode: { let current = viewModel.boardVignetteEdgePresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardVignetteEdgeSoftenInDarkMode(!current) },
+            onResetBoardVignetteEdgePreset: { viewModel.resetBoardVignetteEdgePreset() },
+            tileFrostTintPresetSnapshot: viewModel.tileFrostTintPresetSnapshot,
+            tileFrostTintPresetError: viewModel.lastTileFrostTintPresetError,
+            onSelectTileFrostTintStyle: { _ = viewModel.selectTileFrostTintStyle($0) },
+            onToggleTileFrostTintEmphasizeHighTiles: { let current = viewModel.tileFrostTintPresetSnapshot?.emphasizeHighTiles ?? true; _ = viewModel.setTileFrostTintEmphasizeHighTiles(!current) },
+            onToggleTileFrostTintSoftenInDarkMode: { let current = viewModel.tileFrostTintPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileFrostTintSoftenInDarkMode(!current) },
+            onResetTileFrostTintPreset: { viewModel.resetTileFrostTintPreset() },
+            boardInlayLinePresetSnapshot: viewModel.boardInlayLinePresetSnapshot,
+            boardInlayLinePresetError: viewModel.lastBoardInlayLinePresetError,
+            onSelectBoardInlayLineStyle: { _ = viewModel.selectBoardInlayLineStyle($0) },
+            onToggleBoardInlayLineFollowScoreTier: { let current = viewModel.boardInlayLinePresetSnapshot?.followScoreTier ?? true; _ = viewModel.setBoardInlayLineFollowScoreTier(!current) },
+            onToggleBoardInlayLineDimInLowPowerMode: { let current = viewModel.boardInlayLinePresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardInlayLineDimInLowPowerMode(!current) },
+            onResetBoardInlayLinePreset: { viewModel.resetBoardInlayLinePreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

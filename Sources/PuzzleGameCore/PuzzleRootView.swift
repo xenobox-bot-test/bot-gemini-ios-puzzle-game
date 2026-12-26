@@ -722,6 +722,24 @@ public struct PuzzleRootView: View {
     public let onToggleBoardDepthRimFollowScoreTier: (() -> Void)?
     public let onToggleBoardDepthRimDimInLowPowerMode: (() -> Void)?
     public let onResetBoardDepthRimPreset: (() -> Void)?
+    public let boardVignetteEdgePresetSnapshot: BoardVignetteEdgePresetSnapshot?
+    public let boardVignetteEdgePresetError: BoardVignetteEdgePresetError?
+    public let onSelectBoardVignetteEdgeStyle: ((BoardVignetteEdgeStyle) -> Void)?
+    public let onToggleBoardVignetteEdgeMatchBoardTheme: (() -> Void)?
+    public let onToggleBoardVignetteEdgeSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardVignetteEdgePreset: (() -> Void)?
+    public let tileFrostTintPresetSnapshot: TileFrostTintPresetSnapshot?
+    public let tileFrostTintPresetError: TileFrostTintPresetError?
+    public let onSelectTileFrostTintStyle: ((TileFrostTintStyle) -> Void)?
+    public let onToggleTileFrostTintEmphasizeHighTiles: (() -> Void)?
+    public let onToggleTileFrostTintSoftenInDarkMode: (() -> Void)?
+    public let onResetTileFrostTintPreset: (() -> Void)?
+    public let boardInlayLinePresetSnapshot: BoardInlayLinePresetSnapshot?
+    public let boardInlayLinePresetError: BoardInlayLinePresetError?
+    public let onSelectBoardInlayLineStyle: ((BoardInlayLineStyle) -> Void)?
+    public let onToggleBoardInlayLineFollowScoreTier: (() -> Void)?
+    public let onToggleBoardInlayLineDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardInlayLinePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1437,6 +1455,24 @@ public struct PuzzleRootView: View {
         onToggleBoardDepthRimFollowScoreTier: (() -> Void)? = nil,
         onToggleBoardDepthRimDimInLowPowerMode: (() -> Void)? = nil,
         onResetBoardDepthRimPreset: (() -> Void)? = nil,
+        boardVignetteEdgePresetSnapshot: BoardVignetteEdgePresetSnapshot? = nil,
+        boardVignetteEdgePresetError: BoardVignetteEdgePresetError? = nil,
+        onSelectBoardVignetteEdgeStyle: ((BoardVignetteEdgeStyle) -> Void)? = nil,
+        onToggleBoardVignetteEdgeMatchBoardTheme: (() -> Void)? = nil,
+        onToggleBoardVignetteEdgeSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardVignetteEdgePreset: (() -> Void)? = nil,
+        tileFrostTintPresetSnapshot: TileFrostTintPresetSnapshot? = nil,
+        tileFrostTintPresetError: TileFrostTintPresetError? = nil,
+        onSelectTileFrostTintStyle: ((TileFrostTintStyle) -> Void)? = nil,
+        onToggleTileFrostTintEmphasizeHighTiles: (() -> Void)? = nil,
+        onToggleTileFrostTintSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileFrostTintPreset: (() -> Void)? = nil,
+        boardInlayLinePresetSnapshot: BoardInlayLinePresetSnapshot? = nil,
+        boardInlayLinePresetError: BoardInlayLinePresetError? = nil,
+        onSelectBoardInlayLineStyle: ((BoardInlayLineStyle) -> Void)? = nil,
+        onToggleBoardInlayLineFollowScoreTier: (() -> Void)? = nil,
+        onToggleBoardInlayLineDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardInlayLinePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2150,6 +2186,24 @@ public struct PuzzleRootView: View {
         self.onToggleBoardDepthRimFollowScoreTier = onToggleBoardDepthRimFollowScoreTier
         self.onToggleBoardDepthRimDimInLowPowerMode = onToggleBoardDepthRimDimInLowPowerMode
         self.onResetBoardDepthRimPreset = onResetBoardDepthRimPreset
+        self.boardVignetteEdgePresetSnapshot = boardVignetteEdgePresetSnapshot
+        self.boardVignetteEdgePresetError = boardVignetteEdgePresetError
+        self.onSelectBoardVignetteEdgeStyle = onSelectBoardVignetteEdgeStyle
+        self.onToggleBoardVignetteEdgeMatchBoardTheme = onToggleBoardVignetteEdgeMatchBoardTheme
+        self.onToggleBoardVignetteEdgeSoftenInDarkMode = onToggleBoardVignetteEdgeSoftenInDarkMode
+        self.onResetBoardVignetteEdgePreset = onResetBoardVignetteEdgePreset
+        self.tileFrostTintPresetSnapshot = tileFrostTintPresetSnapshot
+        self.tileFrostTintPresetError = tileFrostTintPresetError
+        self.onSelectTileFrostTintStyle = onSelectTileFrostTintStyle
+        self.onToggleTileFrostTintEmphasizeHighTiles = onToggleTileFrostTintEmphasizeHighTiles
+        self.onToggleTileFrostTintSoftenInDarkMode = onToggleTileFrostTintSoftenInDarkMode
+        self.onResetTileFrostTintPreset = onResetTileFrostTintPreset
+        self.boardInlayLinePresetSnapshot = boardInlayLinePresetSnapshot
+        self.boardInlayLinePresetError = boardInlayLinePresetError
+        self.onSelectBoardInlayLineStyle = onSelectBoardInlayLineStyle
+        self.onToggleBoardInlayLineFollowScoreTier = onToggleBoardInlayLineFollowScoreTier
+        self.onToggleBoardInlayLineDimInLowPowerMode = onToggleBoardInlayLineDimInLowPowerMode
+        self.onResetBoardInlayLinePreset = onResetBoardInlayLinePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2481,6 +2535,9 @@ public struct PuzzleRootView: View {
         if boardPanelTintPresetError != nil { count += 1 }
         if tileAccentFramePresetError != nil { count += 1 }
         if boardDepthRimPresetError != nil { count += 1 }
+        if boardVignetteEdgePresetError != nil { count += 1 }
+        if tileFrostTintPresetError != nil { count += 1 }
+        if boardInlayLinePresetError != nil { count += 1 }
         return count
     }
 
@@ -4711,6 +4768,54 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardDepthRimStyle,
                     onToggleFollowScoreTier: onToggleBoardDepthRimFollowScoreTier,
                     onToggleDimInLowPowerMode: onToggleBoardDepthRimDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardVignetteEdgePresetError {
+                BoardVignetteEdgePresetErrorBannerView(
+                    error: boardVignetteEdgePresetError,
+                    onReset: onResetBoardVignetteEdgePreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardVignetteEdgePresetSnapshot {
+                BoardVignetteEdgePresetCardView(
+                    snapshot: boardVignetteEdgePresetSnapshot,
+                    onSelectStyle: onSelectBoardVignetteEdgeStyle,
+                    onToggleMatchBoardTheme: onToggleBoardVignetteEdgeMatchBoardTheme,
+                    onToggleSoftenInDarkMode: onToggleBoardVignetteEdgeSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileFrostTintPresetError {
+                TileFrostTintPresetErrorBannerView(
+                    error: tileFrostTintPresetError,
+                    onReset: onResetTileFrostTintPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileFrostTintPresetSnapshot {
+                TileFrostTintPresetCardView(
+                    snapshot: tileFrostTintPresetSnapshot,
+                    onSelectStyle: onSelectTileFrostTintStyle,
+                    onToggleEmphasizeHighTiles: onToggleTileFrostTintEmphasizeHighTiles,
+                    onToggleSoftenInDarkMode: onToggleTileFrostTintSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInlayLinePresetError {
+                BoardInlayLinePresetErrorBannerView(
+                    error: boardInlayLinePresetError,
+                    onReset: onResetBoardInlayLinePreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInlayLinePresetSnapshot {
+                BoardInlayLinePresetCardView(
+                    snapshot: boardInlayLinePresetSnapshot,
+                    onSelectStyle: onSelectBoardInlayLineStyle,
+                    onToggleFollowScoreTier: onToggleBoardInlayLineFollowScoreTier,
+                    onToggleDimInLowPowerMode: onToggleBoardInlayLineDimInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

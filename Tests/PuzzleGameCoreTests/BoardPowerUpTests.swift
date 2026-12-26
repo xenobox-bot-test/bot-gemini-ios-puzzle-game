@@ -85,6 +85,68 @@ final class BoardPowerUpTests: XCTestCase {
         XCTAssertNil(try store.load())
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        let suiteName = "BoardPowerUpTests.guards.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: suiteName) else {
+            XCTFail("Failed to create isolated UserDefaults suite")
+            return
+        }
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let key = "test.power_ups.corrupt.v1"
+        defaults.set(Data("bad".utf8), forKey: key)
+        let corruptStore = UserDefaultsBoardPowerUpStore(userDefaults: defaults, key: key)
+        let corruptController = BoardPowerUpController(store: corruptStore)
+        XCTAssertEqual(corruptController.lastStoreError, .corruptedData)
+
+        corruptController.grant(.shuffle, amount: 2)
+        XCTAssertFalse(corruptController.consume(.shuffle))
+        let board = GameBoard(cells: [[4, 2], [8, 0]])
+        XCTAssertNil(corruptController.applyRemoveLowestTile(to: board))
+        XCTAssertEqual(corruptController.lastStoreError, .corruptedData)
+        XCTAssertEqual(corruptController.snapshot.count(for: .shuffle), 2)
+        XCTAssertEqual(defaults.data(forKey: key), Data("bad".utf8))
+
+        final class FailingSaveStore: BoardPowerUpStore {
+            enum SimulatedError: Error {
+                case diskFull
+            }
+
+            var shouldFail = false
+            var stored: BoardPowerUpInventorySnapshot?
+
+            func load() throws -> BoardPowerUpInventorySnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: BoardPowerUpInventorySnapshot) throws {
+                if shouldFail {
+                    throw SimulatedError.diskFull
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let failingStore = FailingSaveStore()
+        let controller = BoardPowerUpController(store: failingStore)
+        XCTAssertEqual(controller.snapshot.count(for: .removeLowestTile), 2)
+
+        failingStore.shouldFail = true
+        controller.grant(.shuffle, amount: 3)
+        XCTAssertEqual(controller.lastStoreError, .corruptedData)
+        XCTAssertEqual(controller.snapshot.count(for: .shuffle), 2)
+        XCTAssertFalse(controller.consume(.shuffle))
+        XCTAssertEqual(controller.snapshot.count(for: .shuffle), 2)
+        XCTAssertNil(controller.applyRemoveLowestTile(to: board))
+        XCTAssertEqual(controller.snapshot.count(for: .removeLowestTile), 2)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testPowerUpBarViewEnabledStatesAndAccessibility() {

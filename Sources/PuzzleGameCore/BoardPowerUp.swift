@@ -211,30 +211,41 @@ public final class BoardPowerUpController {
     }
 
     public func grant(_ type: BoardPowerUpType, amount: Int = 1) {
-        guard amount > 0 else {
+        guard lastStoreError != .corruptedData, amount > 0 else {
             return
         }
-        snapshot.grant(type, amount: amount)
-        lastUsageError = nil
-        persist()
+        var next = snapshot
+        next.grant(type, amount: amount)
+        if persist(next) {
+            lastUsageError = nil
+        }
     }
 
     @discardableResult
     public func consume(_ type: BoardPowerUpType, isBoardFinished: Bool = false) -> Bool {
+        guard lastStoreError != .corruptedData else {
+            return false
+        }
         if isBoardFinished {
             lastUsageError = .boardFinished
             return false
         }
-        guard snapshot.consume(type) else {
+        var next = snapshot
+        guard next.consume(type) else {
             lastUsageError = .outOfStock(type)
             return false
         }
+        guard persist(next) else {
+            return false
+        }
         lastUsageError = nil
-        persist()
         return true
     }
 
     public func applyRemoveLowestTile(to board: GameBoard) -> GameBoard? {
+        guard lastStoreError != .corruptedData else {
+            return nil
+        }
         if board.status != .playing {
             lastUsageError = .boardFinished
             return nil
@@ -260,9 +271,12 @@ public final class BoardPowerUpController {
         }
         var updatedCells = board.cells
         updatedCells[target.row][target.column] = 0
-        _ = snapshot.consume(.removeLowestTile)
+        var next = snapshot
+        _ = next.consume(.removeLowestTile)
+        guard persist(next) else {
+            return nil
+        }
         lastUsageError = nil
-        persist()
         return GameBoard(
             cells: updatedCells,
             targetValue: board.targetValue,
@@ -282,14 +296,19 @@ public final class BoardPowerUpController {
         lastUsageError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: BoardPowerUpInventorySnapshot) -> Bool {
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastStoreError = nil
+            return true
         } catch let error as BoardPowerUpStoreError {
             lastStoreError = error
+            return false
         } catch {
             lastStoreError = .corruptedData
+            return false
         }
     }
 }

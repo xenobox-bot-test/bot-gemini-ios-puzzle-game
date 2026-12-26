@@ -32,6 +32,12 @@ final class GameOverSummaryStylePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.shareReady))
         XCTAssertTrue(controller.setIncludeShareBadge(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Share Ready (high-contrast, share-badge)")
+
+        XCTAssertTrue(controller.selectStyle(.minimal))
+        XCTAssertFalse(controller.setIncludeShareBadge(false))
+        XCTAssertTrue(controller.snapshot.includeShareBadge)
+        XCTAssertFalse(controller.snapshot.showsShareBadge)
+        XCTAssertEqual(controller.snapshot.statusLabel, "Minimal (high-contrast)")
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

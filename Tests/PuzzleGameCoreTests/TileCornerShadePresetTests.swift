@@ -40,6 +40,16 @@ final class TileCornerShadePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStrength(.medium))
         XCTAssertTrue(controller.setReduceInDarkMode(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Medium (bottom-only)")
+
+        XCTAssertTrue(controller.selectStrength(.none))
+        XCTAssertFalse(controller.setBottomCornersOnly(false))
+        XCTAssertFalse(controller.setReduceInDarkMode(true))
+        XCTAssertTrue(controller.snapshot.bottomCornersOnly)
+        XCTAssertFalse(controller.snapshot.reduceInDarkMode)
+
+        XCTAssertTrue(controller.selectStrength(.deep))
+        XCTAssertTrue(controller.setBottomCornersOnly(false))
+        XCTAssertFalse(controller.snapshot.bottomCornersOnly)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

@@ -79,6 +79,8 @@ public final class PuzzleGameAppAssembly {
     public let undoStreakController: UndoStreakController
     public let milestoneCelebrationStore: MilestoneCelebrationStore
     public let milestoneCelebrationController: MilestoneCelebrationController
+    public let tileDiscoveryLogStore: TileDiscoveryLogStore
+    public let tileDiscoveryLogController: TileDiscoveryLogController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -125,6 +127,7 @@ public final class PuzzleGameAppAssembly {
         endlessScoreGoalStore: EndlessScoreGoalStore = InMemoryEndlessScoreGoalStore(),
         undoStreakStore: UndoStreakStore = InMemoryUndoStreakStore(),
         milestoneCelebrationStore: MilestoneCelebrationStore = InMemoryMilestoneCelebrationStore(),
+        tileDiscoveryLogStore: TileDiscoveryLogStore = InMemoryTileDiscoveryLogStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -167,6 +170,7 @@ public final class PuzzleGameAppAssembly {
         let endlessScoreGoalController = EndlessScoreGoalController(store: endlessScoreGoalStore)
         let undoStreakController = UndoStreakController(store: undoStreakStore)
         let milestoneCelebrationController = MilestoneCelebrationController(store: milestoneCelebrationStore)
+        let tileDiscoveryLogController = TileDiscoveryLogController(store: tileDiscoveryLogStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -253,6 +257,8 @@ public final class PuzzleGameAppAssembly {
         self.undoStreakController = undoStreakController
         self.milestoneCelebrationStore = milestoneCelebrationStore
         self.milestoneCelebrationController = milestoneCelebrationController
+        self.tileDiscoveryLogStore = tileDiscoveryLogStore
+        self.tileDiscoveryLogController = tileDiscoveryLogController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -293,7 +299,8 @@ public final class PuzzleGameAppAssembly {
             boardPresetFavoritesController: boardPresetFavoritesController,
             endlessScoreGoalController: endlessScoreGoalController,
             undoStreakController: undoStreakController,
-            milestoneCelebrationController: milestoneCelebrationController
+            milestoneCelebrationController: milestoneCelebrationController,
+            tileDiscoveryLogController: tileDiscoveryLogController
         )
     }
 
@@ -343,6 +350,7 @@ public final class PuzzleGameAppAssembly {
         endlessScoreGoalKey: String = "puzzle_game.endless_score_goal.v1",
         undoStreakKey: String = "puzzle_game.undo_streak.v1",
         milestoneCelebrationKey: String = "puzzle_game.milestone_celebration.v1",
+        tileDiscoveryLogKey: String = "puzzle_game.tile_discovery_log.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -506,6 +514,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: milestoneCelebrationKey
         )
+        let tileDiscoveryLogStore = UserDefaultsTileDiscoveryLogStore(
+            userDefaults: userDefaults,
+            key: tileDiscoveryLogKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -547,6 +559,7 @@ public final class PuzzleGameAppAssembly {
             endlessScoreGoalStore: endlessScoreGoalStore,
             undoStreakStore: undoStreakStore,
             milestoneCelebrationStore: milestoneCelebrationStore,
+            tileDiscoveryLogStore: tileDiscoveryLogStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1369,6 +1382,18 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMilestoneCelebration()
     }
 
+    public var tileDiscoveryLogSnapshot: TileDiscoveryLogSnapshot? {
+        gameViewModel.tileDiscoveryLogSnapshot
+    }
+
+    public var lastTileDiscoveryLogError: TileDiscoveryLogError? {
+        gameViewModel.lastTileDiscoveryLogError
+    }
+
+    public func resetTileDiscoveryLog() {
+        gameViewModel.resetTileDiscoveryLog()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1409,6 +1434,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetEndlessScoreGoal()
         gameViewModel.resetUndoStreak()
         gameViewModel.resetMilestoneCelebration()
+        gameViewModel.resetTileDiscoveryLog()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

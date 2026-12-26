@@ -458,6 +458,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardThemeSyncButtonsWithAccent: (() -> Void)?
     public let onToggleBoardThemeBoostContrastInDarkMode: (() -> Void)?
     public let onResetBoardThemeAccentPreset: (() -> Void)?
+    public let boardBackdropBlurPresetSnapshot: BoardBackdropBlurPresetSnapshot?
+    public let boardBackdropBlurPresetError: BoardBackdropBlurPresetError?
+    public let onSelectBoardBackdropBlurStyle: ((BoardBackdropBlurOption) -> Void)?
+    public let onToggleBoardBackdropBlurRespectReduceTransparency: (() -> Void)?
+    public let onToggleBoardBackdropBlurTintWithThemeColor: (() -> Void)?
+    public let onResetBoardBackdropBlurPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -909,6 +915,12 @@ public struct PuzzleRootView: View {
         onToggleBoardThemeSyncButtonsWithAccent: (() -> Void)? = nil,
         onToggleBoardThemeBoostContrastInDarkMode: (() -> Void)? = nil,
         onResetBoardThemeAccentPreset: (() -> Void)? = nil,
+        boardBackdropBlurPresetSnapshot: BoardBackdropBlurPresetSnapshot? = nil,
+        boardBackdropBlurPresetError: BoardBackdropBlurPresetError? = nil,
+        onSelectBoardBackdropBlurStyle: ((BoardBackdropBlurOption) -> Void)? = nil,
+        onToggleBoardBackdropBlurRespectReduceTransparency: (() -> Void)? = nil,
+        onToggleBoardBackdropBlurTintWithThemeColor: (() -> Void)? = nil,
+        onResetBoardBackdropBlurPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1358,6 +1370,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardThemeSyncButtonsWithAccent = onToggleBoardThemeSyncButtonsWithAccent
         self.onToggleBoardThemeBoostContrastInDarkMode = onToggleBoardThemeBoostContrastInDarkMode
         self.onResetBoardThemeAccentPreset = onResetBoardThemeAccentPreset
+        self.boardBackdropBlurPresetSnapshot = boardBackdropBlurPresetSnapshot
+        self.boardBackdropBlurPresetError = boardBackdropBlurPresetError
+        self.onSelectBoardBackdropBlurStyle = onSelectBoardBackdropBlurStyle
+        self.onToggleBoardBackdropBlurRespectReduceTransparency = onToggleBoardBackdropBlurRespectReduceTransparency
+        self.onToggleBoardBackdropBlurTintWithThemeColor = onToggleBoardBackdropBlurTintWithThemeColor
+        self.onResetBoardBackdropBlurPreset = onResetBoardBackdropBlurPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1645,6 +1663,7 @@ public struct PuzzleRootView: View {
         if moveCounterStylePresetError != nil { count += 1 }
         if boardPaddingDensityPresetError != nil { count += 1 }
         if boardThemeAccentPresetError != nil { count += 1 }
+        if boardBackdropBlurPresetError != nil { count += 1 }
         return count
     }
 
@@ -3195,6 +3214,21 @@ public struct PuzzleRootView: View {
                     onSelectAccent: onSelectBoardThemeAccent,
                     onToggleSyncButtonsWithAccent: onToggleBoardThemeSyncButtonsWithAccent,
                     onToggleBoostContrastInDarkMode: onToggleBoardThemeBoostContrastInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardBackdropBlurPresetError {
+                BoardBackdropBlurPresetErrorBannerView(
+                    error: boardBackdropBlurPresetError,
+                    onReset: onResetBoardBackdropBlurPreset
+                )
+            }
+            if let boardBackdropBlurPresetSnapshot {
+                BoardBackdropBlurPresetCardView(
+                    snapshot: boardBackdropBlurPresetSnapshot,
+                    onSelectStyle: onSelectBoardBackdropBlurStyle,
+                    onToggleRespectReduceTransparency: onToggleBoardBackdropBlurRespectReduceTransparency,
+                    onToggleTintWithThemeColor: onToggleBoardBackdropBlurTintWithThemeColor
                 )
                 .opacity(secondaryChromeOpacity)
             }

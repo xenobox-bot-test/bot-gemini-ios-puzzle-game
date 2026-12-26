@@ -148,6 +148,12 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardPaddingPresetError: BoardPaddingPresetError?
     @Published public private(set) var tileCornerRadiusPresetSnapshot: TileCornerRadiusPresetSnapshot?
     @Published public private(set) var lastTileCornerRadiusPresetError: TileCornerRadiusPresetError?
+    @Published public private(set) var boardBackgroundTexturePresetSnapshot: BoardBackgroundTexturePresetSnapshot?
+    @Published public private(set) var lastBoardBackgroundTexturePresetError: BoardBackgroundTexturePresetError?
+    @Published public private(set) var moveSoundPitchPresetSnapshot: MoveSoundPitchPresetSnapshot?
+    @Published public private(set) var lastMoveSoundPitchPresetError: MoveSoundPitchPresetError?
+    @Published public private(set) var tileFontWeightPresetSnapshot: TileFontWeightPresetSnapshot?
+    @Published public private(set) var lastTileFontWeightPresetError: TileFontWeightPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -223,6 +229,9 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileShadowDepthController: TileShadowDepthController?
     public let boardPaddingPresetController: BoardPaddingPresetController?
     public let tileCornerRadiusPresetController: TileCornerRadiusPresetController?
+    public let boardBackgroundTexturePresetController: BoardBackgroundTexturePresetController?
+    public let moveSoundPitchPresetController: MoveSoundPitchPresetController?
+    public let tileFontWeightPresetController: TileFontWeightPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -418,7 +427,10 @@ public final class PuzzleGameViewModel: ObservableObject {
         moveHistoryDensityController: MoveHistoryDensityController? = nil,
         tileShadowDepthController: TileShadowDepthController? = nil,
         boardPaddingPresetController: BoardPaddingPresetController? = nil,
-        tileCornerRadiusPresetController: TileCornerRadiusPresetController? = nil
+        tileCornerRadiusPresetController: TileCornerRadiusPresetController? = nil,
+        boardBackgroundTexturePresetController: BoardBackgroundTexturePresetController? = nil,
+        moveSoundPitchPresetController: MoveSoundPitchPresetController? = nil,
+        tileFontWeightPresetController: TileFontWeightPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -623,6 +635,15 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileCornerRadiusPresetController = tileCornerRadiusPresetController
         self.tileCornerRadiusPresetSnapshot = tileCornerRadiusPresetController?.snapshot
         self.lastTileCornerRadiusPresetError = tileCornerRadiusPresetController?.lastError
+        self.boardBackgroundTexturePresetController = boardBackgroundTexturePresetController
+        self.boardBackgroundTexturePresetSnapshot = boardBackgroundTexturePresetController?.snapshot
+        self.lastBoardBackgroundTexturePresetError = boardBackgroundTexturePresetController?.lastError
+        self.moveSoundPitchPresetController = moveSoundPitchPresetController
+        self.moveSoundPitchPresetSnapshot = moveSoundPitchPresetController?.snapshot
+        self.lastMoveSoundPitchPresetError = moveSoundPitchPresetController?.lastError
+        self.tileFontWeightPresetController = tileFontWeightPresetController
+        self.tileFontWeightPresetSnapshot = tileFontWeightPresetController?.snapshot
+        self.lastTileFontWeightPresetError = tileFontWeightPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2692,6 +2713,96 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileCornerRadiusPresetError = tileCornerRadiusPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardBackgroundTexture(_ texture: BoardBackgroundTexture) -> Bool {
+        let didSelect = boardBackgroundTexturePresetController?.selectTexture(texture) ?? false
+        boardBackgroundTexturePresetSnapshot = boardBackgroundTexturePresetController?.snapshot
+        lastBoardBackgroundTexturePresetError = boardBackgroundTexturePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardBackgroundHighContrastSoftening(_ enabled: Bool) -> Bool {
+        let didUpdate = boardBackgroundTexturePresetController?.setHighContrastSoftening(enabled) ?? false
+        boardBackgroundTexturePresetSnapshot = boardBackgroundTexturePresetController?.snapshot
+        lastBoardBackgroundTexturePresetError = boardBackgroundTexturePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardBackgroundMatchSystemAppearance(_ enabled: Bool) -> Bool {
+        let didUpdate = boardBackgroundTexturePresetController?.setMatchSystemAppearance(enabled) ?? false
+        boardBackgroundTexturePresetSnapshot = boardBackgroundTexturePresetController?.snapshot
+        lastBoardBackgroundTexturePresetError = boardBackgroundTexturePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardBackgroundTexturePreset() {
+        boardBackgroundTexturePresetController?.reset()
+        boardBackgroundTexturePresetSnapshot = boardBackgroundTexturePresetController?.snapshot
+        lastBoardBackgroundTexturePresetError = boardBackgroundTexturePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectMoveSoundPitchScale(_ scale: MoveSoundPitchScale) -> Bool {
+        let didSelect = moveSoundPitchPresetController?.selectScale(scale) ?? false
+        moveSoundPitchPresetSnapshot = moveSoundPitchPresetController?.snapshot
+        lastMoveSoundPitchPresetError = moveSoundPitchPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setMoveSoundPitchScaleWithCombo(_ enabled: Bool) -> Bool {
+        let didUpdate = moveSoundPitchPresetController?.setScaleWithCombo(enabled) ?? false
+        moveSoundPitchPresetSnapshot = moveSoundPitchPresetController?.snapshot
+        lastMoveSoundPitchPresetError = moveSoundPitchPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setMoveSoundPitchRespectSilentMode(_ enabled: Bool) -> Bool {
+        let didUpdate = moveSoundPitchPresetController?.setRespectSilentMode(enabled) ?? false
+        moveSoundPitchPresetSnapshot = moveSoundPitchPresetController?.snapshot
+        lastMoveSoundPitchPresetError = moveSoundPitchPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetMoveSoundPitchPreset() {
+        moveSoundPitchPresetController?.reset()
+        moveSoundPitchPresetSnapshot = moveSoundPitchPresetController?.snapshot
+        lastMoveSoundPitchPresetError = moveSoundPitchPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTileFontWeight(_ weight: TileFontWeightOption) -> Bool {
+        let didSelect = tileFontWeightPresetController?.selectWeight(weight) ?? false
+        tileFontWeightPresetSnapshot = tileFontWeightPresetController?.snapshot
+        lastTileFontWeightPresetError = tileFontWeightPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileFontWeightAutoShrinkLargeValues(_ enabled: Bool) -> Bool {
+        let didUpdate = tileFontWeightPresetController?.setAutoShrinkLargeValues(enabled) ?? false
+        tileFontWeightPresetSnapshot = tileFontWeightPresetController?.snapshot
+        lastTileFontWeightPresetError = tileFontWeightPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileFontWeightTabularDigits(_ enabled: Bool) -> Bool {
+        let didUpdate = tileFontWeightPresetController?.setTabularDigits(enabled) ?? false
+        tileFontWeightPresetSnapshot = tileFontWeightPresetController?.snapshot
+        lastTileFontWeightPresetError = tileFontWeightPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileFontWeightPreset() {
+        tileFontWeightPresetController?.reset()
+        tileFontWeightPresetSnapshot = tileFontWeightPresetController?.snapshot
+        lastTileFontWeightPresetError = tileFontWeightPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3377,6 +3488,24 @@ public struct PuzzleGameScreen: View {
             onToggleTileCornerRadiusScaleWithTileSize: { let current = viewModel.tileCornerRadiusPresetSnapshot?.scaleWithTileSize ?? true; _ = viewModel.setTileCornerRadiusScaleWithTileSize(!current) },
             onToggleTileCornerRadiusMatchBoardCorner: { let current = viewModel.tileCornerRadiusPresetSnapshot?.matchBoardCorner ?? false; _ = viewModel.setTileCornerRadiusMatchBoardCorner(!current) },
             onResetTileCornerRadiusPreset: { viewModel.resetTileCornerRadiusPreset() },
+            boardBackgroundTexturePresetSnapshot: viewModel.boardBackgroundTexturePresetSnapshot,
+            boardBackgroundTexturePresetError: viewModel.lastBoardBackgroundTexturePresetError,
+            onSelectBoardBackgroundTexture: { _ = viewModel.selectBoardBackgroundTexture($0) },
+            onToggleBoardBackgroundHighContrastSoftening: { let current = viewModel.boardBackgroundTexturePresetSnapshot?.highContrastSoftening ?? true; _ = viewModel.setBoardBackgroundHighContrastSoftening(!current) },
+            onToggleBoardBackgroundMatchSystemAppearance: { let current = viewModel.boardBackgroundTexturePresetSnapshot?.matchSystemAppearance ?? true; _ = viewModel.setBoardBackgroundMatchSystemAppearance(!current) },
+            onResetBoardBackgroundTexturePreset: { viewModel.resetBoardBackgroundTexturePreset() },
+            moveSoundPitchPresetSnapshot: viewModel.moveSoundPitchPresetSnapshot,
+            moveSoundPitchPresetError: viewModel.lastMoveSoundPitchPresetError,
+            onSelectMoveSoundPitchScale: { _ = viewModel.selectMoveSoundPitchScale($0) },
+            onToggleMoveSoundPitchScaleWithCombo: { let current = viewModel.moveSoundPitchPresetSnapshot?.scaleWithCombo ?? true; _ = viewModel.setMoveSoundPitchScaleWithCombo(!current) },
+            onToggleMoveSoundPitchRespectSilentMode: { let current = viewModel.moveSoundPitchPresetSnapshot?.respectSilentMode ?? true; _ = viewModel.setMoveSoundPitchRespectSilentMode(!current) },
+            onResetMoveSoundPitchPreset: { viewModel.resetMoveSoundPitchPreset() },
+            tileFontWeightPresetSnapshot: viewModel.tileFontWeightPresetSnapshot,
+            tileFontWeightPresetError: viewModel.lastTileFontWeightPresetError,
+            onSelectTileFontWeight: { _ = viewModel.selectTileFontWeight($0) },
+            onToggleTileFontWeightAutoShrinkLargeValues: { let current = viewModel.tileFontWeightPresetSnapshot?.autoShrinkLargeValues ?? true; _ = viewModel.setTileFontWeightAutoShrinkLargeValues(!current) },
+            onToggleTileFontWeightTabularDigits: { let current = viewModel.tileFontWeightPresetSnapshot?.tabularDigits ?? true; _ = viewModel.setTileFontWeightTabularDigits(!current) },
+            onResetTileFontWeightPreset: { viewModel.resetTileFontWeightPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

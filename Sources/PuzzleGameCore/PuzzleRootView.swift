@@ -332,6 +332,24 @@ public struct PuzzleRootView: View {
     public let onToggleTileCornerRadiusScaleWithTileSize: (() -> Void)?
     public let onToggleTileCornerRadiusMatchBoardCorner: (() -> Void)?
     public let onResetTileCornerRadiusPreset: (() -> Void)?
+    public let boardBackgroundTexturePresetSnapshot: BoardBackgroundTexturePresetSnapshot?
+    public let boardBackgroundTexturePresetError: BoardBackgroundTexturePresetError?
+    public let onSelectBoardBackgroundTexture: ((BoardBackgroundTexture) -> Void)?
+    public let onToggleBoardBackgroundHighContrastSoftening: (() -> Void)?
+    public let onToggleBoardBackgroundMatchSystemAppearance: (() -> Void)?
+    public let onResetBoardBackgroundTexturePreset: (() -> Void)?
+    public let moveSoundPitchPresetSnapshot: MoveSoundPitchPresetSnapshot?
+    public let moveSoundPitchPresetError: MoveSoundPitchPresetError?
+    public let onSelectMoveSoundPitchScale: ((MoveSoundPitchScale) -> Void)?
+    public let onToggleMoveSoundPitchScaleWithCombo: (() -> Void)?
+    public let onToggleMoveSoundPitchRespectSilentMode: (() -> Void)?
+    public let onResetMoveSoundPitchPreset: (() -> Void)?
+    public let tileFontWeightPresetSnapshot: TileFontWeightPresetSnapshot?
+    public let tileFontWeightPresetError: TileFontWeightPresetError?
+    public let onSelectTileFontWeight: ((TileFontWeightOption) -> Void)?
+    public let onToggleTileFontWeightAutoShrinkLargeValues: (() -> Void)?
+    public let onToggleTileFontWeightTabularDigits: (() -> Void)?
+    public let onResetTileFontWeightPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -657,6 +675,24 @@ public struct PuzzleRootView: View {
         onToggleTileCornerRadiusScaleWithTileSize: (() -> Void)? = nil,
         onToggleTileCornerRadiusMatchBoardCorner: (() -> Void)? = nil,
         onResetTileCornerRadiusPreset: (() -> Void)? = nil,
+        boardBackgroundTexturePresetSnapshot: BoardBackgroundTexturePresetSnapshot? = nil,
+        boardBackgroundTexturePresetError: BoardBackgroundTexturePresetError? = nil,
+        onSelectBoardBackgroundTexture: ((BoardBackgroundTexture) -> Void)? = nil,
+        onToggleBoardBackgroundHighContrastSoftening: (() -> Void)? = nil,
+        onToggleBoardBackgroundMatchSystemAppearance: (() -> Void)? = nil,
+        onResetBoardBackgroundTexturePreset: (() -> Void)? = nil,
+        moveSoundPitchPresetSnapshot: MoveSoundPitchPresetSnapshot? = nil,
+        moveSoundPitchPresetError: MoveSoundPitchPresetError? = nil,
+        onSelectMoveSoundPitchScale: ((MoveSoundPitchScale) -> Void)? = nil,
+        onToggleMoveSoundPitchScaleWithCombo: (() -> Void)? = nil,
+        onToggleMoveSoundPitchRespectSilentMode: (() -> Void)? = nil,
+        onResetMoveSoundPitchPreset: (() -> Void)? = nil,
+        tileFontWeightPresetSnapshot: TileFontWeightPresetSnapshot? = nil,
+        tileFontWeightPresetError: TileFontWeightPresetError? = nil,
+        onSelectTileFontWeight: ((TileFontWeightOption) -> Void)? = nil,
+        onToggleTileFontWeightAutoShrinkLargeValues: (() -> Void)? = nil,
+        onToggleTileFontWeightTabularDigits: (() -> Void)? = nil,
+        onResetTileFontWeightPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -980,6 +1016,24 @@ public struct PuzzleRootView: View {
         self.onToggleTileCornerRadiusScaleWithTileSize = onToggleTileCornerRadiusScaleWithTileSize
         self.onToggleTileCornerRadiusMatchBoardCorner = onToggleTileCornerRadiusMatchBoardCorner
         self.onResetTileCornerRadiusPreset = onResetTileCornerRadiusPreset
+        self.boardBackgroundTexturePresetSnapshot = boardBackgroundTexturePresetSnapshot
+        self.boardBackgroundTexturePresetError = boardBackgroundTexturePresetError
+        self.onSelectBoardBackgroundTexture = onSelectBoardBackgroundTexture
+        self.onToggleBoardBackgroundHighContrastSoftening = onToggleBoardBackgroundHighContrastSoftening
+        self.onToggleBoardBackgroundMatchSystemAppearance = onToggleBoardBackgroundMatchSystemAppearance
+        self.onResetBoardBackgroundTexturePreset = onResetBoardBackgroundTexturePreset
+        self.moveSoundPitchPresetSnapshot = moveSoundPitchPresetSnapshot
+        self.moveSoundPitchPresetError = moveSoundPitchPresetError
+        self.onSelectMoveSoundPitchScale = onSelectMoveSoundPitchScale
+        self.onToggleMoveSoundPitchScaleWithCombo = onToggleMoveSoundPitchScaleWithCombo
+        self.onToggleMoveSoundPitchRespectSilentMode = onToggleMoveSoundPitchRespectSilentMode
+        self.onResetMoveSoundPitchPreset = onResetMoveSoundPitchPreset
+        self.tileFontWeightPresetSnapshot = tileFontWeightPresetSnapshot
+        self.tileFontWeightPresetError = tileFontWeightPresetError
+        self.onSelectTileFontWeight = onSelectTileFontWeight
+        self.onToggleTileFontWeightAutoShrinkLargeValues = onToggleTileFontWeightAutoShrinkLargeValues
+        self.onToggleTileFontWeightTabularDigits = onToggleTileFontWeightTabularDigits
+        self.onResetTileFontWeightPreset = onResetTileFontWeightPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1246,6 +1300,9 @@ public struct PuzzleRootView: View {
         if tileShadowDepthError != nil { count += 1 }
         if boardPaddingPresetError != nil { count += 1 }
         if tileCornerRadiusPresetError != nil { count += 1 }
+        if boardBackgroundTexturePresetError != nil { count += 1 }
+        if moveSoundPitchPresetError != nil { count += 1 }
+        if tileFontWeightPresetError != nil { count += 1 }
         return count
     }
 
@@ -2481,6 +2538,51 @@ public struct PuzzleRootView: View {
                     onSelectOption: onSelectTileCornerRadiusOption,
                     onToggleScaleWithTileSize: onToggleTileCornerRadiusScaleWithTileSize,
                     onToggleMatchBoardCorner: onToggleTileCornerRadiusMatchBoardCorner
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardBackgroundTexturePresetError {
+                BoardBackgroundTexturePresetErrorBannerView(
+                    error: boardBackgroundTexturePresetError,
+                    onReset: onResetBoardBackgroundTexturePreset
+                )
+            }
+            if let boardBackgroundTexturePresetSnapshot {
+                BoardBackgroundTexturePresetCardView(
+                    snapshot: boardBackgroundTexturePresetSnapshot,
+                    onSelectTexture: onSelectBoardBackgroundTexture,
+                    onToggleHighContrastSoftening: onToggleBoardBackgroundHighContrastSoftening,
+                    onToggleMatchSystemAppearance: onToggleBoardBackgroundMatchSystemAppearance
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let moveSoundPitchPresetError {
+                MoveSoundPitchPresetErrorBannerView(
+                    error: moveSoundPitchPresetError,
+                    onReset: onResetMoveSoundPitchPreset
+                )
+            }
+            if let moveSoundPitchPresetSnapshot {
+                MoveSoundPitchPresetCardView(
+                    snapshot: moveSoundPitchPresetSnapshot,
+                    onSelectScale: onSelectMoveSoundPitchScale,
+                    onToggleScaleWithCombo: onToggleMoveSoundPitchScaleWithCombo,
+                    onToggleRespectSilentMode: onToggleMoveSoundPitchRespectSilentMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileFontWeightPresetError {
+                TileFontWeightPresetErrorBannerView(
+                    error: tileFontWeightPresetError,
+                    onReset: onResetTileFontWeightPreset
+                )
+            }
+            if let tileFontWeightPresetSnapshot {
+                TileFontWeightPresetCardView(
+                    snapshot: tileFontWeightPresetSnapshot,
+                    onSelectWeight: onSelectTileFontWeight,
+                    onToggleAutoShrinkLargeValues: onToggleTileFontWeightAutoShrinkLargeValues,
+                    onToggleTabularDigits: onToggleTileFontWeightTabularDigits
                 )
                 .opacity(secondaryChromeOpacity)
             }

@@ -190,6 +190,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardPaddingDensityPresetError: BoardPaddingDensityPresetError?
     @Published public private(set) var boardThemeAccentPresetSnapshot: BoardThemeAccentPresetSnapshot?
     @Published public private(set) var lastBoardThemeAccentPresetError: BoardThemeAccentPresetError?
+    @Published public private(set) var boardBackdropBlurPresetSnapshot: BoardBackdropBlurPresetSnapshot?
+    @Published public private(set) var lastBoardBackdropBlurPresetError: BoardBackdropBlurPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -286,6 +288,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let moveCounterStylePresetController: MoveCounterStylePresetController?
     public let boardPaddingDensityPresetController: BoardPaddingDensityPresetController?
     public let boardThemeAccentPresetController: BoardThemeAccentPresetController?
+    public let boardBackdropBlurPresetController: BoardBackdropBlurPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -502,7 +505,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         undoButtonPlacementPresetController: UndoButtonPlacementPresetController? = nil,
         moveCounterStylePresetController: MoveCounterStylePresetController? = nil,
         boardPaddingDensityPresetController: BoardPaddingDensityPresetController? = nil,
-        boardThemeAccentPresetController: BoardThemeAccentPresetController? = nil
+        boardThemeAccentPresetController: BoardThemeAccentPresetController? = nil,
+        boardBackdropBlurPresetController: BoardBackdropBlurPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -770,6 +774,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardThemeAccentPresetController = boardThemeAccentPresetController
         self.boardThemeAccentPresetSnapshot = boardThemeAccentPresetController?.snapshot
         self.lastBoardThemeAccentPresetError = boardThemeAccentPresetController?.lastError
+        self.boardBackdropBlurPresetController = boardBackdropBlurPresetController
+        self.boardBackdropBlurPresetSnapshot = boardBackdropBlurPresetController?.snapshot
+        self.lastBoardBackdropBlurPresetError = boardBackdropBlurPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3469,6 +3476,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardThemeAccentPresetError = boardThemeAccentPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardBackdropBlurStyle(_ style: BoardBackdropBlurOption) -> Bool {
+        let didSelect = boardBackdropBlurPresetController?.selectStyle(style) ?? false
+        boardBackdropBlurPresetSnapshot = boardBackdropBlurPresetController?.snapshot
+        lastBoardBackdropBlurPresetError = boardBackdropBlurPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardBackdropBlurRespectReduceTransparency(_ enabled: Bool) -> Bool {
+        let didUpdate = boardBackdropBlurPresetController?.setRespectReduceTransparency(enabled) ?? false
+        boardBackdropBlurPresetSnapshot = boardBackdropBlurPresetController?.snapshot
+        lastBoardBackdropBlurPresetError = boardBackdropBlurPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardBackdropBlurTintWithThemeColor(_ enabled: Bool) -> Bool {
+        let didUpdate = boardBackdropBlurPresetController?.setTintWithThemeColor(enabled) ?? false
+        boardBackdropBlurPresetSnapshot = boardBackdropBlurPresetController?.snapshot
+        lastBoardBackdropBlurPresetError = boardBackdropBlurPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardBackdropBlurPreset() {
+        boardBackdropBlurPresetController?.reset()
+        boardBackdropBlurPresetSnapshot = boardBackdropBlurPresetController?.snapshot
+        lastBoardBackdropBlurPresetError = boardBackdropBlurPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -4280,6 +4317,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardThemeSyncButtonsWithAccent: { let current = viewModel.boardThemeAccentPresetSnapshot?.syncButtonsWithAccent ?? true; _ = viewModel.setBoardThemeSyncButtonsWithAccent(!current) },
             onToggleBoardThemeBoostContrastInDarkMode: { let current = viewModel.boardThemeAccentPresetSnapshot?.boostContrastInDarkMode ?? true; _ = viewModel.setBoardThemeBoostContrastInDarkMode(!current) },
             onResetBoardThemeAccentPreset: { viewModel.resetBoardThemeAccentPreset() },
+            boardBackdropBlurPresetSnapshot: viewModel.boardBackdropBlurPresetSnapshot,
+            boardBackdropBlurPresetError: viewModel.lastBoardBackdropBlurPresetError,
+            onSelectBoardBackdropBlurStyle: { _ = viewModel.selectBoardBackdropBlurStyle($0) },
+            onToggleBoardBackdropBlurRespectReduceTransparency: { let current = viewModel.boardBackdropBlurPresetSnapshot?.respectReduceTransparency ?? true; _ = viewModel.setBoardBackdropBlurRespectReduceTransparency(!current) },
+            onToggleBoardBackdropBlurTintWithThemeColor: { let current = viewModel.boardBackdropBlurPresetSnapshot?.tintWithThemeColor ?? false; _ = viewModel.setBoardBackdropBlurTintWithThemeColor(!current) },
+            onResetBoardBackdropBlurPreset: { viewModel.resetBoardBackdropBlurPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

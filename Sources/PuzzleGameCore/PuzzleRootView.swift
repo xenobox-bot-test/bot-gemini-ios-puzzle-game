@@ -608,6 +608,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileDropShadowReduceInDarkMode: (() -> Void)?
     public let onToggleTileDropShadowHighTilesOnly: (() -> Void)?
     public let onResetTileDropShadowPreset: (() -> Void)?
+    public let boardOuterGlowPresetSnapshot: BoardOuterGlowPresetSnapshot?
+    public let boardOuterGlowPresetError: BoardOuterGlowPresetError?
+    public let onSelectBoardOuterGlowIntensity: ((BoardOuterGlowIntensity) -> Void)?
+    public let onToggleBoardOuterGlowPulseOnCombo: (() -> Void)?
+    public let onToggleBoardOuterGlowDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardOuterGlowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1209,6 +1215,12 @@ public struct PuzzleRootView: View {
         onToggleTileDropShadowReduceInDarkMode: (() -> Void)? = nil,
         onToggleTileDropShadowHighTilesOnly: (() -> Void)? = nil,
         onResetTileDropShadowPreset: (() -> Void)? = nil,
+        boardOuterGlowPresetSnapshot: BoardOuterGlowPresetSnapshot? = nil,
+        boardOuterGlowPresetError: BoardOuterGlowPresetError? = nil,
+        onSelectBoardOuterGlowIntensity: ((BoardOuterGlowIntensity) -> Void)? = nil,
+        onToggleBoardOuterGlowPulseOnCombo: (() -> Void)? = nil,
+        onToggleBoardOuterGlowDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardOuterGlowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1808,6 +1820,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileDropShadowReduceInDarkMode = onToggleTileDropShadowReduceInDarkMode
         self.onToggleTileDropShadowHighTilesOnly = onToggleTileDropShadowHighTilesOnly
         self.onResetTileDropShadowPreset = onResetTileDropShadowPreset
+        self.boardOuterGlowPresetSnapshot = boardOuterGlowPresetSnapshot
+        self.boardOuterGlowPresetError = boardOuterGlowPresetError
+        self.onSelectBoardOuterGlowIntensity = onSelectBoardOuterGlowIntensity
+        self.onToggleBoardOuterGlowPulseOnCombo = onToggleBoardOuterGlowPulseOnCombo
+        self.onToggleBoardOuterGlowDimInLowPowerMode = onToggleBoardOuterGlowDimInLowPowerMode
+        self.onResetBoardOuterGlowPreset = onResetBoardOuterGlowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2120,6 +2138,7 @@ public struct PuzzleRootView: View {
         if tileCornerShadePresetError != nil { count += 1 }
         if boardFrameGlowPresetError != nil { count += 1 }
         if tileDropShadowPresetError != nil { count += 1 }
+        if boardOuterGlowPresetError != nil { count += 1 }
         return count
     }
 
@@ -4046,6 +4065,22 @@ public struct PuzzleRootView: View {
                     onSelectDepth: onSelectTileDropShadowDepth,
                     onToggleReduceInDarkMode: onToggleTileDropShadowReduceInDarkMode,
                     onToggleHighTilesOnly: onToggleTileDropShadowHighTilesOnly
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterGlowPresetError {
+                BoardOuterGlowPresetErrorBannerView(
+                    error: boardOuterGlowPresetError,
+                    onReset: onResetBoardOuterGlowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterGlowPresetSnapshot {
+                BoardOuterGlowPresetCardView(
+                    snapshot: boardOuterGlowPresetSnapshot,
+                    onSelectIntensity: onSelectBoardOuterGlowIntensity,
+                    onTogglePulseOnCombo: onToggleBoardOuterGlowPulseOnCombo,
+                    onToggleDimInLowPowerMode: onToggleBoardOuterGlowDimInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

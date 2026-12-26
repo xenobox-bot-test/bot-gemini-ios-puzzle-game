@@ -201,6 +201,9 @@ public final class MoveSoundPitchPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isPitchVaried else {
+            return false
+        }
         guard snapshot.scaleWithCombo != enabled else {
             return false
         }
@@ -288,6 +291,13 @@ public struct MoveSoundPitchPresetCardView: View {
         }
     }
 
+    public var comboButtonLabel: String {
+        guard snapshot.isPitchVaried else {
+            return "Combo: Disabled"
+        }
+        return snapshot.scaleWithCombo ? "Combo: On" : "Combo: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Move sound pitch: \(snapshot.statusLabel)"]
         if snapshot.isPitchVaried && snapshot.scaleWithCombo {
@@ -322,9 +332,10 @@ public struct MoveSoundPitchPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleScaleWithCombo?() }) {
-                    Text(snapshot.scaleWithCombo ? "Combo: On" : "Combo: Off")
+                    Text(comboButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isPitchVaried)
                 Button(action: { onToggleRespectSilentMode?() }) {
                     Text(snapshot.respectSilentMode ? "Silent Safe: On" : "Silent Safe: Off")
                         .font(.caption)

@@ -40,6 +40,12 @@ final class MoveSoundPitchPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectScale(.arcade))
         XCTAssertTrue(controller.setRespectSilentMode(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Arcade (combo)")
+
+        XCTAssertTrue(controller.selectScale(.flat))
+        XCTAssertFalse(controller.setScaleWithCombo(false))
+        XCTAssertTrue(controller.snapshot.scaleWithCombo)
+        XCTAssertTrue(controller.setRespectSilentMode(true))
+        XCTAssertEqual(controller.snapshot.statusLabel, "Flat (silent-safe)")
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {
@@ -111,12 +117,14 @@ final class MoveSoundPitchPresetTests: XCTestCase {
             snapshot: MoveSoundPitchPresetSnapshot(scale: .flat, scaleWithCombo: true, respectSilentMode: true)
         )
         XCTAssertEqual(flatCard.visualState, .flat)
+        XCTAssertEqual(flatCard.comboButtonLabel, "Combo: Disabled")
         XCTAssertEqual(flatCard.accessibilitySummary, "Move sound pitch: Flat (silent-safe). Silent mode respected")
         _ = flatCard.body
 
         let flatUnmutedCard = MoveSoundPitchPresetCardView(
             snapshot: MoveSoundPitchPresetSnapshot(scale: .flat, scaleWithCombo: true, respectSilentMode: false)
         )
+        XCTAssertEqual(flatUnmutedCard.comboButtonLabel, "Combo: Disabled")
         XCTAssertEqual(flatUnmutedCard.accessibilitySummary, "Move sound pitch: Flat")
         _ = flatUnmutedCard.body
 
@@ -136,6 +144,7 @@ final class MoveSoundPitchPresetTests: XCTestCase {
             onToggleRespectSilentMode: { toggledSilent = true }
         )
         XCTAssertEqual(arcadeCard.visualState, .energetic)
+        XCTAssertEqual(arcadeCard.comboButtonLabel, "Combo: On")
         XCTAssertTrue(arcadeCard.accessibilitySummary.contains("Combo pitch scaling enabled"))
         XCTAssertTrue(arcadeCard.accessibilitySummary.contains("Silent mode respected"))
         arcadeCard.onSelectScale?(.pentatonic)

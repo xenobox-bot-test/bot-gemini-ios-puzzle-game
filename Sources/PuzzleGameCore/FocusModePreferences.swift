@@ -166,11 +166,17 @@ public final class FocusModeController {
 
     @discardableResult
     public func selectPreset(_ preset: FocusModePreset) -> Bool {
-        persist(.forPreset(preset))
+        guard lastError != .corruptedData else {
+            return false
+        }
+        return persist(.forPreset(preset))
     }
 
     @discardableResult
     public func toggleHideScore() -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = FocusModeSnapshot(
             preset: snapshot.preset,
             hideScoreDuringRun: !snapshot.hideScoreDuringRun,
@@ -182,6 +188,9 @@ public final class FocusModeController {
 
     @discardableResult
     public func toggleHideTimer() -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = FocusModeSnapshot(
             preset: snapshot.preset,
             hideScoreDuringRun: snapshot.hideScoreDuringRun,

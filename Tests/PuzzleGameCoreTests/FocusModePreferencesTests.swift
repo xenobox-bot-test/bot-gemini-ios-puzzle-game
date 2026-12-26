@@ -47,10 +47,57 @@ final class FocusModePreferencesTests: XCTestCase {
         let store = UserDefaultsFocusModeStore(userDefaults: defaults, key: key)
         let controller = FocusModeController(store: store)
         XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertFalse(controller.selectPreset(.zen))
+        XCTAssertFalse(controller.toggleHideScore())
+        XCTAssertFalse(controller.toggleHideTimer())
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(defaults.data(forKey: key), Data("broken".utf8))
 
         controller.reset()
         XCTAssertNil(controller.lastError)
         XCTAssertNil(defaults.data(forKey: key))
+    }
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveFocusModeStore: FocusModeStore {
+            private(set) var clearCount = 0
+            var errorToThrow: Error = FocusModeError.saveFailed
+            private let snapshot = FocusModeSnapshot()
+
+            func load() throws -> FocusModeSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: FocusModeSnapshot) throws {
+                throw errorToThrow
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveFocusModeStore()
+        let controller = FocusModeController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectPreset(.zen))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        store.errorToThrow = NSError(domain: "FocusModePreferencesTests", code: 1)
+        XCTAssertFalse(controller.toggleHideScore())
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        XCTAssertFalse(controller.toggleHideTimer())
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, FocusModeSnapshot())
     }
 
     #if canImport(SwiftUI)

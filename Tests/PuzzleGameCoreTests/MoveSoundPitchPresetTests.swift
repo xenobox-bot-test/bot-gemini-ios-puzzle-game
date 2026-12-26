@@ -19,7 +19,12 @@ final class MoveSoundPitchPresetTests: XCTestCase {
         let flat = MoveSoundPitchPresetSnapshot(scale: .flat, scaleWithCombo: true, respectSilentMode: true)
         XCTAssertFalse(flat.isPitchVaried)
         XCTAssertEqual(flat.pitchMultiplier(forComboCount: 5), 1.0)
-        XCTAssertEqual(flat.statusLabel, "Flat")
+        XCTAssertEqual(flat.pitchMultiplier(forComboCount: 5, isMuted: true), 0.0)
+        XCTAssertEqual(flat.statusLabel, "Flat (silent-safe)")
+
+        let flatUnmuted = MoveSoundPitchPresetSnapshot(scale: .flat, scaleWithCombo: true, respectSilentMode: false)
+        XCTAssertEqual(flatUnmuted.pitchMultiplier(forComboCount: 5, isMuted: true), 1.0)
+        XCTAssertEqual(flatUnmuted.statusLabel, "Flat")
 
         let unmutedArcade = MoveSoundPitchPresetSnapshot(scale: .arcade, scaleWithCombo: true, respectSilentMode: false)
         XCTAssertGreaterThan(unmutedArcade.pitchMultiplier(forComboCount: 5, isMuted: true), 1.0)
@@ -103,11 +108,17 @@ final class MoveSoundPitchPresetTests: XCTestCase {
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStatesCallbacksAndErrorBanner() {
         let flatCard = MoveSoundPitchPresetCardView(
-            snapshot: MoveSoundPitchPresetSnapshot(scale: .flat)
+            snapshot: MoveSoundPitchPresetSnapshot(scale: .flat, scaleWithCombo: true, respectSilentMode: true)
         )
         XCTAssertEqual(flatCard.visualState, .flat)
-        XCTAssertEqual(flatCard.accessibilitySummary, "Move sound pitch: Flat")
+        XCTAssertEqual(flatCard.accessibilitySummary, "Move sound pitch: Flat (silent-safe). Silent mode respected")
         _ = flatCard.body
+
+        let flatUnmutedCard = MoveSoundPitchPresetCardView(
+            snapshot: MoveSoundPitchPresetSnapshot(scale: .flat, scaleWithCombo: true, respectSilentMode: false)
+        )
+        XCTAssertEqual(flatUnmutedCard.accessibilitySummary, "Move sound pitch: Flat")
+        _ = flatUnmutedCard.body
 
         let melodicCard = MoveSoundPitchPresetCardView(
             snapshot: MoveSoundPitchPresetSnapshot(scale: .ascending)

@@ -69,11 +69,8 @@ public struct MoveSoundPitchPresetSnapshot: Codable, Equatable, Sendable {
     }
 
     public var statusLabel: String {
-        guard isPitchVaried else {
-            return "Flat"
-        }
         var flags: [String] = []
-        if scaleWithCombo {
+        if isPitchVaried && scaleWithCombo {
             flags.append("combo")
         }
         if respectSilentMode {
@@ -293,10 +290,7 @@ public struct MoveSoundPitchPresetCardView: View {
 
     public var accessibilitySummary: String {
         var parts = ["Move sound pitch: \(snapshot.statusLabel)"]
-        guard snapshot.isPitchVaried else {
-            return parts[0]
-        }
-        if snapshot.scaleWithCombo {
+        if snapshot.isPitchVaried && snapshot.scaleWithCombo {
             parts.append("Combo pitch scaling enabled")
         }
         if snapshot.respectSilentMode {

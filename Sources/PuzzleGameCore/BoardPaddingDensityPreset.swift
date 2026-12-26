@@ -48,8 +48,15 @@ public struct BoardPaddingDensityPresetSnapshot: Codable, Equatable, Sendable {
         self.mirrorInnerSpacing = mirrorInnerSpacing
     }
 
+    public var hasAdjustablePadding: Bool {
+        density != .edgeToEdge
+    }
+
     public func effectivePaddingPoints(isSmallScreen: Bool = false) -> Double {
         let base = density.outerPaddingPoints
+        guard hasAdjustablePadding else {
+            return base
+        }
         if compactOnSmallScreens && isSmallScreen {
             return max(2.0, base - 4.0)
         }
@@ -57,6 +64,9 @@ public struct BoardPaddingDensityPresetSnapshot: Codable, Equatable, Sendable {
     }
 
     public var statusLabel: String {
+        guard hasAdjustablePadding else {
+            return density.displayName
+        }
         var flags: [String] = []
         if compactOnSmallScreens {
             flags.append("small-compact")
@@ -189,6 +199,9 @@ public final class BoardPaddingDensityPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.hasAdjustablePadding else {
+            return false
+        }
         guard snapshot.compactOnSmallScreens != enabled else {
             return false
         }
@@ -202,6 +215,9 @@ public final class BoardPaddingDensityPresetController {
     @discardableResult
     public func setMirrorInnerSpacing(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.hasAdjustablePadding else {
             return false
         }
         guard snapshot.mirrorInnerSpacing != enabled else {
@@ -276,8 +292,25 @@ public struct BoardPaddingDensityPresetCardView: View {
         }
     }
 
+    public var compactButtonLabel: String {
+        guard snapshot.hasAdjustablePadding else {
+            return "Small Compact: Disabled"
+        }
+        return snapshot.compactOnSmallScreens ? "Small Compact: On" : "Small Compact: Off"
+    }
+
+    public var mirrorButtonLabel: String {
+        guard snapshot.hasAdjustablePadding else {
+            return "Mirror Inner: Disabled"
+        }
+        return snapshot.mirrorInnerSpacing ? "Mirror Inner: On" : "Mirror Inner: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Board padding density: \(snapshot.statusLabel)"]
+        guard snapshot.hasAdjustablePadding else {
+            return parts.joined(separator: ". ")
+        }
         if snapshot.compactOnSmallScreens {
             parts.append("Compact padding on small screens")
         }
@@ -310,13 +343,15 @@ public struct BoardPaddingDensityPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleCompactOnSmallScreens?() }) {
-                    Text(snapshot.compactOnSmallScreens ? "Small Compact: On" : "Small Compact: Off")
+                    Text(compactButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.hasAdjustablePadding)
                 Button(action: { onToggleMirrorInnerSpacing?() }) {
-                    Text(snapshot.mirrorInnerSpacing ? "Mirror Inner: On" : "Mirror Inner: Off")
+                    Text(mirrorButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.hasAdjustablePadding)
             }
         }
         .padding(12)

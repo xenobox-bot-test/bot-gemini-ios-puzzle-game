@@ -15,9 +15,11 @@ final class BoardPaddingDensityPresetTests: XCTestCase {
         let edgeToEdge = BoardPaddingDensityPresetSnapshot(
             density: .edgeToEdge,
             compactOnSmallScreens: true,
-            mirrorInnerSpacing: false
+            mirrorInnerSpacing: true
         )
+        XCTAssertFalse(edgeToEdge.hasAdjustablePadding)
         XCTAssertEqual(edgeToEdge.effectivePaddingPoints(isSmallScreen: true), 2.0)
+        XCTAssertEqual(edgeToEdge.statusLabel, "Edge to Edge")
 
         let plainAiry = BoardPaddingDensityPresetSnapshot(
             density: .airy,
@@ -37,6 +39,13 @@ final class BoardPaddingDensityPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectDensity(.tight))
         XCTAssertTrue(controller.setMirrorInnerSpacing(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Tight (small-compact, mirrored)")
+
+        XCTAssertTrue(controller.selectDensity(.edgeToEdge))
+        XCTAssertFalse(controller.setCompactOnSmallScreens(false))
+        XCTAssertFalse(controller.setMirrorInnerSpacing(false))
+        XCTAssertTrue(controller.snapshot.compactOnSmallScreens)
+        XCTAssertTrue(controller.snapshot.mirrorInnerSpacing)
+        XCTAssertEqual(controller.snapshot.statusLabel, "Edge to Edge")
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {
@@ -108,8 +117,18 @@ final class BoardPaddingDensityPresetTests: XCTestCase {
             snapshot: BoardPaddingDensityPresetSnapshot(density: .edgeToEdge, compactOnSmallScreens: false, mirrorInnerSpacing: false)
         )
         XCTAssertEqual(edgeCard.visualState, .compact)
+        XCTAssertEqual(edgeCard.compactButtonLabel, "Small Compact: Disabled")
+        XCTAssertEqual(edgeCard.mirrorButtonLabel, "Mirror Inner: Disabled")
         XCTAssertEqual(edgeCard.accessibilitySummary, "Board padding density: Edge to Edge")
         _ = edgeCard.body
+
+        let edgeEnabledFlagsCard = BoardPaddingDensityPresetCardView(
+            snapshot: BoardPaddingDensityPresetSnapshot(density: .edgeToEdge, compactOnSmallScreens: true, mirrorInnerSpacing: true)
+        )
+        XCTAssertEqual(edgeEnabledFlagsCard.compactButtonLabel, "Small Compact: Disabled")
+        XCTAssertEqual(edgeEnabledFlagsCard.mirrorButtonLabel, "Mirror Inner: Disabled")
+        XCTAssertEqual(edgeEnabledFlagsCard.accessibilitySummary, "Board padding density: Edge to Edge")
+        _ = edgeEnabledFlagsCard.body
 
         let balancedCard = BoardPaddingDensityPresetCardView(
             snapshot: BoardPaddingDensityPresetSnapshot(density: .balanced)
@@ -127,6 +146,8 @@ final class BoardPaddingDensityPresetTests: XCTestCase {
             onToggleMirrorInnerSpacing: { toggledMirror = true }
         )
         XCTAssertEqual(airyCard.visualState, .roomy)
+        XCTAssertEqual(airyCard.compactButtonLabel, "Small Compact: On")
+        XCTAssertEqual(airyCard.mirrorButtonLabel, "Mirror Inner: On")
         XCTAssertTrue(airyCard.accessibilitySummary.contains("Compact padding on small screens"))
         XCTAssertTrue(airyCard.accessibilitySummary.contains("Mirrored inner spacing enabled"))
         airyCard.onSelectDensity?(.tight)

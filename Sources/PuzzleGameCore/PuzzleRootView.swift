@@ -144,6 +144,10 @@ public struct PuzzleRootView: View {
     public let tileGoalTargetError: TileGoalTargetError?
     public let onSelectTileGoalTarget: ((TileGoalOption) -> Void)?
     public let onResetTileGoalTarget: (() -> Void)?
+    public let restReminderSnapshot: RestReminderSnapshot?
+    public let restReminderError: RestReminderError?
+    public let onAcknowledgeRestReminderBreak: (() -> Void)?
+    public let onResetRestReminder: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -281,6 +285,10 @@ public struct PuzzleRootView: View {
         tileGoalTargetError: TileGoalTargetError? = nil,
         onSelectTileGoalTarget: ((TileGoalOption) -> Void)? = nil,
         onResetTileGoalTarget: (() -> Void)? = nil,
+        restReminderSnapshot: RestReminderSnapshot? = nil,
+        restReminderError: RestReminderError? = nil,
+        onAcknowledgeRestReminderBreak: (() -> Void)? = nil,
+        onResetRestReminder: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -416,6 +424,10 @@ public struct PuzzleRootView: View {
         self.tileGoalTargetError = tileGoalTargetError
         self.onSelectTileGoalTarget = onSelectTileGoalTarget
         self.onResetTileGoalTarget = onResetTileGoalTarget
+        self.restReminderSnapshot = restReminderSnapshot
+        self.restReminderError = restReminderError
+        self.onAcknowledgeRestReminderBreak = onAcknowledgeRestReminderBreak
+        self.onResetRestReminder = onResetRestReminder
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -646,6 +658,7 @@ public struct PuzzleRootView: View {
         if cornerAnchorError != nil { count += 1 }
         if mergeEfficiencyError != nil { count += 1 }
         if tileGoalTargetError != nil { count += 1 }
+        if restReminderError != nil { count += 1 }
         return count
     }
 
@@ -1354,6 +1367,20 @@ public struct PuzzleRootView: View {
                 TileGoalTargetCardView(
                     snapshot: tileGoalTargetSnapshot,
                     onSelectTarget: onSelectTileGoalTarget
+                )
+            }
+
+            if let restReminderError {
+                RestReminderErrorBannerView(
+                    error: restReminderError,
+                    onReset: onResetRestReminder
+                )
+            }
+
+            if let restReminderSnapshot {
+                RestReminderCardView(
+                    snapshot: restReminderSnapshot,
+                    onAcknowledgeBreak: onAcknowledgeRestReminderBreak
                 )
             }
 

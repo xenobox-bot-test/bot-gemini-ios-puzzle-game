@@ -76,6 +76,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMergeEfficiencyError: MergeEfficiencyError?
     @Published public private(set) var tileGoalTargetSnapshot: TileGoalTargetSnapshot?
     @Published public private(set) var lastTileGoalTargetError: TileGoalTargetError?
+    @Published public private(set) var restReminderSnapshot: RestReminderSnapshot?
+    @Published public private(set) var lastRestReminderError: RestReminderError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -115,6 +117,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let cornerAnchorController: CornerAnchorController?
     public let mergeEfficiencyController: MergeEfficiencyController?
     public let tileGoalTargetController: TileGoalTargetController?
+    public let restReminderController: RestReminderController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -274,7 +277,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         warmupDrillController: WarmupDrillController? = nil,
         cornerAnchorController: CornerAnchorController? = nil,
         mergeEfficiencyController: MergeEfficiencyController? = nil,
-        tileGoalTargetController: TileGoalTargetController? = nil
+        tileGoalTargetController: TileGoalTargetController? = nil,
+        restReminderController: RestReminderController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -371,6 +375,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileGoalTargetController = tileGoalTargetController
         self.tileGoalTargetSnapshot = tileGoalTargetController?.snapshot
         self.lastTileGoalTargetError = tileGoalTargetController?.lastError
+        self.restReminderController = restReminderController
+        self.restReminderSnapshot = restReminderController?.snapshot
+        self.lastRestReminderError = restReminderController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1379,6 +1386,48 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileGoalTargetError = tileGoalTargetController?.lastError
     }
 
+    @discardableResult
+    public func setRestReminderEnabled(_ enabled: Bool) -> Bool {
+        guard let restReminderController else { return false }
+        let updated = restReminderController.setEnabled(enabled)
+        restReminderSnapshot = restReminderController.snapshot
+        lastRestReminderError = restReminderController.lastError
+        return updated
+    }
+
+    @discardableResult
+    public func selectRestReminderInterval(_ interval: RestReminderInterval) -> Bool {
+        guard let restReminderController else { return false }
+        let updated = restReminderController.selectInterval(interval)
+        restReminderSnapshot = restReminderController.snapshot
+        lastRestReminderError = restReminderController.lastError
+        return updated
+    }
+
+    @discardableResult
+    public func recordRestReminderPlayDuration(_ seconds: Double) -> Bool {
+        guard let restReminderController else { return false }
+        let recorded = restReminderController.recordPlayDuration(seconds)
+        restReminderSnapshot = restReminderController.snapshot
+        lastRestReminderError = restReminderController.lastError
+        return recorded
+    }
+
+    @discardableResult
+    public func acknowledgeRestReminderBreak() -> Bool {
+        guard let restReminderController else { return false }
+        let acknowledged = restReminderController.acknowledgeBreak()
+        restReminderSnapshot = restReminderController.snapshot
+        lastRestReminderError = restReminderController.lastError
+        return acknowledged
+    }
+
+    public func resetRestReminder() {
+        restReminderController?.reset()
+        restReminderSnapshot = restReminderController?.snapshot
+        lastRestReminderError = restReminderController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1871,6 +1920,10 @@ public struct PuzzleGameScreen: View {
             tileGoalTargetError: viewModel.lastTileGoalTargetError,
             onSelectTileGoalTarget: { _ = viewModel.selectTileGoalTarget($0) },
             onResetTileGoalTarget: { viewModel.resetTileGoalTarget() },
+            restReminderSnapshot: viewModel.restReminderSnapshot,
+            restReminderError: viewModel.lastRestReminderError,
+            onAcknowledgeRestReminderBreak: { _ = viewModel.acknowledgeRestReminderBreak() },
+            onResetRestReminder: { viewModel.resetRestReminder() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

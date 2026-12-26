@@ -69,6 +69,8 @@ public final class PuzzleGameAppAssembly {
     public let mergeEfficiencyController: MergeEfficiencyController
     public let tileGoalTargetStore: TileGoalTargetStore
     public let tileGoalTargetController: TileGoalTargetController
+    public let restReminderStore: RestReminderStore
+    public let restReminderController: RestReminderController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -110,6 +112,7 @@ public final class PuzzleGameAppAssembly {
         cornerAnchorStore: CornerAnchorStore = InMemoryCornerAnchorStore(),
         mergeEfficiencyStore: MergeEfficiencyStore = InMemoryMergeEfficiencyStore(),
         tileGoalTargetStore: TileGoalTargetStore = InMemoryTileGoalTargetStore(),
+        restReminderStore: RestReminderStore = InMemoryRestReminderStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -147,6 +150,7 @@ public final class PuzzleGameAppAssembly {
         let cornerAnchorController = CornerAnchorController(store: cornerAnchorStore)
         let mergeEfficiencyController = MergeEfficiencyController(store: mergeEfficiencyStore)
         let tileGoalTargetController = TileGoalTargetController(store: tileGoalTargetStore)
+        let restReminderController = RestReminderController(store: restReminderStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -223,6 +227,8 @@ public final class PuzzleGameAppAssembly {
         self.mergeEfficiencyController = mergeEfficiencyController
         self.tileGoalTargetStore = tileGoalTargetStore
         self.tileGoalTargetController = tileGoalTargetController
+        self.restReminderStore = restReminderStore
+        self.restReminderController = restReminderController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -258,7 +264,8 @@ public final class PuzzleGameAppAssembly {
             warmupDrillController: warmupDrillController,
             cornerAnchorController: cornerAnchorController,
             mergeEfficiencyController: mergeEfficiencyController,
-            tileGoalTargetController: tileGoalTargetController
+            tileGoalTargetController: tileGoalTargetController,
+            restReminderController: restReminderController
         )
     }
 
@@ -303,6 +310,7 @@ public final class PuzzleGameAppAssembly {
         cornerAnchorKey: String = "puzzle_game.corner_anchor.v1",
         mergeEfficiencyKey: String = "puzzle_game.merge_efficiency.v1",
         tileGoalTargetKey: String = "puzzle_game.tile_goal_target.v1",
+        restReminderKey: String = "puzzle_game.rest_reminder.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -446,6 +454,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileGoalTargetKey
         )
+        let restReminderStore = UserDefaultsRestReminderStore(
+            userDefaults: userDefaults,
+            key: restReminderKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -482,6 +494,7 @@ public final class PuzzleGameAppAssembly {
             cornerAnchorStore: cornerAnchorStore,
             mergeEfficiencyStore: mergeEfficiencyStore,
             tileGoalTargetStore: tileGoalTargetStore,
+            restReminderStore: restReminderStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1195,6 +1208,38 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileGoalTarget()
     }
 
+    public var restReminderSnapshot: RestReminderSnapshot? {
+        gameViewModel.restReminderSnapshot
+    }
+
+    public var lastRestReminderError: RestReminderError? {
+        gameViewModel.lastRestReminderError
+    }
+
+    @discardableResult
+    public func setRestReminderEnabled(_ enabled: Bool) -> Bool {
+        gameViewModel.setRestReminderEnabled(enabled)
+    }
+
+    @discardableResult
+    public func selectRestReminderInterval(_ interval: RestReminderInterval) -> Bool {
+        gameViewModel.selectRestReminderInterval(interval)
+    }
+
+    @discardableResult
+    public func recordRestReminderPlayDuration(_ seconds: Double) -> Bool {
+        gameViewModel.recordRestReminderPlayDuration(seconds)
+    }
+
+    @discardableResult
+    public func acknowledgeRestReminderBreak() -> Bool {
+        gameViewModel.acknowledgeRestReminderBreak()
+    }
+
+    public func resetRestReminder() {
+        gameViewModel.resetRestReminder()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1230,6 +1275,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetCornerAnchor()
         gameViewModel.resetMergeEfficiency()
         gameViewModel.resetTileGoalTarget()
+        gameViewModel.resetRestReminder()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

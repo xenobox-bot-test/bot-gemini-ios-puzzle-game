@@ -35,6 +35,8 @@ final class MoveCounterStylePresetTests: XCTestCase {
             showMovesPerMinute: false,
             highlightLowMoves: false
         )
+        XCTAssertEqual(progress.formattedCounter(moveCount: 0), "0 moves")
+        XCTAssertEqual(progress.formattedCounter(moveCount: 1), "1 move")
         XCTAssertEqual(progress.formattedCounter(moveCount: 19), "19 moves")
         XCTAssertEqual(progress.statusLabel, "Progress")
     }

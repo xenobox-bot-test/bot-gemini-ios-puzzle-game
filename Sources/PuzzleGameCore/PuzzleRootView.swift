@@ -872,6 +872,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileTopSheenTiltWithDeviceAngle: (() -> Void)?
     public let onToggleTileTopSheenSoftenInDarkMode: (() -> Void)?
     public let onResetTileTopSheenPreset: (() -> Void)?
+    public let boardEdgeSheenPresetSnapshot: BoardEdgeSheenPresetSnapshot?
+    public let boardEdgeSheenPresetError: BoardEdgeSheenPresetError?
+    public let onSelectBoardEdgeSheenStyle: ((BoardEdgeSheenStyle) -> Void)?
+    public let onToggleBoardEdgeSheenSoftenInDarkMode: (() -> Void)?
+    public let onToggleBoardEdgeSheenBoostOnCombo: (() -> Void)?
+    public let onResetBoardEdgeSheenPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1737,6 +1743,12 @@ public struct PuzzleRootView: View {
         onToggleTileTopSheenTiltWithDeviceAngle: (() -> Void)? = nil,
         onToggleTileTopSheenSoftenInDarkMode: (() -> Void)? = nil,
         onResetTileTopSheenPreset: (() -> Void)? = nil,
+        boardEdgeSheenPresetSnapshot: BoardEdgeSheenPresetSnapshot? = nil,
+        boardEdgeSheenPresetError: BoardEdgeSheenPresetError? = nil,
+        onSelectBoardEdgeSheenStyle: ((BoardEdgeSheenStyle) -> Void)? = nil,
+        onToggleBoardEdgeSheenSoftenInDarkMode: (() -> Void)? = nil,
+        onToggleBoardEdgeSheenBoostOnCombo: (() -> Void)? = nil,
+        onResetBoardEdgeSheenPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2600,6 +2612,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileTopSheenTiltWithDeviceAngle = onToggleTileTopSheenTiltWithDeviceAngle
         self.onToggleTileTopSheenSoftenInDarkMode = onToggleTileTopSheenSoftenInDarkMode
         self.onResetTileTopSheenPreset = onResetTileTopSheenPreset
+        self.boardEdgeSheenPresetSnapshot = boardEdgeSheenPresetSnapshot
+        self.boardEdgeSheenPresetError = boardEdgeSheenPresetError
+        self.onSelectBoardEdgeSheenStyle = onSelectBoardEdgeSheenStyle
+        self.onToggleBoardEdgeSheenSoftenInDarkMode = onToggleBoardEdgeSheenSoftenInDarkMode
+        self.onToggleBoardEdgeSheenBoostOnCombo = onToggleBoardEdgeSheenBoostOnCombo
+        self.onResetBoardEdgeSheenPreset = onResetBoardEdgeSheenPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2956,6 +2974,7 @@ public struct PuzzleRootView: View {
         if tileSurfaceHaloPresetError != nil { count += 1 }
         if tileSoftGlowPresetError != nil { count += 1 }
         if tileTopSheenPresetError != nil { count += 1 }
+        if boardEdgeSheenPresetError != nil { count += 1 }
         return count
     }
 
@@ -5556,6 +5575,14 @@ public struct PuzzleRootView: View {
                 )
                 .opacity(secondaryChromeOpacity)
             }
+
+            if let boardEdgeSheenPresetError {
+                BoardEdgeSheenPresetErrorBannerView(
+                    error: boardEdgeSheenPresetError,
+                    onReset: onResetBoardEdgeSheenPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
             if let boardInsetGlowPresetSnapshot {
                 BoardInsetGlowPresetCardView(
                     snapshot: boardInsetGlowPresetSnapshot,
@@ -5592,6 +5619,16 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileTopSheenStyle,
                     onToggleTiltWithDeviceAngle: onToggleTileTopSheenTiltWithDeviceAngle,
                     onToggleSoftenInDarkMode: onToggleTileTopSheenSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+
+            if let boardEdgeSheenPresetSnapshot {
+                BoardEdgeSheenPresetCardView(
+                    snapshot: boardEdgeSheenPresetSnapshot,
+                    onSelectStyle: onSelectBoardEdgeSheenStyle,
+                    onToggleSoftenInDarkMode: onToggleBoardEdgeSheenSoftenInDarkMode,
+                    onToggleBoostOnCombo: onToggleBoardEdgeSheenBoostOnCombo
                 )
                 .opacity(secondaryChromeOpacity)
             }

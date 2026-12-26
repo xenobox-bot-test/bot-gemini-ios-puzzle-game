@@ -172,6 +172,7 @@ public struct PuzzleRootView: View {
     public let scoreTargetAlertSnapshot: ScoreTargetAlertSnapshot?
     public let scoreTargetAlertError: ScoreTargetAlertError?
     public let onDismissScoreTargetAlert: (() -> Void)?
+    public let onSelectScoreTarget: ((Int) -> Void)?
     public let onResetScoreTargetAlert: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
@@ -338,6 +339,7 @@ public struct PuzzleRootView: View {
         scoreTargetAlertSnapshot: ScoreTargetAlertSnapshot? = nil,
         scoreTargetAlertError: ScoreTargetAlertError? = nil,
         onDismissScoreTargetAlert: (() -> Void)? = nil,
+        onSelectScoreTarget: ((Int) -> Void)? = nil,
         onResetScoreTargetAlert: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
@@ -502,6 +504,7 @@ public struct PuzzleRootView: View {
         self.scoreTargetAlertSnapshot = scoreTargetAlertSnapshot
         self.scoreTargetAlertError = scoreTargetAlertError
         self.onDismissScoreTargetAlert = onDismissScoreTargetAlert
+        self.onSelectScoreTarget = onSelectScoreTarget
         self.onResetScoreTargetAlert = onResetScoreTargetAlert
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
@@ -1564,7 +1567,8 @@ public struct PuzzleRootView: View {
                 ScoreTargetAlertCardView(
                     snapshot: scoreTargetAlertSnapshot,
                     currentScore: state.currentScore,
-                    onDismiss: onDismissScoreTargetAlert
+                    onDismiss: onDismissScoreTargetAlert,
+                    onSelectTarget: onSelectScoreTarget
                 )
                 .opacity(secondaryChromeOpacity)
             }

@@ -307,6 +307,20 @@ public struct TilePopEffectPresetCardView: View {
         }
     }
 
+    public var comboScaleButtonLabel: String {
+        guard snapshot.isAnimated else {
+            return "Combo Scale: Disabled"
+        }
+        return snapshot.scaleWithCombo ? "Combo Scale: On" : "Combo Scale: Off"
+    }
+
+    public var motionSafeButtonLabel: String {
+        guard snapshot.isAnimated else {
+            return "Motion Safe: Disabled"
+        }
+        return snapshot.respectReduceMotion ? "Motion Safe: On" : "Motion Safe: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Tile pop effect: \(snapshot.statusLabel)"]
         guard snapshot.isAnimated else {
@@ -344,12 +358,12 @@ public struct TilePopEffectPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleScaleWithCombo?() }) {
-                    Text(snapshot.scaleWithCombo ? "Combo Scale: On" : "Combo Scale: Off")
+                    Text(comboScaleButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isAnimated)
                 Button(action: { onToggleRespectReduceMotion?() }) {
-                    Text(snapshot.respectReduceMotion ? "Motion Safe: On" : "Motion Safe: Off")
+                    Text(motionSafeButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isAnimated)

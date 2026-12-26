@@ -215,6 +215,17 @@ public struct PuzzleRootView: View {
     public let onToggleMergeChainGoalEnabled: (() -> Void)?
     public let onSelectMergeChainGoalTarget: ((Int) -> Void)?
     public let onResetMergeChainGoal: (() -> Void)?
+    public let boardContrastPresetSnapshot: BoardContrastPresetSnapshot?
+    public let boardContrastPresetError: BoardContrastPresetError?
+    public let onSelectBoardContrastLevel: ((BoardContrastLevel) -> Void)?
+    public let onToggleBoardContrastBoldLabels: (() -> Void)?
+    public let onToggleBoardContrastOutlineEmptyCells: (() -> Void)?
+    public let onResetBoardContrastPreset: (() -> Void)?
+    public let touchTargetSizePreferenceSnapshot: TouchTargetSizePreferenceSnapshot?
+    public let touchTargetSizePreferenceError: TouchTargetSizePreferenceError?
+    public let onSelectTouchTargetSizeOption: ((TouchTargetSizeOption) -> Void)?
+    public let onToggleTouchTargetExpandMargins: (() -> Void)?
+    public let onResetTouchTargetSizePreference: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -423,6 +434,17 @@ public struct PuzzleRootView: View {
         onToggleMergeChainGoalEnabled: (() -> Void)? = nil,
         onSelectMergeChainGoalTarget: ((Int) -> Void)? = nil,
         onResetMergeChainGoal: (() -> Void)? = nil,
+        boardContrastPresetSnapshot: BoardContrastPresetSnapshot? = nil,
+        boardContrastPresetError: BoardContrastPresetError? = nil,
+        onSelectBoardContrastLevel: ((BoardContrastLevel) -> Void)? = nil,
+        onToggleBoardContrastBoldLabels: (() -> Void)? = nil,
+        onToggleBoardContrastOutlineEmptyCells: (() -> Void)? = nil,
+        onResetBoardContrastPreset: (() -> Void)? = nil,
+        touchTargetSizePreferenceSnapshot: TouchTargetSizePreferenceSnapshot? = nil,
+        touchTargetSizePreferenceError: TouchTargetSizePreferenceError? = nil,
+        onSelectTouchTargetSizeOption: ((TouchTargetSizeOption) -> Void)? = nil,
+        onToggleTouchTargetExpandMargins: (() -> Void)? = nil,
+        onResetTouchTargetSizePreference: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -629,6 +651,17 @@ public struct PuzzleRootView: View {
         self.onToggleMergeChainGoalEnabled = onToggleMergeChainGoalEnabled
         self.onSelectMergeChainGoalTarget = onSelectMergeChainGoalTarget
         self.onResetMergeChainGoal = onResetMergeChainGoal
+        self.boardContrastPresetSnapshot = boardContrastPresetSnapshot
+        self.boardContrastPresetError = boardContrastPresetError
+        self.onSelectBoardContrastLevel = onSelectBoardContrastLevel
+        self.onToggleBoardContrastBoldLabels = onToggleBoardContrastBoldLabels
+        self.onToggleBoardContrastOutlineEmptyCells = onToggleBoardContrastOutlineEmptyCells
+        self.onResetBoardContrastPreset = onResetBoardContrastPreset
+        self.touchTargetSizePreferenceSnapshot = touchTargetSizePreferenceSnapshot
+        self.touchTargetSizePreferenceError = touchTargetSizePreferenceError
+        self.onSelectTouchTargetSizeOption = onSelectTouchTargetSizeOption
+        self.onToggleTouchTargetExpandMargins = onToggleTouchTargetExpandMargins
+        self.onResetTouchTargetSizePreference = onResetTouchTargetSizePreference
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -875,6 +908,8 @@ public struct PuzzleRootView: View {
         if sessionTimerModeError != nil { count += 1 }
         if quickRestartGuardError != nil { count += 1 }
         if mergeChainGoalError != nil { count += 1 }
+        if boardContrastPresetError != nil { count += 1 }
+        if touchTargetSizePreferenceError != nil { count += 1 }
         return count
     }
 
@@ -1813,6 +1848,35 @@ public struct PuzzleRootView: View {
                     snapshot: mergeChainGoalSnapshot,
                     onToggleEnabled: onToggleMergeChainGoalEnabled,
                     onSelectTarget: onSelectMergeChainGoalTarget
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardContrastPresetError {
+                BoardContrastPresetErrorBannerView(
+                    error: boardContrastPresetError,
+                    onReset: onResetBoardContrastPreset
+                )
+            }
+            if let boardContrastPresetSnapshot {
+                BoardContrastPresetCardView(
+                    snapshot: boardContrastPresetSnapshot,
+                    onSelectLevel: onSelectBoardContrastLevel,
+                    onToggleBoldLabels: onToggleBoardContrastBoldLabels,
+                    onToggleOutlineEmptyCells: onToggleBoardContrastOutlineEmptyCells
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let touchTargetSizePreferenceError {
+                TouchTargetSizePreferenceErrorBannerView(
+                    error: touchTargetSizePreferenceError,
+                    onReset: onResetTouchTargetSizePreference
+                )
+            }
+            if let touchTargetSizePreferenceSnapshot {
+                TouchTargetSizePreferenceCardView(
+                    snapshot: touchTargetSizePreferenceSnapshot,
+                    onSelectOption: onSelectTouchTargetSizeOption,
+                    onToggleExpandMargins: onToggleTouchTargetExpandMargins
                 )
                 .opacity(secondaryChromeOpacity)
             }

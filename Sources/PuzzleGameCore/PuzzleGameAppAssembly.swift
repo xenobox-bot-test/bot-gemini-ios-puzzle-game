@@ -101,6 +101,10 @@ public final class PuzzleGameAppAssembly {
     public let quickRestartGuardController: QuickRestartGuardController
     public let mergeChainGoalStore: MergeChainGoalStore
     public let mergeChainGoalController: MergeChainGoalController
+    public let boardContrastPresetStore: BoardContrastPresetStore
+    public let boardContrastPresetController: BoardContrastPresetController
+    public let touchTargetSizePreferenceStore: TouchTargetSizePreferenceStore
+    public let touchTargetSizePreferenceController: TouchTargetSizePreferenceController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -158,6 +162,8 @@ public final class PuzzleGameAppAssembly {
         sessionTimerModeStore: SessionTimerModeStore = InMemorySessionTimerModeStore(),
         quickRestartGuardStore: QuickRestartGuardStore = InMemoryQuickRestartGuardStore(),
         mergeChainGoalStore: MergeChainGoalStore = InMemoryMergeChainGoalStore(),
+        boardContrastPresetStore: BoardContrastPresetStore = InMemoryBoardContrastPresetStore(),
+        touchTargetSizePreferenceStore: TouchTargetSizePreferenceStore = InMemoryTouchTargetSizePreferenceStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -211,6 +217,8 @@ public final class PuzzleGameAppAssembly {
         let sessionTimerModeController = SessionTimerModeController(store: sessionTimerModeStore)
         let quickRestartGuardController = QuickRestartGuardController(store: quickRestartGuardStore)
         let mergeChainGoalController = MergeChainGoalController(store: mergeChainGoalStore)
+        let boardContrastPresetController = BoardContrastPresetController(store: boardContrastPresetStore)
+        let touchTargetSizePreferenceController = TouchTargetSizePreferenceController(store: touchTargetSizePreferenceStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -319,6 +327,10 @@ public final class PuzzleGameAppAssembly {
         self.quickRestartGuardController = quickRestartGuardController
         self.mergeChainGoalStore = mergeChainGoalStore
         self.mergeChainGoalController = mergeChainGoalController
+        self.boardContrastPresetStore = boardContrastPresetStore
+        self.boardContrastPresetController = boardContrastPresetController
+        self.touchTargetSizePreferenceStore = touchTargetSizePreferenceStore
+        self.touchTargetSizePreferenceController = touchTargetSizePreferenceController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -370,7 +382,9 @@ public final class PuzzleGameAppAssembly {
             boardRotationHintController: boardRotationHintController,
             sessionTimerModeController: sessionTimerModeController,
             quickRestartGuardController: quickRestartGuardController,
-            mergeChainGoalController: mergeChainGoalController
+            mergeChainGoalController: mergeChainGoalController,
+            boardContrastPresetController: boardContrastPresetController,
+            touchTargetSizePreferenceController: touchTargetSizePreferenceController
         )
     }
 
@@ -431,6 +445,8 @@ public final class PuzzleGameAppAssembly {
         sessionTimerModeKey: String = "puzzle_game.session_timer_mode.v1",
         quickRestartGuardKey: String = "puzzle_game.quick_restart_guard.v1",
         mergeChainGoalKey: String = "puzzle_game.merge_chain_goal.v1",
+        boardContrastPresetKey: String = "puzzle_game.board_contrast_preset.v1",
+        touchTargetSizePreferenceKey: String = "puzzle_game.touch_target_size_preference.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -638,6 +654,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: mergeChainGoalKey
         )
+        let boardContrastPresetStore = UserDefaultsBoardContrastPresetStore(
+            userDefaults: userDefaults,
+            key: boardContrastPresetKey
+        )
+        let touchTargetSizePreferenceStore = UserDefaultsTouchTargetSizePreferenceStore(
+            userDefaults: userDefaults,
+            key: touchTargetSizePreferenceKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -690,6 +714,8 @@ public final class PuzzleGameAppAssembly {
             sessionTimerModeStore: sessionTimerModeStore,
             quickRestartGuardStore: quickRestartGuardStore,
             mergeChainGoalStore: mergeChainGoalStore,
+            boardContrastPresetStore: boardContrastPresetStore,
+            touchTargetSizePreferenceStore: touchTargetSizePreferenceStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1764,6 +1790,55 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMergeChainGoal()
     }
 
+    public var boardContrastPresetSnapshot: BoardContrastPresetSnapshot? {
+        gameViewModel.boardContrastPresetSnapshot
+    }
+
+    public var lastBoardContrastPresetError: BoardContrastPresetError? {
+        gameViewModel.lastBoardContrastPresetError
+    }
+
+    @discardableResult
+    public func selectBoardContrastLevel(_ level: BoardContrastLevel) -> Bool {
+        gameViewModel.selectBoardContrastLevel(level)
+    }
+
+    @discardableResult
+    public func setBoardContrastBoldTileLabels(_ bold: Bool) -> Bool {
+        gameViewModel.setBoardContrastBoldTileLabels(bold)
+    }
+
+    @discardableResult
+    public func setBoardContrastOutlineEmptyCells(_ outline: Bool) -> Bool {
+        gameViewModel.setBoardContrastOutlineEmptyCells(outline)
+    }
+
+    public func resetBoardContrastPreset() {
+        gameViewModel.resetBoardContrastPreset()
+    }
+
+    public var touchTargetSizePreferenceSnapshot: TouchTargetSizePreferenceSnapshot? {
+        gameViewModel.touchTargetSizePreferenceSnapshot
+    }
+
+    public var lastTouchTargetSizePreferenceError: TouchTargetSizePreferenceError? {
+        gameViewModel.lastTouchTargetSizePreferenceError
+    }
+
+    @discardableResult
+    public func selectTouchTargetSizeOption(_ option: TouchTargetSizeOption) -> Bool {
+        gameViewModel.selectTouchTargetSizeOption(option)
+    }
+
+    @discardableResult
+    public func setTouchTargetExpandSwipeMargins(_ expand: Bool) -> Bool {
+        gameViewModel.setTouchTargetExpandSwipeMargins(expand)
+    }
+
+    public func resetTouchTargetSizePreference() {
+        gameViewModel.resetTouchTargetSizePreference()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1815,6 +1890,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetSessionTimerMode()
         gameViewModel.resetQuickRestartGuard()
         gameViewModel.resetMergeChainGoal()
+        gameViewModel.resetBoardContrastPreset()
+        gameViewModel.resetTouchTargetSizePreference()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

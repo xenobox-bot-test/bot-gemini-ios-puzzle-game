@@ -91,6 +91,8 @@ public final class PuzzleGameAppAssembly {
     public let dailyStreakFreezeController: DailyStreakFreezeController
     public let tileThemeFavoritesStore: TileThemeFavoritesStore
     public let tileThemeFavoritesController: TileThemeFavoritesController
+    public let milestoneAudioCuePreferencesStore: MilestoneAudioCuePreferencesStore
+    public let milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -143,6 +145,7 @@ public final class PuzzleGameAppAssembly {
         comboBonusBannerStore: ComboBonusBannerStore = InMemoryComboBonusBannerStore(),
         dailyStreakFreezeStore: DailyStreakFreezeStore = InMemoryDailyStreakFreezeStore(),
         tileThemeFavoritesStore: TileThemeFavoritesStore = InMemoryTileThemeFavoritesStore(),
+        milestoneAudioCuePreferencesStore: MilestoneAudioCuePreferencesStore = InMemoryMilestoneAudioCuePreferencesStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -191,6 +194,7 @@ public final class PuzzleGameAppAssembly {
         let comboBonusBannerController = ComboBonusBannerController(store: comboBonusBannerStore)
         let dailyStreakFreezeController = DailyStreakFreezeController(store: dailyStreakFreezeStore)
         let tileThemeFavoritesController = TileThemeFavoritesController(store: tileThemeFavoritesStore)
+        let milestoneAudioCuePreferencesController = MilestoneAudioCuePreferencesController(store: milestoneAudioCuePreferencesStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -289,6 +293,8 @@ public final class PuzzleGameAppAssembly {
         self.dailyStreakFreezeController = dailyStreakFreezeController
         self.tileThemeFavoritesStore = tileThemeFavoritesStore
         self.tileThemeFavoritesController = tileThemeFavoritesController
+        self.milestoneAudioCuePreferencesStore = milestoneAudioCuePreferencesStore
+        self.milestoneAudioCuePreferencesController = milestoneAudioCuePreferencesController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -335,7 +341,8 @@ public final class PuzzleGameAppAssembly {
             scoreTargetAlertController: scoreTargetAlertController,
             comboBonusBannerController: comboBonusBannerController,
             dailyStreakFreezeController: dailyStreakFreezeController,
-            tileThemeFavoritesController: tileThemeFavoritesController
+            tileThemeFavoritesController: tileThemeFavoritesController,
+            milestoneAudioCuePreferencesController: milestoneAudioCuePreferencesController
         )
     }
 
@@ -391,6 +398,7 @@ public final class PuzzleGameAppAssembly {
         comboBonusBannerKey: String = "puzzle_game.combo_bonus_banner.v1",
         dailyStreakFreezeKey: String = "puzzle_game.daily_streak_freeze.v1",
         tileThemeFavoritesKey: String = "puzzle_game.tile_theme_favorites.v1",
+        milestoneAudioCuePreferencesKey: String = "puzzle_game.milestone_audio_cue_preferences.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -578,6 +586,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileThemeFavoritesKey
         )
+        let milestoneAudioCuePreferencesStore = UserDefaultsMilestoneAudioCuePreferencesStore(
+            userDefaults: userDefaults,
+            key: milestoneAudioCuePreferencesKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -625,6 +637,7 @@ public final class PuzzleGameAppAssembly {
             comboBonusBannerStore: comboBonusBannerStore,
             dailyStreakFreezeStore: dailyStreakFreezeStore,
             tileThemeFavoritesStore: tileThemeFavoritesStore,
+            milestoneAudioCuePreferencesStore: milestoneAudioCuePreferencesStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1554,6 +1567,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileThemeFavorites()
     }
 
+    public var milestoneAudioCuePreferencesSnapshot: MilestoneAudioCuePreferencesSnapshot? {
+        gameViewModel.milestoneAudioCuePreferencesSnapshot
+    }
+
+    public var lastMilestoneAudioCuePreferencesError: MilestoneAudioCuePreferencesError? {
+        gameViewModel.lastMilestoneAudioCuePreferencesError
+    }
+
+    @discardableResult
+    public func setMilestoneAudioCueEnabled(_ isEnabled: Bool) -> Bool {
+        gameViewModel.setMilestoneAudioCueEnabled(isEnabled)
+    }
+
+    @discardableResult
+    public func selectMilestoneAudioCueStyle(_ style: MilestoneAudioCueStyle) -> Bool {
+        gameViewModel.selectMilestoneAudioCueStyle(style)
+    }
+
+    @discardableResult
+    public func setMilestoneAudioCueMinimumTile(_ tileValue: Int) -> Bool {
+        gameViewModel.setMilestoneAudioCueMinimumTile(tileValue)
+    }
+
+    public func resetMilestoneAudioCuePreferences() {
+        gameViewModel.resetMilestoneAudioCuePreferences()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1600,6 +1640,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetComboBonusBanner()
         gameViewModel.resetDailyStreakFreeze()
         gameViewModel.resetTileThemeFavorites()
+        gameViewModel.resetMilestoneAudioCuePreferences()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

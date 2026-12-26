@@ -98,6 +98,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastDailyStreakFreezeError: DailyStreakFreezeError?
     @Published public private(set) var tileThemeFavoritesSnapshot: TileThemeFavoritesSnapshot?
     @Published public private(set) var lastTileThemeFavoritesError: TileThemeFavoritesError?
+    @Published public private(set) var milestoneAudioCuePreferencesSnapshot: MilestoneAudioCuePreferencesSnapshot?
+    @Published public private(set) var lastMilestoneAudioCuePreferencesError: MilestoneAudioCuePreferencesError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -148,6 +150,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let comboBonusBannerController: ComboBonusBannerController?
     public let dailyStreakFreezeController: DailyStreakFreezeController?
     public let tileThemeFavoritesController: TileThemeFavoritesController?
+    public let milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -318,7 +321,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         scoreTargetAlertController: ScoreTargetAlertController? = nil,
         comboBonusBannerController: ComboBonusBannerController? = nil,
         dailyStreakFreezeController: DailyStreakFreezeController? = nil,
-        tileThemeFavoritesController: TileThemeFavoritesController? = nil
+        tileThemeFavoritesController: TileThemeFavoritesController? = nil,
+        milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -448,6 +452,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileThemeFavoritesController = tileThemeFavoritesController
         self.tileThemeFavoritesSnapshot = tileThemeFavoritesController?.snapshot
         self.lastTileThemeFavoritesError = tileThemeFavoritesController?.lastError
+        self.milestoneAudioCuePreferencesController = milestoneAudioCuePreferencesController
+        self.milestoneAudioCuePreferencesSnapshot = milestoneAudioCuePreferencesController?.snapshot
+        self.lastMilestoneAudioCuePreferencesError = milestoneAudioCuePreferencesController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1755,6 +1762,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileThemeFavoritesError = tileThemeFavoritesController?.lastError
     }
 
+    @discardableResult
+    public func setMilestoneAudioCueEnabled(_ isEnabled: Bool) -> Bool {
+        let didUpdate = milestoneAudioCuePreferencesController?.setEnabled(isEnabled) ?? false
+        milestoneAudioCuePreferencesSnapshot = milestoneAudioCuePreferencesController?.snapshot
+        lastMilestoneAudioCuePreferencesError = milestoneAudioCuePreferencesController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func selectMilestoneAudioCueStyle(_ style: MilestoneAudioCueStyle) -> Bool {
+        let didSelect = milestoneAudioCuePreferencesController?.selectCueStyle(style) ?? false
+        milestoneAudioCuePreferencesSnapshot = milestoneAudioCuePreferencesController?.snapshot
+        lastMilestoneAudioCuePreferencesError = milestoneAudioCuePreferencesController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setMilestoneAudioCueMinimumTile(_ tileValue: Int) -> Bool {
+        let didUpdate = milestoneAudioCuePreferencesController?.setMinimumTileValue(tileValue) ?? false
+        milestoneAudioCuePreferencesSnapshot = milestoneAudioCuePreferencesController?.snapshot
+        lastMilestoneAudioCuePreferencesError = milestoneAudioCuePreferencesController?.lastError
+        return didUpdate
+    }
+
+    public func resetMilestoneAudioCuePreferences() {
+        milestoneAudioCuePreferencesController?.reset()
+        milestoneAudioCuePreferencesSnapshot = milestoneAudioCuePreferencesController?.snapshot
+        lastMilestoneAudioCuePreferencesError = milestoneAudioCuePreferencesController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2295,6 +2332,11 @@ public struct PuzzleGameScreen: View {
             tileThemeFavoritesError: viewModel.lastTileThemeFavoritesError,
             onSelectFavoriteTileTheme: { _ = viewModel.pinFavoriteTileTheme($0) },
             onResetTileThemeFavorites: { viewModel.resetTileThemeFavorites() },
+            milestoneAudioCuePreferencesSnapshot: viewModel.milestoneAudioCuePreferencesSnapshot,
+            milestoneAudioCuePreferencesError: viewModel.lastMilestoneAudioCuePreferencesError,
+            onToggleMilestoneAudioCueEnabled: { let current = viewModel.milestoneAudioCuePreferencesSnapshot?.isEnabled ?? true; _ = viewModel.setMilestoneAudioCueEnabled(!current) },
+            onSelectMilestoneAudioCueStyle: { _ = viewModel.selectMilestoneAudioCueStyle($0) },
+            onResetMilestoneAudioCuePreferences: { viewModel.resetMilestoneAudioCuePreferences() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

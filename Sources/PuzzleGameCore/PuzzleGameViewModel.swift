@@ -112,6 +112,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardContrastPresetError: BoardContrastPresetError?
     @Published public private(set) var touchTargetSizePreferenceSnapshot: TouchTargetSizePreferenceSnapshot?
     @Published public private(set) var lastTouchTargetSizePreferenceError: TouchTargetSizePreferenceError?
+    @Published public private(set) var scorePopupStyleSnapshot: ScorePopupStyleSnapshot?
+    @Published public private(set) var lastScorePopupStyleError: ScorePopupStyleError?
+    @Published public private(set) var autoSaveIntervalPreferenceSnapshot: AutoSaveIntervalPreferenceSnapshot?
+    @Published public private(set) var lastAutoSaveIntervalPreferenceError: AutoSaveIntervalPreferenceError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -169,6 +173,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let mergeChainGoalController: MergeChainGoalController?
     public let boardContrastPresetController: BoardContrastPresetController?
     public let touchTargetSizePreferenceController: TouchTargetSizePreferenceController?
+    public let scorePopupStyleController: ScorePopupStyleController?
+    public let autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -346,7 +352,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         quickRestartGuardController: QuickRestartGuardController? = nil,
         mergeChainGoalController: MergeChainGoalController? = nil,
         boardContrastPresetController: BoardContrastPresetController? = nil,
-        touchTargetSizePreferenceController: TouchTargetSizePreferenceController? = nil
+        touchTargetSizePreferenceController: TouchTargetSizePreferenceController? = nil,
+        scorePopupStyleController: ScorePopupStyleController? = nil,
+        autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -497,6 +505,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.touchTargetSizePreferenceController = touchTargetSizePreferenceController
         self.touchTargetSizePreferenceSnapshot = touchTargetSizePreferenceController?.snapshot
         self.lastTouchTargetSizePreferenceError = touchTargetSizePreferenceController?.lastError
+        self.scorePopupStyleController = scorePopupStyleController
+        self.scorePopupStyleSnapshot = scorePopupStyleController?.snapshot
+        self.lastScorePopupStyleError = scorePopupStyleController?.lastError
+        self.autoSaveIntervalPreferenceController = autoSaveIntervalPreferenceController
+        self.autoSaveIntervalPreferenceSnapshot = autoSaveIntervalPreferenceController?.snapshot
+        self.lastAutoSaveIntervalPreferenceError = autoSaveIntervalPreferenceController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2022,6 +2036,58 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTouchTargetSizePreferenceError = touchTargetSizePreferenceController?.lastError
     }
 
+    @discardableResult
+    public func selectScorePopupStyle(_ style: ScorePopupStyleOption) -> Bool {
+        let didSelect = scorePopupStyleController?.selectStyle(style) ?? false
+        scorePopupStyleSnapshot = scorePopupStyleController?.snapshot
+        lastScorePopupStyleError = scorePopupStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setScorePopupMinimumPoints(_ points: Int) -> Bool {
+        let didUpdate = scorePopupStyleController?.setMinimumPointsToShow(points) ?? false
+        scorePopupStyleSnapshot = scorePopupStyleController?.snapshot
+        lastScorePopupStyleError = scorePopupStyleController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setScorePopupShowPlusSign(_ show: Bool) -> Bool {
+        let didUpdate = scorePopupStyleController?.setShowPlusSign(show) ?? false
+        scorePopupStyleSnapshot = scorePopupStyleController?.snapshot
+        lastScorePopupStyleError = scorePopupStyleController?.lastError
+        return didUpdate
+    }
+
+    public func resetScorePopupStyle() {
+        scorePopupStyleController?.reset()
+        scorePopupStyleSnapshot = scorePopupStyleController?.snapshot
+        lastScorePopupStyleError = scorePopupStyleController?.lastError
+    }
+
+    @discardableResult
+    public func selectAutoSaveInterval(_ interval: AutoSaveIntervalOption) -> Bool {
+        let didSelect = autoSaveIntervalPreferenceController?.selectInterval(interval) ?? false
+        autoSaveIntervalPreferenceSnapshot = autoSaveIntervalPreferenceController?.snapshot
+        lastAutoSaveIntervalPreferenceError = autoSaveIntervalPreferenceController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setAutoSaveOnBackground(_ enabled: Bool) -> Bool {
+        let didUpdate = autoSaveIntervalPreferenceController?.setSaveOnBackground(enabled) ?? false
+        autoSaveIntervalPreferenceSnapshot = autoSaveIntervalPreferenceController?.snapshot
+        lastAutoSaveIntervalPreferenceError = autoSaveIntervalPreferenceController?.lastError
+        return didUpdate
+    }
+
+    public func resetAutoSaveIntervalPreference() {
+        autoSaveIntervalPreferenceController?.reset()
+        autoSaveIntervalPreferenceSnapshot = autoSaveIntervalPreferenceController?.snapshot
+        lastAutoSaveIntervalPreferenceError = autoSaveIntervalPreferenceController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2601,6 +2667,17 @@ public struct PuzzleGameScreen: View {
             onSelectTouchTargetSizeOption: { _ = viewModel.selectTouchTargetSizeOption($0) },
             onToggleTouchTargetExpandMargins: { let current = viewModel.touchTargetSizePreferenceSnapshot?.expandSwipeMargins ?? false; _ = viewModel.setTouchTargetExpandSwipeMargins(!current) },
             onResetTouchTargetSizePreference: { viewModel.resetTouchTargetSizePreference() },
+            scorePopupStyleSnapshot: viewModel.scorePopupStyleSnapshot,
+            scorePopupStyleError: viewModel.lastScorePopupStyleError,
+            onSelectScorePopupStyle: { _ = viewModel.selectScorePopupStyle($0) },
+            onSelectScorePopupMinimumPoints: { _ = viewModel.setScorePopupMinimumPoints($0) },
+            onToggleScorePopupPlusSign: { let current = viewModel.scorePopupStyleSnapshot?.showPlusSign ?? true; _ = viewModel.setScorePopupShowPlusSign(!current) },
+            onResetScorePopupStyle: { viewModel.resetScorePopupStyle() },
+            autoSaveIntervalPreferenceSnapshot: viewModel.autoSaveIntervalPreferenceSnapshot,
+            autoSaveIntervalPreferenceError: viewModel.lastAutoSaveIntervalPreferenceError,
+            onSelectAutoSaveInterval: { _ = viewModel.selectAutoSaveInterval($0) },
+            onToggleAutoSaveOnBackground: { let current = viewModel.autoSaveIntervalPreferenceSnapshot?.saveOnBackground ?? true; _ = viewModel.setAutoSaveOnBackground(!current) },
+            onResetAutoSaveIntervalPreference: { viewModel.resetAutoSaveIntervalPreference() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

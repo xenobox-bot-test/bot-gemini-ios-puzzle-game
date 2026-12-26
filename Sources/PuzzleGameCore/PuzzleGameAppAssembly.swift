@@ -105,6 +105,10 @@ public final class PuzzleGameAppAssembly {
     public let boardContrastPresetController: BoardContrastPresetController
     public let touchTargetSizePreferenceStore: TouchTargetSizePreferenceStore
     public let touchTargetSizePreferenceController: TouchTargetSizePreferenceController
+    public let scorePopupStyleStore: ScorePopupStyleStore
+    public let scorePopupStyleController: ScorePopupStyleController
+    public let autoSaveIntervalPreferenceStore: AutoSaveIntervalPreferenceStore
+    public let autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -164,6 +168,8 @@ public final class PuzzleGameAppAssembly {
         mergeChainGoalStore: MergeChainGoalStore = InMemoryMergeChainGoalStore(),
         boardContrastPresetStore: BoardContrastPresetStore = InMemoryBoardContrastPresetStore(),
         touchTargetSizePreferenceStore: TouchTargetSizePreferenceStore = InMemoryTouchTargetSizePreferenceStore(),
+        scorePopupStyleStore: ScorePopupStyleStore = InMemoryScorePopupStyleStore(),
+        autoSaveIntervalPreferenceStore: AutoSaveIntervalPreferenceStore = InMemoryAutoSaveIntervalPreferenceStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -219,6 +225,8 @@ public final class PuzzleGameAppAssembly {
         let mergeChainGoalController = MergeChainGoalController(store: mergeChainGoalStore)
         let boardContrastPresetController = BoardContrastPresetController(store: boardContrastPresetStore)
         let touchTargetSizePreferenceController = TouchTargetSizePreferenceController(store: touchTargetSizePreferenceStore)
+        let scorePopupStyleController = ScorePopupStyleController(store: scorePopupStyleStore)
+        let autoSaveIntervalPreferenceController = AutoSaveIntervalPreferenceController(store: autoSaveIntervalPreferenceStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -331,6 +339,10 @@ public final class PuzzleGameAppAssembly {
         self.boardContrastPresetController = boardContrastPresetController
         self.touchTargetSizePreferenceStore = touchTargetSizePreferenceStore
         self.touchTargetSizePreferenceController = touchTargetSizePreferenceController
+        self.scorePopupStyleStore = scorePopupStyleStore
+        self.scorePopupStyleController = scorePopupStyleController
+        self.autoSaveIntervalPreferenceStore = autoSaveIntervalPreferenceStore
+        self.autoSaveIntervalPreferenceController = autoSaveIntervalPreferenceController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -384,7 +396,9 @@ public final class PuzzleGameAppAssembly {
             quickRestartGuardController: quickRestartGuardController,
             mergeChainGoalController: mergeChainGoalController,
             boardContrastPresetController: boardContrastPresetController,
-            touchTargetSizePreferenceController: touchTargetSizePreferenceController
+            touchTargetSizePreferenceController: touchTargetSizePreferenceController,
+            scorePopupStyleController: scorePopupStyleController,
+            autoSaveIntervalPreferenceController: autoSaveIntervalPreferenceController
         )
     }
 
@@ -447,6 +461,8 @@ public final class PuzzleGameAppAssembly {
         mergeChainGoalKey: String = "puzzle_game.merge_chain_goal.v1",
         boardContrastPresetKey: String = "puzzle_game.board_contrast_preset.v1",
         touchTargetSizePreferenceKey: String = "puzzle_game.touch_target_size_preference.v1",
+        scorePopupStyleKey: String = "puzzle_game.score_popup_style.v1",
+        autoSaveIntervalPreferenceKey: String = "puzzle_game.auto_save_interval_preference.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -662,6 +678,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: touchTargetSizePreferenceKey
         )
+        let scorePopupStyleStore = UserDefaultsScorePopupStyleStore(
+            userDefaults: userDefaults,
+            key: scorePopupStyleKey
+        )
+        let autoSaveIntervalPreferenceStore = UserDefaultsAutoSaveIntervalPreferenceStore(
+            userDefaults: userDefaults,
+            key: autoSaveIntervalPreferenceKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -716,6 +740,8 @@ public final class PuzzleGameAppAssembly {
             mergeChainGoalStore: mergeChainGoalStore,
             boardContrastPresetStore: boardContrastPresetStore,
             touchTargetSizePreferenceStore: touchTargetSizePreferenceStore,
+            scorePopupStyleStore: scorePopupStyleStore,
+            autoSaveIntervalPreferenceStore: autoSaveIntervalPreferenceStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1839,6 +1865,55 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTouchTargetSizePreference()
     }
 
+    public var scorePopupStyleSnapshot: ScorePopupStyleSnapshot? {
+        gameViewModel.scorePopupStyleSnapshot
+    }
+
+    public var lastScorePopupStyleError: ScorePopupStyleError? {
+        gameViewModel.lastScorePopupStyleError
+    }
+
+    @discardableResult
+    public func selectScorePopupStyle(_ style: ScorePopupStyleOption) -> Bool {
+        gameViewModel.selectScorePopupStyle(style)
+    }
+
+    @discardableResult
+    public func setScorePopupMinimumPoints(_ points: Int) -> Bool {
+        gameViewModel.setScorePopupMinimumPoints(points)
+    }
+
+    @discardableResult
+    public func setScorePopupShowPlusSign(_ show: Bool) -> Bool {
+        gameViewModel.setScorePopupShowPlusSign(show)
+    }
+
+    public func resetScorePopupStyle() {
+        gameViewModel.resetScorePopupStyle()
+    }
+
+    public var autoSaveIntervalPreferenceSnapshot: AutoSaveIntervalPreferenceSnapshot? {
+        gameViewModel.autoSaveIntervalPreferenceSnapshot
+    }
+
+    public var lastAutoSaveIntervalPreferenceError: AutoSaveIntervalPreferenceError? {
+        gameViewModel.lastAutoSaveIntervalPreferenceError
+    }
+
+    @discardableResult
+    public func selectAutoSaveInterval(_ interval: AutoSaveIntervalOption) -> Bool {
+        gameViewModel.selectAutoSaveInterval(interval)
+    }
+
+    @discardableResult
+    public func setAutoSaveOnBackground(_ enabled: Bool) -> Bool {
+        gameViewModel.setAutoSaveOnBackground(enabled)
+    }
+
+    public func resetAutoSaveIntervalPreference() {
+        gameViewModel.resetAutoSaveIntervalPreference()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1892,6 +1967,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMergeChainGoal()
         gameViewModel.resetBoardContrastPreset()
         gameViewModel.resetTouchTargetSizePreference()
+        gameViewModel.resetScorePopupStyle()
+        gameViewModel.resetAutoSaveIntervalPreference()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

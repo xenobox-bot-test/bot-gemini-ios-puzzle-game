@@ -89,6 +89,48 @@ final class GridLineOpacityPresetTests: XCTestCase {
         }
     }
 
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveGridLineOpacityPresetStore: GridLineOpacityPresetStore {
+            private(set) var clearCount = 0
+            var errorToThrow: Error = GridLineOpacityPresetError.saveFailed
+            private let snapshot = GridLineOpacityPresetSnapshot()
+
+            func load() throws -> GridLineOpacityPresetSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: GridLineOpacityPresetSnapshot) throws {
+                throw errorToThrow
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveGridLineOpacityPresetStore()
+        let controller = GridLineOpacityPresetController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectLevel(.prominent))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        store.errorToThrow = NSError(domain: "GridLineOpacityPresetTests", code: 1)
+        XCTAssertFalse(controller.setShowCornerGuideDots(true))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        XCTAssertFalse(controller.setThickerOuterBorder(true))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, GridLineOpacityPresetSnapshot())
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStatesCallbacksAndErrorBanner() {

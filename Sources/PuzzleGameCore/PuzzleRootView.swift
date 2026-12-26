@@ -1,6 +1,12 @@
 #if canImport(SwiftUI)
 import SwiftUI
 
+public enum StoreErrorRecoverySeverity: String, Equatable, Sendable {
+    case none
+    case single
+    case multiple
+}
+
 public enum StatusBarLayoutMode: String, Equatable, Sendable {
     case compactTwoRow
     case regularSingleRow
@@ -553,6 +559,17 @@ public struct PuzzleRootView: View {
 
     public var hasActiveStoreErrors: Bool {
         activeStoreErrorCount > 0
+    }
+
+    public var storeErrorRecoverySeverity: StoreErrorRecoverySeverity {
+        switch activeStoreErrorCount {
+        case 0:
+            return .none
+        case 1:
+            return .single
+        default:
+            return .multiple
+        }
     }
 
     public var storeErrorRecoverySummary: String? {

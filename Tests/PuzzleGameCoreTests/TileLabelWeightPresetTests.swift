@@ -23,7 +23,9 @@ final class TileLabelWeightPresetTests: XCTestCase {
             respectLegibilitySetting: false,
             lightenHighValueTiles: true
         )
+        XCTAssertFalse(regularLightened.canLightenHighValueTiles)
         XCTAssertEqual(regularLightened.effectiveNumericWeight(tileValue: 1024), 400)
+        XCTAssertEqual(regularLightened.statusLabel, "Regular")
 
         let heavyLightened = TileLabelWeightPresetSnapshot(
             weight: .heavy,
@@ -47,9 +49,16 @@ final class TileLabelWeightPresetTests: XCTestCase {
         XCTAssertFalse(controller.setRespectLegibilitySetting(true))
         XCTAssertFalse(controller.setLightenHighValueTiles(false))
 
+        XCTAssertTrue(controller.selectWeight(.regular))
+        XCTAssertTrue(controller.setRespectLegibilitySetting(false))
+        XCTAssertFalse(controller.setLightenHighValueTiles(true))
+
+        XCTAssertTrue(controller.selectWeight(.semibold))
+        XCTAssertFalse(controller.setLightenHighValueTiles(true))
+
         XCTAssertTrue(controller.selectWeight(.heavy))
         XCTAssertTrue(controller.setLightenHighValueTiles(true))
-        XCTAssertEqual(controller.snapshot.statusLabel, "Heavy (legible, high-light)")
+        XCTAssertEqual(controller.snapshot.statusLabel, "Heavy (high-light)")
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {
@@ -117,6 +126,13 @@ final class TileLabelWeightPresetTests: XCTestCase {
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStatesCallbacksAndErrorBanner() {
+        let disabledLightenCard = TileLabelWeightPresetCardView(
+            snapshot: TileLabelWeightPresetSnapshot(weight: .regular, respectLegibilitySetting: false, lightenHighValueTiles: true)
+        )
+        XCTAssertEqual(disabledLightenCard.lightenButtonLabel, "Lighten 1024+: Disabled")
+        XCTAssertFalse(disabledLightenCard.accessibilitySummary.contains("High-value tiles lightened"))
+        _ = disabledLightenCard.body
+
         let regularCard = TileLabelWeightPresetCardView(
             snapshot: TileLabelWeightPresetSnapshot(weight: .regular)
         )

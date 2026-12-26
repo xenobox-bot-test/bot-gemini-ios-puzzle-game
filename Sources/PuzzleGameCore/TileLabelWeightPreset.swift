@@ -60,12 +60,16 @@ public struct TileLabelWeightPresetSnapshot: Codable, Equatable, Sendable {
         return resolved
     }
 
+    public var canLightenHighValueTiles: Bool {
+        weight.numericWeight > TileLabelWeightOption.semibold.numericWeight || respectLegibilitySetting
+    }
+
     public var statusLabel: String {
         var suffixes: [String] = []
         if respectLegibilitySetting {
             suffixes.append("legible")
         }
-        if lightenHighValueTiles {
+        if lightenHighValueTiles && canLightenHighValueTiles {
             suffixes.append("high-light")
         }
         if suffixes.isEmpty {
@@ -210,6 +214,9 @@ public final class TileLabelWeightPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.canLightenHighValueTiles else {
+            return false
+        }
         guard snapshot.lightenHighValueTiles != enabled else {
             return false
         }
@@ -282,12 +289,19 @@ public struct TileLabelWeightPresetCardView: View {
         }
     }
 
+    public var lightenButtonLabel: String {
+        guard snapshot.canLightenHighValueTiles else {
+            return "Lighten 1024+: Disabled"
+        }
+        return snapshot.lightenHighValueTiles ? "Lighten 1024+: On" : "Lighten 1024+: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Tile label weight: \(snapshot.statusLabel)"]
         if snapshot.respectLegibilitySetting {
             parts.append("Bold Text legibility respected")
         }
-        if snapshot.lightenHighValueTiles {
+        if snapshot.lightenHighValueTiles && snapshot.canLightenHighValueTiles {
             parts.append("High-value tiles lightened")
         }
         return parts.joined(separator: ". ")
@@ -320,9 +334,10 @@ public struct TileLabelWeightPresetCardView: View {
                         .font(.caption)
                 }
                 Button(action: { onToggleLightenHighValueTiles?() }) {
-                    Text(snapshot.lightenHighValueTiles ? "Lighten 1024+: On" : "Lighten 1024+: Off")
+                    Text(lightenButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.canLightenHighValueTiles)
             }
         }
         .padding(12)

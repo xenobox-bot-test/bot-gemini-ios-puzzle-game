@@ -140,6 +140,10 @@ public struct PuzzleRootView: View {
     public let mergeEfficiencySnapshot: MergeEfficiencySnapshot?
     public let mergeEfficiencyError: MergeEfficiencyError?
     public let onResetMergeEfficiency: (() -> Void)?
+    public let tileGoalTargetSnapshot: TileGoalTargetSnapshot?
+    public let tileGoalTargetError: TileGoalTargetError?
+    public let onSelectTileGoalTarget: ((TileGoalOption) -> Void)?
+    public let onResetTileGoalTarget: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -273,6 +277,10 @@ public struct PuzzleRootView: View {
         mergeEfficiencySnapshot: MergeEfficiencySnapshot? = nil,
         mergeEfficiencyError: MergeEfficiencyError? = nil,
         onResetMergeEfficiency: (() -> Void)? = nil,
+        tileGoalTargetSnapshot: TileGoalTargetSnapshot? = nil,
+        tileGoalTargetError: TileGoalTargetError? = nil,
+        onSelectTileGoalTarget: ((TileGoalOption) -> Void)? = nil,
+        onResetTileGoalTarget: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -404,6 +412,10 @@ public struct PuzzleRootView: View {
         self.mergeEfficiencySnapshot = mergeEfficiencySnapshot
         self.mergeEfficiencyError = mergeEfficiencyError
         self.onResetMergeEfficiency = onResetMergeEfficiency
+        self.tileGoalTargetSnapshot = tileGoalTargetSnapshot
+        self.tileGoalTargetError = tileGoalTargetError
+        self.onSelectTileGoalTarget = onSelectTileGoalTarget
+        self.onResetTileGoalTarget = onResetTileGoalTarget
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -633,6 +645,7 @@ public struct PuzzleRootView: View {
         if warmupDrillError != nil { count += 1 }
         if cornerAnchorError != nil { count += 1 }
         if mergeEfficiencyError != nil { count += 1 }
+        if tileGoalTargetError != nil { count += 1 }
         return count
     }
 
@@ -1310,6 +1323,20 @@ public struct PuzzleRootView: View {
 
             if let mergeEfficiencySnapshot {
                 MergeEfficiencyCardView(snapshot: mergeEfficiencySnapshot)
+            }
+
+            if let tileGoalTargetError {
+                TileGoalTargetErrorBannerView(
+                    error: tileGoalTargetError,
+                    onReset: onResetTileGoalTarget
+                )
+            }
+
+            if let tileGoalTargetSnapshot {
+                TileGoalTargetCardView(
+                    snapshot: tileGoalTargetSnapshot,
+                    onSelectTarget: onSelectTileGoalTarget
+                )
             }
 
             if let statisticsSnapshot {

@@ -74,6 +74,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastCornerAnchorError: CornerAnchorError?
     @Published public private(set) var mergeEfficiencySnapshot: MergeEfficiencySnapshot?
     @Published public private(set) var lastMergeEfficiencyError: MergeEfficiencyError?
+    @Published public private(set) var tileGoalTargetSnapshot: TileGoalTargetSnapshot?
+    @Published public private(set) var lastTileGoalTargetError: TileGoalTargetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -112,6 +114,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let warmupDrillController: WarmupDrillController?
     public let cornerAnchorController: CornerAnchorController?
     public let mergeEfficiencyController: MergeEfficiencyController?
+    public let tileGoalTargetController: TileGoalTargetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -261,7 +264,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         personalBestArchiveController: PersonalBestArchiveController? = nil,
         warmupDrillController: WarmupDrillController? = nil,
         cornerAnchorController: CornerAnchorController? = nil,
-        mergeEfficiencyController: MergeEfficiencyController? = nil
+        mergeEfficiencyController: MergeEfficiencyController? = nil,
+        tileGoalTargetController: TileGoalTargetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -355,6 +359,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.mergeEfficiencyController = mergeEfficiencyController
         self.mergeEfficiencySnapshot = mergeEfficiencyController?.snapshot
         self.lastMergeEfficiencyError = mergeEfficiencyController?.lastError
+        self.tileGoalTargetController = tileGoalTargetController
+        self.tileGoalTargetSnapshot = tileGoalTargetController?.snapshot
+        self.lastTileGoalTargetError = tileGoalTargetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1266,6 +1273,30 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastMergeEfficiencyError = mergeEfficiencyController?.lastError
     }
 
+    @discardableResult
+    public func selectTileGoalTarget(_ target: TileGoalOption) -> Bool {
+        guard let tileGoalTargetController else { return false }
+        let updated = tileGoalTargetController.selectTarget(target)
+        tileGoalTargetSnapshot = tileGoalTargetController.snapshot
+        lastTileGoalTargetError = tileGoalTargetController.lastError
+        return updated
+    }
+
+    @discardableResult
+    public func recordTileGoalReachedTile(_ tileValue: Int) -> Bool {
+        guard let tileGoalTargetController else { return false }
+        let recorded = tileGoalTargetController.recordReachedTile(tileValue)
+        tileGoalTargetSnapshot = tileGoalTargetController.snapshot
+        lastTileGoalTargetError = tileGoalTargetController.lastError
+        return recorded
+    }
+
+    public func resetTileGoalTarget() {
+        tileGoalTargetController?.reset()
+        tileGoalTargetSnapshot = tileGoalTargetController?.snapshot
+        lastTileGoalTargetError = tileGoalTargetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1759,6 +1790,10 @@ public struct PuzzleGameScreen: View {
             mergeEfficiencySnapshot: viewModel.mergeEfficiencySnapshot,
             mergeEfficiencyError: viewModel.lastMergeEfficiencyError,
             onResetMergeEfficiency: { viewModel.resetMergeEfficiency() },
+            tileGoalTargetSnapshot: viewModel.tileGoalTargetSnapshot,
+            tileGoalTargetError: viewModel.lastTileGoalTargetError,
+            onSelectTileGoalTarget: { _ = viewModel.selectTileGoalTarget($0) },
+            onResetTileGoalTarget: { viewModel.resetTileGoalTarget() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

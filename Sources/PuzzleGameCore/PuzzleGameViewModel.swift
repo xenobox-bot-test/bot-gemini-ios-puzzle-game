@@ -82,6 +82,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardPresetFavoritesError: BoardPresetFavoritesError?
     @Published public private(set) var endlessScoreGoalSnapshot: EndlessScoreGoalSnapshot?
     @Published public private(set) var lastEndlessScoreGoalError: EndlessScoreGoalError?
+    @Published public private(set) var undoStreakSnapshot: UndoStreakSnapshot?
+    @Published public private(set) var lastUndoStreakError: UndoStreakError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -124,6 +126,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let restReminderController: RestReminderController?
     public let boardPresetFavoritesController: BoardPresetFavoritesController?
     public let endlessScoreGoalController: EndlessScoreGoalController?
+    public let undoStreakController: UndoStreakController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -286,7 +289,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileGoalTargetController: TileGoalTargetController? = nil,
         restReminderController: RestReminderController? = nil,
         boardPresetFavoritesController: BoardPresetFavoritesController? = nil,
-        endlessScoreGoalController: EndlessScoreGoalController? = nil
+        endlessScoreGoalController: EndlessScoreGoalController? = nil,
+        undoStreakController: UndoStreakController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -392,6 +396,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.endlessScoreGoalController = endlessScoreGoalController
         self.endlessScoreGoalSnapshot = endlessScoreGoalController?.snapshot
         self.lastEndlessScoreGoalError = endlessScoreGoalController?.lastError
+        self.undoStreakController = undoStreakController
+        self.undoStreakSnapshot = undoStreakController?.snapshot
+        self.lastUndoStreakError = undoStreakController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -458,9 +465,18 @@ public final class PuzzleGameViewModel: ObservableObject {
                 quickPauseSnapshot = quickPauseController?.snapshot
                 lastQuickPauseError = quickPauseController?.lastError
             }
-        case .continuePlayingEndless, .undo:
+        case .continuePlayingEndless:
             if rootState.isBoardPlaying {
                 lastSharedResultText = nil
+            }
+        case .undo:
+            if rootState.isBoardPlaying {
+                lastSharedResultText = nil
+            }
+            if let undoStreakController, rootState.board != previousBoard {
+                _ = undoStreakController.recordUndoUsed()
+                undoStreakSnapshot = undoStreakController.snapshot
+                lastUndoStreakError = undoStreakController.lastError
             }
         default:
             break
@@ -590,6 +606,11 @@ public final class PuzzleGameViewModel: ObservableObject {
                 _ = endlessScoreGoalController.recordEndlessScore(rootState.currentScore)
                 endlessScoreGoalSnapshot = endlessScoreGoalController.snapshot
                 lastEndlessScoreGoalError = endlessScoreGoalController.lastError
+            }
+            if let undoStreakController {
+                _ = undoStreakController.recordCleanMove()
+                undoStreakSnapshot = undoStreakController.snapshot
+                lastUndoStreakError = undoStreakController.lastError
             }
             if let personalBestArchiveController,
                !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0 {
@@ -1513,6 +1534,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastEndlessScoreGoalError = endlessScoreGoalController?.lastError
     }
 
+    public func resetUndoStreak() {
+        undoStreakController?.reset()
+        undoStreakSnapshot = undoStreakController?.snapshot
+        lastUndoStreakError = undoStreakController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2022,6 +2049,9 @@ public struct PuzzleGameScreen: View {
             endlessScoreGoalError: viewModel.lastEndlessScoreGoalError,
             onSelectEndlessScoreGoalTarget: { _ = viewModel.selectEndlessScoreGoalTarget($0) },
             onResetEndlessScoreGoal: { viewModel.resetEndlessScoreGoal() },
+            undoStreakSnapshot: viewModel.undoStreakSnapshot,
+            undoStreakError: viewModel.lastUndoStreakError,
+            onResetUndoStreak: { viewModel.resetUndoStreak() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

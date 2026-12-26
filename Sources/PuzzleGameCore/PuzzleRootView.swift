@@ -156,6 +156,9 @@ public struct PuzzleRootView: View {
     public let endlessScoreGoalError: EndlessScoreGoalError?
     public let onSelectEndlessScoreGoalTarget: ((EndlessScoreTarget) -> Void)?
     public let onResetEndlessScoreGoal: (() -> Void)?
+    public let undoStreakSnapshot: UndoStreakSnapshot?
+    public let undoStreakError: UndoStreakError?
+    public let onResetUndoStreak: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -305,6 +308,9 @@ public struct PuzzleRootView: View {
         endlessScoreGoalError: EndlessScoreGoalError? = nil,
         onSelectEndlessScoreGoalTarget: ((EndlessScoreTarget) -> Void)? = nil,
         onResetEndlessScoreGoal: (() -> Void)? = nil,
+        undoStreakSnapshot: UndoStreakSnapshot? = nil,
+        undoStreakError: UndoStreakError? = nil,
+        onResetUndoStreak: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -452,6 +458,9 @@ public struct PuzzleRootView: View {
         self.endlessScoreGoalError = endlessScoreGoalError
         self.onSelectEndlessScoreGoalTarget = onSelectEndlessScoreGoalTarget
         self.onResetEndlessScoreGoal = onResetEndlessScoreGoal
+        self.undoStreakSnapshot = undoStreakSnapshot
+        self.undoStreakError = undoStreakError
+        self.onResetUndoStreak = onResetUndoStreak
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -685,6 +694,7 @@ public struct PuzzleRootView: View {
         if restReminderError != nil { count += 1 }
         if boardPresetFavoritesError != nil { count += 1 }
         if endlessScoreGoalError != nil { count += 1 }
+        if undoStreakError != nil { count += 1 }
         return count
     }
 
@@ -1446,6 +1456,18 @@ public struct PuzzleRootView: View {
                     onSelectTarget: onSelectEndlessScoreGoalTarget
                 )
                 .opacity(secondaryChromeOpacity)
+            }
+
+            if let undoStreakError {
+                UndoStreakErrorBannerView(
+                    error: undoStreakError,
+                    onReset: onResetUndoStreak
+                )
+            }
+
+            if let undoStreakSnapshot {
+                UndoStreakCardView(snapshot: undoStreakSnapshot)
+                    .opacity(secondaryChromeOpacity)
             }
 
             if let statisticsSnapshot {

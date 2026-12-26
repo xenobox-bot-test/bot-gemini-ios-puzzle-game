@@ -274,6 +274,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardEdgeTrimPresetError: BoardEdgeTrimPresetError?
     @Published public private(set) var boardPanelTintPresetSnapshot: BoardPanelTintPresetSnapshot?
     @Published public private(set) var lastBoardPanelTintPresetError: BoardPanelTintPresetError?
+    @Published public private(set) var tileAccentFramePresetSnapshot: TileAccentFramePresetSnapshot?
+    @Published public private(set) var lastTileAccentFramePresetError: TileAccentFramePresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -412,6 +414,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileHighlightRingPresetController: TileHighlightRingPresetController?
     public let boardEdgeTrimPresetController: BoardEdgeTrimPresetController?
     public let boardPanelTintPresetController: BoardPanelTintPresetController?
+    public let tileAccentFramePresetController: TileAccentFramePresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -670,7 +673,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardAmbientGlowPresetController: BoardAmbientGlowPresetController? = nil,
         tileHighlightRingPresetController: TileHighlightRingPresetController? = nil,
         boardEdgeTrimPresetController: BoardEdgeTrimPresetController? = nil,
-        boardPanelTintPresetController: BoardPanelTintPresetController? = nil
+        boardPanelTintPresetController: BoardPanelTintPresetController? = nil,
+        tileAccentFramePresetController: TileAccentFramePresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1064,6 +1068,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardPanelTintPresetController = boardPanelTintPresetController
         self.boardPanelTintPresetSnapshot = boardPanelTintPresetController?.snapshot
         self.lastBoardPanelTintPresetError = boardPanelTintPresetController?.lastError
+        self.tileAccentFramePresetController = tileAccentFramePresetController
+        self.tileAccentFramePresetSnapshot = tileAccentFramePresetController?.snapshot
+        self.lastTileAccentFramePresetError = tileAccentFramePresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -5023,6 +5030,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardPanelTintPresetError = boardPanelTintPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileAccentFrameStyle(_ style: TileAccentFrameStyle) -> Bool {
+        let didSelect = tileAccentFramePresetController?.selectStyle(style) ?? false
+        tileAccentFramePresetSnapshot = tileAccentFramePresetController?.snapshot
+        lastTileAccentFramePresetError = tileAccentFramePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileAccentFrameEmphasizeHighTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileAccentFramePresetController?.setEmphasizeHighTiles(enabled) ?? false
+        tileAccentFramePresetSnapshot = tileAccentFramePresetController?.snapshot
+        lastTileAccentFramePresetError = tileAccentFramePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileAccentFrameSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileAccentFramePresetController?.setSoftenInDarkMode(enabled) ?? false
+        tileAccentFramePresetSnapshot = tileAccentFramePresetController?.snapshot
+        lastTileAccentFramePresetError = tileAccentFramePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileAccentFramePreset() {
+        tileAccentFramePresetController?.reset()
+        tileAccentFramePresetSnapshot = tileAccentFramePresetController?.snapshot
+        lastTileAccentFramePresetError = tileAccentFramePresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -6086,6 +6123,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardPanelTintMatchBoardTheme: { let current = viewModel.boardPanelTintPresetSnapshot?.matchBoardTheme ?? true; _ = viewModel.setBoardPanelTintMatchBoardTheme(!current) },
             onToggleBoardPanelTintSoftenInDarkMode: { let current = viewModel.boardPanelTintPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardPanelTintSoftenInDarkMode(!current) },
             onResetBoardPanelTintPreset: { viewModel.resetBoardPanelTintPreset() },
+            tileAccentFramePresetSnapshot: viewModel.tileAccentFramePresetSnapshot,
+            tileAccentFramePresetError: viewModel.lastTileAccentFramePresetError,
+            onSelectTileAccentFrameStyle: { _ = viewModel.selectTileAccentFrameStyle($0) },
+            onToggleTileAccentFrameEmphasizeHighTiles: { let current = viewModel.tileAccentFramePresetSnapshot?.emphasizeHighTiles ?? true; _ = viewModel.setTileAccentFrameEmphasizeHighTiles(!current) },
+            onToggleTileAccentFrameSoftenInDarkMode: { let current = viewModel.tileAccentFramePresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileAccentFrameSoftenInDarkMode(!current) },
+            onResetTileAccentFramePreset: { viewModel.resetTileAccentFramePreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

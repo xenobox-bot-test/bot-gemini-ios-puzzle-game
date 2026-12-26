@@ -542,6 +542,18 @@ public struct PuzzleRootView: View {
     public let onToggleBoardBackdropPatternHideInLowPowerMode: (() -> Void)?
     public let onToggleBoardBackdropPatternDimBehindTiles: (() -> Void)?
     public let onResetBoardBackdropPatternPreset: (() -> Void)?
+    public let tileCornerGlossPresetSnapshot: TileCornerGlossPresetSnapshot?
+    public let tileCornerGlossPresetError: TileCornerGlossPresetError?
+    public let onSelectTileCornerGlossStyle: ((TileCornerGlossStyle) -> Void)?
+    public let onToggleTileCornerGlossReduceInDarkMode: (() -> Void)?
+    public let onToggleTileCornerGlossHighlightTopCornerOnly: (() -> Void)?
+    public let onResetTileCornerGlossPreset: (() -> Void)?
+    public let boardOuterRimPresetSnapshot: BoardOuterRimPresetSnapshot?
+    public let boardOuterRimPresetError: BoardOuterRimPresetError?
+    public let onSelectBoardOuterRimStyle: ((BoardOuterRimStyle) -> Void)?
+    public let onToggleBoardOuterRimScaleForCompactWidth: (() -> Void)?
+    public let onToggleBoardOuterRimAccentuateInFocusMode: (() -> Void)?
+    public let onResetBoardOuterRimPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1077,6 +1089,18 @@ public struct PuzzleRootView: View {
         onToggleBoardBackdropPatternHideInLowPowerMode: (() -> Void)? = nil,
         onToggleBoardBackdropPatternDimBehindTiles: (() -> Void)? = nil,
         onResetBoardBackdropPatternPreset: (() -> Void)? = nil,
+        tileCornerGlossPresetSnapshot: TileCornerGlossPresetSnapshot? = nil,
+        tileCornerGlossPresetError: TileCornerGlossPresetError? = nil,
+        onSelectTileCornerGlossStyle: ((TileCornerGlossStyle) -> Void)? = nil,
+        onToggleTileCornerGlossReduceInDarkMode: (() -> Void)? = nil,
+        onToggleTileCornerGlossHighlightTopCornerOnly: (() -> Void)? = nil,
+        onResetTileCornerGlossPreset: (() -> Void)? = nil,
+        boardOuterRimPresetSnapshot: BoardOuterRimPresetSnapshot? = nil,
+        boardOuterRimPresetError: BoardOuterRimPresetError? = nil,
+        onSelectBoardOuterRimStyle: ((BoardOuterRimStyle) -> Void)? = nil,
+        onToggleBoardOuterRimScaleForCompactWidth: (() -> Void)? = nil,
+        onToggleBoardOuterRimAccentuateInFocusMode: (() -> Void)? = nil,
+        onResetBoardOuterRimPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1610,6 +1634,18 @@ public struct PuzzleRootView: View {
         self.onToggleBoardBackdropPatternHideInLowPowerMode = onToggleBoardBackdropPatternHideInLowPowerMode
         self.onToggleBoardBackdropPatternDimBehindTiles = onToggleBoardBackdropPatternDimBehindTiles
         self.onResetBoardBackdropPatternPreset = onResetBoardBackdropPatternPreset
+        self.tileCornerGlossPresetSnapshot = tileCornerGlossPresetSnapshot
+        self.tileCornerGlossPresetError = tileCornerGlossPresetError
+        self.onSelectTileCornerGlossStyle = onSelectTileCornerGlossStyle
+        self.onToggleTileCornerGlossReduceInDarkMode = onToggleTileCornerGlossReduceInDarkMode
+        self.onToggleTileCornerGlossHighlightTopCornerOnly = onToggleTileCornerGlossHighlightTopCornerOnly
+        self.onResetTileCornerGlossPreset = onResetTileCornerGlossPreset
+        self.boardOuterRimPresetSnapshot = boardOuterRimPresetSnapshot
+        self.boardOuterRimPresetError = boardOuterRimPresetError
+        self.onSelectBoardOuterRimStyle = onSelectBoardOuterRimStyle
+        self.onToggleBoardOuterRimScaleForCompactWidth = onToggleBoardOuterRimScaleForCompactWidth
+        self.onToggleBoardOuterRimAccentuateInFocusMode = onToggleBoardOuterRimAccentuateInFocusMode
+        self.onResetBoardOuterRimPreset = onResetBoardOuterRimPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1911,6 +1947,8 @@ public struct PuzzleRootView: View {
         if tileBorderGlowPresetError != nil { count += 1 }
         if tileInnerBevelPresetError != nil { count += 1 }
         if boardBackdropPatternPresetError != nil { count += 1 }
+        if tileCornerGlossPresetError != nil { count += 1 }
+        if boardOuterRimPresetError != nil { count += 1 }
         return count
     }
 
@@ -3671,6 +3709,36 @@ public struct PuzzleRootView: View {
                     onSelectPattern: onSelectBoardBackdropPattern,
                     onToggleHideInLowPowerMode: onToggleBoardBackdropPatternHideInLowPowerMode,
                     onToggleDimBehindTiles: onToggleBoardBackdropPatternDimBehindTiles
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileCornerGlossPresetError {
+                TileCornerGlossPresetErrorBannerView(
+                    error: tileCornerGlossPresetError,
+                    onReset: onResetTileCornerGlossPreset
+                )
+            }
+            if let tileCornerGlossPresetSnapshot {
+                TileCornerGlossPresetCardView(
+                    snapshot: tileCornerGlossPresetSnapshot,
+                    onSelectStyle: onSelectTileCornerGlossStyle,
+                    onToggleReduceInDarkMode: onToggleTileCornerGlossReduceInDarkMode,
+                    onToggleHighlightTopCornerOnly: onToggleTileCornerGlossHighlightTopCornerOnly
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterRimPresetError {
+                BoardOuterRimPresetErrorBannerView(
+                    error: boardOuterRimPresetError,
+                    onReset: onResetBoardOuterRimPreset
+                )
+            }
+            if let boardOuterRimPresetSnapshot {
+                BoardOuterRimPresetCardView(
+                    snapshot: boardOuterRimPresetSnapshot,
+                    onSelectStyle: onSelectBoardOuterRimStyle,
+                    onToggleScaleForCompactWidth: onToggleBoardOuterRimScaleForCompactWidth,
+                    onToggleAccentuateInFocusMode: onToggleBoardOuterRimAccentuateInFocusMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

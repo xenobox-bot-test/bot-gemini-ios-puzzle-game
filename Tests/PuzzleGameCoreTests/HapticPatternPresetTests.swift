@@ -84,6 +84,8 @@ final class HapticPatternPresetTests: XCTestCase {
             snapshot: HapticPatternPresetSnapshot(profile: .off)
         )
         XCTAssertEqual(inactiveCard.visualState, .inactive)
+        XCTAssertEqual(inactiveCard.mergeButtonLabel, "Merge: Disabled")
+        XCTAssertEqual(inactiveCard.bumpButtonLabel, "Bump: Disabled")
         XCTAssertEqual(inactiveCard.accessibilitySummary, "Haptic pattern: Off")
         _ = inactiveCard.body
 
@@ -91,6 +93,8 @@ final class HapticPatternPresetTests: XCTestCase {
             snapshot: HapticPatternPresetSnapshot(profile: .crisp)
         )
         XCTAssertEqual(activeCard.visualState, .active)
+        XCTAssertEqual(activeCard.mergeButtonLabel, "Merge: On")
+        XCTAssertEqual(activeCard.bumpButtonLabel, "Bump: Off")
         _ = activeCard.body
 
         var selectedProfile: HapticPatternProfile?
@@ -103,6 +107,8 @@ final class HapticPatternPresetTests: XCTestCase {
             onToggleBoundaryBumpHaptic: { toggledBump = true }
         )
         XCTAssertEqual(strongCard.visualState, .strong)
+        XCTAssertEqual(strongCard.mergeButtonLabel, "Merge: On")
+        XCTAssertEqual(strongCard.bumpButtonLabel, "Bump: On")
         XCTAssertTrue(strongCard.accessibilitySummary.contains("Merge vibration enabled"))
         XCTAssertTrue(strongCard.accessibilitySummary.contains("Boundary bump vibration enabled"))
         strongCard.onSelectProfile?(.soft)

@@ -277,6 +277,20 @@ public struct HapticPatternPresetCardView: View {
         return snapshot.profile == .punchy ? .strong : .active
     }
 
+    public var mergeButtonLabel: String {
+        guard snapshot.profile != .off else {
+            return "Merge: Disabled"
+        }
+        return snapshot.vibrateOnMerge ? "Merge: On" : "Merge: Off"
+    }
+
+    public var bumpButtonLabel: String {
+        guard snapshot.profile != .off else {
+            return "Bump: Disabled"
+        }
+        return snapshot.vibrateOnBoundaryBump ? "Bump: On" : "Bump: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Haptic pattern: \(snapshot.statusLabel)"]
         guard snapshot.profile != .off else {
@@ -314,12 +328,12 @@ public struct HapticPatternPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleMergeHaptic?() }) {
-                    Text(snapshot.vibrateOnMerge ? "Merge: On" : "Merge: Off")
+                    Text(mergeButtonLabel)
                         .font(.caption)
                 }
                 .disabled(snapshot.profile == .off)
                 Button(action: { onToggleBoundaryBumpHaptic?() }) {
-                    Text(snapshot.vibrateOnBoundaryBump ? "Bump: On" : "Bump: Off")
+                    Text(bumpButtonLabel)
                         .font(.caption)
                 }
                 .disabled(snapshot.profile == .off)

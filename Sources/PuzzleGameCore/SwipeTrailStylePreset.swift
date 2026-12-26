@@ -292,6 +292,20 @@ public struct SwipeTrailStylePresetCardView: View {
         }
     }
 
+    public var velocityButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Velocity: Disabled"
+        }
+        return snapshot.scaleWithVelocity ? "Velocity: On" : "Velocity: Off"
+    }
+
+    public var fadeButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Fade: Disabled"
+        }
+        return snapshot.fadeOnRelease ? "Fade: On" : "Fade: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Swipe trail style: \(snapshot.statusLabel)"]
         guard snapshot.isVisible else {
@@ -329,12 +343,12 @@ public struct SwipeTrailStylePresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleScaleWithVelocity?() }) {
-                    Text(snapshot.scaleWithVelocity ? "Velocity: On" : "Velocity: Off")
+                    Text(velocityButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isVisible)
                 Button(action: { onToggleFadeOnRelease?() }) {
-                    Text(snapshot.fadeOnRelease ? "Fade: On" : "Fade: Off")
+                    Text(fadeButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isVisible)

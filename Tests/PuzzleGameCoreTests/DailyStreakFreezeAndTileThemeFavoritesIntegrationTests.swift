@@ -85,5 +85,33 @@ final class DailyStreakFreezeAndTileThemeFavoritesIntegrationTests: XCTestCase {
         XCTAssertEqual(assembly.dailyStreakFreezeSnapshot, DailyStreakFreezeSnapshot())
         XCTAssertEqual(assembly.tileThemeFavoritesSnapshot, TileThemeFavoritesSnapshot())
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testStandardGamePassesUtcDateKeyToStreakFreezeCardAfterUseFreeze() {
+        let assembly = PuzzleGameAppAssembly(
+            dailyStreakFreezeStore: InMemoryDailyStreakFreezeStore(),
+            generator: SeededGenerator(seed: 9803)
+        )
+        let initialRootView = assembly.makeScreen().makeRootView()
+        XCTAssertNil(initialRootView.dailyDateIdentifier)
+        let dateKey = initialRootView.dailyStreakFreezeCurrentDateKey ?? ""
+        XCTAssertFalse(dateKey.isEmpty)
+
+        initialRootView.onUseDailyStreakFreeze?()
+        let updatedRootView = assembly.makeScreen().makeRootView()
+        let snapshot = updatedRootView.dailyStreakFreezeSnapshot
+        XCTAssertNotNil(snapshot)
+        XCTAssertEqual(updatedRootView.dailyStreakFreezeCurrentDateKey, dateKey)
+        XCTAssertTrue(snapshot?.isActive(on: dateKey) ?? false)
+
+        if let snapshot {
+            let card = DailyStreakFreezeCardView(
+                snapshot: snapshot,
+                currentDateKey: updatedRootView.dailyStreakFreezeCurrentDateKey ?? ""
+            )
+            XCTAssertEqual(card.visualState, .activeToday)
+            _ = card.body
+        }
+    }
     #endif
 }

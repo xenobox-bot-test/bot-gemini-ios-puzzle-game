@@ -273,6 +273,9 @@ public struct HapticPatternPresetCardView: View {
 
     public var accessibilitySummary: String {
         var parts = ["Haptic pattern: \(snapshot.statusLabel)"]
+        guard snapshot.profile != .off else {
+            return parts[0]
+        }
         if snapshot.vibrateOnMerge {
             parts.append("Merge vibration enabled")
         }

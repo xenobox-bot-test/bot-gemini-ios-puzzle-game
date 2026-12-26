@@ -285,6 +285,9 @@ public struct HighScoreBannerStyleCardView: View {
 
     public var accessibilitySummary: String {
         var parts = ["High score banner style: \(snapshot.statusLabel)"]
+        guard snapshot.isVisible else {
+            return parts[0]
+        }
         if snapshot.showDeltaPoints {
             parts.append("Delta points shown")
         }

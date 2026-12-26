@@ -82,6 +82,7 @@ final class ComboGlowStyleTests: XCTestCase {
             snapshot: ComboGlowStyleSnapshot(mode: .off)
         )
         XCTAssertEqual(offCard.visualState, .off)
+        XCTAssertEqual(offCard.accessibilitySummary, "Combo glow style: Off")
         _ = offCard.body
 
         let glowingCard = ComboGlowStyleCardView(

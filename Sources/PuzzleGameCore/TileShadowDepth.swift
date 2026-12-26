@@ -287,6 +287,9 @@ public struct TileShadowDepthCardView: View {
 
     public var accessibilitySummary: String {
         var parts = ["Tile shadow depth: \(snapshot.statusLabel)"]
+        guard snapshot.hasShadow else {
+            return parts[0]
+        }
         if snapshot.boostHighValueTiles {
             parts.append("High-value tile shadow boost enabled")
         }

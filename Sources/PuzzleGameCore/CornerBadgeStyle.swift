@@ -273,6 +273,9 @@ public struct CornerBadgeStyleCardView: View {
 
     public var accessibilitySummary: String {
         var parts = ["Corner badge style: \(snapshot.statusLabel)"]
+        guard snapshot.isVisible else {
+            return parts[0]
+        }
         if snapshot.showMultiplierText {
             parts.append("Multiplier text visible")
         }

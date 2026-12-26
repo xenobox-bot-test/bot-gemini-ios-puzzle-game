@@ -84,6 +84,7 @@ final class HighScoreBannerStyleTests: XCTestCase {
             snapshot: HighScoreBannerStyleSnapshot(variant: .hidden)
         )
         XCTAssertEqual(hiddenCard.visualState, .hidden)
+        XCTAssertEqual(hiddenCard.accessibilitySummary, "High score banner style: Hidden")
         _ = hiddenCard.body
 
         let standardCard = HighScoreBannerStyleCardView(

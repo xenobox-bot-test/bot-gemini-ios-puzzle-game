@@ -77,6 +77,7 @@ final class CornerBadgeStyleTests: XCTestCase {
             snapshot: CornerBadgeStyleSnapshot(variant: .hidden)
         )
         XCTAssertEqual(hiddenCard.visualState, .hidden)
+        XCTAssertEqual(hiddenCard.accessibilitySummary, "Corner badge style: Hidden")
         _ = hiddenCard.body
 
         let standardCard = CornerBadgeStyleCardView(

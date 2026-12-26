@@ -81,6 +81,7 @@ final class MovePreviewHighlightTests: XCTestCase {
             snapshot: MovePreviewHighlightSnapshot(intensity: .off)
         )
         XCTAssertEqual(inactiveCard.visualState, .inactive)
+        XCTAssertEqual(inactiveCard.accessibilitySummary, "Move preview highlight: Off")
         _ = inactiveCard.body
 
         let subtleCard = MovePreviewHighlightCardView(

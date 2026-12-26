@@ -78,6 +78,7 @@ final class HapticPatternPresetTests: XCTestCase {
             snapshot: HapticPatternPresetSnapshot(profile: .off)
         )
         XCTAssertEqual(inactiveCard.visualState, .inactive)
+        XCTAssertEqual(inactiveCard.accessibilitySummary, "Haptic pattern: Off")
         _ = inactiveCard.body
 
         let activeCard = HapticPatternPresetCardView(

@@ -81,6 +81,7 @@ final class TileShadowDepthTests: XCTestCase {
             snapshot: TileShadowDepthSnapshot(level: .flat)
         )
         XCTAssertEqual(flatCard.visualState, .flat)
+        XCTAssertEqual(flatCard.accessibilitySummary, "Tile shadow depth: Flat")
         _ = flatCard.body
 
         let elevatedCard = TileShadowDepthCardView(

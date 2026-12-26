@@ -288,6 +288,9 @@ public struct ComboGlowStyleCardView: View {
 
     public var accessibilitySummary: String {
         var parts = ["Combo glow style: \(snapshot.statusLabel)"]
+        guard snapshot.mode != .off else {
+            return parts[0]
+        }
         if snapshot.pulseWithSound {
             parts.append("Pulse synced with sound")
         }

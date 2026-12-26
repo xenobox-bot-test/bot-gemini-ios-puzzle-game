@@ -812,6 +812,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardSoftBorderHighlightActiveBoard: (() -> Void)?
     public let onToggleBoardSoftBorderDimWhenPaused: (() -> Void)?
     public let onResetBoardSoftBorderPreset: (() -> Void)?
+    public let tileFaceGrainPresetSnapshot: TileFaceGrainPresetSnapshot?
+    public let tileFaceGrainPresetError: TileFaceGrainPresetError?
+    public let onSelectTileFaceGrainStyle: ((TileFaceGrainStyle) -> Void)?
+    public let onToggleTileFaceGrainDeepenOnWarmTheme: (() -> Void)?
+    public let onToggleTileFaceGrainReduceInLowPowerMode: (() -> Void)?
+    public let onResetTileFaceGrainPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1617,6 +1623,12 @@ public struct PuzzleRootView: View {
         onToggleBoardSoftBorderHighlightActiveBoard: (() -> Void)? = nil,
         onToggleBoardSoftBorderDimWhenPaused: (() -> Void)? = nil,
         onResetBoardSoftBorderPreset: (() -> Void)? = nil,
+        tileFaceGrainPresetSnapshot: TileFaceGrainPresetSnapshot? = nil,
+        tileFaceGrainPresetError: TileFaceGrainPresetError? = nil,
+        onSelectTileFaceGrainStyle: ((TileFaceGrainStyle) -> Void)? = nil,
+        onToggleTileFaceGrainDeepenOnWarmTheme: (() -> Void)? = nil,
+        onToggleTileFaceGrainReduceInLowPowerMode: (() -> Void)? = nil,
+        onResetTileFaceGrainPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2420,6 +2432,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardSoftBorderHighlightActiveBoard = onToggleBoardSoftBorderHighlightActiveBoard
         self.onToggleBoardSoftBorderDimWhenPaused = onToggleBoardSoftBorderDimWhenPaused
         self.onResetBoardSoftBorderPreset = onResetBoardSoftBorderPreset
+        self.tileFaceGrainPresetSnapshot = tileFaceGrainPresetSnapshot
+        self.tileFaceGrainPresetError = tileFaceGrainPresetError
+        self.onSelectTileFaceGrainStyle = onSelectTileFaceGrainStyle
+        self.onToggleTileFaceGrainDeepenOnWarmTheme = onToggleTileFaceGrainDeepenOnWarmTheme
+        self.onToggleTileFaceGrainReduceInLowPowerMode = onToggleTileFaceGrainReduceInLowPowerMode
+        self.onResetTileFaceGrainPreset = onResetTileFaceGrainPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2766,6 +2784,7 @@ public struct PuzzleRootView: View {
         if boardOuterBevelPresetError != nil { count += 1 }
         if tileCornerTintPresetError != nil { count += 1 }
         if boardSoftBorderPresetError != nil { count += 1 }
+        if tileFaceGrainPresetError != nil { count += 1 }
         return count
     }
 
@@ -5236,6 +5255,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardSoftBorderStyle,
                     onToggleHighlightActiveBoard: onToggleBoardSoftBorderHighlightActiveBoard,
                     onToggleDimWhenPaused: onToggleBoardSoftBorderDimWhenPaused
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileFaceGrainPresetError {
+                TileFaceGrainPresetErrorBannerView(
+                    error: tileFaceGrainPresetError,
+                    onReset: onResetTileFaceGrainPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileFaceGrainPresetSnapshot {
+                TileFaceGrainPresetCardView(
+                    snapshot: tileFaceGrainPresetSnapshot,
+                    onSelectStyle: onSelectTileFaceGrainStyle,
+                    onToggleDeepenOnWarmTheme: onToggleTileFaceGrainDeepenOnWarmTheme,
+                    onToggleReduceInLowPowerMode: onToggleTileFaceGrainReduceInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

@@ -2,32 +2,37 @@ import XCTest
 @testable import PuzzleGameCore
 
 final class MilestoneCelebrationFocusModeTests: XCTestCase {
-    #if canImport(SwiftUI)
+    #if canImport(Combine) && canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testSecondaryChromeOpacityMatchesFocusModeForMilestoneBanner() {
-        let snapshot = MilestoneCelebrationSnapshot(shownMilestones: [64], activeMilestone: 64)
-        let standardView = PuzzleRootView(
-            state: PuzzleRootState(),
-            focusModeSnapshot: FocusModeSnapshot(preset: .standard),
-            milestoneCelebrationSnapshot: snapshot
+        let milestoneStore = InMemoryMilestoneCelebrationStore(
+            initialSnapshot: MilestoneCelebrationSnapshot(
+                shownMilestones: [64],
+                activeMilestone: 64
+            )
         )
+        let assembly = PuzzleGameAppAssembly(
+            generator: SeededGenerator(seed: 9301),
+            milestoneCelebrationStore: milestoneStore
+        )
+
+        XCTAssertTrue(assembly.selectFocusModePreset(.standard))
+        let standardView = assembly.makeScreen().makeRootView()
         XCTAssertEqual(standardView.secondaryChromeOpacity, 1.0, accuracy: 0.001)
+        XCTAssertEqual(standardView.milestoneCelebrationSnapshot?.activeMilestone, 64)
+        _ = standardView.body
 
-        let zenView = PuzzleRootView(
-            state: PuzzleRootState(),
-            focusModeSnapshot: FocusModeSnapshot(preset: .zen),
-            milestoneCelebrationSnapshot: snapshot
-        )
+        XCTAssertTrue(assembly.selectFocusModePreset(.zen))
+        let zenView = assembly.makeScreen().makeRootView()
         XCTAssertEqual(zenView.secondaryChromeOpacity, 0.8, accuracy: 0.001)
+        _ = zenView.body
 
-        let errorView = PuzzleRootView(
-            state: PuzzleRootState(),
-            focusModeSnapshot: FocusModeSnapshot(preset: .competition),
-            milestoneCelebrationSnapshot: snapshot,
-            milestoneCelebrationError: .corruptedData
-        )
-        XCTAssertEqual(errorView.secondaryChromeOpacity, 0.8, accuracy: 0.001)
+        XCTAssertTrue(assembly.selectFocusModePreset(.competition))
+        let competitionView = assembly.makeScreen().makeRootView()
+        XCTAssertEqual(competitionView.secondaryChromeOpacity, 0.8, accuracy: 0.001)
+        _ = competitionView.body
     }
+    #endif
 
     func testRootViewAppliesDimmingOnlyToCelebrationBannerAndNotErrorBanner() throws {
         let rootViewURL = URL(fileURLWithPath: #filePath)
@@ -58,5 +63,4 @@ final class MilestoneCelebrationFocusModeTests: XCTestCase {
         ].joined(separator: "\n")
         XCTAssertTrue(source.contains(expectedErrorBlock))
     }
-    #endif
 }

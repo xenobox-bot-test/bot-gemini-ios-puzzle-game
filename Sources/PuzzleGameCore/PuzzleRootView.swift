@@ -854,6 +854,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardInsetGlowBoostOnStreak: (() -> Void)?
     public let onToggleBoardInsetGlowDimInLowPowerMode: (() -> Void)?
     public let onResetBoardInsetGlowPreset: (() -> Void)?
+    public let tileSurfaceHaloPresetSnapshot: TileSurfaceHaloPresetSnapshot?
+    public let tileSurfaceHaloPresetError: TileSurfaceHaloPresetError?
+    public let onSelectTileSurfaceHaloStyle: ((TileSurfaceHaloStyle) -> Void)?
+    public let onToggleTileSurfaceHaloAmplifyOnMerge: (() -> Void)?
+    public let onToggleTileSurfaceHaloSoftenInReducedMotion: (() -> Void)?
+    public let onResetTileSurfaceHaloPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1701,6 +1707,12 @@ public struct PuzzleRootView: View {
         onToggleBoardInsetGlowBoostOnStreak: (() -> Void)? = nil,
         onToggleBoardInsetGlowDimInLowPowerMode: (() -> Void)? = nil,
         onResetBoardInsetGlowPreset: (() -> Void)? = nil,
+        tileSurfaceHaloPresetSnapshot: TileSurfaceHaloPresetSnapshot? = nil,
+        tileSurfaceHaloPresetError: TileSurfaceHaloPresetError? = nil,
+        onSelectTileSurfaceHaloStyle: ((TileSurfaceHaloStyle) -> Void)? = nil,
+        onToggleTileSurfaceHaloAmplifyOnMerge: (() -> Void)? = nil,
+        onToggleTileSurfaceHaloSoftenInReducedMotion: (() -> Void)? = nil,
+        onResetTileSurfaceHaloPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2546,6 +2558,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardInsetGlowBoostOnStreak = onToggleBoardInsetGlowBoostOnStreak
         self.onToggleBoardInsetGlowDimInLowPowerMode = onToggleBoardInsetGlowDimInLowPowerMode
         self.onResetBoardInsetGlowPreset = onResetBoardInsetGlowPreset
+        self.tileSurfaceHaloPresetSnapshot = tileSurfaceHaloPresetSnapshot
+        self.tileSurfaceHaloPresetError = tileSurfaceHaloPresetError
+        self.onSelectTileSurfaceHaloStyle = onSelectTileSurfaceHaloStyle
+        self.onToggleTileSurfaceHaloAmplifyOnMerge = onToggleTileSurfaceHaloAmplifyOnMerge
+        self.onToggleTileSurfaceHaloSoftenInReducedMotion = onToggleTileSurfaceHaloSoftenInReducedMotion
+        self.onResetTileSurfaceHaloPreset = onResetTileSurfaceHaloPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2899,6 +2917,7 @@ public struct PuzzleRootView: View {
         if boardMatBorderPresetError != nil { count += 1 }
         if tileEdgeFadePresetError != nil { count += 1 }
         if boardInsetGlowPresetError != nil { count += 1 }
+        if tileSurfaceHaloPresetError != nil { count += 1 }
         return count
     }
 
@@ -5475,12 +5494,30 @@ public struct PuzzleRootView: View {
                 )
                 .opacity(secondaryChromeOpacity)
             }
+
+            if let tileSurfaceHaloPresetError {
+                TileSurfaceHaloPresetErrorBannerView(
+                    error: tileSurfaceHaloPresetError,
+                    onReset: onResetTileSurfaceHaloPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
             if let boardInsetGlowPresetSnapshot {
                 BoardInsetGlowPresetCardView(
                     snapshot: boardInsetGlowPresetSnapshot,
                     onSelectStyle: onSelectBoardInsetGlowStyle,
                     onToggleBoostOnStreak: onToggleBoardInsetGlowBoostOnStreak,
                     onToggleDimInLowPowerMode: onToggleBoardInsetGlowDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+
+            if let tileSurfaceHaloPresetSnapshot {
+                TileSurfaceHaloPresetCardView(
+                    snapshot: tileSurfaceHaloPresetSnapshot,
+                    onSelectStyle: onSelectTileSurfaceHaloStyle,
+                    onToggleAmplifyOnMerge: onToggleTileSurfaceHaloAmplifyOnMerge,
+                    onToggleSoftenInReducedMotion: onToggleTileSurfaceHaloSoftenInReducedMotion
                 )
                 .opacity(secondaryChromeOpacity)
             }

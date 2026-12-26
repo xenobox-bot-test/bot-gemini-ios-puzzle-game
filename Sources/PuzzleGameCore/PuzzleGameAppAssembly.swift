@@ -315,6 +315,8 @@ public final class PuzzleGameAppAssembly {
     public let tileEdgeFadePresetController: TileEdgeFadePresetController
     public let boardInsetGlowPresetStore: BoardInsetGlowPresetStore
     public let boardInsetGlowPresetController: BoardInsetGlowPresetController
+    public let tileSurfaceHaloPresetStore: TileSurfaceHaloPresetStore
+    public let tileSurfaceHaloPresetController: TileSurfaceHaloPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -479,6 +481,7 @@ public final class PuzzleGameAppAssembly {
         boardMatBorderPresetStore: BoardMatBorderPresetStore = InMemoryBoardMatBorderPresetStore(),
         tileEdgeFadePresetStore: TileEdgeFadePresetStore = InMemoryTileEdgeFadePresetStore(),
         boardInsetGlowPresetStore: BoardInsetGlowPresetStore = InMemoryBoardInsetGlowPresetStore(),
+        tileSurfaceHaloPresetStore: TileSurfaceHaloPresetStore = InMemoryTileSurfaceHaloPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -639,6 +642,7 @@ public final class PuzzleGameAppAssembly {
         let boardMatBorderPresetController = BoardMatBorderPresetController(store: boardMatBorderPresetStore)
         let tileEdgeFadePresetController = TileEdgeFadePresetController(store: tileEdgeFadePresetStore)
         let boardInsetGlowPresetController = BoardInsetGlowPresetController(store: boardInsetGlowPresetStore)
+        let tileSurfaceHaloPresetController = TileSurfaceHaloPresetController(store: tileSurfaceHaloPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -961,6 +965,8 @@ public final class PuzzleGameAppAssembly {
         self.tileEdgeFadePresetController = tileEdgeFadePresetController
         self.boardInsetGlowPresetStore = boardInsetGlowPresetStore
         self.boardInsetGlowPresetController = boardInsetGlowPresetController
+        self.tileSurfaceHaloPresetStore = tileSurfaceHaloPresetStore
+        self.tileSurfaceHaloPresetController = tileSurfaceHaloPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -1119,7 +1125,8 @@ public final class PuzzleGameAppAssembly {
             boardAccentGlowPresetController: boardAccentGlowPresetController,
             boardMatBorderPresetController: boardMatBorderPresetController,
             tileEdgeFadePresetController: tileEdgeFadePresetController,
-            boardInsetGlowPresetController: boardInsetGlowPresetController
+            boardInsetGlowPresetController: boardInsetGlowPresetController,
+            tileSurfaceHaloPresetController: tileSurfaceHaloPresetController
         )
     }
 
@@ -1287,6 +1294,7 @@ public final class PuzzleGameAppAssembly {
         boardMatBorderPresetKey: String = "puzzle_game.board_mat_border_preset.v1",
         tileEdgeFadePresetKey: String = "puzzle_game.tile_edge_fade_preset.v1",
         boardInsetGlowPresetKey: String = "puzzle_game.board_inset_glow_preset.v1",
+        tileSurfaceHaloPresetKey: String = "puzzle_game.tile_surface_halo_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1922,6 +1930,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardInsetGlowPresetKey
         )
+        let tileSurfaceHaloPresetStore = UserDefaultsTileSurfaceHaloPresetStore(
+            userDefaults: userDefaults,
+            key: tileSurfaceHaloPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -2081,6 +2093,7 @@ public final class PuzzleGameAppAssembly {
             boardMatBorderPresetStore: boardMatBorderPresetStore,
             tileEdgeFadePresetStore: tileEdgeFadePresetStore,
             boardInsetGlowPresetStore: boardInsetGlowPresetStore,
+            tileSurfaceHaloPresetStore: tileSurfaceHaloPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -6046,6 +6059,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardInsetGlowPreset()
     }
 
+    public var tileSurfaceHaloPresetSnapshot: TileSurfaceHaloPresetSnapshot? {
+        gameViewModel.tileSurfaceHaloPresetSnapshot
+    }
+
+    public var lastTileSurfaceHaloPresetError: TileSurfaceHaloPresetError? {
+        gameViewModel.lastTileSurfaceHaloPresetError
+    }
+
+    @discardableResult
+    public func selectTileSurfaceHaloStyle(_ style: TileSurfaceHaloStyle) -> Bool {
+        gameViewModel.selectTileSurfaceHaloStyle(style)
+    }
+
+    @discardableResult
+    public func setTileSurfaceHaloAmplifyOnMerge(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileSurfaceHaloAmplifyOnMerge(enabled)
+    }
+
+    @discardableResult
+    public func setTileSurfaceHaloSoftenInReducedMotion(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileSurfaceHaloSoftenInReducedMotion(enabled)
+    }
+
+    public func resetTileSurfaceHaloPreset() {
+        gameViewModel.resetTileSurfaceHaloPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -6204,6 +6244,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardMatBorderPreset()
         gameViewModel.resetTileEdgeFadePreset()
         gameViewModel.resetBoardInsetGlowPreset()
+        gameViewModel.resetTileSurfaceHaloPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

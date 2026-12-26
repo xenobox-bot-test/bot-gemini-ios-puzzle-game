@@ -189,18 +189,25 @@ public final class ComboStreakController {
 
     @discardableResult
     public func recordCombo(_ comboCount: Int) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard comboCount >= 0 else {
             lastError = .invalidComboCount
             return false
         }
-        snapshot.recordCombo(comboCount)
-        persist()
-        return true
+        var next = snapshot
+        next.recordCombo(comboCount)
+        return persist(next)
     }
 
     public func clearCurrentCombo() {
-        snapshot.clearCurrentCombo()
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.clearCurrentCombo()
+        persist(next)
     }
 
     public func clearError() {
@@ -213,14 +220,19 @@ public final class ComboStreakController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: ComboStreakSnapshot) -> Bool {
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as ComboStreakError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

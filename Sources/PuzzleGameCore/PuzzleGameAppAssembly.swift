@@ -1380,7 +1380,6 @@ public final class PuzzleGameAppAssembly {
 
     public func resetMilestoneCelebration() {
         gameViewModel.resetMilestoneCelebration()
-        gameViewModel.resetTileDiscoveryLog()
     }
 
     public var tileDiscoveryLogSnapshot: TileDiscoveryLogSnapshot? {
@@ -1435,6 +1434,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetEndlessScoreGoal()
         gameViewModel.resetUndoStreak()
         gameViewModel.resetMilestoneCelebration()
+        gameViewModel.resetTileDiscoveryLog()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

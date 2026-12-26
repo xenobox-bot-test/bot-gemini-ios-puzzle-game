@@ -55,8 +55,29 @@ final class MoveReplayTimelineTests: XCTestCase {
             store: UserDefaultsMoveReplayTimelineStore(userDefaults: defaults, key: key)
         )
         XCTAssertEqual(broken.lastError, .corruptedData)
+        broken.append(direction: .left, scoreAfter: 4, scoreDelta: 4, highestTile: 4, cells: [[4, 0], [0, 0]])
+        XCTAssertEqual(broken.lastError, .corruptedData)
+        XCTAssertTrue(broken.snapshot.steps.isEmpty)
+        XCTAssertEqual(defaults.data(forKey: key), Data("corrupted".utf8))
         broken.reset()
         XCTAssertNil(broken.lastError)
+    }
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        let store = InMemoryMoveReplayTimelineStore()
+        let controller = MoveReplayTimelineController(store: store, maxSteps: 5)
+        controller.append(direction: .left, scoreAfter: 4, scoreDelta: 4, highestTile: 4, cells: [[4, 0], [0, 0]])
+        XCTAssertEqual(controller.snapshot.steps.count, 1)
+
+        store.shouldThrowOnSave = true
+        controller.append(direction: .up, scoreAfter: 12, scoreDelta: 8, highestTile: 8, cells: [[8, 0], [0, 0]])
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot.steps.count, 1)
+        XCTAssertEqual(controller.snapshot.currentStep?.scoreAfter, 4)
+
+        controller.togglePlayback()
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertFalse(controller.snapshot.isPlaying)
     }
 
     #if canImport(SwiftUI)

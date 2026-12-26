@@ -120,6 +120,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastKeyboardShortcutHintBannerError: KeyboardShortcutHintBannerError?
     @Published public private(set) var idleReminderBannerSnapshot: IdleReminderBannerSnapshot?
     @Published public private(set) var lastIdleReminderBannerError: IdleReminderBannerError?
+    @Published public private(set) var tileSpawnAnimationPresetSnapshot: TileSpawnAnimationPresetSnapshot?
+    @Published public private(set) var lastTileSpawnAnimationPresetError: TileSpawnAnimationPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -181,6 +183,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController?
     public let keyboardShortcutHintBannerController: KeyboardShortcutHintBannerController?
     public let idleReminderBannerController: IdleReminderBannerController?
+    public let tileSpawnAnimationPresetController: TileSpawnAnimationPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -362,7 +365,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         scorePopupStyleController: ScorePopupStyleController? = nil,
         autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController? = nil,
         keyboardShortcutHintBannerController: KeyboardShortcutHintBannerController? = nil,
-        idleReminderBannerController: IdleReminderBannerController? = nil
+        idleReminderBannerController: IdleReminderBannerController? = nil,
+        tileSpawnAnimationPresetController: TileSpawnAnimationPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -525,6 +529,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.idleReminderBannerController = idleReminderBannerController
         self.idleReminderBannerSnapshot = idleReminderBannerController?.snapshot
         self.lastIdleReminderBannerError = idleReminderBannerController?.lastError
+        self.tileSpawnAnimationPresetController = tileSpawnAnimationPresetController
+        self.tileSpawnAnimationPresetSnapshot = tileSpawnAnimationPresetController?.snapshot
+        self.lastTileSpawnAnimationPresetError = tileSpawnAnimationPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2162,6 +2169,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastIdleReminderBannerError = idleReminderBannerController?.lastError
     }
 
+    @discardableResult
+    public func selectTileSpawnAnimationStyle(_ style: TileSpawnAnimationStyle) -> Bool {
+        let didSelect = tileSpawnAnimationPresetController?.selectStyle(style) ?? false
+        tileSpawnAnimationPresetSnapshot = tileSpawnAnimationPresetController?.snapshot
+        lastTileSpawnAnimationPresetError = tileSpawnAnimationPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func selectTileSpawnAnimationDurationMilliseconds(_ duration: Int) -> Bool {
+        let didSelect = tileSpawnAnimationPresetController?.selectDurationMilliseconds(duration) ?? false
+        tileSpawnAnimationPresetSnapshot = tileSpawnAnimationPresetController?.snapshot
+        lastTileSpawnAnimationPresetError = tileSpawnAnimationPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileSpawnAnimationReduceMotionOverride(_ enabled: Bool) -> Bool {
+        let didUpdate = tileSpawnAnimationPresetController?.setReduceMotionOverride(enabled) ?? false
+        tileSpawnAnimationPresetSnapshot = tileSpawnAnimationPresetController?.snapshot
+        lastTileSpawnAnimationPresetError = tileSpawnAnimationPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileSpawnAnimationPreset() {
+        tileSpawnAnimationPresetController?.reset()
+        tileSpawnAnimationPresetSnapshot = tileSpawnAnimationPresetController?.snapshot
+        lastTileSpawnAnimationPresetError = tileSpawnAnimationPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2763,6 +2800,12 @@ public struct PuzzleGameScreen: View {
             onToggleIdleReminderBannerEnabled: { let current = viewModel.idleReminderBannerSnapshot?.isEnabled ?? true; _ = viewModel.setIdleReminderBannerEnabled(!current) },
             onSelectIdleReminderBannerDelay: { _ = viewModel.setIdleReminderBannerDelaySeconds($0) },
             onResetIdleReminderBanner: { viewModel.resetIdleReminderBanner() },
+            tileSpawnAnimationPresetSnapshot: viewModel.tileSpawnAnimationPresetSnapshot,
+            tileSpawnAnimationPresetError: viewModel.lastTileSpawnAnimationPresetError,
+            onSelectTileSpawnAnimationStyle: { _ = viewModel.selectTileSpawnAnimationStyle($0) },
+            onSelectTileSpawnAnimationDuration: { _ = viewModel.selectTileSpawnAnimationDurationMilliseconds($0) },
+            onToggleTileSpawnAnimationReduceMotion: { let current = viewModel.tileSpawnAnimationPresetSnapshot?.reduceMotionOverride ?? false; _ = viewModel.setTileSpawnAnimationReduceMotionOverride(!current) },
+            onResetTileSpawnAnimationPreset: { viewModel.resetTileSpawnAnimationPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

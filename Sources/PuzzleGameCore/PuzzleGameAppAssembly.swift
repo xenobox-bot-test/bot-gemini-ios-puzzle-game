@@ -113,6 +113,8 @@ public final class PuzzleGameAppAssembly {
     public let keyboardShortcutHintBannerController: KeyboardShortcutHintBannerController
     public let idleReminderBannerStore: IdleReminderBannerStore
     public let idleReminderBannerController: IdleReminderBannerController
+    public let tileSpawnAnimationPresetStore: TileSpawnAnimationPresetStore
+    public let tileSpawnAnimationPresetController: TileSpawnAnimationPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -176,6 +178,7 @@ public final class PuzzleGameAppAssembly {
         autoSaveIntervalPreferenceStore: AutoSaveIntervalPreferenceStore = InMemoryAutoSaveIntervalPreferenceStore(),
         keyboardShortcutHintBannerStore: KeyboardShortcutHintBannerStore = InMemoryKeyboardShortcutHintBannerStore(),
         idleReminderBannerStore: IdleReminderBannerStore = InMemoryIdleReminderBannerStore(),
+        tileSpawnAnimationPresetStore: TileSpawnAnimationPresetStore = InMemoryTileSpawnAnimationPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -235,6 +238,7 @@ public final class PuzzleGameAppAssembly {
         let autoSaveIntervalPreferenceController = AutoSaveIntervalPreferenceController(store: autoSaveIntervalPreferenceStore)
         let keyboardShortcutHintBannerController = KeyboardShortcutHintBannerController(store: keyboardShortcutHintBannerStore)
         let idleReminderBannerController = IdleReminderBannerController(store: idleReminderBannerStore)
+        let tileSpawnAnimationPresetController = TileSpawnAnimationPresetController(store: tileSpawnAnimationPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -355,6 +359,8 @@ public final class PuzzleGameAppAssembly {
         self.keyboardShortcutHintBannerController = keyboardShortcutHintBannerController
         self.idleReminderBannerStore = idleReminderBannerStore
         self.idleReminderBannerController = idleReminderBannerController
+        self.tileSpawnAnimationPresetStore = tileSpawnAnimationPresetStore
+        self.tileSpawnAnimationPresetController = tileSpawnAnimationPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -412,7 +418,8 @@ public final class PuzzleGameAppAssembly {
             scorePopupStyleController: scorePopupStyleController,
             autoSaveIntervalPreferenceController: autoSaveIntervalPreferenceController,
             keyboardShortcutHintBannerController: keyboardShortcutHintBannerController,
-            idleReminderBannerController: idleReminderBannerController
+            idleReminderBannerController: idleReminderBannerController,
+            tileSpawnAnimationPresetController: tileSpawnAnimationPresetController
         )
     }
 
@@ -479,6 +486,7 @@ public final class PuzzleGameAppAssembly {
         autoSaveIntervalPreferenceKey: String = "puzzle_game.auto_save_interval_preference.v1",
         keyboardShortcutHintBannerKey: String = "puzzle_game.keyboard_shortcut_hint_banner.v1",
         idleReminderBannerKey: String = "puzzle_game.idle_reminder_banner.v1",
+        tileSpawnAnimationPresetKey: String = "puzzle_game.tile_spawn_animation_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -710,6 +718,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: idleReminderBannerKey
         )
+        let tileSpawnAnimationPresetStore = UserDefaultsTileSpawnAnimationPresetStore(
+            userDefaults: userDefaults,
+            key: tileSpawnAnimationPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -768,6 +780,7 @@ public final class PuzzleGameAppAssembly {
             autoSaveIntervalPreferenceStore: autoSaveIntervalPreferenceStore,
             keyboardShortcutHintBannerStore: keyboardShortcutHintBannerStore,
             idleReminderBannerStore: idleReminderBannerStore,
+            tileSpawnAnimationPresetStore: tileSpawnAnimationPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1994,6 +2007,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetIdleReminderBanner()
     }
 
+    public var tileSpawnAnimationPresetSnapshot: TileSpawnAnimationPresetSnapshot? {
+        gameViewModel.tileSpawnAnimationPresetSnapshot
+    }
+
+    public var lastTileSpawnAnimationPresetError: TileSpawnAnimationPresetError? {
+        gameViewModel.lastTileSpawnAnimationPresetError
+    }
+
+    @discardableResult
+    public func selectTileSpawnAnimationStyle(_ style: TileSpawnAnimationStyle) -> Bool {
+        gameViewModel.selectTileSpawnAnimationStyle(style)
+    }
+
+    @discardableResult
+    public func selectTileSpawnAnimationDurationMilliseconds(_ duration: Int) -> Bool {
+        gameViewModel.selectTileSpawnAnimationDurationMilliseconds(duration)
+    }
+
+    @discardableResult
+    public func setTileSpawnAnimationReduceMotionOverride(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileSpawnAnimationReduceMotionOverride(enabled)
+    }
+
+    public func resetTileSpawnAnimationPreset() {
+        gameViewModel.resetTileSpawnAnimationPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2051,6 +2091,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetAutoSaveIntervalPreference()
         gameViewModel.resetKeyboardShortcutHintBanner()
         gameViewModel.resetIdleReminderBanner()
+        gameViewModel.resetTileSpawnAnimationPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

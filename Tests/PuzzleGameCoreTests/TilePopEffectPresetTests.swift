@@ -116,6 +116,8 @@ final class TilePopEffectPresetTests: XCTestCase {
             snapshot: TilePopEffectPresetSnapshot(effect: .none, scaleWithCombo: true, respectReduceMotion: true)
         )
         XCTAssertEqual(noneCard.visualState, .still)
+        XCTAssertEqual(noneCard.comboScaleButtonLabel, "Combo Scale: Disabled")
+        XCTAssertEqual(noneCard.motionSafeButtonLabel, "Motion Safe: Disabled")
         XCTAssertEqual(noneCard.accessibilitySummary, "Tile pop effect: None")
         _ = noneCard.body
 
@@ -123,6 +125,8 @@ final class TilePopEffectPresetTests: XCTestCase {
             snapshot: TilePopEffectPresetSnapshot(effect: .subtle)
         )
         XCTAssertEqual(gentleCard.visualState, .gentle)
+        XCTAssertEqual(gentleCard.comboScaleButtonLabel, "Combo Scale: On")
+        XCTAssertEqual(gentleCard.motionSafeButtonLabel, "Motion Safe: On")
         _ = gentleCard.body
 
         var selectedEffect: TilePopEffectOption?
@@ -135,6 +139,8 @@ final class TilePopEffectPresetTests: XCTestCase {
             onToggleRespectReduceMotion: { toggledMotion = true }
         )
         XCTAssertEqual(bounceCard.visualState, .lively)
+        XCTAssertEqual(bounceCard.comboScaleButtonLabel, "Combo Scale: On")
+        XCTAssertEqual(bounceCard.motionSafeButtonLabel, "Motion Safe: On")
         XCTAssertTrue(bounceCard.accessibilitySummary.contains("Combo scaling enabled"))
         XCTAssertTrue(bounceCard.accessibilitySummary.contains("Reduce motion respected"))
         bounceCard.onSelectEffect?(.elastic)

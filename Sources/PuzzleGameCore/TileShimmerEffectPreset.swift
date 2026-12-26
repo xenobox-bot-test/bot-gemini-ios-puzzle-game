@@ -298,6 +298,20 @@ public struct TileShimmerEffectPresetCardView: View {
         }
     }
 
+    public var motionSafeButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "Motion-Safe: Disabled"
+        }
+        return snapshot.pauseForReduceMotion ? "Motion-Safe: On" : "Motion-Safe: Off"
+    }
+
+    public var mergedOnlyButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "Merged Only: Disabled"
+        }
+        return snapshot.highlightMergedOnly ? "Merged Only: On" : "Merged Only: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Tile shimmer effect: \(snapshot.statusLabel)"]
         guard snapshot.isEnabled else {
@@ -335,12 +349,12 @@ public struct TileShimmerEffectPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onTogglePauseForReduceMotion?() }) {
-                    Text(snapshot.pauseForReduceMotion ? "Motion-Safe: On" : "Motion-Safe: Off")
+                    Text(motionSafeButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleHighlightMergedOnly?() }) {
-                    Text(snapshot.highlightMergedOnly ? "Merged Only: On" : "Merged Only: Off")
+                    Text(mergedOnlyButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isEnabled)

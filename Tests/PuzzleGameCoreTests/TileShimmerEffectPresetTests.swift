@@ -127,6 +127,8 @@ final class TileShimmerEffectPresetTests: XCTestCase {
             snapshot: TileShimmerEffectPresetSnapshot(style: .off, pauseForReduceMotion: true, highlightMergedOnly: true)
         )
         XCTAssertEqual(offCard.visualState, .hidden)
+        XCTAssertEqual(offCard.motionSafeButtonLabel, "Motion-Safe: Disabled")
+        XCTAssertEqual(offCard.mergedOnlyButtonLabel, "Merged Only: Disabled")
         XCTAssertEqual(offCard.accessibilitySummary, "Tile shimmer effect: Off")
         _ = offCard.body
 
@@ -134,6 +136,8 @@ final class TileShimmerEffectPresetTests: XCTestCase {
             snapshot: TileShimmerEffectPresetSnapshot(style: .subtle)
         )
         XCTAssertEqual(subtleCard.visualState, .soft)
+        XCTAssertEqual(subtleCard.motionSafeButtonLabel, "Motion-Safe: On")
+        XCTAssertEqual(subtleCard.mergedOnlyButtonLabel, "Merged Only: Off")
         _ = subtleCard.body
 
         var selectedStyle: TileShimmerEffectOption?
@@ -146,6 +150,8 @@ final class TileShimmerEffectPresetTests: XCTestCase {
             onToggleHighlightMergedOnly: { toggledMerged = true }
         )
         XCTAssertEqual(radiantCard.visualState, .vivid)
+        XCTAssertEqual(radiantCard.motionSafeButtonLabel, "Motion-Safe: On")
+        XCTAssertEqual(radiantCard.mergedOnlyButtonLabel, "Merged Only: On")
         XCTAssertTrue(radiantCard.accessibilitySummary.contains("Reduce Motion respected"))
         XCTAssertTrue(radiantCard.accessibilitySummary.contains("Merged tiles only"))
         radiantCard.onSelectStyle?(.diagonal)

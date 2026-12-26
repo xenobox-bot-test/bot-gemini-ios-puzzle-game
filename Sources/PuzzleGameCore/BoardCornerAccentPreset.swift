@@ -199,6 +199,9 @@ public final class BoardCornerAccentPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isVisible else {
+            return false
+        }
         guard snapshot.tintWithTheme != enabled else {
             return false
         }
@@ -213,6 +216,9 @@ public final class BoardCornerAccentPresetController {
     @discardableResult
     public func setEmphasizeOnHighScore(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isVisible else {
             return false
         }
         guard snapshot.emphasizeOnHighScore != enabled else {
@@ -341,10 +347,12 @@ public struct BoardCornerAccentPresetCardView: View {
                     Text(themeTintButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
                 Button(action: { onToggleEmphasizeOnHighScore?() }) {
                     Text(highScoreBoostButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
             }
         }
         .padding(12)

@@ -202,6 +202,9 @@ public final class BoardBackgroundTexturePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.hasTexture else {
+            return false
+        }
         guard snapshot.highContrastSoftening != enabled else {
             return false
         }
@@ -215,6 +218,9 @@ public final class BoardBackgroundTexturePresetController {
     @discardableResult
     public func setMatchSystemAppearance(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.hasTexture else {
             return false
         }
         guard snapshot.matchSystemAppearance != enabled else {
@@ -329,10 +335,12 @@ public struct BoardBackgroundTexturePresetCardView: View {
                     Text(snapshot.highContrastSoftening ? "Contrast Safe: On" : "Contrast Safe: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.hasTexture)
                 Button(action: { onToggleMatchSystemAppearance?() }) {
                     Text(snapshot.matchSystemAppearance ? "Auto Match: On" : "Auto Match: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.hasTexture)
             }
         }
         .padding(12)

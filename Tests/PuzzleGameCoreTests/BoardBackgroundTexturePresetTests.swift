@@ -32,6 +32,12 @@ final class BoardBackgroundTexturePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectTexture(.brushed))
         XCTAssertTrue(controller.setHighContrastSoftening(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Brushed (auto)")
+
+        XCTAssertTrue(controller.selectTexture(.solid))
+        XCTAssertFalse(controller.setHighContrastSoftening(true))
+        XCTAssertFalse(controller.setMatchSystemAppearance(false))
+        XCTAssertFalse(controller.snapshot.highContrastSoftening)
+        XCTAssertTrue(controller.snapshot.matchSystemAppearance)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

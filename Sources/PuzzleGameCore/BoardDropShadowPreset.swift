@@ -199,6 +199,9 @@ public final class BoardDropShadowPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.hasShadow else {
+            return false
+        }
         guard snapshot.softenInDarkMode != enabled else {
             return false
         }
@@ -213,6 +216,9 @@ public final class BoardDropShadowPresetController {
     @discardableResult
     public func setTintWithBoardTheme(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.hasShadow else {
             return false
         }
         guard snapshot.tintWithBoardTheme != enabled else {
@@ -341,10 +347,12 @@ public struct BoardDropShadowPresetCardView: View {
                     Text(darkSoftButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.hasShadow)
                 Button(action: { onToggleTintWithBoardTheme?() }) {
                     Text(themeTintButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.hasShadow)
             }
         }
         .padding(12)

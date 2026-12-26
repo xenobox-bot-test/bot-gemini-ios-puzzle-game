@@ -39,6 +39,12 @@ final class BoardBorderStylePresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.doubleFrame))
         XCTAssertTrue(controller.setMatchBoardThemeTint(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Double Frame (high-contrast)")
+
+        XCTAssertTrue(controller.selectStyle(.none))
+        XCTAssertFalse(controller.setAdaptToHighContrast(false))
+        XCTAssertFalse(controller.setMatchBoardThemeTint(true))
+        XCTAssertTrue(controller.snapshot.adaptToHighContrast)
+        XCTAssertFalse(controller.snapshot.matchBoardThemeTint)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

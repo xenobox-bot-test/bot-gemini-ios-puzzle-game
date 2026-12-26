@@ -41,6 +41,12 @@ final class BoardCornerAccentPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectStyle(.hairlineTicks))
         XCTAssertTrue(controller.setEmphasizeOnHighScore(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Hairline Ticks (themed, high-score-boost)")
+
+        XCTAssertTrue(controller.selectStyle(.none))
+        XCTAssertFalse(controller.setTintWithTheme(false))
+        XCTAssertFalse(controller.setEmphasizeOnHighScore(false))
+        XCTAssertTrue(controller.snapshot.tintWithTheme)
+        XCTAssertTrue(controller.snapshot.emphasizeOnHighScore)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

@@ -174,6 +174,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastMergeStreakBannerPresetError: MergeStreakBannerPresetError?
     @Published public private(set) var gameOverSummaryStylePresetSnapshot: GameOverSummaryStylePresetSnapshot?
     @Published public private(set) var lastGameOverSummaryStylePresetError: GameOverSummaryStylePresetError?
+    @Published public private(set) var tileShimmerEffectPresetSnapshot: TileShimmerEffectPresetSnapshot?
+    @Published public private(set) var lastTileShimmerEffectPresetError: TileShimmerEffectPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -262,6 +264,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileLabelFormatPresetController: TileLabelFormatPresetController?
     public let mergeStreakBannerPresetController: MergeStreakBannerPresetController?
     public let gameOverSummaryStylePresetController: GameOverSummaryStylePresetController?
+    public let tileShimmerEffectPresetController: TileShimmerEffectPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -470,7 +473,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         turnHintDelayPresetController: TurnHintDelayPresetController? = nil,
         tileLabelFormatPresetController: TileLabelFormatPresetController? = nil,
         mergeStreakBannerPresetController: MergeStreakBannerPresetController? = nil,
-        gameOverSummaryStylePresetController: GameOverSummaryStylePresetController? = nil
+        gameOverSummaryStylePresetController: GameOverSummaryStylePresetController? = nil,
+        tileShimmerEffectPresetController: TileShimmerEffectPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -714,6 +718,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.gameOverSummaryStylePresetController = gameOverSummaryStylePresetController
         self.gameOverSummaryStylePresetSnapshot = gameOverSummaryStylePresetController?.snapshot
         self.lastGameOverSummaryStylePresetError = gameOverSummaryStylePresetController?.lastError
+        self.tileShimmerEffectPresetController = tileShimmerEffectPresetController
+        self.tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetController?.snapshot
+        self.lastTileShimmerEffectPresetError = tileShimmerEffectPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -3173,6 +3180,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastGameOverSummaryStylePresetError = gameOverSummaryStylePresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileShimmerEffectStyle(_ style: TileShimmerEffectOption) -> Bool {
+        let didSelect = tileShimmerEffectPresetController?.selectStyle(style) ?? false
+        tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetController?.snapshot
+        lastTileShimmerEffectPresetError = tileShimmerEffectPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileShimmerPauseForReduceMotion(_ enabled: Bool) -> Bool {
+        let didUpdate = tileShimmerEffectPresetController?.setPauseForReduceMotion(enabled) ?? false
+        tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetController?.snapshot
+        lastTileShimmerEffectPresetError = tileShimmerEffectPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileShimmerHighlightMergedOnly(_ enabled: Bool) -> Bool {
+        let didUpdate = tileShimmerEffectPresetController?.setHighlightMergedOnly(enabled) ?? false
+        tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetController?.snapshot
+        lastTileShimmerEffectPresetError = tileShimmerEffectPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileShimmerEffectPreset() {
+        tileShimmerEffectPresetController?.reset()
+        tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetController?.snapshot
+        lastTileShimmerEffectPresetError = tileShimmerEffectPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3936,6 +3973,12 @@ public struct PuzzleGameScreen: View {
             onToggleGameOverSummaryBoostHighContrast: { let current = viewModel.gameOverSummaryStylePresetSnapshot?.boostHighContrast ?? true; _ = viewModel.setGameOverSummaryBoostHighContrast(!current) },
             onToggleGameOverSummaryIncludeShareBadge: { let current = viewModel.gameOverSummaryStylePresetSnapshot?.includeShareBadge ?? false; _ = viewModel.setGameOverSummaryIncludeShareBadge(!current) },
             onResetGameOverSummaryStylePreset: { viewModel.resetGameOverSummaryStylePreset() },
+            tileShimmerEffectPresetSnapshot: viewModel.tileShimmerEffectPresetSnapshot,
+            tileShimmerEffectPresetError: viewModel.lastTileShimmerEffectPresetError,
+            onSelectTileShimmerEffectStyle: { _ = viewModel.selectTileShimmerEffectStyle($0) },
+            onToggleTileShimmerPauseForReduceMotion: { let current = viewModel.tileShimmerEffectPresetSnapshot?.pauseForReduceMotion ?? true; _ = viewModel.setTileShimmerPauseForReduceMotion(!current) },
+            onToggleTileShimmerHighlightMergedOnly: { let current = viewModel.tileShimmerEffectPresetSnapshot?.highlightMergedOnly ?? false; _ = viewModel.setTileShimmerHighlightMergedOnly(!current) },
+            onResetTileShimmerEffectPreset: { viewModel.resetTileShimmerEffectPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -167,6 +167,8 @@ public final class PuzzleGameAppAssembly {
     public let mergeStreakBannerPresetController: MergeStreakBannerPresetController
     public let gameOverSummaryStylePresetStore: GameOverSummaryStylePresetStore
     public let gameOverSummaryStylePresetController: GameOverSummaryStylePresetController
+    public let tileShimmerEffectPresetStore: TileShimmerEffectPresetStore
+    public let tileShimmerEffectPresetController: TileShimmerEffectPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -257,6 +259,7 @@ public final class PuzzleGameAppAssembly {
         tileLabelFormatPresetStore: TileLabelFormatPresetStore = InMemoryTileLabelFormatPresetStore(),
         mergeStreakBannerPresetStore: MergeStreakBannerPresetStore = InMemoryMergeStreakBannerPresetStore(),
         gameOverSummaryStylePresetStore: GameOverSummaryStylePresetStore = InMemoryGameOverSummaryStylePresetStore(),
+        tileShimmerEffectPresetStore: TileShimmerEffectPresetStore = InMemoryTileShimmerEffectPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -343,6 +346,7 @@ public final class PuzzleGameAppAssembly {
         let tileLabelFormatPresetController = TileLabelFormatPresetController(store: tileLabelFormatPresetStore)
         let mergeStreakBannerPresetController = MergeStreakBannerPresetController(store: mergeStreakBannerPresetStore)
         let gameOverSummaryStylePresetController = GameOverSummaryStylePresetController(store: gameOverSummaryStylePresetStore)
+        let tileShimmerEffectPresetController = TileShimmerEffectPresetController(store: tileShimmerEffectPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -517,6 +521,8 @@ public final class PuzzleGameAppAssembly {
         self.mergeStreakBannerPresetController = mergeStreakBannerPresetController
         self.gameOverSummaryStylePresetStore = gameOverSummaryStylePresetStore
         self.gameOverSummaryStylePresetController = gameOverSummaryStylePresetController
+        self.tileShimmerEffectPresetStore = tileShimmerEffectPresetStore
+        self.tileShimmerEffectPresetController = tileShimmerEffectPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -601,7 +607,8 @@ public final class PuzzleGameAppAssembly {
             turnHintDelayPresetController: turnHintDelayPresetController,
             tileLabelFormatPresetController: tileLabelFormatPresetController,
             mergeStreakBannerPresetController: mergeStreakBannerPresetController,
-            gameOverSummaryStylePresetController: gameOverSummaryStylePresetController
+            gameOverSummaryStylePresetController: gameOverSummaryStylePresetController,
+            tileShimmerEffectPresetController: tileShimmerEffectPresetController
         )
     }
 
@@ -695,6 +702,7 @@ public final class PuzzleGameAppAssembly {
         tileLabelFormatPresetKey: String = "puzzle_game.tile_label_format_preset.v1",
         mergeStreakBannerPresetKey: String = "puzzle_game.merge_streak_banner_preset.v1",
         gameOverSummaryStylePresetKey: String = "puzzle_game.game_over_summary_style_preset.v1",
+        tileShimmerEffectPresetKey: String = "puzzle_game.tile_shimmer_effect_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1034,6 +1042,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: gameOverSummaryStylePresetKey
         )
+        let tileShimmerEffectPresetStore = UserDefaultsTileShimmerEffectPresetStore(
+            userDefaults: userDefaults,
+            key: tileShimmerEffectPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1119,6 +1131,7 @@ public final class PuzzleGameAppAssembly {
             tileLabelFormatPresetStore: tileLabelFormatPresetStore,
             mergeStreakBannerPresetStore: mergeStreakBannerPresetStore,
             gameOverSummaryStylePresetStore: gameOverSummaryStylePresetStore,
+            tileShimmerEffectPresetStore: tileShimmerEffectPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -3086,6 +3099,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetGameOverSummaryStylePreset()
     }
 
+    public var tileShimmerEffectPresetSnapshot: TileShimmerEffectPresetSnapshot? {
+        gameViewModel.tileShimmerEffectPresetSnapshot
+    }
+
+    public var lastTileShimmerEffectPresetError: TileShimmerEffectPresetError? {
+        gameViewModel.lastTileShimmerEffectPresetError
+    }
+
+    @discardableResult
+    public func selectTileShimmerEffectStyle(_ style: TileShimmerEffectOption) -> Bool {
+        gameViewModel.selectTileShimmerEffectStyle(style)
+    }
+
+    @discardableResult
+    public func setTileShimmerPauseForReduceMotion(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileShimmerPauseForReduceMotion(enabled)
+    }
+
+    @discardableResult
+    public func setTileShimmerHighlightMergedOnly(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileShimmerHighlightMergedOnly(enabled)
+    }
+
+    public func resetTileShimmerEffectPreset() {
+        gameViewModel.resetTileShimmerEffectPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -3170,6 +3210,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileLabelFormatPreset()
         gameViewModel.resetMergeStreakBannerPreset()
         gameViewModel.resetGameOverSummaryStylePreset()
+        gameViewModel.resetTileShimmerEffectPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

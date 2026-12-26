@@ -410,6 +410,12 @@ public struct PuzzleRootView: View {
     public let onToggleGameOverSummaryBoostHighContrast: (() -> Void)?
     public let onToggleGameOverSummaryIncludeShareBadge: (() -> Void)?
     public let onResetGameOverSummaryStylePreset: (() -> Void)?
+    public let tileShimmerEffectPresetSnapshot: TileShimmerEffectPresetSnapshot?
+    public let tileShimmerEffectPresetError: TileShimmerEffectPresetError?
+    public let onSelectTileShimmerEffectStyle: ((TileShimmerEffectOption) -> Void)?
+    public let onToggleTileShimmerPauseForReduceMotion: (() -> Void)?
+    public let onToggleTileShimmerHighlightMergedOnly: (() -> Void)?
+    public let onResetTileShimmerEffectPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -813,6 +819,12 @@ public struct PuzzleRootView: View {
         onToggleGameOverSummaryBoostHighContrast: (() -> Void)? = nil,
         onToggleGameOverSummaryIncludeShareBadge: (() -> Void)? = nil,
         onResetGameOverSummaryStylePreset: (() -> Void)? = nil,
+        tileShimmerEffectPresetSnapshot: TileShimmerEffectPresetSnapshot? = nil,
+        tileShimmerEffectPresetError: TileShimmerEffectPresetError? = nil,
+        onSelectTileShimmerEffectStyle: ((TileShimmerEffectOption) -> Void)? = nil,
+        onToggleTileShimmerPauseForReduceMotion: (() -> Void)? = nil,
+        onToggleTileShimmerHighlightMergedOnly: (() -> Void)? = nil,
+        onResetTileShimmerEffectPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1214,6 +1226,12 @@ public struct PuzzleRootView: View {
         self.onToggleGameOverSummaryBoostHighContrast = onToggleGameOverSummaryBoostHighContrast
         self.onToggleGameOverSummaryIncludeShareBadge = onToggleGameOverSummaryIncludeShareBadge
         self.onResetGameOverSummaryStylePreset = onResetGameOverSummaryStylePreset
+        self.tileShimmerEffectPresetSnapshot = tileShimmerEffectPresetSnapshot
+        self.tileShimmerEffectPresetError = tileShimmerEffectPresetError
+        self.onSelectTileShimmerEffectStyle = onSelectTileShimmerEffectStyle
+        self.onToggleTileShimmerPauseForReduceMotion = onToggleTileShimmerPauseForReduceMotion
+        self.onToggleTileShimmerHighlightMergedOnly = onToggleTileShimmerHighlightMergedOnly
+        self.onResetTileShimmerEffectPreset = onResetTileShimmerEffectPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1493,6 +1511,7 @@ public struct PuzzleRootView: View {
         if tileLabelFormatPresetError != nil { count += 1 }
         if mergeStreakBannerPresetError != nil { count += 1 }
         if gameOverSummaryStylePresetError != nil { count += 1 }
+        if tileShimmerEffectPresetError != nil { count += 1 }
         return count
     }
 
@@ -2923,6 +2942,21 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectGameOverSummaryStyle,
                     onToggleBoostHighContrast: onToggleGameOverSummaryBoostHighContrast,
                     onToggleIncludeShareBadge: onToggleGameOverSummaryIncludeShareBadge
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileShimmerEffectPresetError {
+                TileShimmerEffectPresetErrorBannerView(
+                    error: tileShimmerEffectPresetError,
+                    onReset: onResetTileShimmerEffectPreset
+                )
+            }
+            if let tileShimmerEffectPresetSnapshot {
+                TileShimmerEffectPresetCardView(
+                    snapshot: tileShimmerEffectPresetSnapshot,
+                    onSelectStyle: onSelectTileShimmerEffectStyle,
+                    onTogglePauseForReduceMotion: onToggleTileShimmerPauseForReduceMotion,
+                    onToggleHighlightMergedOnly: onToggleTileShimmerHighlightMergedOnly
                 )
                 .opacity(secondaryChromeOpacity)
             }

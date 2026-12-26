@@ -692,6 +692,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardAmbientGlowFollowScoreTier: (() -> Void)?
     public let onToggleBoardAmbientGlowSoftenInDarkMode: (() -> Void)?
     public let onResetBoardAmbientGlowPreset: (() -> Void)?
+    public let tileHighlightRingPresetSnapshot: TileHighlightRingPresetSnapshot?
+    public let tileHighlightRingPresetError: TileHighlightRingPresetError?
+    public let onSelectTileHighlightRingStyle: ((TileHighlightRingStyle) -> Void)?
+    public let onToggleTileHighlightRingEmphasizeHighTiles: (() -> Void)?
+    public let onToggleTileHighlightRingSoftenInDarkMode: (() -> Void)?
+    public let onResetTileHighlightRingPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1377,6 +1383,12 @@ public struct PuzzleRootView: View {
         onToggleBoardAmbientGlowFollowScoreTier: (() -> Void)? = nil,
         onToggleBoardAmbientGlowSoftenInDarkMode: (() -> Void)? = nil,
         onResetBoardAmbientGlowPreset: (() -> Void)? = nil,
+        tileHighlightRingPresetSnapshot: TileHighlightRingPresetSnapshot? = nil,
+        tileHighlightRingPresetError: TileHighlightRingPresetError? = nil,
+        onSelectTileHighlightRingStyle: ((TileHighlightRingStyle) -> Void)? = nil,
+        onToggleTileHighlightRingEmphasizeHighTiles: (() -> Void)? = nil,
+        onToggleTileHighlightRingSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileHighlightRingPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2060,6 +2072,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardAmbientGlowFollowScoreTier = onToggleBoardAmbientGlowFollowScoreTier
         self.onToggleBoardAmbientGlowSoftenInDarkMode = onToggleBoardAmbientGlowSoftenInDarkMode
         self.onResetBoardAmbientGlowPreset = onResetBoardAmbientGlowPreset
+        self.tileHighlightRingPresetSnapshot = tileHighlightRingPresetSnapshot
+        self.tileHighlightRingPresetError = tileHighlightRingPresetError
+        self.onSelectTileHighlightRingStyle = onSelectTileHighlightRingStyle
+        self.onToggleTileHighlightRingEmphasizeHighTiles = onToggleTileHighlightRingEmphasizeHighTiles
+        self.onToggleTileHighlightRingSoftenInDarkMode = onToggleTileHighlightRingSoftenInDarkMode
+        self.onResetTileHighlightRingPreset = onResetTileHighlightRingPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2386,6 +2404,7 @@ public struct PuzzleRootView: View {
         if tileDropBouncePresetError != nil { count += 1 }
         if tileBevelEdgePresetError != nil { count += 1 }
         if boardAmbientGlowPresetError != nil { count += 1 }
+        if tileHighlightRingPresetError != nil { count += 1 }
         return count
     }
 
@@ -4536,6 +4555,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardAmbientGlowStyle,
                     onToggleFollowScoreTier: onToggleBoardAmbientGlowFollowScoreTier,
                     onToggleSoftenInDarkMode: onToggleBoardAmbientGlowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileHighlightRingPresetError {
+                TileHighlightRingPresetErrorBannerView(
+                    error: tileHighlightRingPresetError,
+                    onReset: onResetTileHighlightRingPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileHighlightRingPresetSnapshot {
+                TileHighlightRingPresetCardView(
+                    snapshot: tileHighlightRingPresetSnapshot,
+                    onSelectStyle: onSelectTileHighlightRingStyle,
+                    onToggleEmphasizeHighTiles: onToggleTileHighlightRingEmphasizeHighTiles,
+                    onToggleSoftenInDarkMode: onToggleTileHighlightRingSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

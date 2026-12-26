@@ -261,6 +261,8 @@ public final class PuzzleGameAppAssembly {
     public let tileBevelEdgePresetController: TileBevelEdgePresetController
     public let boardAmbientGlowPresetStore: BoardAmbientGlowPresetStore
     public let boardAmbientGlowPresetController: BoardAmbientGlowPresetController
+    public let tileHighlightRingPresetStore: TileHighlightRingPresetStore
+    public let tileHighlightRingPresetController: TileHighlightRingPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -398,6 +400,7 @@ public final class PuzzleGameAppAssembly {
         tileDropBouncePresetStore: TileDropBouncePresetStore = InMemoryTileDropBouncePresetStore(),
         tileBevelEdgePresetStore: TileBevelEdgePresetStore = InMemoryTileBevelEdgePresetStore(),
         boardAmbientGlowPresetStore: BoardAmbientGlowPresetStore = InMemoryBoardAmbientGlowPresetStore(),
+        tileHighlightRingPresetStore: TileHighlightRingPresetStore = InMemoryTileHighlightRingPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -531,6 +534,7 @@ public final class PuzzleGameAppAssembly {
         let tileDropBouncePresetController = TileDropBouncePresetController(store: tileDropBouncePresetStore)
         let tileBevelEdgePresetController = TileBevelEdgePresetController(store: tileBevelEdgePresetStore)
         let boardAmbientGlowPresetController = BoardAmbientGlowPresetController(store: boardAmbientGlowPresetStore)
+        let tileHighlightRingPresetController = TileHighlightRingPresetController(store: tileHighlightRingPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -799,6 +803,8 @@ public final class PuzzleGameAppAssembly {
         self.tileBevelEdgePresetController = tileBevelEdgePresetController
         self.boardAmbientGlowPresetStore = boardAmbientGlowPresetStore
         self.boardAmbientGlowPresetController = boardAmbientGlowPresetController
+        self.tileHighlightRingPresetStore = tileHighlightRingPresetStore
+        self.tileHighlightRingPresetController = tileHighlightRingPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -930,7 +936,8 @@ public final class PuzzleGameAppAssembly {
             boardSurfaceGrainPresetController: boardSurfaceGrainPresetController,
             tileDropBouncePresetController: tileDropBouncePresetController,
             tileBevelEdgePresetController: tileBevelEdgePresetController,
-            boardAmbientGlowPresetController: boardAmbientGlowPresetController
+            boardAmbientGlowPresetController: boardAmbientGlowPresetController,
+            tileHighlightRingPresetController: tileHighlightRingPresetController
         )
     }
 
@@ -1071,6 +1078,7 @@ public final class PuzzleGameAppAssembly {
         tileDropBouncePresetKey: String = "puzzle_game.tile_drop_bounce_preset.v1",
         tileBevelEdgePresetKey: String = "puzzle_game.tile_bevel_edge_preset.v1",
         boardAmbientGlowPresetKey: String = "puzzle_game.board_ambient_glow_preset.v1",
+        tileHighlightRingPresetKey: String = "puzzle_game.tile_highlight_ring_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1598,6 +1606,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardAmbientGlowPresetKey
         )
+        let tileHighlightRingPresetStore = UserDefaultsTileHighlightRingPresetStore(
+            userDefaults: userDefaults,
+            key: tileHighlightRingPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1730,6 +1742,7 @@ public final class PuzzleGameAppAssembly {
             tileDropBouncePresetStore: tileDropBouncePresetStore,
             tileBevelEdgePresetStore: tileBevelEdgePresetStore,
             boardAmbientGlowPresetStore: boardAmbientGlowPresetStore,
+            tileHighlightRingPresetStore: tileHighlightRingPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -4966,6 +4979,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardAmbientGlowPreset()
     }
 
+    public var tileHighlightRingPresetSnapshot: TileHighlightRingPresetSnapshot? {
+        gameViewModel.tileHighlightRingPresetSnapshot
+    }
+
+    public var lastTileHighlightRingPresetError: TileHighlightRingPresetError? {
+        gameViewModel.lastTileHighlightRingPresetError
+    }
+
+    @discardableResult
+    public func selectTileHighlightRingStyle(_ style: TileHighlightRingStyle) -> Bool {
+        gameViewModel.selectTileHighlightRingStyle(style)
+    }
+
+    @discardableResult
+    public func setTileHighlightRingEmphasizeHighTiles(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileHighlightRingEmphasizeHighTiles(enabled)
+    }
+
+    @discardableResult
+    public func setTileHighlightRingSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileHighlightRingSoftenInDarkMode(enabled)
+    }
+
+    public func resetTileHighlightRingPreset() {
+        gameViewModel.resetTileHighlightRingPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -5097,6 +5137,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileDropBouncePreset()
         gameViewModel.resetTileBevelEdgePreset()
         gameViewModel.resetBoardAmbientGlowPreset()
+        gameViewModel.resetTileHighlightRingPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

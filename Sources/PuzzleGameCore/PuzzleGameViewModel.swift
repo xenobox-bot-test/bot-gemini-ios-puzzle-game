@@ -268,6 +268,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileBevelEdgePresetError: TileBevelEdgePresetError?
     @Published public private(set) var boardAmbientGlowPresetSnapshot: BoardAmbientGlowPresetSnapshot?
     @Published public private(set) var lastBoardAmbientGlowPresetError: BoardAmbientGlowPresetError?
+    @Published public private(set) var tileHighlightRingPresetSnapshot: TileHighlightRingPresetSnapshot?
+    @Published public private(set) var lastTileHighlightRingPresetError: TileHighlightRingPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -403,6 +405,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileDropBouncePresetController: TileDropBouncePresetController?
     public let tileBevelEdgePresetController: TileBevelEdgePresetController?
     public let boardAmbientGlowPresetController: BoardAmbientGlowPresetController?
+    public let tileHighlightRingPresetController: TileHighlightRingPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -658,7 +661,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController? = nil,
         tileDropBouncePresetController: TileDropBouncePresetController? = nil,
         tileBevelEdgePresetController: TileBevelEdgePresetController? = nil,
-        boardAmbientGlowPresetController: BoardAmbientGlowPresetController? = nil
+        boardAmbientGlowPresetController: BoardAmbientGlowPresetController? = nil,
+        tileHighlightRingPresetController: TileHighlightRingPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1043,6 +1047,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardAmbientGlowPresetController = boardAmbientGlowPresetController
         self.boardAmbientGlowPresetSnapshot = boardAmbientGlowPresetController?.snapshot
         self.lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
+        self.tileHighlightRingPresetController = tileHighlightRingPresetController
+        self.tileHighlightRingPresetSnapshot = tileHighlightRingPresetController?.snapshot
+        self.lastTileHighlightRingPresetError = tileHighlightRingPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -4912,6 +4919,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardAmbientGlowPresetError = boardAmbientGlowPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileHighlightRingStyle(_ style: TileHighlightRingStyle) -> Bool {
+        let didSelect = tileHighlightRingPresetController?.selectStyle(style) ?? false
+        tileHighlightRingPresetSnapshot = tileHighlightRingPresetController?.snapshot
+        lastTileHighlightRingPresetError = tileHighlightRingPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileHighlightRingEmphasizeHighTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileHighlightRingPresetController?.setEmphasizeHighTiles(enabled) ?? false
+        tileHighlightRingPresetSnapshot = tileHighlightRingPresetController?.snapshot
+        lastTileHighlightRingPresetError = tileHighlightRingPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileHighlightRingSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileHighlightRingPresetController?.setSoftenInDarkMode(enabled) ?? false
+        tileHighlightRingPresetSnapshot = tileHighlightRingPresetController?.snapshot
+        lastTileHighlightRingPresetError = tileHighlightRingPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileHighlightRingPreset() {
+        tileHighlightRingPresetController?.reset()
+        tileHighlightRingPresetSnapshot = tileHighlightRingPresetController?.snapshot
+        lastTileHighlightRingPresetError = tileHighlightRingPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -5957,6 +5994,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardAmbientGlowFollowScoreTier: { let current = viewModel.boardAmbientGlowPresetSnapshot?.followScoreTier ?? true; _ = viewModel.setBoardAmbientGlowFollowScoreTier(!current) },
             onToggleBoardAmbientGlowSoftenInDarkMode: { let current = viewModel.boardAmbientGlowPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardAmbientGlowSoftenInDarkMode(!current) },
             onResetBoardAmbientGlowPreset: { viewModel.resetBoardAmbientGlowPreset() },
+            tileHighlightRingPresetSnapshot: viewModel.tileHighlightRingPresetSnapshot,
+            tileHighlightRingPresetError: viewModel.lastTileHighlightRingPresetError,
+            onSelectTileHighlightRingStyle: { _ = viewModel.selectTileHighlightRingStyle($0) },
+            onToggleTileHighlightRingEmphasizeHighTiles: { let current = viewModel.tileHighlightRingPresetSnapshot?.emphasizeHighTiles ?? true; _ = viewModel.setTileHighlightRingEmphasizeHighTiles(!current) },
+            onToggleTileHighlightRingSoftenInDarkMode: { let current = viewModel.tileHighlightRingPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileHighlightRingSoftenInDarkMode(!current) },
+            onResetTileHighlightRingPreset: { viewModel.resetTileHighlightRingPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

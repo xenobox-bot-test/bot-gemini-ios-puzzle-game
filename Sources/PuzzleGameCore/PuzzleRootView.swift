@@ -398,6 +398,18 @@ public struct PuzzleRootView: View {
     public let onToggleTileLabelFormatUppercaseSuffix: (() -> Void)?
     public let onToggleTileLabelFormatShowBasePrefix: (() -> Void)?
     public let onResetTileLabelFormatPreset: (() -> Void)?
+    public let mergeStreakBannerPresetSnapshot: MergeStreakBannerPresetSnapshot?
+    public let mergeStreakBannerPresetError: MergeStreakBannerPresetError?
+    public let onSelectMergeStreakBannerStyle: ((MergeStreakBannerOption) -> Void)?
+    public let onToggleMergeStreakBannerShowMultiplierBadge: (() -> Void)?
+    public let onToggleMergeStreakBannerKeepVisibleDuringCombo: (() -> Void)?
+    public let onResetMergeStreakBannerPreset: (() -> Void)?
+    public let gameOverSummaryStylePresetSnapshot: GameOverSummaryStylePresetSnapshot?
+    public let gameOverSummaryStylePresetError: GameOverSummaryStylePresetError?
+    public let onSelectGameOverSummaryStyle: ((GameOverSummaryStyleOption) -> Void)?
+    public let onToggleGameOverSummaryBoostHighContrast: (() -> Void)?
+    public let onToggleGameOverSummaryIncludeShareBadge: (() -> Void)?
+    public let onResetGameOverSummaryStylePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -789,6 +801,18 @@ public struct PuzzleRootView: View {
         onToggleTileLabelFormatUppercaseSuffix: (() -> Void)? = nil,
         onToggleTileLabelFormatShowBasePrefix: (() -> Void)? = nil,
         onResetTileLabelFormatPreset: (() -> Void)? = nil,
+        mergeStreakBannerPresetSnapshot: MergeStreakBannerPresetSnapshot? = nil,
+        mergeStreakBannerPresetError: MergeStreakBannerPresetError? = nil,
+        onSelectMergeStreakBannerStyle: ((MergeStreakBannerOption) -> Void)? = nil,
+        onToggleMergeStreakBannerShowMultiplierBadge: (() -> Void)? = nil,
+        onToggleMergeStreakBannerKeepVisibleDuringCombo: (() -> Void)? = nil,
+        onResetMergeStreakBannerPreset: (() -> Void)? = nil,
+        gameOverSummaryStylePresetSnapshot: GameOverSummaryStylePresetSnapshot? = nil,
+        gameOverSummaryStylePresetError: GameOverSummaryStylePresetError? = nil,
+        onSelectGameOverSummaryStyle: ((GameOverSummaryStyleOption) -> Void)? = nil,
+        onToggleGameOverSummaryBoostHighContrast: (() -> Void)? = nil,
+        onToggleGameOverSummaryIncludeShareBadge: (() -> Void)? = nil,
+        onResetGameOverSummaryStylePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1178,6 +1202,18 @@ public struct PuzzleRootView: View {
         self.onToggleTileLabelFormatUppercaseSuffix = onToggleTileLabelFormatUppercaseSuffix
         self.onToggleTileLabelFormatShowBasePrefix = onToggleTileLabelFormatShowBasePrefix
         self.onResetTileLabelFormatPreset = onResetTileLabelFormatPreset
+        self.mergeStreakBannerPresetSnapshot = mergeStreakBannerPresetSnapshot
+        self.mergeStreakBannerPresetError = mergeStreakBannerPresetError
+        self.onSelectMergeStreakBannerStyle = onSelectMergeStreakBannerStyle
+        self.onToggleMergeStreakBannerShowMultiplierBadge = onToggleMergeStreakBannerShowMultiplierBadge
+        self.onToggleMergeStreakBannerKeepVisibleDuringCombo = onToggleMergeStreakBannerKeepVisibleDuringCombo
+        self.onResetMergeStreakBannerPreset = onResetMergeStreakBannerPreset
+        self.gameOverSummaryStylePresetSnapshot = gameOverSummaryStylePresetSnapshot
+        self.gameOverSummaryStylePresetError = gameOverSummaryStylePresetError
+        self.onSelectGameOverSummaryStyle = onSelectGameOverSummaryStyle
+        self.onToggleGameOverSummaryBoostHighContrast = onToggleGameOverSummaryBoostHighContrast
+        self.onToggleGameOverSummaryIncludeShareBadge = onToggleGameOverSummaryIncludeShareBadge
+        self.onResetGameOverSummaryStylePreset = onResetGameOverSummaryStylePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1455,6 +1491,8 @@ public struct PuzzleRootView: View {
         if scoreMilestoneAlertPresetError != nil { count += 1 }
         if turnHintDelayPresetError != nil { count += 1 }
         if tileLabelFormatPresetError != nil { count += 1 }
+        if mergeStreakBannerPresetError != nil { count += 1 }
+        if gameOverSummaryStylePresetError != nil { count += 1 }
         return count
     }
 
@@ -2855,6 +2893,36 @@ public struct PuzzleRootView: View {
                     onSelectFormat: onSelectTileLabelFormat,
                     onToggleUppercaseSuffix: onToggleTileLabelFormatUppercaseSuffix,
                     onToggleShowBasePrefix: onToggleTileLabelFormatShowBasePrefix
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let mergeStreakBannerPresetError {
+                MergeStreakBannerPresetErrorBannerView(
+                    error: mergeStreakBannerPresetError,
+                    onReset: onResetMergeStreakBannerPreset
+                )
+            }
+            if let mergeStreakBannerPresetSnapshot {
+                MergeStreakBannerPresetCardView(
+                    snapshot: mergeStreakBannerPresetSnapshot,
+                    onSelectStyle: onSelectMergeStreakBannerStyle,
+                    onToggleShowMultiplierBadge: onToggleMergeStreakBannerShowMultiplierBadge,
+                    onToggleKeepVisibleDuringCombo: onToggleMergeStreakBannerKeepVisibleDuringCombo
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let gameOverSummaryStylePresetError {
+                GameOverSummaryStylePresetErrorBannerView(
+                    error: gameOverSummaryStylePresetError,
+                    onReset: onResetGameOverSummaryStylePreset
+                )
+            }
+            if let gameOverSummaryStylePresetSnapshot {
+                GameOverSummaryStylePresetCardView(
+                    snapshot: gameOverSummaryStylePresetSnapshot,
+                    onSelectStyle: onSelectGameOverSummaryStyle,
+                    onToggleBoostHighContrast: onToggleGameOverSummaryBoostHighContrast,
+                    onToggleIncludeShareBadge: onToggleGameOverSummaryIncludeShareBadge
                 )
                 .opacity(secondaryChromeOpacity)
             }

@@ -242,6 +242,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileDropShadowPresetError: TileDropShadowPresetError?
     @Published public private(set) var boardOuterGlowPresetSnapshot: BoardOuterGlowPresetSnapshot?
     @Published public private(set) var lastBoardOuterGlowPresetError: BoardOuterGlowPresetError?
+    @Published public private(set) var tileCornerHighlightPresetSnapshot: TileCornerHighlightPresetSnapshot?
+    @Published public private(set) var lastTileCornerHighlightPresetError: TileCornerHighlightPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -364,6 +366,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardFrameGlowPresetController: BoardFrameGlowPresetController?
     public let tileDropShadowPresetController: TileDropShadowPresetController?
     public let boardOuterGlowPresetController: BoardOuterGlowPresetController?
+    public let tileCornerHighlightPresetController: TileCornerHighlightPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -606,7 +609,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileCornerShadePresetController: TileCornerShadePresetController? = nil,
         boardFrameGlowPresetController: BoardFrameGlowPresetController? = nil,
         tileDropShadowPresetController: TileDropShadowPresetController? = nil,
-        boardOuterGlowPresetController: BoardOuterGlowPresetController? = nil
+        boardOuterGlowPresetController: BoardOuterGlowPresetController? = nil,
+        tileCornerHighlightPresetController: TileCornerHighlightPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -952,6 +956,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardOuterGlowPresetController = boardOuterGlowPresetController
         self.boardOuterGlowPresetSnapshot = boardOuterGlowPresetController?.snapshot
         self.lastBoardOuterGlowPresetError = boardOuterGlowPresetController?.lastError
+        self.tileCornerHighlightPresetController = tileCornerHighlightPresetController
+        self.tileCornerHighlightPresetSnapshot = tileCornerHighlightPresetController?.snapshot
+        self.lastTileCornerHighlightPresetError = tileCornerHighlightPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -4431,6 +4438,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardOuterGlowPresetError = boardOuterGlowPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileCornerHighlightStyle(_ style: TileCornerHighlightStyle) -> Bool {
+        let didSelect = tileCornerHighlightPresetController?.selectStyle(style) ?? false
+        tileCornerHighlightPresetSnapshot = tileCornerHighlightPresetController?.snapshot
+        lastTileCornerHighlightPresetError = tileCornerHighlightPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileCornerHighlightTopLeadingOnly(_ enabled: Bool) -> Bool {
+        let didUpdate = tileCornerHighlightPresetController?.setTopLeadingOnly(enabled) ?? false
+        tileCornerHighlightPresetSnapshot = tileCornerHighlightPresetController?.snapshot
+        lastTileCornerHighlightPresetError = tileCornerHighlightPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileCornerHighlightSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileCornerHighlightPresetController?.setSoftenInDarkMode(enabled) ?? false
+        tileCornerHighlightPresetSnapshot = tileCornerHighlightPresetController?.snapshot
+        lastTileCornerHighlightPresetError = tileCornerHighlightPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileCornerHighlightPreset() {
+        tileCornerHighlightPresetController?.reset()
+        tileCornerHighlightPresetSnapshot = tileCornerHighlightPresetController?.snapshot
+        lastTileCornerHighlightPresetError = tileCornerHighlightPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -5398,6 +5435,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardOuterGlowPulseOnCombo: { let current = viewModel.boardOuterGlowPresetSnapshot?.pulseOnCombo ?? true; _ = viewModel.setBoardOuterGlowPulseOnCombo(!current) },
             onToggleBoardOuterGlowDimInLowPowerMode: { let current = viewModel.boardOuterGlowPresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardOuterGlowDimInLowPowerMode(!current) },
             onResetBoardOuterGlowPreset: { viewModel.resetBoardOuterGlowPreset() },
+            tileCornerHighlightPresetSnapshot: viewModel.tileCornerHighlightPresetSnapshot,
+            tileCornerHighlightPresetError: viewModel.lastTileCornerHighlightPresetError,
+            onSelectTileCornerHighlightStyle: { _ = viewModel.selectTileCornerHighlightStyle($0) },
+            onToggleTileCornerHighlightTopLeadingOnly: { let current = viewModel.tileCornerHighlightPresetSnapshot?.topLeadingOnly ?? true; _ = viewModel.setTileCornerHighlightTopLeadingOnly(!current) },
+            onToggleTileCornerHighlightSoftenInDarkMode: { let current = viewModel.tileCornerHighlightPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileCornerHighlightSoftenInDarkMode(!current) },
+            onResetTileCornerHighlightPreset: { viewModel.resetTileCornerHighlightPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

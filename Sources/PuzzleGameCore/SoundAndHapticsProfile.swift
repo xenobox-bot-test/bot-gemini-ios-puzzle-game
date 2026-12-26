@@ -252,34 +252,53 @@ public final class SoundAndHapticsProfileController {
     }
 
     public func selectPreset(_ preset: FeedbackProfilePreset) {
-        snapshot.applyPreset(preset)
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.applyPreset(preset)
+        persist(next)
     }
 
     public func setMasterMuted(_ muted: Bool) {
-        snapshot.setMasterMuted(muted)
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.setMasterMuted(muted)
+        persist(next)
     }
 
     public func setSfxEnabled(_ enabled: Bool) {
-        snapshot.setSfxEnabled(enabled)
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.setSfxEnabled(enabled)
+        persist(next)
     }
 
     @discardableResult
     public func updateSfxVolume(_ volume: Double) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard volume.isFinite && volume >= 0.0 && volume <= 1.0 else {
             lastError = .invalidVolumeRange
             return false
         }
-        snapshot.setSfxVolume(volume)
-        persist()
-        return true
+        var next = snapshot
+        next.setSfxVolume(volume)
+        return persist(next)
     }
 
     public func setHapticIntensity(_ level: HapticIntensityLevel) {
-        snapshot.setHapticIntensity(level)
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.setHapticIntensity(level)
+        persist(next)
     }
 
     public func reset(to preset: FeedbackProfilePreset = .classic) {
@@ -290,14 +309,22 @@ public final class SoundAndHapticsProfileController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: SoundAndHapticsProfileSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as SoundAndHapticsProfileError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

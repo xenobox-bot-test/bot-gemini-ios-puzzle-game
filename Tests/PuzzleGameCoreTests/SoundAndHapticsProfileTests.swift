@@ -79,6 +79,65 @@ final class SoundAndHapticsProfileTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingSoundAndHapticsProfileStore: SoundAndHapticsProfileStore {
+            var stored: SoundAndHapticsProfileSnapshot?
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> SoundAndHapticsProfileSnapshot? {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: SoundAndHapticsProfileSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let corruptedStore = FailingSoundAndHapticsProfileStore()
+        corruptedStore.loadError = SoundAndHapticsProfileError.corruptedData
+        let corruptedController = SoundAndHapticsProfileController(store: corruptedStore, defaultPreset: .classic)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.selectPreset(.arcade)
+        corruptedController.setMasterMuted(true)
+        corruptedController.setSfxEnabled(false)
+        XCTAssertFalse(corruptedController.updateSfxVolume(0.2))
+        corruptedController.setHapticIntensity(.strong)
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot.preset, .classic)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset(to: .minimal)
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.updateSfxVolume(0.4))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingSoundAndHapticsProfileStore()
+        let saveFailController = SoundAndHapticsProfileController(store: saveFailStore, defaultPreset: .classic)
+        XCTAssertTrue(saveFailController.updateSfxVolume(0.6))
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = NSError(domain: "SoundAndHapticsProfileTests", code: 1)
+        XCTAssertFalse(saveFailController.updateSfxVolume(0.2))
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testSoundAndHapticsProfileCardSummary() {

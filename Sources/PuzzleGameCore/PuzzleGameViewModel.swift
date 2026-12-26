@@ -126,6 +126,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastUndoConfirmGuardError: UndoConfirmGuardError?
     @Published public private(set) var gridLineOpacityPresetSnapshot: GridLineOpacityPresetSnapshot?
     @Published public private(set) var lastGridLineOpacityPresetError: GridLineOpacityPresetError?
+    @Published public private(set) var movePreviewHighlightSnapshot: MovePreviewHighlightSnapshot?
+    @Published public private(set) var lastMovePreviewHighlightError: MovePreviewHighlightError?
+    @Published public private(set) var cornerBadgeStyleSnapshot: CornerBadgeStyleSnapshot?
+    @Published public private(set) var lastCornerBadgeStyleError: CornerBadgeStyleError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -190,6 +194,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileSpawnAnimationPresetController: TileSpawnAnimationPresetController?
     public let undoConfirmGuardController: UndoConfirmGuardController?
     public let gridLineOpacityPresetController: GridLineOpacityPresetController?
+    public let movePreviewHighlightController: MovePreviewHighlightController?
+    public let cornerBadgeStyleController: CornerBadgeStyleController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -374,7 +380,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         idleReminderBannerController: IdleReminderBannerController? = nil,
         tileSpawnAnimationPresetController: TileSpawnAnimationPresetController? = nil,
         undoConfirmGuardController: UndoConfirmGuardController? = nil,
-        gridLineOpacityPresetController: GridLineOpacityPresetController? = nil
+        gridLineOpacityPresetController: GridLineOpacityPresetController? = nil,
+        movePreviewHighlightController: MovePreviewHighlightController? = nil,
+        cornerBadgeStyleController: CornerBadgeStyleController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -546,6 +554,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.gridLineOpacityPresetController = gridLineOpacityPresetController
         self.gridLineOpacityPresetSnapshot = gridLineOpacityPresetController?.snapshot
         self.lastGridLineOpacityPresetError = gridLineOpacityPresetController?.lastError
+        self.movePreviewHighlightController = movePreviewHighlightController
+        self.movePreviewHighlightSnapshot = movePreviewHighlightController?.snapshot
+        self.lastMovePreviewHighlightError = movePreviewHighlightController?.lastError
+        self.cornerBadgeStyleController = cornerBadgeStyleController
+        self.cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
+        self.lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2277,6 +2291,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastGridLineOpacityPresetError = gridLineOpacityPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectMovePreviewIntensity(_ intensity: MovePreviewIntensity) -> Bool {
+        let didSelect = movePreviewHighlightController?.selectIntensity(intensity) ?? false
+        movePreviewHighlightSnapshot = movePreviewHighlightController?.snapshot
+        lastMovePreviewHighlightError = movePreviewHighlightController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setMovePreviewHighlightMergeTargets(_ enabled: Bool) -> Bool {
+        let didUpdate = movePreviewHighlightController?.setHighlightMergeTargets(enabled) ?? false
+        movePreviewHighlightSnapshot = movePreviewHighlightController?.snapshot
+        lastMovePreviewHighlightError = movePreviewHighlightController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setMovePreviewHighlightEmptyDestinations(_ enabled: Bool) -> Bool {
+        let didUpdate = movePreviewHighlightController?.setHighlightEmptyDestinations(enabled) ?? false
+        movePreviewHighlightSnapshot = movePreviewHighlightController?.snapshot
+        lastMovePreviewHighlightError = movePreviewHighlightController?.lastError
+        return didUpdate
+    }
+
+    public func resetMovePreviewHighlight() {
+        movePreviewHighlightController?.reset()
+        movePreviewHighlightSnapshot = movePreviewHighlightController?.snapshot
+        lastMovePreviewHighlightError = movePreviewHighlightController?.lastError
+    }
+
+    @discardableResult
+    public func selectCornerBadgeVariant(_ variant: CornerBadgeVariant) -> Bool {
+        let didSelect = cornerBadgeStyleController?.selectVariant(variant) ?? false
+        cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
+        lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setCornerBadgeShowMultiplierText(_ show: Bool) -> Bool {
+        let didUpdate = cornerBadgeStyleController?.setShowMultiplierText(show) ?? false
+        cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
+        lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setCornerBadgePulseOnNewBest(_ enabled: Bool) -> Bool {
+        let didUpdate = cornerBadgeStyleController?.setPulseOnNewBest(enabled) ?? false
+        cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
+        lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
+        return didUpdate
+    }
+
+    public func resetCornerBadgeStyle() {
+        cornerBadgeStyleController?.reset()
+        cornerBadgeStyleSnapshot = cornerBadgeStyleController?.snapshot
+        lastCornerBadgeStyleError = cornerBadgeStyleController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2896,6 +2970,18 @@ public struct PuzzleGameScreen: View {
             onToggleGridLineCornerGuideDots: { let current = viewModel.gridLineOpacityPresetSnapshot?.showCornerGuideDots ?? false; _ = viewModel.setGridLineCornerGuideDots(!current) },
             onToggleGridLineThickerOuterBorder: { let current = viewModel.gridLineOpacityPresetSnapshot?.thickerOuterBorder ?? false; _ = viewModel.setGridLineThickerOuterBorder(!current) },
             onResetGridLineOpacityPreset: { viewModel.resetGridLineOpacityPreset() },
+            movePreviewHighlightSnapshot: viewModel.movePreviewHighlightSnapshot,
+            movePreviewHighlightError: viewModel.lastMovePreviewHighlightError,
+            onSelectMovePreviewIntensity: { _ = viewModel.selectMovePreviewIntensity($0) },
+            onToggleMovePreviewMergeTargets: { let current = viewModel.movePreviewHighlightSnapshot?.highlightMergeTargets ?? true; _ = viewModel.setMovePreviewHighlightMergeTargets(!current) },
+            onToggleMovePreviewEmptyDestinations: { let current = viewModel.movePreviewHighlightSnapshot?.highlightEmptyDestinations ?? false; _ = viewModel.setMovePreviewHighlightEmptyDestinations(!current) },
+            onResetMovePreviewHighlight: { viewModel.resetMovePreviewHighlight() },
+            cornerBadgeStyleSnapshot: viewModel.cornerBadgeStyleSnapshot,
+            cornerBadgeStyleError: viewModel.lastCornerBadgeStyleError,
+            onSelectCornerBadgeVariant: { _ = viewModel.selectCornerBadgeVariant($0) },
+            onToggleCornerBadgeMultiplierText: { let current = viewModel.cornerBadgeStyleSnapshot?.showMultiplierText ?? true; _ = viewModel.setCornerBadgeShowMultiplierText(!current) },
+            onToggleCornerBadgePulseOnNewBest: { let current = viewModel.cornerBadgeStyleSnapshot?.pulseOnNewBest ?? false; _ = viewModel.setCornerBadgePulseOnNewBest(!current) },
+            onResetCornerBadgeStyle: { viewModel.resetCornerBadgeStyle() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

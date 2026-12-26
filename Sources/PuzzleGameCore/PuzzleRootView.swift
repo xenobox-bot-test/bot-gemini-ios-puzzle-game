@@ -266,6 +266,18 @@ public struct PuzzleRootView: View {
     public let onToggleGridLineCornerGuideDots: (() -> Void)?
     public let onToggleGridLineThickerOuterBorder: (() -> Void)?
     public let onResetGridLineOpacityPreset: (() -> Void)?
+    public let movePreviewHighlightSnapshot: MovePreviewHighlightSnapshot?
+    public let movePreviewHighlightError: MovePreviewHighlightError?
+    public let onSelectMovePreviewIntensity: ((MovePreviewIntensity) -> Void)?
+    public let onToggleMovePreviewMergeTargets: (() -> Void)?
+    public let onToggleMovePreviewEmptyDestinations: (() -> Void)?
+    public let onResetMovePreviewHighlight: (() -> Void)?
+    public let cornerBadgeStyleSnapshot: CornerBadgeStyleSnapshot?
+    public let cornerBadgeStyleError: CornerBadgeStyleError?
+    public let onSelectCornerBadgeVariant: ((CornerBadgeVariant) -> Void)?
+    public let onToggleCornerBadgeMultiplierText: (() -> Void)?
+    public let onToggleCornerBadgePulseOnNewBest: (() -> Void)?
+    public let onResetCornerBadgeStyle: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -525,6 +537,18 @@ public struct PuzzleRootView: View {
         onToggleGridLineCornerGuideDots: (() -> Void)? = nil,
         onToggleGridLineThickerOuterBorder: (() -> Void)? = nil,
         onResetGridLineOpacityPreset: (() -> Void)? = nil,
+        movePreviewHighlightSnapshot: MovePreviewHighlightSnapshot? = nil,
+        movePreviewHighlightError: MovePreviewHighlightError? = nil,
+        onSelectMovePreviewIntensity: ((MovePreviewIntensity) -> Void)? = nil,
+        onToggleMovePreviewMergeTargets: (() -> Void)? = nil,
+        onToggleMovePreviewEmptyDestinations: (() -> Void)? = nil,
+        onResetMovePreviewHighlight: (() -> Void)? = nil,
+        cornerBadgeStyleSnapshot: CornerBadgeStyleSnapshot? = nil,
+        cornerBadgeStyleError: CornerBadgeStyleError? = nil,
+        onSelectCornerBadgeVariant: ((CornerBadgeVariant) -> Void)? = nil,
+        onToggleCornerBadgeMultiplierText: (() -> Void)? = nil,
+        onToggleCornerBadgePulseOnNewBest: (() -> Void)? = nil,
+        onResetCornerBadgeStyle: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -782,6 +806,18 @@ public struct PuzzleRootView: View {
         self.onToggleGridLineCornerGuideDots = onToggleGridLineCornerGuideDots
         self.onToggleGridLineThickerOuterBorder = onToggleGridLineThickerOuterBorder
         self.onResetGridLineOpacityPreset = onResetGridLineOpacityPreset
+        self.movePreviewHighlightSnapshot = movePreviewHighlightSnapshot
+        self.movePreviewHighlightError = movePreviewHighlightError
+        self.onSelectMovePreviewIntensity = onSelectMovePreviewIntensity
+        self.onToggleMovePreviewMergeTargets = onToggleMovePreviewMergeTargets
+        self.onToggleMovePreviewEmptyDestinations = onToggleMovePreviewEmptyDestinations
+        self.onResetMovePreviewHighlight = onResetMovePreviewHighlight
+        self.cornerBadgeStyleSnapshot = cornerBadgeStyleSnapshot
+        self.cornerBadgeStyleError = cornerBadgeStyleError
+        self.onSelectCornerBadgeVariant = onSelectCornerBadgeVariant
+        self.onToggleCornerBadgeMultiplierText = onToggleCornerBadgeMultiplierText
+        self.onToggleCornerBadgePulseOnNewBest = onToggleCornerBadgePulseOnNewBest
+        self.onResetCornerBadgeStyle = onResetCornerBadgeStyle
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1037,6 +1073,8 @@ public struct PuzzleRootView: View {
         if tileSpawnAnimationPresetError != nil { count += 1 }
         if undoConfirmGuardError != nil { count += 1 }
         if gridLineOpacityPresetError != nil { count += 1 }
+        if movePreviewHighlightError != nil { count += 1 }
+        if cornerBadgeStyleError != nil { count += 1 }
         return count
     }
 
@@ -2107,6 +2145,36 @@ public struct PuzzleRootView: View {
                     onSelectLevel: onSelectGridLineOpacityLevel,
                     onToggleCornerGuideDots: onToggleGridLineCornerGuideDots,
                     onToggleThickerOuterBorder: onToggleGridLineThickerOuterBorder
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let movePreviewHighlightError {
+                MovePreviewHighlightErrorBannerView(
+                    error: movePreviewHighlightError,
+                    onReset: onResetMovePreviewHighlight
+                )
+            }
+            if let movePreviewHighlightSnapshot {
+                MovePreviewHighlightCardView(
+                    snapshot: movePreviewHighlightSnapshot,
+                    onSelectIntensity: onSelectMovePreviewIntensity,
+                    onToggleMergeTargets: onToggleMovePreviewMergeTargets,
+                    onToggleEmptyDestinations: onToggleMovePreviewEmptyDestinations
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let cornerBadgeStyleError {
+                CornerBadgeStyleErrorBannerView(
+                    error: cornerBadgeStyleError,
+                    onReset: onResetCornerBadgeStyle
+                )
+            }
+            if let cornerBadgeStyleSnapshot {
+                CornerBadgeStyleCardView(
+                    snapshot: cornerBadgeStyleSnapshot,
+                    onSelectVariant: onSelectCornerBadgeVariant,
+                    onToggleMultiplierText: onToggleCornerBadgeMultiplierText,
+                    onTogglePulseOnNewBest: onToggleCornerBadgePulseOnNewBest
                 )
                 .opacity(secondaryChromeOpacity)
             }

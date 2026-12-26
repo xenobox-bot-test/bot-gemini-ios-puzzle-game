@@ -119,6 +119,10 @@ public final class PuzzleGameAppAssembly {
     public let undoConfirmGuardController: UndoConfirmGuardController
     public let gridLineOpacityPresetStore: GridLineOpacityPresetStore
     public let gridLineOpacityPresetController: GridLineOpacityPresetController
+    public let movePreviewHighlightStore: MovePreviewHighlightStore
+    public let movePreviewHighlightController: MovePreviewHighlightController
+    public let cornerBadgeStyleStore: CornerBadgeStyleStore
+    public let cornerBadgeStyleController: CornerBadgeStyleController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -185,6 +189,8 @@ public final class PuzzleGameAppAssembly {
         tileSpawnAnimationPresetStore: TileSpawnAnimationPresetStore = InMemoryTileSpawnAnimationPresetStore(),
         undoConfirmGuardStore: UndoConfirmGuardStore = InMemoryUndoConfirmGuardStore(),
         gridLineOpacityPresetStore: GridLineOpacityPresetStore = InMemoryGridLineOpacityPresetStore(),
+        movePreviewHighlightStore: MovePreviewHighlightStore = InMemoryMovePreviewHighlightStore(),
+        cornerBadgeStyleStore: CornerBadgeStyleStore = InMemoryCornerBadgeStyleStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -247,6 +253,8 @@ public final class PuzzleGameAppAssembly {
         let tileSpawnAnimationPresetController = TileSpawnAnimationPresetController(store: tileSpawnAnimationPresetStore)
         let undoConfirmGuardController = UndoConfirmGuardController(store: undoConfirmGuardStore)
         let gridLineOpacityPresetController = GridLineOpacityPresetController(store: gridLineOpacityPresetStore)
+        let movePreviewHighlightController = MovePreviewHighlightController(store: movePreviewHighlightStore)
+        let cornerBadgeStyleController = CornerBadgeStyleController(store: cornerBadgeStyleStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -373,6 +381,10 @@ public final class PuzzleGameAppAssembly {
         self.undoConfirmGuardController = undoConfirmGuardController
         self.gridLineOpacityPresetStore = gridLineOpacityPresetStore
         self.gridLineOpacityPresetController = gridLineOpacityPresetController
+        self.movePreviewHighlightStore = movePreviewHighlightStore
+        self.movePreviewHighlightController = movePreviewHighlightController
+        self.cornerBadgeStyleStore = cornerBadgeStyleStore
+        self.cornerBadgeStyleController = cornerBadgeStyleController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -433,7 +445,9 @@ public final class PuzzleGameAppAssembly {
             idleReminderBannerController: idleReminderBannerController,
             tileSpawnAnimationPresetController: tileSpawnAnimationPresetController,
             undoConfirmGuardController: undoConfirmGuardController,
-            gridLineOpacityPresetController: gridLineOpacityPresetController
+            gridLineOpacityPresetController: gridLineOpacityPresetController,
+            movePreviewHighlightController: movePreviewHighlightController,
+            cornerBadgeStyleController: cornerBadgeStyleController
         )
     }
 
@@ -503,6 +517,8 @@ public final class PuzzleGameAppAssembly {
         tileSpawnAnimationPresetKey: String = "puzzle_game.tile_spawn_animation_preset.v1",
         undoConfirmGuardKey: String = "puzzle_game.undo_confirm_guard.v1",
         gridLineOpacityPresetKey: String = "puzzle_game.grid_line_opacity_preset.v1",
+        movePreviewHighlightKey: String = "puzzle_game.move_preview_highlight.v1",
+        cornerBadgeStyleKey: String = "puzzle_game.corner_badge_style.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -746,6 +762,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: gridLineOpacityPresetKey
         )
+        let movePreviewHighlightStore = UserDefaultsMovePreviewHighlightStore(
+            userDefaults: userDefaults,
+            key: movePreviewHighlightKey
+        )
+        let cornerBadgeStyleStore = UserDefaultsCornerBadgeStyleStore(
+            userDefaults: userDefaults,
+            key: cornerBadgeStyleKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -807,6 +831,8 @@ public final class PuzzleGameAppAssembly {
             tileSpawnAnimationPresetStore: tileSpawnAnimationPresetStore,
             undoConfirmGuardStore: undoConfirmGuardStore,
             gridLineOpacityPresetStore: gridLineOpacityPresetStore,
+            movePreviewHighlightStore: movePreviewHighlightStore,
+            cornerBadgeStyleStore: cornerBadgeStyleStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -2118,6 +2144,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetGridLineOpacityPreset()
     }
 
+    public var movePreviewHighlightSnapshot: MovePreviewHighlightSnapshot? {
+        gameViewModel.movePreviewHighlightSnapshot
+    }
+
+    public var lastMovePreviewHighlightError: MovePreviewHighlightError? {
+        gameViewModel.lastMovePreviewHighlightError
+    }
+
+    @discardableResult
+    public func selectMovePreviewIntensity(_ intensity: MovePreviewIntensity) -> Bool {
+        gameViewModel.selectMovePreviewIntensity(intensity)
+    }
+
+    @discardableResult
+    public func setMovePreviewHighlightMergeTargets(_ enabled: Bool) -> Bool {
+        gameViewModel.setMovePreviewHighlightMergeTargets(enabled)
+    }
+
+    @discardableResult
+    public func setMovePreviewHighlightEmptyDestinations(_ enabled: Bool) -> Bool {
+        gameViewModel.setMovePreviewHighlightEmptyDestinations(enabled)
+    }
+
+    public func resetMovePreviewHighlight() {
+        gameViewModel.resetMovePreviewHighlight()
+    }
+
+    public var cornerBadgeStyleSnapshot: CornerBadgeStyleSnapshot? {
+        gameViewModel.cornerBadgeStyleSnapshot
+    }
+
+    public var lastCornerBadgeStyleError: CornerBadgeStyleError? {
+        gameViewModel.lastCornerBadgeStyleError
+    }
+
+    @discardableResult
+    public func selectCornerBadgeVariant(_ variant: CornerBadgeVariant) -> Bool {
+        gameViewModel.selectCornerBadgeVariant(variant)
+    }
+
+    @discardableResult
+    public func setCornerBadgeShowMultiplierText(_ show: Bool) -> Bool {
+        gameViewModel.setCornerBadgeShowMultiplierText(show)
+    }
+
+    @discardableResult
+    public func setCornerBadgePulseOnNewBest(_ enabled: Bool) -> Bool {
+        gameViewModel.setCornerBadgePulseOnNewBest(enabled)
+    }
+
+    public func resetCornerBadgeStyle() {
+        gameViewModel.resetCornerBadgeStyle()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2178,6 +2258,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileSpawnAnimationPreset()
         gameViewModel.resetUndoConfirmGuard()
         gameViewModel.resetGridLineOpacityPreset()
+        gameViewModel.resetMovePreviewHighlight()
+        gameViewModel.resetCornerBadgeStyle()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

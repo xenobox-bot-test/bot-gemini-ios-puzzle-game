@@ -118,6 +118,8 @@ final class BoardBackdropBlurPresetTests: XCTestCase {
             snapshot: BoardBackdropBlurPresetSnapshot(style: .off, respectReduceTransparency: true, tintWithThemeColor: true)
         )
         XCTAssertEqual(offCard.visualState, .clear)
+        XCTAssertEqual(offCard.transparencySafeButtonLabel, "Transparency-Safe: Disabled")
+        XCTAssertEqual(offCard.themeTintButtonLabel, "Theme Tint: Disabled")
         XCTAssertEqual(offCard.accessibilitySummary, "Board backdrop blur: Off")
         _ = offCard.body
 
@@ -125,6 +127,8 @@ final class BoardBackdropBlurPresetTests: XCTestCase {
             snapshot: BoardBackdropBlurPresetSnapshot(style: .soft)
         )
         XCTAssertEqual(softCard.visualState, .lightBlur)
+        XCTAssertEqual(softCard.transparencySafeButtonLabel, "Transparency-Safe: On")
+        XCTAssertEqual(softCard.themeTintButtonLabel, "Theme Tint: Off")
         _ = softCard.body
 
         var selectedStyle: BoardBackdropBlurOption?
@@ -137,6 +141,8 @@ final class BoardBackdropBlurPresetTests: XCTestCase {
             onToggleTintWithThemeColor: { toggledTint = true }
         )
         XCTAssertEqual(frostedCard.visualState, .heavyBlur)
+        XCTAssertEqual(frostedCard.transparencySafeButtonLabel, "Transparency-Safe: On")
+        XCTAssertEqual(frostedCard.themeTintButtonLabel, "Theme Tint: On")
         XCTAssertTrue(frostedCard.accessibilitySummary.contains("Reduce Transparency respected"))
         XCTAssertTrue(frostedCard.accessibilitySummary.contains("Theme color tint enabled"))
         frostedCard.onSelectStyle?(.deep)

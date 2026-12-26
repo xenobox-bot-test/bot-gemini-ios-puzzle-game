@@ -299,6 +299,20 @@ public struct BoardBackdropBlurPresetCardView: View {
         return parts.joined(separator: ". ")
     }
 
+    public var transparencySafeButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "Transparency-Safe: Disabled"
+        }
+        return snapshot.respectReduceTransparency ? "Transparency-Safe: On" : "Transparency-Safe: Off"
+    }
+
+    public var themeTintButtonLabel: String {
+        guard snapshot.isEnabled else {
+            return "Theme Tint: Disabled"
+        }
+        return snapshot.tintWithThemeColor ? "Theme Tint: On" : "Theme Tint: Off"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -322,11 +336,11 @@ public struct BoardBackdropBlurPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleRespectReduceTransparency?() }) {
-                    Text(snapshot.respectReduceTransparency ? "Transparency-Safe: On" : "Transparency-Safe: Off")
+                    Text(transparencySafeButtonLabel)
                         .font(.caption)
                 }
                 Button(action: { onToggleTintWithThemeColor?() }) {
-                    Text(snapshot.tintWithThemeColor ? "Theme Tint: On" : "Theme Tint: Off")
+                    Text(themeTintButtonLabel)
                         .font(.caption)
                 }
             }

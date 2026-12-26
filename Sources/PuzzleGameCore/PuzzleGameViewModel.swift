@@ -138,6 +138,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastGestureDeadzonePresetError: GestureDeadzonePresetError?
     @Published public private(set) var comboGlowStyleSnapshot: ComboGlowStyleSnapshot?
     @Published public private(set) var lastComboGlowStyleError: ComboGlowStyleError?
+    @Published public private(set) var pauseOverlayStyleSnapshot: PauseOverlayStyleSnapshot?
+    @Published public private(set) var lastPauseOverlayStyleError: PauseOverlayStyleError?
+    @Published public private(set) var moveHistoryDensitySnapshot: MoveHistoryDensitySnapshot?
+    @Published public private(set) var lastMoveHistoryDensityError: MoveHistoryDensityError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -208,6 +212,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let highScoreBannerStyleController: HighScoreBannerStyleController?
     public let gestureDeadzonePresetController: GestureDeadzonePresetController?
     public let comboGlowStyleController: ComboGlowStyleController?
+    public let pauseOverlayStyleController: PauseOverlayStyleController?
+    public let moveHistoryDensityController: MoveHistoryDensityController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -398,7 +404,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         hapticPatternPresetController: HapticPatternPresetController? = nil,
         highScoreBannerStyleController: HighScoreBannerStyleController? = nil,
         gestureDeadzonePresetController: GestureDeadzonePresetController? = nil,
-        comboGlowStyleController: ComboGlowStyleController? = nil
+        comboGlowStyleController: ComboGlowStyleController? = nil,
+        pauseOverlayStyleController: PauseOverlayStyleController? = nil,
+        moveHistoryDensityController: MoveHistoryDensityController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -588,6 +596,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.comboGlowStyleController = comboGlowStyleController
         self.comboGlowStyleSnapshot = comboGlowStyleController?.snapshot
         self.lastComboGlowStyleError = comboGlowStyleController?.lastError
+        self.pauseOverlayStyleController = pauseOverlayStyleController
+        self.pauseOverlayStyleSnapshot = pauseOverlayStyleController?.snapshot
+        self.lastPauseOverlayStyleError = pauseOverlayStyleController?.lastError
+        self.moveHistoryDensityController = moveHistoryDensityController
+        self.moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
+        self.lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2507,6 +2521,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastComboGlowStyleError = comboGlowStyleController?.lastError
     }
 
+    @discardableResult
+    public func selectPauseOverlayBackdrop(_ backdrop: PauseOverlayBackdrop) -> Bool {
+        let didSelect = pauseOverlayStyleController?.selectBackdrop(backdrop) ?? false
+        pauseOverlayStyleSnapshot = pauseOverlayStyleController?.snapshot
+        lastPauseOverlayStyleError = pauseOverlayStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setPauseOverlayHideBoardTiles(_ hide: Bool) -> Bool {
+        let didUpdate = pauseOverlayStyleController?.setHideBoardTiles(hide) ?? false
+        pauseOverlayStyleSnapshot = pauseOverlayStyleController?.snapshot
+        lastPauseOverlayStyleError = pauseOverlayStyleController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setPauseOverlayShowSessionSummary(_ show: Bool) -> Bool {
+        let didUpdate = pauseOverlayStyleController?.setShowSessionSummary(show) ?? false
+        pauseOverlayStyleSnapshot = pauseOverlayStyleController?.snapshot
+        lastPauseOverlayStyleError = pauseOverlayStyleController?.lastError
+        return didUpdate
+    }
+
+    public func resetPauseOverlayStyle() {
+        pauseOverlayStyleController?.reset()
+        pauseOverlayStyleSnapshot = pauseOverlayStyleController?.snapshot
+        lastPauseOverlayStyleError = pauseOverlayStyleController?.lastError
+    }
+
+    @discardableResult
+    public func selectMoveHistoryLayoutMode(_ mode: MoveHistoryLayoutMode) -> Bool {
+        let didSelect = moveHistoryDensityController?.selectLayoutMode(mode) ?? false
+        moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
+        lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func selectMoveHistoryMaxVisibleEntries(_ count: Int) -> Bool {
+        let didSelect = moveHistoryDensityController?.selectMaxVisibleEntries(count) ?? false
+        moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
+        lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setMoveHistoryShowDirectionArrows(_ show: Bool) -> Bool {
+        let didUpdate = moveHistoryDensityController?.setShowDirectionArrows(show) ?? false
+        moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
+        lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
+        return didUpdate
+    }
+
+    public func resetMoveHistoryDensity() {
+        moveHistoryDensityController?.reset()
+        moveHistoryDensitySnapshot = moveHistoryDensityController?.snapshot
+        lastMoveHistoryDensityError = moveHistoryDensityController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3162,6 +3236,18 @@ public struct PuzzleGameScreen: View {
             onSelectComboGlowMinimumComboCount: { _ = viewModel.selectComboGlowMinimumComboCount($0) },
             onToggleComboGlowPulseWithSound: { let current = viewModel.comboGlowStyleSnapshot?.pulseWithSound ?? true; _ = viewModel.setComboGlowPulseWithSound(!current) },
             onResetComboGlowStyle: { viewModel.resetComboGlowStyle() },
+            pauseOverlayStyleSnapshot: viewModel.pauseOverlayStyleSnapshot,
+            pauseOverlayStyleError: viewModel.lastPauseOverlayStyleError,
+            onSelectPauseOverlayBackdrop: { _ = viewModel.selectPauseOverlayBackdrop($0) },
+            onTogglePauseOverlayHideBoardTiles: { let current = viewModel.pauseOverlayStyleSnapshot?.hideBoardTiles ?? true; _ = viewModel.setPauseOverlayHideBoardTiles(!current) },
+            onTogglePauseOverlayShowSessionSummary: { let current = viewModel.pauseOverlayStyleSnapshot?.showSessionSummary ?? true; _ = viewModel.setPauseOverlayShowSessionSummary(!current) },
+            onResetPauseOverlayStyle: { viewModel.resetPauseOverlayStyle() },
+            moveHistoryDensitySnapshot: viewModel.moveHistoryDensitySnapshot,
+            moveHistoryDensityError: viewModel.lastMoveHistoryDensityError,
+            onSelectMoveHistoryLayoutMode: { _ = viewModel.selectMoveHistoryLayoutMode($0) },
+            onSelectMoveHistoryMaxEntries: { _ = viewModel.selectMoveHistoryMaxVisibleEntries($0) },
+            onToggleMoveHistoryDirectionArrows: { let current = viewModel.moveHistoryDensitySnapshot?.showDirectionArrows ?? true; _ = viewModel.setMoveHistoryShowDirectionArrows(!current) },
+            onResetMoveHistoryDensity: { viewModel.resetMoveHistoryDensity() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

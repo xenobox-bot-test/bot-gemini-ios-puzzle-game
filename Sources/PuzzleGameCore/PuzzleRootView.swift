@@ -302,6 +302,18 @@ public struct PuzzleRootView: View {
     public let onSelectComboGlowMinimumComboCount: ((Int) -> Void)?
     public let onToggleComboGlowPulseWithSound: (() -> Void)?
     public let onResetComboGlowStyle: (() -> Void)?
+    public let pauseOverlayStyleSnapshot: PauseOverlayStyleSnapshot?
+    public let pauseOverlayStyleError: PauseOverlayStyleError?
+    public let onSelectPauseOverlayBackdrop: ((PauseOverlayBackdrop) -> Void)?
+    public let onTogglePauseOverlayHideBoardTiles: (() -> Void)?
+    public let onTogglePauseOverlayShowSessionSummary: (() -> Void)?
+    public let onResetPauseOverlayStyle: (() -> Void)?
+    public let moveHistoryDensitySnapshot: MoveHistoryDensitySnapshot?
+    public let moveHistoryDensityError: MoveHistoryDensityError?
+    public let onSelectMoveHistoryLayoutMode: ((MoveHistoryLayoutMode) -> Void)?
+    public let onSelectMoveHistoryMaxEntries: ((Int) -> Void)?
+    public let onToggleMoveHistoryDirectionArrows: (() -> Void)?
+    public let onResetMoveHistoryDensity: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -597,6 +609,18 @@ public struct PuzzleRootView: View {
         onSelectComboGlowMinimumComboCount: ((Int) -> Void)? = nil,
         onToggleComboGlowPulseWithSound: (() -> Void)? = nil,
         onResetComboGlowStyle: (() -> Void)? = nil,
+        pauseOverlayStyleSnapshot: PauseOverlayStyleSnapshot? = nil,
+        pauseOverlayStyleError: PauseOverlayStyleError? = nil,
+        onSelectPauseOverlayBackdrop: ((PauseOverlayBackdrop) -> Void)? = nil,
+        onTogglePauseOverlayHideBoardTiles: (() -> Void)? = nil,
+        onTogglePauseOverlayShowSessionSummary: (() -> Void)? = nil,
+        onResetPauseOverlayStyle: (() -> Void)? = nil,
+        moveHistoryDensitySnapshot: MoveHistoryDensitySnapshot? = nil,
+        moveHistoryDensityError: MoveHistoryDensityError? = nil,
+        onSelectMoveHistoryLayoutMode: ((MoveHistoryLayoutMode) -> Void)? = nil,
+        onSelectMoveHistoryMaxEntries: ((Int) -> Void)? = nil,
+        onToggleMoveHistoryDirectionArrows: (() -> Void)? = nil,
+        onResetMoveHistoryDensity: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -890,6 +914,18 @@ public struct PuzzleRootView: View {
         self.onSelectComboGlowMinimumComboCount = onSelectComboGlowMinimumComboCount
         self.onToggleComboGlowPulseWithSound = onToggleComboGlowPulseWithSound
         self.onResetComboGlowStyle = onResetComboGlowStyle
+        self.pauseOverlayStyleSnapshot = pauseOverlayStyleSnapshot
+        self.pauseOverlayStyleError = pauseOverlayStyleError
+        self.onSelectPauseOverlayBackdrop = onSelectPauseOverlayBackdrop
+        self.onTogglePauseOverlayHideBoardTiles = onTogglePauseOverlayHideBoardTiles
+        self.onTogglePauseOverlayShowSessionSummary = onTogglePauseOverlayShowSessionSummary
+        self.onResetPauseOverlayStyle = onResetPauseOverlayStyle
+        self.moveHistoryDensitySnapshot = moveHistoryDensitySnapshot
+        self.moveHistoryDensityError = moveHistoryDensityError
+        self.onSelectMoveHistoryLayoutMode = onSelectMoveHistoryLayoutMode
+        self.onSelectMoveHistoryMaxEntries = onSelectMoveHistoryMaxEntries
+        self.onToggleMoveHistoryDirectionArrows = onToggleMoveHistoryDirectionArrows
+        self.onResetMoveHistoryDensity = onResetMoveHistoryDensity
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1151,6 +1187,8 @@ public struct PuzzleRootView: View {
         if highScoreBannerStyleError != nil { count += 1 }
         if gestureDeadzonePresetError != nil { count += 1 }
         if comboGlowStyleError != nil { count += 1 }
+        if pauseOverlayStyleError != nil { count += 1 }
+        if moveHistoryDensityError != nil { count += 1 }
         return count
     }
 
@@ -2311,6 +2349,36 @@ public struct PuzzleRootView: View {
                     onSelectMode: onSelectComboGlowMode,
                     onSelectMinimumComboCount: onSelectComboGlowMinimumComboCount,
                     onTogglePulseWithSound: onToggleComboGlowPulseWithSound
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let pauseOverlayStyleError {
+                PauseOverlayStyleErrorBannerView(
+                    error: pauseOverlayStyleError,
+                    onReset: onResetPauseOverlayStyle
+                )
+            }
+            if let pauseOverlayStyleSnapshot {
+                PauseOverlayStyleCardView(
+                    snapshot: pauseOverlayStyleSnapshot,
+                    onSelectBackdrop: onSelectPauseOverlayBackdrop,
+                    onToggleHideBoardTiles: onTogglePauseOverlayHideBoardTiles,
+                    onToggleShowSessionSummary: onTogglePauseOverlayShowSessionSummary
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let moveHistoryDensityError {
+                MoveHistoryDensityErrorBannerView(
+                    error: moveHistoryDensityError,
+                    onReset: onResetMoveHistoryDensity
+                )
+            }
+            if let moveHistoryDensitySnapshot {
+                MoveHistoryDensityCardView(
+                    snapshot: moveHistoryDensitySnapshot,
+                    onSelectLayoutMode: onSelectMoveHistoryLayoutMode,
+                    onSelectMaxEntries: onSelectMoveHistoryMaxEntries,
+                    onToggleDirectionArrows: onToggleMoveHistoryDirectionArrows
                 )
                 .opacity(secondaryChromeOpacity)
             }

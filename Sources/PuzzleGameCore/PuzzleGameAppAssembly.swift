@@ -131,6 +131,10 @@ public final class PuzzleGameAppAssembly {
     public let gestureDeadzonePresetController: GestureDeadzonePresetController
     public let comboGlowStyleStore: ComboGlowStyleStore
     public let comboGlowStyleController: ComboGlowStyleController
+    public let pauseOverlayStyleStore: PauseOverlayStyleStore
+    public let pauseOverlayStyleController: PauseOverlayStyleController
+    public let moveHistoryDensityStore: MoveHistoryDensityStore
+    public let moveHistoryDensityController: MoveHistoryDensityController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -203,6 +207,8 @@ public final class PuzzleGameAppAssembly {
         highScoreBannerStyleStore: HighScoreBannerStyleStore = InMemoryHighScoreBannerStyleStore(),
         gestureDeadzonePresetStore: GestureDeadzonePresetStore = InMemoryGestureDeadzonePresetStore(),
         comboGlowStyleStore: ComboGlowStyleStore = InMemoryComboGlowStyleStore(),
+        pauseOverlayStyleStore: PauseOverlayStyleStore = InMemoryPauseOverlayStyleStore(),
+        moveHistoryDensityStore: MoveHistoryDensityStore = InMemoryMoveHistoryDensityStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -271,6 +277,8 @@ public final class PuzzleGameAppAssembly {
         let highScoreBannerStyleController = HighScoreBannerStyleController(store: highScoreBannerStyleStore)
         let gestureDeadzonePresetController = GestureDeadzonePresetController(store: gestureDeadzonePresetStore)
         let comboGlowStyleController = ComboGlowStyleController(store: comboGlowStyleStore)
+        let pauseOverlayStyleController = PauseOverlayStyleController(store: pauseOverlayStyleStore)
+        let moveHistoryDensityController = MoveHistoryDensityController(store: moveHistoryDensityStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -409,6 +417,10 @@ public final class PuzzleGameAppAssembly {
         self.gestureDeadzonePresetController = gestureDeadzonePresetController
         self.comboGlowStyleStore = comboGlowStyleStore
         self.comboGlowStyleController = comboGlowStyleController
+        self.pauseOverlayStyleStore = pauseOverlayStyleStore
+        self.pauseOverlayStyleController = pauseOverlayStyleController
+        self.moveHistoryDensityStore = moveHistoryDensityStore
+        self.moveHistoryDensityController = moveHistoryDensityController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -475,7 +487,9 @@ public final class PuzzleGameAppAssembly {
             hapticPatternPresetController: hapticPatternPresetController,
             highScoreBannerStyleController: highScoreBannerStyleController,
             gestureDeadzonePresetController: gestureDeadzonePresetController,
-            comboGlowStyleController: comboGlowStyleController
+            comboGlowStyleController: comboGlowStyleController,
+            pauseOverlayStyleController: pauseOverlayStyleController,
+            moveHistoryDensityController: moveHistoryDensityController
         )
     }
 
@@ -551,6 +565,8 @@ public final class PuzzleGameAppAssembly {
         highScoreBannerStyleKey: String = "puzzle_game.high_score_banner_style.v1",
         gestureDeadzonePresetKey: String = "puzzle_game.gesture_deadzone_preset.v1",
         comboGlowStyleKey: String = "puzzle_game.combo_glow_style.v1",
+        pauseOverlayStyleKey: String = "puzzle_game.pause_overlay_style.v1",
+        moveHistoryDensityKey: String = "puzzle_game.move_history_density.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -818,6 +834,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: comboGlowStyleKey
         )
+        let pauseOverlayStyleStore = UserDefaultsPauseOverlayStyleStore(
+            userDefaults: userDefaults,
+            key: pauseOverlayStyleKey
+        )
+        let moveHistoryDensityStore = UserDefaultsMoveHistoryDensityStore(
+            userDefaults: userDefaults,
+            key: moveHistoryDensityKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -885,6 +909,8 @@ public final class PuzzleGameAppAssembly {
             highScoreBannerStyleStore: highScoreBannerStyleStore,
             gestureDeadzonePresetStore: gestureDeadzonePresetStore,
             comboGlowStyleStore: comboGlowStyleStore,
+            pauseOverlayStyleStore: pauseOverlayStyleStore,
+            moveHistoryDensityStore: moveHistoryDensityStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -2366,6 +2392,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetComboGlowStyle()
     }
 
+    public var pauseOverlayStyleSnapshot: PauseOverlayStyleSnapshot? {
+        gameViewModel.pauseOverlayStyleSnapshot
+    }
+
+    public var lastPauseOverlayStyleError: PauseOverlayStyleError? {
+        gameViewModel.lastPauseOverlayStyleError
+    }
+
+    @discardableResult
+    public func selectPauseOverlayBackdrop(_ backdrop: PauseOverlayBackdrop) -> Bool {
+        gameViewModel.selectPauseOverlayBackdrop(backdrop)
+    }
+
+    @discardableResult
+    public func setPauseOverlayHideBoardTiles(_ hide: Bool) -> Bool {
+        gameViewModel.setPauseOverlayHideBoardTiles(hide)
+    }
+
+    @discardableResult
+    public func setPauseOverlayShowSessionSummary(_ show: Bool) -> Bool {
+        gameViewModel.setPauseOverlayShowSessionSummary(show)
+    }
+
+    public func resetPauseOverlayStyle() {
+        gameViewModel.resetPauseOverlayStyle()
+    }
+
+    public var moveHistoryDensitySnapshot: MoveHistoryDensitySnapshot? {
+        gameViewModel.moveHistoryDensitySnapshot
+    }
+
+    public var lastMoveHistoryDensityError: MoveHistoryDensityError? {
+        gameViewModel.lastMoveHistoryDensityError
+    }
+
+    @discardableResult
+    public func selectMoveHistoryLayoutMode(_ mode: MoveHistoryLayoutMode) -> Bool {
+        gameViewModel.selectMoveHistoryLayoutMode(mode)
+    }
+
+    @discardableResult
+    public func selectMoveHistoryMaxVisibleEntries(_ count: Int) -> Bool {
+        gameViewModel.selectMoveHistoryMaxVisibleEntries(count)
+    }
+
+    @discardableResult
+    public func setMoveHistoryShowDirectionArrows(_ show: Bool) -> Bool {
+        gameViewModel.setMoveHistoryShowDirectionArrows(show)
+    }
+
+    public func resetMoveHistoryDensity() {
+        gameViewModel.resetMoveHistoryDensity()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2432,6 +2512,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetHighScoreBannerStyle()
         gameViewModel.resetGestureDeadzonePreset()
         gameViewModel.resetComboGlowStyle()
+        gameViewModel.resetPauseOverlayStyle()
+        gameViewModel.resetMoveHistoryDensity()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

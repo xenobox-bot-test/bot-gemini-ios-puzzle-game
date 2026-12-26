@@ -94,6 +94,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastScoreTargetAlertError: ScoreTargetAlertError?
     @Published public private(set) var comboBonusBannerSnapshot: ComboBonusBannerSnapshot?
     @Published public private(set) var lastComboBonusBannerError: ComboBonusBannerError?
+    @Published public private(set) var dailyStreakFreezeSnapshot: DailyStreakFreezeSnapshot?
+    @Published public private(set) var lastDailyStreakFreezeError: DailyStreakFreezeError?
+    @Published public private(set) var tileThemeFavoritesSnapshot: TileThemeFavoritesSnapshot?
+    @Published public private(set) var lastTileThemeFavoritesError: TileThemeFavoritesError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -142,6 +146,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let sessionGoalChecklistController: SessionGoalChecklistController?
     public let scoreTargetAlertController: ScoreTargetAlertController?
     public let comboBonusBannerController: ComboBonusBannerController?
+    public let dailyStreakFreezeController: DailyStreakFreezeController?
+    public let tileThemeFavoritesController: TileThemeFavoritesController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -310,7 +316,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileDiscoveryLogController: TileDiscoveryLogController? = nil,
         sessionGoalChecklistController: SessionGoalChecklistController? = nil,
         scoreTargetAlertController: ScoreTargetAlertController? = nil,
-        comboBonusBannerController: ComboBonusBannerController? = nil
+        comboBonusBannerController: ComboBonusBannerController? = nil,
+        dailyStreakFreezeController: DailyStreakFreezeController? = nil,
+        tileThemeFavoritesController: TileThemeFavoritesController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -434,6 +442,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.comboBonusBannerController = comboBonusBannerController
         self.comboBonusBannerSnapshot = comboBonusBannerController?.snapshot
         self.lastComboBonusBannerError = comboBonusBannerController?.lastError
+        self.dailyStreakFreezeController = dailyStreakFreezeController
+        self.dailyStreakFreezeSnapshot = dailyStreakFreezeController?.snapshot
+        self.lastDailyStreakFreezeError = dailyStreakFreezeController?.lastError
+        self.tileThemeFavoritesController = tileThemeFavoritesController
+        self.tileThemeFavoritesSnapshot = tileThemeFavoritesController?.snapshot
+        self.lastTileThemeFavoritesError = tileThemeFavoritesController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1697,6 +1711,50 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastComboBonusBannerError = comboBonusBannerController?.lastError
     }
 
+    @discardableResult
+    public func applyDailyStreakFreeze(dateKey: String) -> Bool {
+        let didApply = dailyStreakFreezeController?.applyFreeze(dateKey: dateKey) ?? false
+        dailyStreakFreezeSnapshot = dailyStreakFreezeController?.snapshot
+        lastDailyStreakFreezeError = dailyStreakFreezeController?.lastError
+        return didApply
+    }
+
+    @discardableResult
+    public func grantDailyStreakFreezeCharge() -> Bool {
+        let didGrant = dailyStreakFreezeController?.grantCharge() ?? false
+        dailyStreakFreezeSnapshot = dailyStreakFreezeController?.snapshot
+        lastDailyStreakFreezeError = dailyStreakFreezeController?.lastError
+        return didGrant
+    }
+
+    public func resetDailyStreakFreeze() {
+        dailyStreakFreezeController?.reset()
+        dailyStreakFreezeSnapshot = dailyStreakFreezeController?.snapshot
+        lastDailyStreakFreezeError = dailyStreakFreezeController?.lastError
+    }
+
+    @discardableResult
+    public func toggleFavoriteTileTheme(_ themeID: String) -> Bool {
+        let didToggle = tileThemeFavoritesController?.toggleFavorite(themeID) ?? false
+        tileThemeFavoritesSnapshot = tileThemeFavoritesController?.snapshot
+        lastTileThemeFavoritesError = tileThemeFavoritesController?.lastError
+        return didToggle
+    }
+
+    @discardableResult
+    public func pinFavoriteTileTheme(_ themeID: String) -> Bool {
+        let didPin = tileThemeFavoritesController?.pinTheme(themeID) ?? false
+        tileThemeFavoritesSnapshot = tileThemeFavoritesController?.snapshot
+        lastTileThemeFavoritesError = tileThemeFavoritesController?.lastError
+        return didPin
+    }
+
+    public func resetTileThemeFavorites() {
+        tileThemeFavoritesController?.reset()
+        tileThemeFavoritesSnapshot = tileThemeFavoritesController?.snapshot
+        lastTileThemeFavoritesError = tileThemeFavoritesController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2228,6 +2286,14 @@ public struct PuzzleGameScreen: View {
             comboBonusBannerError: viewModel.lastComboBonusBannerError,
             onDismissComboBonusBanner: { _ = viewModel.dismissComboBonusBanner() },
             onResetComboBonusBanner: { viewModel.resetComboBonusBanner() },
+            dailyStreakFreezeSnapshot: viewModel.dailyStreakFreezeSnapshot,
+            dailyStreakFreezeError: viewModel.lastDailyStreakFreezeError,
+            onUseDailyStreakFreeze: { _ = viewModel.applyDailyStreakFreeze(dateKey: viewModel.activeDailyDateIdentifier ?? Self.utcDayFormatter.string(from: Date())) },
+            onResetDailyStreakFreeze: { viewModel.resetDailyStreakFreeze() },
+            tileThemeFavoritesSnapshot: viewModel.tileThemeFavoritesSnapshot,
+            tileThemeFavoritesError: viewModel.lastTileThemeFavoritesError,
+            onSelectFavoriteTileTheme: { _ = viewModel.pinFavoriteTileTheme($0) },
+            onResetTileThemeFavorites: { viewModel.resetTileThemeFavorites() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

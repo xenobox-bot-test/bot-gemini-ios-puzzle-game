@@ -178,6 +178,14 @@ public struct PuzzleRootView: View {
     public let comboBonusBannerError: ComboBonusBannerError?
     public let onDismissComboBonusBanner: (() -> Void)?
     public let onResetComboBonusBanner: (() -> Void)?
+    public let dailyStreakFreezeSnapshot: DailyStreakFreezeSnapshot?
+    public let dailyStreakFreezeError: DailyStreakFreezeError?
+    public let onUseDailyStreakFreeze: (() -> Void)?
+    public let onResetDailyStreakFreeze: (() -> Void)?
+    public let tileThemeFavoritesSnapshot: TileThemeFavoritesSnapshot?
+    public let tileThemeFavoritesError: TileThemeFavoritesError?
+    public let onSelectFavoriteTileTheme: ((String) -> Void)?
+    public let onResetTileThemeFavorites: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -349,6 +357,14 @@ public struct PuzzleRootView: View {
         comboBonusBannerError: ComboBonusBannerError? = nil,
         onDismissComboBonusBanner: (() -> Void)? = nil,
         onResetComboBonusBanner: (() -> Void)? = nil,
+        dailyStreakFreezeSnapshot: DailyStreakFreezeSnapshot? = nil,
+        dailyStreakFreezeError: DailyStreakFreezeError? = nil,
+        onUseDailyStreakFreeze: (() -> Void)? = nil,
+        onResetDailyStreakFreeze: (() -> Void)? = nil,
+        tileThemeFavoritesSnapshot: TileThemeFavoritesSnapshot? = nil,
+        tileThemeFavoritesError: TileThemeFavoritesError? = nil,
+        onSelectFavoriteTileTheme: ((String) -> Void)? = nil,
+        onResetTileThemeFavorites: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -518,6 +534,14 @@ public struct PuzzleRootView: View {
         self.comboBonusBannerError = comboBonusBannerError
         self.onDismissComboBonusBanner = onDismissComboBonusBanner
         self.onResetComboBonusBanner = onResetComboBonusBanner
+        self.dailyStreakFreezeSnapshot = dailyStreakFreezeSnapshot
+        self.dailyStreakFreezeError = dailyStreakFreezeError
+        self.onUseDailyStreakFreeze = onUseDailyStreakFreeze
+        self.onResetDailyStreakFreeze = onResetDailyStreakFreeze
+        self.tileThemeFavoritesSnapshot = tileThemeFavoritesSnapshot
+        self.tileThemeFavoritesError = tileThemeFavoritesError
+        self.onSelectFavoriteTileTheme = onSelectFavoriteTileTheme
+        self.onResetTileThemeFavorites = onResetTileThemeFavorites
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -757,6 +781,8 @@ public struct PuzzleRootView: View {
         if sessionGoalChecklistError != nil { count += 1 }
         if scoreTargetAlertError != nil { count += 1 }
         if comboBonusBannerError != nil { count += 1 }
+        if dailyStreakFreezeError != nil { count += 1 }
+        if tileThemeFavoritesError != nil { count += 1 }
         return count
     }
 
@@ -1595,6 +1621,33 @@ public struct PuzzleRootView: View {
                 ComboBonusBannerCardView(
                     snapshot: comboBonusBannerSnapshot,
                     onDismiss: onDismissComboBonusBanner
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let dailyStreakFreezeError {
+                DailyStreakFreezeErrorBannerView(
+                    error: dailyStreakFreezeError,
+                    onReset: onResetDailyStreakFreeze
+                )
+            }
+            if let dailyStreakFreezeSnapshot {
+                DailyStreakFreezeCardView(
+                    snapshot: dailyStreakFreezeSnapshot,
+                    currentDateKey: dailyDateIdentifier ?? "",
+                    onUseFreeze: onUseDailyStreakFreeze
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileThemeFavoritesError {
+                TileThemeFavoritesErrorBannerView(
+                    error: tileThemeFavoritesError,
+                    onReset: onResetTileThemeFavorites
+                )
+            }
+            if let tileThemeFavoritesSnapshot {
+                TileThemeFavoritesCardView(
+                    snapshot: tileThemeFavoritesSnapshot,
+                    onSelectTheme: onSelectFavoriteTileTheme
                 )
                 .opacity(secondaryChromeOpacity)
             }

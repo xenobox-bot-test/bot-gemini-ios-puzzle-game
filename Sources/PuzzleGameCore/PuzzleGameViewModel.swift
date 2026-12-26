@@ -368,6 +368,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardBackTintPresetError: BoardBackTintPresetError?
     @Published public private(set) var tileBackTintPresetSnapshot: TileBackTintPresetSnapshot?
     @Published public private(set) var lastTileBackTintPresetError: TileBackTintPresetError?
+    @Published public private(set) var boardBaseTintPresetSnapshot: BoardBaseTintPresetSnapshot?
+    @Published public private(set) var lastBoardBaseTintPresetError: BoardBaseTintPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -553,6 +555,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardInnerTintPresetController: BoardInnerTintPresetController?
     public let boardBackTintPresetController: BoardBackTintPresetController?
     public let tileBackTintPresetController: TileBackTintPresetController?
+    public let boardBaseTintPresetController: BoardBaseTintPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -858,7 +861,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileCenterTintPresetController: TileCenterTintPresetController? = nil,
         boardInnerTintPresetController: BoardInnerTintPresetController? = nil,
         boardBackTintPresetController: BoardBackTintPresetController? = nil,
-        tileBackTintPresetController: TileBackTintPresetController? = nil
+        tileBackTintPresetController: TileBackTintPresetController? = nil,
+        boardBaseTintPresetController: BoardBaseTintPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1393,6 +1397,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileBackTintPresetController = tileBackTintPresetController
         self.tileBackTintPresetSnapshot = tileBackTintPresetController?.snapshot
         self.lastTileBackTintPresetError = tileBackTintPresetController?.lastError
+        self.boardBaseTintPresetController = boardBaseTintPresetController
+        self.boardBaseTintPresetSnapshot = boardBaseTintPresetController?.snapshot
+        self.lastBoardBaseTintPresetError = boardBaseTintPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -6762,6 +6769,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileBackTintPresetError = tileBackTintPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardBaseTintStyle(_ style: BoardBaseTintStyle) -> Bool {
+        let didSelect = boardBaseTintPresetController?.selectStyle(style) ?? false
+        boardBaseTintPresetSnapshot = boardBaseTintPresetController?.snapshot
+        lastBoardBaseTintPresetError = boardBaseTintPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardBaseTintSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardBaseTintPresetController?.setSoftenInDarkMode(enabled) ?? false
+        boardBaseTintPresetSnapshot = boardBaseTintPresetController?.snapshot
+        lastBoardBaseTintPresetError = boardBaseTintPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardBaseTintMatchAccentColor(_ enabled: Bool) -> Bool {
+        let didUpdate = boardBaseTintPresetController?.setMatchAccentColor(enabled) ?? false
+        boardBaseTintPresetSnapshot = boardBaseTintPresetController?.snapshot
+        lastBoardBaseTintPresetError = boardBaseTintPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardBaseTintPreset() {
+        boardBaseTintPresetController?.reset()
+        boardBaseTintPresetSnapshot = boardBaseTintPresetController?.snapshot
+        lastBoardBaseTintPresetError = boardBaseTintPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -8107,6 +8144,12 @@ public struct PuzzleGameScreen: View {
             onToggleTileBackTintSoftenInDarkMode: { let current = viewModel.tileBackTintPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileBackTintSoftenInDarkMode(!current) },
             onToggleTileBackTintMatchAccentColor: { let current = viewModel.tileBackTintPresetSnapshot?.matchAccentColor ?? true; _ = viewModel.setTileBackTintMatchAccentColor(!current) },
             onResetTileBackTintPreset: { viewModel.resetTileBackTintPreset() },
+            boardBaseTintPresetSnapshot: viewModel.boardBaseTintPresetSnapshot,
+            boardBaseTintPresetError: viewModel.lastBoardBaseTintPresetError,
+            onSelectBoardBaseTintStyle: { _ = viewModel.selectBoardBaseTintStyle($0) },
+            onToggleBoardBaseTintSoftenInDarkMode: { let current = viewModel.boardBaseTintPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardBaseTintSoftenInDarkMode(!current) },
+            onToggleBoardBaseTintMatchAccentColor: { let current = viewModel.boardBaseTintPresetSnapshot?.matchAccentColor ?? true; _ = viewModel.setBoardBaseTintMatchAccentColor(!current) },
+            onResetBoardBaseTintPreset: { viewModel.resetBoardBaseTintPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

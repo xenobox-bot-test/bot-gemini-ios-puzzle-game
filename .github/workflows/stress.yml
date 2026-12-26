@@ -1,0 +1,45 @@
+name: Runner Stress Check 2
+
+on:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: swift test
+
+  cache-check:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore cache
+        id: cache-restore
+        uses: actions/cache@v4
+        with:
+          path: .stress-cache-dir-v2
+          key: stress-cache-v2-${{ runner.os }}-marker
+      - name: Verify or seed cache
+        run: |
+          if [ -f .stress-cache-dir-v2/marker.txt ]; then
+            echo "CACHE_HIT=true"
+            echo "CACHE_MARKER=$(cat .stress-cache-dir-v2/marker.txt)"
+          else
+            mkdir -p .stress-cache-dir-v2
+            echo "seeded-${{ github.run_id }}-${{ github.run_attempt }}" > .stress-cache-dir-v2/marker.txt
+            echo "CACHE_HIT=false"
+            echo "CACHE_MARKER=$(cat .stress-cache-dir-v2/marker.txt)"
+          fi
+
+  intentional-fail:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Intentional failure
+        run: |
+          echo "INTENTIONAL_FAIL_MARKER=stress-check-2"
+          exit 1

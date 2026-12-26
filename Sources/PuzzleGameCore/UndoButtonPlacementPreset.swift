@@ -289,6 +289,20 @@ public struct UndoButtonPlacementPresetCardView: View {
         return parts.joined(separator: ". ")
     }
 
+    public var countBadgeButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Count Badge: Hidden"
+        }
+        return snapshot.showRemainingCountBadge ? "Count Badge: On" : "Count Badge: Off"
+    }
+
+    public var confirmButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Confirm: Hidden"
+        }
+        return snapshot.requiresConfirmation ? "Confirm: On" : (snapshot.confirmInBottomBar ? "Confirm: Bottom Only" : "Confirm: Off")
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -312,11 +326,11 @@ public struct UndoButtonPlacementPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleShowRemainingCountBadge?() }) {
-                    Text(snapshot.showRemainingCountBadge ? "Count Badge: On" : "Count Badge: Off")
+                    Text(countBadgeButtonLabel)
                         .font(.caption)
                 }
                 Button(action: { onToggleConfirmInBottomBar?() }) {
-                    Text(snapshot.requiresConfirmation ? "Confirm: On" : (snapshot.confirmInBottomBar ? "Confirm: Bottom Only" : "Confirm: Off"))
+                    Text(confirmButtonLabel)
                         .font(.caption)
                 }
             }

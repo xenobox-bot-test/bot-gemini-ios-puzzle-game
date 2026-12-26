@@ -141,6 +141,12 @@ public final class PuzzleGameAppAssembly {
     public let boardPaddingPresetController: BoardPaddingPresetController
     public let tileCornerRadiusPresetStore: TileCornerRadiusPresetStore
     public let tileCornerRadiusPresetController: TileCornerRadiusPresetController
+    public let boardBackgroundTexturePresetStore: BoardBackgroundTexturePresetStore
+    public let boardBackgroundTexturePresetController: BoardBackgroundTexturePresetController
+    public let moveSoundPitchPresetStore: MoveSoundPitchPresetStore
+    public let moveSoundPitchPresetController: MoveSoundPitchPresetController
+    public let tileFontWeightPresetStore: TileFontWeightPresetStore
+    public let tileFontWeightPresetController: TileFontWeightPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -218,6 +224,9 @@ public final class PuzzleGameAppAssembly {
         tileShadowDepthStore: TileShadowDepthStore = InMemoryTileShadowDepthStore(),
         boardPaddingPresetStore: BoardPaddingPresetStore = InMemoryBoardPaddingPresetStore(),
         tileCornerRadiusPresetStore: TileCornerRadiusPresetStore = InMemoryTileCornerRadiusPresetStore(),
+        boardBackgroundTexturePresetStore: BoardBackgroundTexturePresetStore = InMemoryBoardBackgroundTexturePresetStore(),
+        moveSoundPitchPresetStore: MoveSoundPitchPresetStore = InMemoryMoveSoundPitchPresetStore(),
+        tileFontWeightPresetStore: TileFontWeightPresetStore = InMemoryTileFontWeightPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -291,6 +300,9 @@ public final class PuzzleGameAppAssembly {
         let tileShadowDepthController = TileShadowDepthController(store: tileShadowDepthStore)
         let boardPaddingPresetController = BoardPaddingPresetController(store: boardPaddingPresetStore)
         let tileCornerRadiusPresetController = TileCornerRadiusPresetController(store: tileCornerRadiusPresetStore)
+        let boardBackgroundTexturePresetController = BoardBackgroundTexturePresetController(store: boardBackgroundTexturePresetStore)
+        let moveSoundPitchPresetController = MoveSoundPitchPresetController(store: moveSoundPitchPresetStore)
+        let tileFontWeightPresetController = TileFontWeightPresetController(store: tileFontWeightPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -439,6 +451,12 @@ public final class PuzzleGameAppAssembly {
         self.boardPaddingPresetController = boardPaddingPresetController
         self.tileCornerRadiusPresetStore = tileCornerRadiusPresetStore
         self.tileCornerRadiusPresetController = tileCornerRadiusPresetController
+        self.boardBackgroundTexturePresetStore = boardBackgroundTexturePresetStore
+        self.boardBackgroundTexturePresetController = boardBackgroundTexturePresetController
+        self.moveSoundPitchPresetStore = moveSoundPitchPresetStore
+        self.moveSoundPitchPresetController = moveSoundPitchPresetController
+        self.tileFontWeightPresetStore = tileFontWeightPresetStore
+        self.tileFontWeightPresetController = tileFontWeightPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -510,7 +528,10 @@ public final class PuzzleGameAppAssembly {
             moveHistoryDensityController: moveHistoryDensityController,
             tileShadowDepthController: tileShadowDepthController,
             boardPaddingPresetController: boardPaddingPresetController,
-            tileCornerRadiusPresetController: tileCornerRadiusPresetController
+            tileCornerRadiusPresetController: tileCornerRadiusPresetController,
+            boardBackgroundTexturePresetController: boardBackgroundTexturePresetController,
+            moveSoundPitchPresetController: moveSoundPitchPresetController,
+            tileFontWeightPresetController: tileFontWeightPresetController
         )
     }
 
@@ -591,6 +612,9 @@ public final class PuzzleGameAppAssembly {
         tileShadowDepthKey: String = "puzzle_game.tile_shadow_depth.v1",
         boardPaddingPresetKey: String = "puzzle_game.board_padding_preset.v1",
         tileCornerRadiusPresetKey: String = "puzzle_game.tile_corner_radius_preset.v1",
+        boardBackgroundTexturePresetKey: String = "puzzle_game.board_background_texture_preset.v1",
+        moveSoundPitchPresetKey: String = "puzzle_game.move_sound_pitch_preset.v1",
+        tileFontWeightPresetKey: String = "puzzle_game.tile_font_weight_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -878,6 +902,18 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileCornerRadiusPresetKey
         )
+        let boardBackgroundTexturePresetStore = UserDefaultsBoardBackgroundTexturePresetStore(
+            userDefaults: userDefaults,
+            key: boardBackgroundTexturePresetKey
+        )
+        let moveSoundPitchPresetStore = UserDefaultsMoveSoundPitchPresetStore(
+            userDefaults: userDefaults,
+            key: moveSoundPitchPresetKey
+        )
+        let tileFontWeightPresetStore = UserDefaultsTileFontWeightPresetStore(
+            userDefaults: userDefaults,
+            key: tileFontWeightPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -950,6 +986,9 @@ public final class PuzzleGameAppAssembly {
             tileShadowDepthStore: tileShadowDepthStore,
             boardPaddingPresetStore: boardPaddingPresetStore,
             tileCornerRadiusPresetStore: tileCornerRadiusPresetStore,
+            boardBackgroundTexturePresetStore: boardBackgroundTexturePresetStore,
+            moveSoundPitchPresetStore: moveSoundPitchPresetStore,
+            tileFontWeightPresetStore: tileFontWeightPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -2566,6 +2605,87 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileCornerRadiusPreset()
     }
 
+    public var boardBackgroundTexturePresetSnapshot: BoardBackgroundTexturePresetSnapshot? {
+        gameViewModel.boardBackgroundTexturePresetSnapshot
+    }
+
+    public var lastBoardBackgroundTexturePresetError: BoardBackgroundTexturePresetError? {
+        gameViewModel.lastBoardBackgroundTexturePresetError
+    }
+
+    @discardableResult
+    public func selectBoardBackgroundTexture(_ texture: BoardBackgroundTexture) -> Bool {
+        gameViewModel.selectBoardBackgroundTexture(texture)
+    }
+
+    @discardableResult
+    public func setBoardBackgroundHighContrastSoftening(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardBackgroundHighContrastSoftening(enabled)
+    }
+
+    @discardableResult
+    public func setBoardBackgroundMatchSystemAppearance(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardBackgroundMatchSystemAppearance(enabled)
+    }
+
+    public func resetBoardBackgroundTexturePreset() {
+        gameViewModel.resetBoardBackgroundTexturePreset()
+    }
+
+    public var moveSoundPitchPresetSnapshot: MoveSoundPitchPresetSnapshot? {
+        gameViewModel.moveSoundPitchPresetSnapshot
+    }
+
+    public var lastMoveSoundPitchPresetError: MoveSoundPitchPresetError? {
+        gameViewModel.lastMoveSoundPitchPresetError
+    }
+
+    @discardableResult
+    public func selectMoveSoundPitchScale(_ scale: MoveSoundPitchScale) -> Bool {
+        gameViewModel.selectMoveSoundPitchScale(scale)
+    }
+
+    @discardableResult
+    public func setMoveSoundPitchScaleWithCombo(_ enabled: Bool) -> Bool {
+        gameViewModel.setMoveSoundPitchScaleWithCombo(enabled)
+    }
+
+    @discardableResult
+    public func setMoveSoundPitchRespectSilentMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setMoveSoundPitchRespectSilentMode(enabled)
+    }
+
+    public func resetMoveSoundPitchPreset() {
+        gameViewModel.resetMoveSoundPitchPreset()
+    }
+
+    public var tileFontWeightPresetSnapshot: TileFontWeightPresetSnapshot? {
+        gameViewModel.tileFontWeightPresetSnapshot
+    }
+
+    public var lastTileFontWeightPresetError: TileFontWeightPresetError? {
+        gameViewModel.lastTileFontWeightPresetError
+    }
+
+    @discardableResult
+    public func selectTileFontWeight(_ weight: TileFontWeightOption) -> Bool {
+        gameViewModel.selectTileFontWeight(weight)
+    }
+
+    @discardableResult
+    public func setTileFontWeightAutoShrinkLargeValues(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileFontWeightAutoShrinkLargeValues(enabled)
+    }
+
+    @discardableResult
+    public func setTileFontWeightTabularDigits(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileFontWeightTabularDigits(enabled)
+    }
+
+    public func resetTileFontWeightPreset() {
+        gameViewModel.resetTileFontWeightPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -2637,6 +2757,9 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileShadowDepth()
         gameViewModel.resetBoardPaddingPreset()
         gameViewModel.resetTileCornerRadiusPreset()
+        gameViewModel.resetBoardBackgroundTexturePreset()
+        gameViewModel.resetMoveSoundPitchPreset()
+        gameViewModel.resetTileFontWeightPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

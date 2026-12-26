@@ -159,6 +159,10 @@ public struct PuzzleRootView: View {
     public let undoStreakSnapshot: UndoStreakSnapshot?
     public let undoStreakError: UndoStreakError?
     public let onResetUndoStreak: (() -> Void)?
+    public let milestoneCelebrationSnapshot: MilestoneCelebrationSnapshot?
+    public let milestoneCelebrationError: MilestoneCelebrationError?
+    public let onDismissMilestoneCelebration: (() -> Void)?
+    public let onResetMilestoneCelebration: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -311,6 +315,10 @@ public struct PuzzleRootView: View {
         undoStreakSnapshot: UndoStreakSnapshot? = nil,
         undoStreakError: UndoStreakError? = nil,
         onResetUndoStreak: (() -> Void)? = nil,
+        milestoneCelebrationSnapshot: MilestoneCelebrationSnapshot? = nil,
+        milestoneCelebrationError: MilestoneCelebrationError? = nil,
+        onDismissMilestoneCelebration: (() -> Void)? = nil,
+        onResetMilestoneCelebration: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -461,6 +469,10 @@ public struct PuzzleRootView: View {
         self.undoStreakSnapshot = undoStreakSnapshot
         self.undoStreakError = undoStreakError
         self.onResetUndoStreak = onResetUndoStreak
+        self.milestoneCelebrationSnapshot = milestoneCelebrationSnapshot
+        self.milestoneCelebrationError = milestoneCelebrationError
+        self.onDismissMilestoneCelebration = onDismissMilestoneCelebration
+        self.onResetMilestoneCelebration = onResetMilestoneCelebration
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -695,6 +707,7 @@ public struct PuzzleRootView: View {
         if boardPresetFavoritesError != nil { count += 1 }
         if endlessScoreGoalError != nil { count += 1 }
         if undoStreakError != nil { count += 1 }
+        if milestoneCelebrationError != nil { count += 1 }
         return count
     }
 
@@ -1468,6 +1481,20 @@ public struct PuzzleRootView: View {
             if let undoStreakSnapshot {
                 UndoStreakCardView(snapshot: undoStreakSnapshot)
                     .opacity(secondaryChromeOpacity)
+            }
+
+            if let milestoneCelebrationError {
+                MilestoneCelebrationErrorBannerView(
+                    error: milestoneCelebrationError,
+                    onReset: onResetMilestoneCelebration
+                )
+            }
+
+            if let milestoneCelebrationSnapshot {
+                MilestoneCelebrationBannerView(
+                    snapshot: milestoneCelebrationSnapshot,
+                    onDismiss: onDismissMilestoneCelebration
+                )
             }
 
             if let statisticsSnapshot {

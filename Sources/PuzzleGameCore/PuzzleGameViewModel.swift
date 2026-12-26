@@ -84,6 +84,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastEndlessScoreGoalError: EndlessScoreGoalError?
     @Published public private(set) var undoStreakSnapshot: UndoStreakSnapshot?
     @Published public private(set) var lastUndoStreakError: UndoStreakError?
+    @Published public private(set) var milestoneCelebrationSnapshot: MilestoneCelebrationSnapshot?
+    @Published public private(set) var lastMilestoneCelebrationError: MilestoneCelebrationError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -127,6 +129,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardPresetFavoritesController: BoardPresetFavoritesController?
     public let endlessScoreGoalController: EndlessScoreGoalController?
     public let undoStreakController: UndoStreakController?
+    public let milestoneCelebrationController: MilestoneCelebrationController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -290,7 +293,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         restReminderController: RestReminderController? = nil,
         boardPresetFavoritesController: BoardPresetFavoritesController? = nil,
         endlessScoreGoalController: EndlessScoreGoalController? = nil,
-        undoStreakController: UndoStreakController? = nil
+        undoStreakController: UndoStreakController? = nil,
+        milestoneCelebrationController: MilestoneCelebrationController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -399,6 +403,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.undoStreakController = undoStreakController
         self.undoStreakSnapshot = undoStreakController?.snapshot
         self.lastUndoStreakError = undoStreakController?.lastError
+        self.milestoneCelebrationController = milestoneCelebrationController
+        self.milestoneCelebrationSnapshot = milestoneCelebrationController?.snapshot
+        self.lastMilestoneCelebrationError = milestoneCelebrationController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -611,6 +618,11 @@ public final class PuzzleGameViewModel: ObservableObject {
                 _ = undoStreakController.recordCleanMove()
                 undoStreakSnapshot = undoStreakController.snapshot
                 lastUndoStreakError = undoStreakController.lastError
+            }
+            if let milestoneCelebrationController, [64, 128, 256, 512, 1024, 2048, 4096].contains(highestTile) {
+                _ = milestoneCelebrationController.triggerIfNew(milestone: highestTile)
+                milestoneCelebrationSnapshot = milestoneCelebrationController.snapshot
+                lastMilestoneCelebrationError = milestoneCelebrationController.lastError
             }
             if let personalBestArchiveController,
                !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0 {
@@ -1540,6 +1552,21 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastUndoStreakError = undoStreakController?.lastError
     }
 
+    @discardableResult
+    public func dismissMilestoneCelebration() -> Bool {
+        guard let milestoneCelebrationController else { return false }
+        let dismissed = milestoneCelebrationController.dismissActive()
+        milestoneCelebrationSnapshot = milestoneCelebrationController.snapshot
+        lastMilestoneCelebrationError = milestoneCelebrationController.lastError
+        return dismissed
+    }
+
+    public func resetMilestoneCelebration() {
+        milestoneCelebrationController?.reset()
+        milestoneCelebrationSnapshot = milestoneCelebrationController?.snapshot
+        lastMilestoneCelebrationError = milestoneCelebrationController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2052,6 +2079,10 @@ public struct PuzzleGameScreen: View {
             undoStreakSnapshot: viewModel.undoStreakSnapshot,
             undoStreakError: viewModel.lastUndoStreakError,
             onResetUndoStreak: { viewModel.resetUndoStreak() },
+            milestoneCelebrationSnapshot: viewModel.milestoneCelebrationSnapshot,
+            milestoneCelebrationError: viewModel.lastMilestoneCelebrationError,
+            onDismissMilestoneCelebration: { _ = viewModel.dismissMilestoneCelebration() },
+            onResetMilestoneCelebration: { viewModel.resetMilestoneCelebration() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

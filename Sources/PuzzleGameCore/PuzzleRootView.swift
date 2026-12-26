@@ -674,6 +674,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardSurfaceGrainMatchBoardTheme: (() -> Void)?
     public let onToggleBoardSurfaceGrainSoftenInDarkMode: (() -> Void)?
     public let onResetBoardSurfaceGrainPreset: (() -> Void)?
+    public let tileDropBouncePresetSnapshot: TileDropBouncePresetSnapshot?
+    public let tileDropBouncePresetError: TileDropBouncePresetError?
+    public let onSelectTileDropBounceStyle: ((TileDropBounceStyle) -> Void)?
+    public let onToggleTileDropBounceScaleWithTileValue: (() -> Void)?
+    public let onToggleTileDropBounceReduceInLowPowerMode: (() -> Void)?
+    public let onResetTileDropBouncePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1341,6 +1347,12 @@ public struct PuzzleRootView: View {
         onToggleBoardSurfaceGrainMatchBoardTheme: (() -> Void)? = nil,
         onToggleBoardSurfaceGrainSoftenInDarkMode: (() -> Void)? = nil,
         onResetBoardSurfaceGrainPreset: (() -> Void)? = nil,
+        tileDropBouncePresetSnapshot: TileDropBouncePresetSnapshot? = nil,
+        tileDropBouncePresetError: TileDropBouncePresetError? = nil,
+        onSelectTileDropBounceStyle: ((TileDropBounceStyle) -> Void)? = nil,
+        onToggleTileDropBounceScaleWithTileValue: (() -> Void)? = nil,
+        onToggleTileDropBounceReduceInLowPowerMode: (() -> Void)? = nil,
+        onResetTileDropBouncePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2006,6 +2018,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardSurfaceGrainMatchBoardTheme = onToggleBoardSurfaceGrainMatchBoardTheme
         self.onToggleBoardSurfaceGrainSoftenInDarkMode = onToggleBoardSurfaceGrainSoftenInDarkMode
         self.onResetBoardSurfaceGrainPreset = onResetBoardSurfaceGrainPreset
+        self.tileDropBouncePresetSnapshot = tileDropBouncePresetSnapshot
+        self.tileDropBouncePresetError = tileDropBouncePresetError
+        self.onSelectTileDropBounceStyle = onSelectTileDropBounceStyle
+        self.onToggleTileDropBounceScaleWithTileValue = onToggleTileDropBounceScaleWithTileValue
+        self.onToggleTileDropBounceReduceInLowPowerMode = onToggleTileDropBounceReduceInLowPowerMode
+        self.onResetTileDropBouncePreset = onResetTileDropBouncePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2329,6 +2347,7 @@ public struct PuzzleRootView: View {
         if tileInnerShadowPresetError != nil { count += 1 }
         if boardCornerBevelPresetError != nil { count += 1 }
         if boardSurfaceGrainPresetError != nil { count += 1 }
+        if tileDropBouncePresetError != nil { count += 1 }
         return count
     }
 
@@ -4431,6 +4450,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardSurfaceGrainStyle,
                     onToggleMatchBoardTheme: onToggleBoardSurfaceGrainMatchBoardTheme,
                     onToggleSoftenInDarkMode: onToggleBoardSurfaceGrainSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileDropBouncePresetError {
+                TileDropBouncePresetErrorBannerView(
+                    error: tileDropBouncePresetError,
+                    onReset: onResetTileDropBouncePreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileDropBouncePresetSnapshot {
+                TileDropBouncePresetCardView(
+                    snapshot: tileDropBouncePresetSnapshot,
+                    onSelectStyle: onSelectTileDropBounceStyle,
+                    onToggleScaleWithTileValue: onToggleTileDropBounceScaleWithTileValue,
+                    onToggleReduceInLowPowerMode: onToggleTileDropBounceReduceInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

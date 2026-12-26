@@ -262,6 +262,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardCornerBevelPresetError: BoardCornerBevelPresetError?
     @Published public private(set) var boardSurfaceGrainPresetSnapshot: BoardSurfaceGrainPresetSnapshot?
     @Published public private(set) var lastBoardSurfaceGrainPresetError: BoardSurfaceGrainPresetError?
+    @Published public private(set) var tileDropBouncePresetSnapshot: TileDropBouncePresetSnapshot?
+    @Published public private(set) var lastTileDropBouncePresetError: TileDropBouncePresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -394,6 +396,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileInnerShadowPresetController: TileInnerShadowPresetController?
     public let boardCornerBevelPresetController: BoardCornerBevelPresetController?
     public let boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController?
+    public let tileDropBouncePresetController: TileDropBouncePresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -646,7 +649,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardMatteFinishPresetController: BoardMatteFinishPresetController? = nil,
         tileInnerShadowPresetController: TileInnerShadowPresetController? = nil,
         boardCornerBevelPresetController: BoardCornerBevelPresetController? = nil,
-        boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController? = nil
+        boardSurfaceGrainPresetController: BoardSurfaceGrainPresetController? = nil,
+        tileDropBouncePresetController: TileDropBouncePresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1022,6 +1026,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardSurfaceGrainPresetController = boardSurfaceGrainPresetController
         self.boardSurfaceGrainPresetSnapshot = boardSurfaceGrainPresetController?.snapshot
         self.lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
+        self.tileDropBouncePresetController = tileDropBouncePresetController
+        self.tileDropBouncePresetSnapshot = tileDropBouncePresetController?.snapshot
+        self.lastTileDropBouncePresetError = tileDropBouncePresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -4801,6 +4808,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardSurfaceGrainPresetError = boardSurfaceGrainPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileDropBounceStyle(_ style: TileDropBounceStyle) -> Bool {
+        let didSelect = tileDropBouncePresetController?.selectStyle(style) ?? false
+        tileDropBouncePresetSnapshot = tileDropBouncePresetController?.snapshot
+        lastTileDropBouncePresetError = tileDropBouncePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileDropBounceScaleWithTileValue(_ enabled: Bool) -> Bool {
+        let didUpdate = tileDropBouncePresetController?.setScaleWithTileValue(enabled) ?? false
+        tileDropBouncePresetSnapshot = tileDropBouncePresetController?.snapshot
+        lastTileDropBouncePresetError = tileDropBouncePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileDropBounceReduceInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileDropBouncePresetController?.setReduceInLowPowerMode(enabled) ?? false
+        tileDropBouncePresetSnapshot = tileDropBouncePresetController?.snapshot
+        lastTileDropBouncePresetError = tileDropBouncePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileDropBouncePreset() {
+        tileDropBouncePresetController?.reset()
+        tileDropBouncePresetSnapshot = tileDropBouncePresetController?.snapshot
+        lastTileDropBouncePresetError = tileDropBouncePresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -5828,6 +5865,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardSurfaceGrainMatchBoardTheme: { let current = viewModel.boardSurfaceGrainPresetSnapshot?.matchBoardTheme ?? true; _ = viewModel.setBoardSurfaceGrainMatchBoardTheme(!current) },
             onToggleBoardSurfaceGrainSoftenInDarkMode: { let current = viewModel.boardSurfaceGrainPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardSurfaceGrainSoftenInDarkMode(!current) },
             onResetBoardSurfaceGrainPreset: { viewModel.resetBoardSurfaceGrainPreset() },
+            tileDropBouncePresetSnapshot: viewModel.tileDropBouncePresetSnapshot,
+            tileDropBouncePresetError: viewModel.lastTileDropBouncePresetError,
+            onSelectTileDropBounceStyle: { _ = viewModel.selectTileDropBounceStyle($0) },
+            onToggleTileDropBounceScaleWithTileValue: { let current = viewModel.tileDropBouncePresetSnapshot?.scaleWithTileValue ?? true; _ = viewModel.setTileDropBounceScaleWithTileValue(!current) },
+            onToggleTileDropBounceReduceInLowPowerMode: { let current = viewModel.tileDropBouncePresetSnapshot?.reduceInLowPowerMode ?? true; _ = viewModel.setTileDropBounceReduceInLowPowerMode(!current) },
+            onResetTileDropBouncePreset: { viewModel.resetTileDropBouncePreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

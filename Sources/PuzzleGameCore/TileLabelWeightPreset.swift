@@ -54,7 +54,8 @@ public struct TileLabelWeightPresetSnapshot: Codable, Equatable, Sendable {
             resolved = max(resolved, TileLabelWeightOption.bold.numericWeight)
         }
         if lightenHighValueTiles && tileValue >= 1024 {
-            resolved = max(TileLabelWeightOption.semibold.numericWeight, resolved - 100)
+            let floorWeight = min(resolved, TileLabelWeightOption.semibold.numericWeight)
+            resolved = max(floorWeight, resolved - 100)
         }
         return resolved
     }

@@ -18,6 +18,13 @@ final class TileLabelWeightPresetTests: XCTestCase {
         )
         XCTAssertEqual(regularBoldText.effectiveNumericWeight(tileValue: 4, boldTextEnabled: true), 700)
 
+        let regularLightened = TileLabelWeightPresetSnapshot(
+            weight: .regular,
+            respectLegibilitySetting: false,
+            lightenHighValueTiles: true
+        )
+        XCTAssertEqual(regularLightened.effectiveNumericWeight(tileValue: 1024), 400)
+
         let heavyLightened = TileLabelWeightPresetSnapshot(
             weight: .heavy,
             respectLegibilitySetting: false,

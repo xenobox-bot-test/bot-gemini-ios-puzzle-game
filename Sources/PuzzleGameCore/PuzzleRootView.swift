@@ -656,6 +656,18 @@ public struct PuzzleRootView: View {
     public let onToggleBoardMatteFinishWarmInDarkMode: (() -> Void)?
     public let onToggleBoardMatteFinishReduceInLowPowerMode: (() -> Void)?
     public let onResetBoardMatteFinishPreset: (() -> Void)?
+    public let tileInnerShadowPresetSnapshot: TileInnerShadowPresetSnapshot?
+    public let tileInnerShadowPresetError: TileInnerShadowPresetError?
+    public let onSelectTileInnerShadowDepth: ((TileInnerShadowDepth) -> Void)?
+    public let onToggleTileInnerShadowBottomEdgeOnly: (() -> Void)?
+    public let onToggleTileInnerShadowSoftenInDarkMode: (() -> Void)?
+    public let onResetTileInnerShadowPreset: (() -> Void)?
+    public let boardCornerBevelPresetSnapshot: BoardCornerBevelPresetSnapshot?
+    public let boardCornerBevelPresetError: BoardCornerBevelPresetError?
+    public let onSelectBoardCornerBevelStyle: ((BoardCornerBevelStyle) -> Void)?
+    public let onToggleBoardCornerBevelMatchBoardTheme: (() -> Void)?
+    public let onToggleBoardCornerBevelSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardCornerBevelPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1305,6 +1317,18 @@ public struct PuzzleRootView: View {
         onToggleBoardMatteFinishWarmInDarkMode: (() -> Void)? = nil,
         onToggleBoardMatteFinishReduceInLowPowerMode: (() -> Void)? = nil,
         onResetBoardMatteFinishPreset: (() -> Void)? = nil,
+        tileInnerShadowPresetSnapshot: TileInnerShadowPresetSnapshot? = nil,
+        tileInnerShadowPresetError: TileInnerShadowPresetError? = nil,
+        onSelectTileInnerShadowDepth: ((TileInnerShadowDepth) -> Void)? = nil,
+        onToggleTileInnerShadowBottomEdgeOnly: (() -> Void)? = nil,
+        onToggleTileInnerShadowSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileInnerShadowPreset: (() -> Void)? = nil,
+        boardCornerBevelPresetSnapshot: BoardCornerBevelPresetSnapshot? = nil,
+        boardCornerBevelPresetError: BoardCornerBevelPresetError? = nil,
+        onSelectBoardCornerBevelStyle: ((BoardCornerBevelStyle) -> Void)? = nil,
+        onToggleBoardCornerBevelMatchBoardTheme: (() -> Void)? = nil,
+        onToggleBoardCornerBevelSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardCornerBevelPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1952,6 +1976,18 @@ public struct PuzzleRootView: View {
         self.onToggleBoardMatteFinishWarmInDarkMode = onToggleBoardMatteFinishWarmInDarkMode
         self.onToggleBoardMatteFinishReduceInLowPowerMode = onToggleBoardMatteFinishReduceInLowPowerMode
         self.onResetBoardMatteFinishPreset = onResetBoardMatteFinishPreset
+        self.tileInnerShadowPresetSnapshot = tileInnerShadowPresetSnapshot
+        self.tileInnerShadowPresetError = tileInnerShadowPresetError
+        self.onSelectTileInnerShadowDepth = onSelectTileInnerShadowDepth
+        self.onToggleTileInnerShadowBottomEdgeOnly = onToggleTileInnerShadowBottomEdgeOnly
+        self.onToggleTileInnerShadowSoftenInDarkMode = onToggleTileInnerShadowSoftenInDarkMode
+        self.onResetTileInnerShadowPreset = onResetTileInnerShadowPreset
+        self.boardCornerBevelPresetSnapshot = boardCornerBevelPresetSnapshot
+        self.boardCornerBevelPresetError = boardCornerBevelPresetError
+        self.onSelectBoardCornerBevelStyle = onSelectBoardCornerBevelStyle
+        self.onToggleBoardCornerBevelMatchBoardTheme = onToggleBoardCornerBevelMatchBoardTheme
+        self.onToggleBoardCornerBevelSoftenInDarkMode = onToggleBoardCornerBevelSoftenInDarkMode
+        self.onResetBoardCornerBevelPreset = onResetBoardCornerBevelPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2272,6 +2308,8 @@ public struct PuzzleRootView: View {
         if boardShadowDepthPresetError != nil { count += 1 }
         if tileSpecularSheenPresetError != nil { count += 1 }
         if boardMatteFinishPresetError != nil { count += 1 }
+        if tileInnerShadowPresetError != nil { count += 1 }
+        if boardCornerBevelPresetError != nil { count += 1 }
         return count
     }
 
@@ -4326,6 +4364,38 @@ public struct PuzzleRootView: View {
                     onSelectLevel: onSelectBoardMatteFinishLevel,
                     onToggleWarmInDarkMode: onToggleBoardMatteFinishWarmInDarkMode,
                     onToggleReduceInLowPowerMode: onToggleBoardMatteFinishReduceInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileInnerShadowPresetError {
+                TileInnerShadowPresetErrorBannerView(
+                    error: tileInnerShadowPresetError,
+                    onReset: onResetTileInnerShadowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileInnerShadowPresetSnapshot {
+                TileInnerShadowPresetCardView(
+                    snapshot: tileInnerShadowPresetSnapshot,
+                    onSelectDepth: onSelectTileInnerShadowDepth,
+                    onToggleBottomEdgeOnly: onToggleTileInnerShadowBottomEdgeOnly,
+                    onToggleSoftenInDarkMode: onToggleTileInnerShadowSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardCornerBevelPresetError {
+                BoardCornerBevelPresetErrorBannerView(
+                    error: boardCornerBevelPresetError,
+                    onReset: onResetBoardCornerBevelPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardCornerBevelPresetSnapshot {
+                BoardCornerBevelPresetCardView(
+                    snapshot: boardCornerBevelPresetSnapshot,
+                    onSelectStyle: onSelectBoardCornerBevelStyle,
+                    onToggleMatchBoardTheme: onToggleBoardCornerBevelMatchBoardTheme,
+                    onToggleSoftenInDarkMode: onToggleBoardCornerBevelSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

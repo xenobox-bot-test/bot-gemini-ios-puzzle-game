@@ -326,6 +326,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileSurfaceHaloPresetError: TileSurfaceHaloPresetError?
     @Published public private(set) var tileSoftGlowPresetSnapshot: TileSoftGlowPresetSnapshot?
     @Published public private(set) var lastTileSoftGlowPresetError: TileSoftGlowPresetError?
+    @Published public private(set) var tileTopSheenPresetSnapshot: TileTopSheenPresetSnapshot?
+    @Published public private(set) var lastTileTopSheenPresetError: TileTopSheenPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -490,6 +492,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardInsetGlowPresetController: BoardInsetGlowPresetController?
     public let tileSurfaceHaloPresetController: TileSurfaceHaloPresetController?
     public let tileSoftGlowPresetController: TileSoftGlowPresetController?
+    public let tileTopSheenPresetController: TileTopSheenPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -774,7 +777,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileEdgeFadePresetController: TileEdgeFadePresetController? = nil,
         boardInsetGlowPresetController: BoardInsetGlowPresetController? = nil,
         tileSurfaceHaloPresetController: TileSurfaceHaloPresetController? = nil,
-        tileSoftGlowPresetController: TileSoftGlowPresetController? = nil
+        tileSoftGlowPresetController: TileSoftGlowPresetController? = nil,
+        tileTopSheenPresetController: TileTopSheenPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1246,6 +1250,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tileSoftGlowPresetController = tileSoftGlowPresetController
         self.tileSoftGlowPresetSnapshot = tileSoftGlowPresetController?.snapshot
         self.lastTileSoftGlowPresetError = tileSoftGlowPresetController?.lastError
+        self.tileTopSheenPresetController = tileTopSheenPresetController
+        self.tileTopSheenPresetSnapshot = tileTopSheenPresetController?.snapshot
+        self.lastTileTopSheenPresetError = tileTopSheenPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -5985,6 +5992,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTileSoftGlowPresetError = tileSoftGlowPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileTopSheenStyle(_ style: TileTopSheenStyle) -> Bool {
+        let didSelect = tileTopSheenPresetController?.selectStyle(style) ?? false
+        tileTopSheenPresetSnapshot = tileTopSheenPresetController?.snapshot
+        lastTileTopSheenPresetError = tileTopSheenPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileTopSheenTiltWithDeviceAngle(_ enabled: Bool) -> Bool {
+        let didUpdate = tileTopSheenPresetController?.setTiltWithDeviceAngle(enabled) ?? false
+        tileTopSheenPresetSnapshot = tileTopSheenPresetController?.snapshot
+        lastTileTopSheenPresetError = tileTopSheenPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileTopSheenSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileTopSheenPresetController?.setSoftenInDarkMode(enabled) ?? false
+        tileTopSheenPresetSnapshot = tileTopSheenPresetController?.snapshot
+        lastTileTopSheenPresetError = tileTopSheenPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileTopSheenPreset() {
+        tileTopSheenPresetController?.reset()
+        tileTopSheenPresetSnapshot = tileTopSheenPresetController?.snapshot
+        lastTileTopSheenPresetError = tileTopSheenPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -7204,6 +7241,12 @@ public struct PuzzleGameScreen: View {
             onToggleTileSoftGlowBoostOnHighTile: { let current = viewModel.tileSoftGlowPresetSnapshot?.boostOnHighTile ?? true; _ = viewModel.setTileSoftGlowBoostOnHighTile(!current) },
             onToggleTileSoftGlowSoftenInNightMode: { let current = viewModel.tileSoftGlowPresetSnapshot?.softenInNightMode ?? true; _ = viewModel.setTileSoftGlowSoftenInNightMode(!current) },
             onResetTileSoftGlowPreset: { viewModel.resetTileSoftGlowPreset() },
+            tileTopSheenPresetSnapshot: viewModel.tileTopSheenPresetSnapshot,
+            tileTopSheenPresetError: viewModel.lastTileTopSheenPresetError,
+            onSelectTileTopSheenStyle: { _ = viewModel.selectTileTopSheenStyle($0) },
+            onToggleTileTopSheenTiltWithDeviceAngle: { let current = viewModel.tileTopSheenPresetSnapshot?.tiltWithDeviceAngle ?? true; _ = viewModel.setTileTopSheenTiltWithDeviceAngle(!current) },
+            onToggleTileTopSheenSoftenInDarkMode: { let current = viewModel.tileTopSheenPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileTopSheenSoftenInDarkMode(!current) },
+            onResetTileTopSheenPreset: { viewModel.resetTileTopSheenPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

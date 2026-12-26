@@ -602,6 +602,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardFrameGlowTintWithTheme: (() -> Void)?
     public let onToggleBoardFrameGlowSuppressInFocusMode: (() -> Void)?
     public let onResetBoardFrameGlowPreset: (() -> Void)?
+    public let tileDropShadowPresetSnapshot: TileDropShadowPresetSnapshot?
+    public let tileDropShadowPresetError: TileDropShadowPresetError?
+    public let onSelectTileDropShadowDepth: ((TileDropShadowDepth) -> Void)?
+    public let onToggleTileDropShadowReduceInDarkMode: (() -> Void)?
+    public let onToggleTileDropShadowHighTilesOnly: (() -> Void)?
+    public let onResetTileDropShadowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1197,6 +1203,12 @@ public struct PuzzleRootView: View {
         onToggleBoardFrameGlowTintWithTheme: (() -> Void)? = nil,
         onToggleBoardFrameGlowSuppressInFocusMode: (() -> Void)? = nil,
         onResetBoardFrameGlowPreset: (() -> Void)? = nil,
+        tileDropShadowPresetSnapshot: TileDropShadowPresetSnapshot? = nil,
+        tileDropShadowPresetError: TileDropShadowPresetError? = nil,
+        onSelectTileDropShadowDepth: ((TileDropShadowDepth) -> Void)? = nil,
+        onToggleTileDropShadowReduceInDarkMode: (() -> Void)? = nil,
+        onToggleTileDropShadowHighTilesOnly: (() -> Void)? = nil,
+        onResetTileDropShadowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1790,6 +1802,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardFrameGlowTintWithTheme = onToggleBoardFrameGlowTintWithTheme
         self.onToggleBoardFrameGlowSuppressInFocusMode = onToggleBoardFrameGlowSuppressInFocusMode
         self.onResetBoardFrameGlowPreset = onResetBoardFrameGlowPreset
+        self.tileDropShadowPresetSnapshot = tileDropShadowPresetSnapshot
+        self.tileDropShadowPresetError = tileDropShadowPresetError
+        self.onSelectTileDropShadowDepth = onSelectTileDropShadowDepth
+        self.onToggleTileDropShadowReduceInDarkMode = onToggleTileDropShadowReduceInDarkMode
+        self.onToggleTileDropShadowHighTilesOnly = onToggleTileDropShadowHighTilesOnly
+        self.onResetTileDropShadowPreset = onResetTileDropShadowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2101,6 +2119,7 @@ public struct PuzzleRootView: View {
         if boardCornerGlowPresetError != nil { count += 1 }
         if tileCornerShadePresetError != nil { count += 1 }
         if boardFrameGlowPresetError != nil { count += 1 }
+        if tileDropShadowPresetError != nil { count += 1 }
         return count
     }
 
@@ -4011,6 +4030,22 @@ public struct PuzzleRootView: View {
                     onSelectLevel: onSelectBoardFrameGlowLevel,
                     onToggleTintWithTheme: onToggleBoardFrameGlowTintWithTheme,
                     onToggleSuppressInFocusMode: onToggleBoardFrameGlowSuppressInFocusMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileDropShadowPresetError {
+                TileDropShadowPresetErrorBannerView(
+                    error: tileDropShadowPresetError,
+                    onReset: onResetTileDropShadowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileDropShadowPresetSnapshot {
+                TileDropShadowPresetCardView(
+                    snapshot: tileDropShadowPresetSnapshot,
+                    onSelectDepth: onSelectTileDropShadowDepth,
+                    onToggleReduceInDarkMode: onToggleTileDropShadowReduceInDarkMode,
+                    onToggleHighTilesOnly: onToggleTileDropShadowHighTilesOnly
                 )
                 .opacity(secondaryChromeOpacity)
             }

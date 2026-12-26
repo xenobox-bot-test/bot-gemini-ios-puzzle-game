@@ -794,6 +794,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileEdgeGlintBoostOnHighTiles: (() -> Void)?
     public let onToggleTileEdgeGlintMuteInReducedMotion: (() -> Void)?
     public let onResetTileEdgeGlintPreset: (() -> Void)?
+    public let boardOuterBevelPresetSnapshot: BoardOuterBevelPresetSnapshot?
+    public let boardOuterBevelPresetError: BoardOuterBevelPresetError?
+    public let onSelectBoardOuterBevelStyle: ((BoardOuterBevelStyle) -> Void)?
+    public let onToggleBoardOuterBevelEmphasizeInFocusMode: (() -> Void)?
+    public let onToggleBoardOuterBevelSoftenInDarkMode: (() -> Void)?
+    public let onResetBoardOuterBevelPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1581,6 +1587,12 @@ public struct PuzzleRootView: View {
         onToggleTileEdgeGlintBoostOnHighTiles: (() -> Void)? = nil,
         onToggleTileEdgeGlintMuteInReducedMotion: (() -> Void)? = nil,
         onResetTileEdgeGlintPreset: (() -> Void)? = nil,
+        boardOuterBevelPresetSnapshot: BoardOuterBevelPresetSnapshot? = nil,
+        boardOuterBevelPresetError: BoardOuterBevelPresetError? = nil,
+        onSelectBoardOuterBevelStyle: ((BoardOuterBevelStyle) -> Void)? = nil,
+        onToggleBoardOuterBevelEmphasizeInFocusMode: (() -> Void)? = nil,
+        onToggleBoardOuterBevelSoftenInDarkMode: (() -> Void)? = nil,
+        onResetBoardOuterBevelPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2366,6 +2378,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileEdgeGlintBoostOnHighTiles = onToggleTileEdgeGlintBoostOnHighTiles
         self.onToggleTileEdgeGlintMuteInReducedMotion = onToggleTileEdgeGlintMuteInReducedMotion
         self.onResetTileEdgeGlintPreset = onResetTileEdgeGlintPreset
+        self.boardOuterBevelPresetSnapshot = boardOuterBevelPresetSnapshot
+        self.boardOuterBevelPresetError = boardOuterBevelPresetError
+        self.onSelectBoardOuterBevelStyle = onSelectBoardOuterBevelStyle
+        self.onToggleBoardOuterBevelEmphasizeInFocusMode = onToggleBoardOuterBevelEmphasizeInFocusMode
+        self.onToggleBoardOuterBevelSoftenInDarkMode = onToggleBoardOuterBevelSoftenInDarkMode
+        self.onResetBoardOuterBevelPreset = onResetBoardOuterBevelPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2709,6 +2727,7 @@ public struct PuzzleRootView: View {
         if tileMatteFinishPresetError != nil { count += 1 }
         if boardRimGlowPresetError != nil { count += 1 }
         if tileEdgeGlintPresetError != nil { count += 1 }
+        if boardOuterBevelPresetError != nil { count += 1 }
         return count
     }
 
@@ -5131,6 +5150,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileEdgeGlintStyle,
                     onToggleBoostOnHighTiles: onToggleTileEdgeGlintBoostOnHighTiles,
                     onToggleMuteInReducedMotion: onToggleTileEdgeGlintMuteInReducedMotion
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterBevelPresetError {
+                BoardOuterBevelPresetErrorBannerView(
+                    error: boardOuterBevelPresetError,
+                    onReset: onResetBoardOuterBevelPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardOuterBevelPresetSnapshot {
+                BoardOuterBevelPresetCardView(
+                    snapshot: boardOuterBevelPresetSnapshot,
+                    onSelectStyle: onSelectBoardOuterBevelStyle,
+                    onToggleEmphasizeInFocusMode: onToggleBoardOuterBevelEmphasizeInFocusMode,
+                    onToggleSoftenInDarkMode: onToggleBoardOuterBevelSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

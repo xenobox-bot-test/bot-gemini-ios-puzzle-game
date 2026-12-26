@@ -60,6 +60,70 @@ final class QuickPauseResumeTests: XCTestCase {
         XCTAssertFalse(brokenController.snapshot.isPaused)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingQuickPauseResumeStore: QuickPauseResumeStore {
+            var stored: QuickPauseResumeSnapshot?
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> QuickPauseResumeSnapshot? {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: QuickPauseResumeSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+
+        let corruptedStore = FailingQuickPauseResumeStore()
+        corruptedStore.loadError = QuickPauseResumeError.corruptedData
+        let corruptedController = QuickPauseResumeController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.pause(reason: .userRequested, at: start))
+        XCTAssertNil(corruptedController.resume(at: start.addingTimeInterval(10)))
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.snapshot.isPaused)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.pause(reason: .userRequested, at: start))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingQuickPauseResumeStore()
+        let saveFailController = QuickPauseResumeController(store: saveFailStore)
+        XCTAssertTrue(saveFailController.pause(reason: .userRequested, at: start))
+        let pausedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = NSError(domain: "QuickPauseResumeTests", code: 1)
+        XCTAssertNil(saveFailController.resume(at: start.addingTimeInterval(30)))
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, pausedSnapshot)
+
+        saveFailController.reset()
+        saveFailStore.saveError = NSError(domain: "QuickPauseResumeTests", code: 2)
+        XCTAssertFalse(saveFailController.pause(reason: .appBackgrounded, at: start))
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, QuickPauseResumeSnapshot())
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testOverlayHeadlineText() {

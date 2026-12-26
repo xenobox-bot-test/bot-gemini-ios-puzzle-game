@@ -5,37 +5,34 @@ import XCTest
 final class GameplayEventEndlessAndRestReminderTests: XCTestCase {
     #if canImport(Combine) && canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
-    func testRestReminderTracksDurationOnlyWhenEnabledAndIgnoresUndo() {
-        let assembly = PuzzleGameAppAssembly(generator: SeededGenerator(seed: 8101))
+    func testRestReminderTracksDurationOnlyWhenEnabledAndIgnoresUndo() throws {
+        let gameStore = InMemoryGameStateStore()
+        let initialBoard = GameBoard(
+            cells: [
+                [0, 2, 0, 2],
+                [0, 0, 4, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0]
+            ],
+            score: 0
+        )
+        try gameStore.save(GameSession(board: initialBoard, bestScore: 0))
+
+        let assembly = PuzzleGameAppAssembly(
+            gameStore: gameStore,
+            generator: SeededGenerator(seed: 8101)
+        )
         let viewModel = assembly.gameViewModel
 
-        var disabledMoves = 0
-        for direction in [MoveDirection.left, .down, .right, .up] {
-            let before = viewModel.rootState.board
-            viewModel.send(.move(direction))
-            if viewModel.rootState.board != before {
-                disabledMoves += 1
-            }
-            if disabledMoves >= 1 {
-                break
-            }
-        }
-        XCTAssertEqual(disabledMoves, 1)
+        let beforeDisabled = viewModel.rootState.board
+        viewModel.send(.move(.left))
+        XCTAssertNotEqual(viewModel.rootState.board, beforeDisabled)
         XCTAssertEqual(viewModel.restReminderSnapshot?.continuousPlaySeconds, 0)
 
         XCTAssertTrue(assembly.setRestReminderEnabled(true))
-        var enabledMoves = 0
-        for direction in [MoveDirection.right, .up, .left, .down] {
-            let before = viewModel.rootState.board
-            viewModel.send(.move(direction))
-            if viewModel.rootState.board != before {
-                enabledMoves += 1
-            }
-            if enabledMoves >= 2 {
-                break
-            }
-        }
-        XCTAssertGreaterThanOrEqual(enabledMoves, 1)
+        let beforeEnabled = viewModel.rootState.board
+        viewModel.send(.move(.right))
+        XCTAssertNotEqual(viewModel.rootState.board, beforeEnabled)
         let recordedSeconds = viewModel.restReminderSnapshot?.continuousPlaySeconds ?? 0
         XCTAssertGreaterThan(recordedSeconds, 0)
 

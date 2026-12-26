@@ -21,6 +21,10 @@ final class GestureDeadzonePresetTests: XCTestCase {
         let edgeSafe = GestureDeadzonePresetSnapshot(minimumDistancePoints: 12, requireDirectionalLock: false, ignoreEdgeSwipes: true)
         XCTAssertFalse(edgeSafe.shouldAcceptSwipe(deltaX: 40, deltaY: 0, startedNearEdge: true))
         XCTAssertTrue(edgeSafe.shouldAcceptSwipe(deltaX: 12, deltaY: 12, startedNearEdge: false))
+        XCTAssertFalse(edgeSafe.shouldAcceptSwipe(deltaX: .nan, deltaY: 30, startedNearEdge: false))
+        XCTAssertFalse(edgeSafe.shouldAcceptSwipe(deltaX: 30, deltaY: .nan, startedNearEdge: false))
+        XCTAssertFalse(edgeSafe.shouldAcceptSwipe(deltaX: .infinity, deltaY: 0, startedNearEdge: false))
+        XCTAssertFalse(defaultSnapshot.shouldAcceptSwipe(deltaX: -.infinity, deltaY: 0))
         XCTAssertEqual(edgeSafe.statusLabel, "12pt (no edge)")
     }
 

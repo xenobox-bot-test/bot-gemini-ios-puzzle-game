@@ -23,6 +23,9 @@ public struct GestureDeadzonePresetSnapshot: Codable, Equatable, Sendable {
     }
 
     public func shouldAcceptSwipe(deltaX: Double, deltaY: Double, startedNearEdge: Bool = false) -> Bool {
+        guard deltaX.isFinite && deltaY.isFinite else {
+            return false
+        }
         if ignoreEdgeSwipes && startedNearEdge {
             return false
         }

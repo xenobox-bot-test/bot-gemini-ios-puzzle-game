@@ -56,6 +56,61 @@ final class WarmupDrillProgressTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingWarmupDrillStore: WarmupDrillStore {
+            var stored = WarmupDrillSnapshot()
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> WarmupDrillSnapshot {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: WarmupDrillSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = WarmupDrillSnapshot()
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let corruptedStore = FailingWarmupDrillStore()
+        corruptedStore.loadError = WarmupDrillError.corruptedData
+        let corruptedController = WarmupDrillController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.completeStep(.mergeCombo, dateIdentifier: "2026-12-26"))
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot, WarmupDrillSnapshot())
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.completeStep(.mergeCombo, dateIdentifier: "2026-12-26"))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingWarmupDrillStore()
+        let saveFailController = WarmupDrillController(store: saveFailStore)
+        XCTAssertTrue(saveFailController.completeStep(.mergeCombo, dateIdentifier: "2026-12-26"))
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = WarmupDrillError.saveFailed
+        XCTAssertFalse(saveFailController.completeStep(.cleanCorner, dateIdentifier: "2026-12-26"))
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardVisualStatesAndAccessibilityStrings() {

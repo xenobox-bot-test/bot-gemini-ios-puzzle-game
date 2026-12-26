@@ -150,6 +150,9 @@ public final class WarmupDrillController {
             lastError = .emptyDateIdentifier
             return false
         }
+        guard lastError != .corruptedData else {
+            return false
+        }
         let isSameDay = snapshot.activeDateIdentifier == trimmed
         let wasDailyComplete = isSameDay && snapshot.isDailyComplete
         var updatedSteps = isSameDay ? snapshot.completedSteps : Set<WarmupDrillStep>()

@@ -12,8 +12,8 @@ final class MilestoneCelebrationFocusModeTests: XCTestCase {
             )
         )
         let assembly = PuzzleGameAppAssembly(
-            generator: SeededGenerator(seed: 9301),
-            milestoneCelebrationStore: milestoneStore
+            milestoneCelebrationStore: milestoneStore,
+            generator: SeededGenerator(seed: 9301)
         )
 
         XCTAssertTrue(assembly.selectFocusModePreset(.standard))

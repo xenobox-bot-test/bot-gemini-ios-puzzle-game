@@ -303,6 +303,20 @@ public struct TileElevationShadowPresetCardView: View {
         return parts.joined(separator: ". ")
     }
 
+    public var darkFlatButtonLabel: String {
+        guard snapshot.hasShadow else {
+            return "Dark Flat: Disabled"
+        }
+        return snapshot.flattenInDarkMode ? "Dark Flat: On" : "Dark Flat: Off"
+    }
+
+    public var highTileBoostButtonLabel: String {
+        guard snapshot.hasShadow else {
+            return "High-Tile Boost: Disabled"
+        }
+        return snapshot.emphasizeHighValueTiles ? "High-Tile Boost: On" : "High-Tile Boost: Off"
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -326,11 +340,11 @@ public struct TileElevationShadowPresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleFlattenInDarkMode?() }) {
-                    Text(snapshot.flattenInDarkMode ? "Dark Flat: On" : "Dark Flat: Off")
+                    Text(darkFlatButtonLabel)
                         .font(.caption)
                 }
                 Button(action: { onToggleEmphasizeHighValueTiles?() }) {
-                    Text(snapshot.emphasizeHighValueTiles ? "High-Tile Boost: On" : "High-Tile Boost: Off")
+                    Text(highTileBoostButtonLabel)
                         .font(.caption)
                 }
             }

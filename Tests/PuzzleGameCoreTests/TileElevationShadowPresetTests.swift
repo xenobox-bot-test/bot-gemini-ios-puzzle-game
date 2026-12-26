@@ -118,13 +118,17 @@ final class TileElevationShadowPresetTests: XCTestCase {
             snapshot: TileElevationShadowPresetSnapshot(depth: .flat, flattenInDarkMode: true, emphasizeHighValueTiles: true)
         )
         XCTAssertEqual(flatCard.visualState, .grounded)
+        XCTAssertEqual(flatCard.darkFlatButtonLabel, "Dark Flat: Disabled")
+        XCTAssertEqual(flatCard.highTileBoostButtonLabel, "High-Tile Boost: Disabled")
         XCTAssertEqual(flatCard.accessibilitySummary, "Tile elevation shadow: Flat")
         _ = flatCard.body
 
         let softCard = TileElevationShadowPresetCardView(
-            snapshot: TileElevationShadowPresetSnapshot(depth: .soft)
+            snapshot: TileElevationShadowPresetSnapshot(depth: .soft, flattenInDarkMode: true, emphasizeHighValueTiles: false)
         )
         XCTAssertEqual(softCard.visualState, .subtle)
+        XCTAssertEqual(softCard.darkFlatButtonLabel, "Dark Flat: On")
+        XCTAssertEqual(softCard.highTileBoostButtonLabel, "High-Tile Boost: Off")
         _ = softCard.body
 
         var selectedDepth: TileElevationShadowOption?
@@ -137,6 +141,8 @@ final class TileElevationShadowPresetTests: XCTestCase {
             onToggleEmphasizeHighValueTiles: { toggledBoost = true }
         )
         XCTAssertEqual(deepCard.visualState, .elevated)
+        XCTAssertEqual(deepCard.darkFlatButtonLabel, "Dark Flat: On")
+        XCTAssertEqual(deepCard.highTileBoostButtonLabel, "High-Tile Boost: On")
         XCTAssertTrue(deepCard.accessibilitySummary.contains("Flattened in dark mode"))
         XCTAssertTrue(deepCard.accessibilitySummary.contains("High-value tiles emphasized"))
         deepCard.onSelectDepth?(.lifted)

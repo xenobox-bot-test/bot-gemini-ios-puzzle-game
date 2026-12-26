@@ -165,6 +165,9 @@ public final class TileDiscoveryLogController {
 
     @discardableResult
     public func record(tileValue: Int, at date: Date = Date()) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard TileDiscoveryLogSnapshot.isValidTileValue(tileValue) else {
             lastError = .invalidTileValue
             return false
@@ -187,6 +190,9 @@ public final class TileDiscoveryLogController {
 
     @discardableResult
     public func recordBoardValues(_ values: [Int], at date: Date = Date()) -> Int {
+        guard lastError != .corruptedData else {
+            return 0
+        }
         let uniqueValid = Array(Set(values.filter { TileDiscoveryLogSnapshot.isValidTileValue($0) })).sorted()
         guard !uniqueValid.isEmpty else {
             lastError = nil
@@ -223,6 +229,9 @@ public final class TileDiscoveryLogController {
     }
 
     private func persist(_ updated: TileDiscoveryLogSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
             try store.save(updated)
             snapshot = updated

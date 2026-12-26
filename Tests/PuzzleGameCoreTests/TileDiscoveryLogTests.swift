@@ -104,6 +104,64 @@ final class TileDiscoveryLogTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingTileDiscoveryLogStore: TileDiscoveryLogStore {
+            var stored = TileDiscoveryLogSnapshot()
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> TileDiscoveryLogSnapshot {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: TileDiscoveryLogSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = TileDiscoveryLogSnapshot()
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+
+        let corruptedStore = FailingTileDiscoveryLogStore()
+        corruptedStore.loadError = TileDiscoveryLogError.corruptedData
+        let corruptedController = TileDiscoveryLogController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.record(tileValue: 64, at: now))
+        XCTAssertEqual(corruptedController.recordBoardValues([2, 4, 8], at: now), 0)
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot, TileDiscoveryLogSnapshot())
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.record(tileValue: 64, at: now))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingTileDiscoveryLogStore()
+        let saveFailController = TileDiscoveryLogController(store: saveFailStore)
+        XCTAssertTrue(saveFailController.record(tileValue: 32, at: now))
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = TileDiscoveryLogError.saveFailed
+        XCTAssertFalse(saveFailController.record(tileValue: 64, at: now))
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStateAndAccessibilitySummary() {

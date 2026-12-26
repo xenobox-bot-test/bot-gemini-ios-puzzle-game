@@ -318,6 +318,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardAccentGlowPresetError: BoardAccentGlowPresetError?
     @Published public private(set) var boardMatBorderPresetSnapshot: BoardMatBorderPresetSnapshot?
     @Published public private(set) var lastBoardMatBorderPresetError: BoardMatBorderPresetError?
+    @Published public private(set) var tileEdgeFadePresetSnapshot: TileEdgeFadePresetSnapshot?
+    @Published public private(set) var lastTileEdgeFadePresetError: TileEdgeFadePresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -478,6 +480,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileSubtleRimPresetController: TileSubtleRimPresetController?
     public let boardAccentGlowPresetController: BoardAccentGlowPresetController?
     public let boardMatBorderPresetController: BoardMatBorderPresetController?
+    public let tileEdgeFadePresetController: TileEdgeFadePresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -758,7 +761,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardEdgeShadowPresetController: BoardEdgeShadowPresetController? = nil,
         tileSubtleRimPresetController: TileSubtleRimPresetController? = nil,
         boardAccentGlowPresetController: BoardAccentGlowPresetController? = nil,
-        boardMatBorderPresetController: BoardMatBorderPresetController? = nil
+        boardMatBorderPresetController: BoardMatBorderPresetController? = nil,
+        tileEdgeFadePresetController: TileEdgeFadePresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1218,6 +1222,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardMatBorderPresetController = boardMatBorderPresetController
         self.boardMatBorderPresetSnapshot = boardMatBorderPresetController?.snapshot
         self.lastBoardMatBorderPresetError = boardMatBorderPresetController?.lastError
+        self.tileEdgeFadePresetController = tileEdgeFadePresetController
+        self.tileEdgeFadePresetSnapshot = tileEdgeFadePresetController?.snapshot
+        self.lastTileEdgeFadePresetError = tileEdgeFadePresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -5837,6 +5844,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardMatBorderPresetError = boardMatBorderPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileEdgeFadeStyle(_ style: TileEdgeFadeStyle) -> Bool {
+        let didSelect = tileEdgeFadePresetController?.selectStyle(style) ?? false
+        tileEdgeFadePresetSnapshot = tileEdgeFadePresetController?.snapshot
+        lastTileEdgeFadePresetError = tileEdgeFadePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileEdgeFadeSoftenLowTiles(_ enabled: Bool) -> Bool {
+        let didUpdate = tileEdgeFadePresetController?.setSoftenLowTiles(enabled) ?? false
+        tileEdgeFadePresetSnapshot = tileEdgeFadePresetController?.snapshot
+        lastTileEdgeFadePresetError = tileEdgeFadePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileEdgeFadeReduceWhenPaused(_ enabled: Bool) -> Bool {
+        let didUpdate = tileEdgeFadePresetController?.setReduceWhenPaused(enabled) ?? false
+        tileEdgeFadePresetSnapshot = tileEdgeFadePresetController?.snapshot
+        lastTileEdgeFadePresetError = tileEdgeFadePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileEdgeFadePreset() {
+        tileEdgeFadePresetController?.reset()
+        tileEdgeFadePresetSnapshot = tileEdgeFadePresetController?.snapshot
+        lastTileEdgeFadePresetError = tileEdgeFadePresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -7032,6 +7069,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardMatBorderExpandOnLargeBoard: { let current = viewModel.boardMatBorderPresetSnapshot?.expandOnLargeBoard ?? true; _ = viewModel.setBoardMatBorderExpandOnLargeBoard(!current) },
             onToggleBoardMatBorderMuteInDarkMode: { let current = viewModel.boardMatBorderPresetSnapshot?.muteInDarkMode ?? true; _ = viewModel.setBoardMatBorderMuteInDarkMode(!current) },
             onResetBoardMatBorderPreset: { viewModel.resetBoardMatBorderPreset() },
+            tileEdgeFadePresetSnapshot: viewModel.tileEdgeFadePresetSnapshot,
+            tileEdgeFadePresetError: viewModel.lastTileEdgeFadePresetError,
+            onSelectTileEdgeFadeStyle: { _ = viewModel.selectTileEdgeFadeStyle($0) },
+            onToggleTileEdgeFadeSoftenLowTiles: { let current = viewModel.tileEdgeFadePresetSnapshot?.softenLowTiles ?? true; _ = viewModel.setTileEdgeFadeSoftenLowTiles(!current) },
+            onToggleTileEdgeFadeReduceWhenPaused: { let current = viewModel.tileEdgeFadePresetSnapshot?.reduceWhenPaused ?? true; _ = viewModel.setTileEdgeFadeReduceWhenPaused(!current) },
+            onResetTileEdgeFadePreset: { viewModel.resetTileEdgeFadePreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

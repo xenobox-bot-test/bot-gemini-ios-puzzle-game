@@ -148,6 +148,9 @@ public final class EndlessScoreGoalController {
 
     @discardableResult
     public func selectTarget(_ target: EndlessScoreTarget) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = EndlessScoreGoalSnapshot(
             target: target,
             bestEndlessScore: snapshot.bestEndlessScore,
@@ -158,6 +161,9 @@ public final class EndlessScoreGoalController {
 
     @discardableResult
     public func recordEndlessScore(_ score: Int) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard score >= 0 else {
             lastError = .invalidScore
             return false

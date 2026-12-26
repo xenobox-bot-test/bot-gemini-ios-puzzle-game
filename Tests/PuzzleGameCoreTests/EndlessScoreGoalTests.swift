@@ -84,9 +84,51 @@ final class EndlessScoreGoalTests: XCTestCase {
         let controller = EndlessScoreGoalController(store: store)
         XCTAssertEqual(controller.lastError, .corruptedData)
         XCTAssertEqual(controller.snapshot, EndlessScoreGoalSnapshot())
+        XCTAssertFalse(controller.selectTarget(.fiftyThousand))
+        XCTAssertFalse(controller.recordEndlessScore(10_000))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(defaults.data(forKey: key), Data("not-json".utf8))
 
         controller.reset()
         XCTAssertNil(controller.lastError)
+    }
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveEndlessScoreGoalStore: EndlessScoreGoalStore {
+            private(set) var clearCount = 0
+            var errorToThrow: Error = EndlessScoreGoalError.saveFailed
+            private let snapshot = EndlessScoreGoalSnapshot()
+
+            func load() throws -> EndlessScoreGoalSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: EndlessScoreGoalSnapshot) throws {
+                throw errorToThrow
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveEndlessScoreGoalStore()
+        let controller = EndlessScoreGoalController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectTarget(.fiftyThousand))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        store.errorToThrow = NSError(domain: "EndlessScoreGoalTests", code: 1)
+        XCTAssertFalse(controller.recordEndlessScore(30_000))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, EndlessScoreGoalSnapshot())
     }
 
     #if canImport(SwiftUI)

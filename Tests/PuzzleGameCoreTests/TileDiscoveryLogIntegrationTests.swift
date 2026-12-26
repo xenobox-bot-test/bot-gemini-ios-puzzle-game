@@ -34,7 +34,12 @@ final class TileDiscoveryLogIntegrationTests: XCTestCase {
     }
 
     @available(macOS 11.0, iOS 14.0, *)
-    func testCorruptedFileBackedStoreSurfacesErrorAndRecoversViaRootViewReset() {
+    func testCorruptedFileBackedStoreSurfacesErrorAndRecoversViaRootViewReset() throws {
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("TileDiscoveryLogIntegrationTests.\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
         let suiteName = "TileDiscoveryLogIntegrationTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
@@ -42,7 +47,11 @@ final class TileDiscoveryLogIntegrationTests: XCTestCase {
         let key = "puzzle_game.tile_discovery_log.v1"
         defaults.set(Data("corrupt-json".utf8), forKey: key)
 
-        let assembly = PuzzleGameAppAssembly.makeFileBacked(userDefaults: defaults)
+        let assembly = PuzzleGameAppAssembly.makeFileBacked(
+            directoryURL: tempDir,
+            generator: SeededGenerator(seed: 9402),
+            userDefaults: defaults
+        )
         XCTAssertEqual(assembly.lastTileDiscoveryLogError, .corruptedData)
 
         let rootView = assembly.makeScreen().makeRootView()

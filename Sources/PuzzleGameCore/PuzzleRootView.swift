@@ -210,6 +210,33 @@ public struct PuzzleRootView: View {
     public let onToggleQuickRestartGuardEnabled: (() -> Void)?
     public let onSelectQuickRestartGuardThreshold: ((Int) -> Void)?
     public let onResetQuickRestartGuard: (() -> Void)?
+    public let mergeChainGoalSnapshot: MergeChainGoalSnapshot?
+    public let mergeChainGoalError: MergeChainGoalError?
+    public let onToggleMergeChainGoalEnabled: (() -> Void)?
+    public let onSelectMergeChainGoalTarget: ((Int) -> Void)?
+    public let onResetMergeChainGoal: (() -> Void)?
+    public let boardContrastPresetSnapshot: BoardContrastPresetSnapshot?
+    public let boardContrastPresetError: BoardContrastPresetError?
+    public let onSelectBoardContrastLevel: ((BoardContrastLevel) -> Void)?
+    public let onToggleBoardContrastBoldLabels: (() -> Void)?
+    public let onToggleBoardContrastOutlineEmptyCells: (() -> Void)?
+    public let onResetBoardContrastPreset: (() -> Void)?
+    public let touchTargetSizePreferenceSnapshot: TouchTargetSizePreferenceSnapshot?
+    public let touchTargetSizePreferenceError: TouchTargetSizePreferenceError?
+    public let onSelectTouchTargetSizeOption: ((TouchTargetSizeOption) -> Void)?
+    public let onToggleTouchTargetExpandMargins: (() -> Void)?
+    public let onResetTouchTargetSizePreference: (() -> Void)?
+    public let scorePopupStyleSnapshot: ScorePopupStyleSnapshot?
+    public let scorePopupStyleError: ScorePopupStyleError?
+    public let onSelectScorePopupStyle: ((ScorePopupStyleOption) -> Void)?
+    public let onSelectScorePopupMinimumPoints: ((Int) -> Void)?
+    public let onToggleScorePopupPlusSign: (() -> Void)?
+    public let onResetScorePopupStyle: (() -> Void)?
+    public let autoSaveIntervalPreferenceSnapshot: AutoSaveIntervalPreferenceSnapshot?
+    public let autoSaveIntervalPreferenceError: AutoSaveIntervalPreferenceError?
+    public let onSelectAutoSaveInterval: ((AutoSaveIntervalOption) -> Void)?
+    public let onToggleAutoSaveOnBackground: (() -> Void)?
+    public let onResetAutoSaveIntervalPreference: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -413,6 +440,33 @@ public struct PuzzleRootView: View {
         onToggleQuickRestartGuardEnabled: (() -> Void)? = nil,
         onSelectQuickRestartGuardThreshold: ((Int) -> Void)? = nil,
         onResetQuickRestartGuard: (() -> Void)? = nil,
+        mergeChainGoalSnapshot: MergeChainGoalSnapshot? = nil,
+        mergeChainGoalError: MergeChainGoalError? = nil,
+        onToggleMergeChainGoalEnabled: (() -> Void)? = nil,
+        onSelectMergeChainGoalTarget: ((Int) -> Void)? = nil,
+        onResetMergeChainGoal: (() -> Void)? = nil,
+        boardContrastPresetSnapshot: BoardContrastPresetSnapshot? = nil,
+        boardContrastPresetError: BoardContrastPresetError? = nil,
+        onSelectBoardContrastLevel: ((BoardContrastLevel) -> Void)? = nil,
+        onToggleBoardContrastBoldLabels: (() -> Void)? = nil,
+        onToggleBoardContrastOutlineEmptyCells: (() -> Void)? = nil,
+        onResetBoardContrastPreset: (() -> Void)? = nil,
+        touchTargetSizePreferenceSnapshot: TouchTargetSizePreferenceSnapshot? = nil,
+        touchTargetSizePreferenceError: TouchTargetSizePreferenceError? = nil,
+        onSelectTouchTargetSizeOption: ((TouchTargetSizeOption) -> Void)? = nil,
+        onToggleTouchTargetExpandMargins: (() -> Void)? = nil,
+        onResetTouchTargetSizePreference: (() -> Void)? = nil,
+        scorePopupStyleSnapshot: ScorePopupStyleSnapshot? = nil,
+        scorePopupStyleError: ScorePopupStyleError? = nil,
+        onSelectScorePopupStyle: ((ScorePopupStyleOption) -> Void)? = nil,
+        onSelectScorePopupMinimumPoints: ((Int) -> Void)? = nil,
+        onToggleScorePopupPlusSign: (() -> Void)? = nil,
+        onResetScorePopupStyle: (() -> Void)? = nil,
+        autoSaveIntervalPreferenceSnapshot: AutoSaveIntervalPreferenceSnapshot? = nil,
+        autoSaveIntervalPreferenceError: AutoSaveIntervalPreferenceError? = nil,
+        onSelectAutoSaveInterval: ((AutoSaveIntervalOption) -> Void)? = nil,
+        onToggleAutoSaveOnBackground: (() -> Void)? = nil,
+        onResetAutoSaveIntervalPreference: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -614,6 +668,33 @@ public struct PuzzleRootView: View {
         self.onToggleQuickRestartGuardEnabled = onToggleQuickRestartGuardEnabled
         self.onSelectQuickRestartGuardThreshold = onSelectQuickRestartGuardThreshold
         self.onResetQuickRestartGuard = onResetQuickRestartGuard
+        self.mergeChainGoalSnapshot = mergeChainGoalSnapshot
+        self.mergeChainGoalError = mergeChainGoalError
+        self.onToggleMergeChainGoalEnabled = onToggleMergeChainGoalEnabled
+        self.onSelectMergeChainGoalTarget = onSelectMergeChainGoalTarget
+        self.onResetMergeChainGoal = onResetMergeChainGoal
+        self.boardContrastPresetSnapshot = boardContrastPresetSnapshot
+        self.boardContrastPresetError = boardContrastPresetError
+        self.onSelectBoardContrastLevel = onSelectBoardContrastLevel
+        self.onToggleBoardContrastBoldLabels = onToggleBoardContrastBoldLabels
+        self.onToggleBoardContrastOutlineEmptyCells = onToggleBoardContrastOutlineEmptyCells
+        self.onResetBoardContrastPreset = onResetBoardContrastPreset
+        self.touchTargetSizePreferenceSnapshot = touchTargetSizePreferenceSnapshot
+        self.touchTargetSizePreferenceError = touchTargetSizePreferenceError
+        self.onSelectTouchTargetSizeOption = onSelectTouchTargetSizeOption
+        self.onToggleTouchTargetExpandMargins = onToggleTouchTargetExpandMargins
+        self.onResetTouchTargetSizePreference = onResetTouchTargetSizePreference
+        self.scorePopupStyleSnapshot = scorePopupStyleSnapshot
+        self.scorePopupStyleError = scorePopupStyleError
+        self.onSelectScorePopupStyle = onSelectScorePopupStyle
+        self.onSelectScorePopupMinimumPoints = onSelectScorePopupMinimumPoints
+        self.onToggleScorePopupPlusSign = onToggleScorePopupPlusSign
+        self.onResetScorePopupStyle = onResetScorePopupStyle
+        self.autoSaveIntervalPreferenceSnapshot = autoSaveIntervalPreferenceSnapshot
+        self.autoSaveIntervalPreferenceError = autoSaveIntervalPreferenceError
+        self.onSelectAutoSaveInterval = onSelectAutoSaveInterval
+        self.onToggleAutoSaveOnBackground = onToggleAutoSaveOnBackground
+        self.onResetAutoSaveIntervalPreference = onResetAutoSaveIntervalPreference
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -859,6 +940,11 @@ public struct PuzzleRootView: View {
         if boardRotationHintError != nil { count += 1 }
         if sessionTimerModeError != nil { count += 1 }
         if quickRestartGuardError != nil { count += 1 }
+        if mergeChainGoalError != nil { count += 1 }
+        if boardContrastPresetError != nil { count += 1 }
+        if touchTargetSizePreferenceError != nil { count += 1 }
+        if scorePopupStyleError != nil { count += 1 }
+        if autoSaveIntervalPreferenceError != nil { count += 1 }
         return count
     }
 
@@ -1783,6 +1869,78 @@ public struct PuzzleRootView: View {
                     snapshot: quickRestartGuardSnapshot,
                     onToggleEnabled: onToggleQuickRestartGuardEnabled,
                     onSelectThreshold: onSelectQuickRestartGuardThreshold
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let mergeChainGoalError {
+                MergeChainGoalErrorBannerView(
+                    error: mergeChainGoalError,
+                    onReset: onResetMergeChainGoal
+                )
+            }
+            if let mergeChainGoalSnapshot {
+                MergeChainGoalCardView(
+                    snapshot: mergeChainGoalSnapshot,
+                    onToggleEnabled: onToggleMergeChainGoalEnabled,
+                    onSelectTarget: onSelectMergeChainGoalTarget
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardContrastPresetError {
+                BoardContrastPresetErrorBannerView(
+                    error: boardContrastPresetError,
+                    onReset: onResetBoardContrastPreset
+                )
+            }
+            if let boardContrastPresetSnapshot {
+                BoardContrastPresetCardView(
+                    snapshot: boardContrastPresetSnapshot,
+                    onSelectLevel: onSelectBoardContrastLevel,
+                    onToggleBoldLabels: onToggleBoardContrastBoldLabels,
+                    onToggleOutlineEmptyCells: onToggleBoardContrastOutlineEmptyCells
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let touchTargetSizePreferenceError {
+                TouchTargetSizePreferenceErrorBannerView(
+                    error: touchTargetSizePreferenceError,
+                    onReset: onResetTouchTargetSizePreference
+                )
+            }
+            if let touchTargetSizePreferenceSnapshot {
+                TouchTargetSizePreferenceCardView(
+                    snapshot: touchTargetSizePreferenceSnapshot,
+                    onSelectOption: onSelectTouchTargetSizeOption,
+                    onToggleExpandMargins: onToggleTouchTargetExpandMargins
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let scorePopupStyleError {
+                ScorePopupStyleErrorBannerView(
+                    error: scorePopupStyleError,
+                    onReset: onResetScorePopupStyle
+                )
+            }
+            if let scorePopupStyleSnapshot {
+                ScorePopupStyleCardView(
+                    snapshot: scorePopupStyleSnapshot,
+                    onSelectStyle: onSelectScorePopupStyle,
+                    onSelectMinimumPoints: onSelectScorePopupMinimumPoints,
+                    onTogglePlusSign: onToggleScorePopupPlusSign
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let autoSaveIntervalPreferenceError {
+                AutoSaveIntervalPreferenceErrorBannerView(
+                    error: autoSaveIntervalPreferenceError,
+                    onReset: onResetAutoSaveIntervalPreference
+                )
+            }
+            if let autoSaveIntervalPreferenceSnapshot {
+                AutoSaveIntervalPreferenceCardView(
+                    snapshot: autoSaveIntervalPreferenceSnapshot,
+                    onSelectInterval: onSelectAutoSaveInterval,
+                    onToggleSaveOnBackground: onToggleAutoSaveOnBackground
                 )
                 .opacity(secondaryChromeOpacity)
             }

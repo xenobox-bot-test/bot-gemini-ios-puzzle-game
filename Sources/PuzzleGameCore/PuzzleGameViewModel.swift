@@ -106,6 +106,16 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastSessionTimerModeError: SessionTimerModeError?
     @Published public private(set) var quickRestartGuardSnapshot: QuickRestartGuardSnapshot?
     @Published public private(set) var lastQuickRestartGuardError: QuickRestartGuardError?
+    @Published public private(set) var mergeChainGoalSnapshot: MergeChainGoalSnapshot?
+    @Published public private(set) var lastMergeChainGoalError: MergeChainGoalError?
+    @Published public private(set) var boardContrastPresetSnapshot: BoardContrastPresetSnapshot?
+    @Published public private(set) var lastBoardContrastPresetError: BoardContrastPresetError?
+    @Published public private(set) var touchTargetSizePreferenceSnapshot: TouchTargetSizePreferenceSnapshot?
+    @Published public private(set) var lastTouchTargetSizePreferenceError: TouchTargetSizePreferenceError?
+    @Published public private(set) var scorePopupStyleSnapshot: ScorePopupStyleSnapshot?
+    @Published public private(set) var lastScorePopupStyleError: ScorePopupStyleError?
+    @Published public private(set) var autoSaveIntervalPreferenceSnapshot: AutoSaveIntervalPreferenceSnapshot?
+    @Published public private(set) var lastAutoSaveIntervalPreferenceError: AutoSaveIntervalPreferenceError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -160,6 +170,11 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardRotationHintController: BoardRotationHintController?
     public let sessionTimerModeController: SessionTimerModeController?
     public let quickRestartGuardController: QuickRestartGuardController?
+    public let mergeChainGoalController: MergeChainGoalController?
+    public let boardContrastPresetController: BoardContrastPresetController?
+    public let touchTargetSizePreferenceController: TouchTargetSizePreferenceController?
+    public let scorePopupStyleController: ScorePopupStyleController?
+    public let autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -334,7 +349,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController? = nil,
         boardRotationHintController: BoardRotationHintController? = nil,
         sessionTimerModeController: SessionTimerModeController? = nil,
-        quickRestartGuardController: QuickRestartGuardController? = nil
+        quickRestartGuardController: QuickRestartGuardController? = nil,
+        mergeChainGoalController: MergeChainGoalController? = nil,
+        boardContrastPresetController: BoardContrastPresetController? = nil,
+        touchTargetSizePreferenceController: TouchTargetSizePreferenceController? = nil,
+        scorePopupStyleController: ScorePopupStyleController? = nil,
+        autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -476,6 +496,21 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.quickRestartGuardController = quickRestartGuardController
         self.quickRestartGuardSnapshot = quickRestartGuardController?.snapshot
         self.lastQuickRestartGuardError = quickRestartGuardController?.lastError
+        self.mergeChainGoalController = mergeChainGoalController
+        self.mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        self.lastMergeChainGoalError = mergeChainGoalController?.lastError
+        self.boardContrastPresetController = boardContrastPresetController
+        self.boardContrastPresetSnapshot = boardContrastPresetController?.snapshot
+        self.lastBoardContrastPresetError = boardContrastPresetController?.lastError
+        self.touchTargetSizePreferenceController = touchTargetSizePreferenceController
+        self.touchTargetSizePreferenceSnapshot = touchTargetSizePreferenceController?.snapshot
+        self.lastTouchTargetSizePreferenceError = touchTargetSizePreferenceController?.lastError
+        self.scorePopupStyleController = scorePopupStyleController
+        self.scorePopupStyleSnapshot = scorePopupStyleController?.snapshot
+        self.lastScorePopupStyleError = scorePopupStyleController?.lastError
+        self.autoSaveIntervalPreferenceController = autoSaveIntervalPreferenceController
+        self.autoSaveIntervalPreferenceSnapshot = autoSaveIntervalPreferenceController?.snapshot
+        self.lastAutoSaveIntervalPreferenceError = autoSaveIntervalPreferenceController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1911,6 +1946,148 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastQuickRestartGuardError = quickRestartGuardController?.lastError
     }
 
+    @discardableResult
+    public func setMergeChainGoalEnabled(_ isEnabled: Bool) -> Bool {
+        let didUpdate = mergeChainGoalController?.setEnabled(isEnabled) ?? false
+        mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        lastMergeChainGoalError = mergeChainGoalController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setMergeChainGoalTarget(_ target: Int) -> Bool {
+        let didUpdate = mergeChainGoalController?.setTargetChainLength(target) ?? false
+        mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        lastMergeChainGoalError = mergeChainGoalController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func recordMergeChain(_ length: Int) -> Bool {
+        let didRecord = mergeChainGoalController?.recordChain(length) ?? false
+        mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        lastMergeChainGoalError = mergeChainGoalController?.lastError
+        return didRecord
+    }
+
+    @discardableResult
+    public func resetMergeChainSessionProgress() -> Bool {
+        let didReset = mergeChainGoalController?.resetSessionProgress() ?? false
+        mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        lastMergeChainGoalError = mergeChainGoalController?.lastError
+        return didReset
+    }
+
+    public func resetMergeChainGoal() {
+        mergeChainGoalController?.reset()
+        mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        lastMergeChainGoalError = mergeChainGoalController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardContrastLevel(_ level: BoardContrastLevel) -> Bool {
+        let didSelect = boardContrastPresetController?.selectLevel(level) ?? false
+        boardContrastPresetSnapshot = boardContrastPresetController?.snapshot
+        lastBoardContrastPresetError = boardContrastPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardContrastBoldTileLabels(_ bold: Bool) -> Bool {
+        let didUpdate = boardContrastPresetController?.setBoldTileLabels(bold) ?? false
+        boardContrastPresetSnapshot = boardContrastPresetController?.snapshot
+        lastBoardContrastPresetError = boardContrastPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardContrastOutlineEmptyCells(_ outline: Bool) -> Bool {
+        let didUpdate = boardContrastPresetController?.setOutlineEmptyCells(outline) ?? false
+        boardContrastPresetSnapshot = boardContrastPresetController?.snapshot
+        lastBoardContrastPresetError = boardContrastPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardContrastPreset() {
+        boardContrastPresetController?.reset()
+        boardContrastPresetSnapshot = boardContrastPresetController?.snapshot
+        lastBoardContrastPresetError = boardContrastPresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectTouchTargetSizeOption(_ option: TouchTargetSizeOption) -> Bool {
+        let didSelect = touchTargetSizePreferenceController?.selectSizeOption(option) ?? false
+        touchTargetSizePreferenceSnapshot = touchTargetSizePreferenceController?.snapshot
+        lastTouchTargetSizePreferenceError = touchTargetSizePreferenceController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTouchTargetExpandSwipeMargins(_ expand: Bool) -> Bool {
+        let didUpdate = touchTargetSizePreferenceController?.setExpandSwipeMargins(expand) ?? false
+        touchTargetSizePreferenceSnapshot = touchTargetSizePreferenceController?.snapshot
+        lastTouchTargetSizePreferenceError = touchTargetSizePreferenceController?.lastError
+        return didUpdate
+    }
+
+    public func resetTouchTargetSizePreference() {
+        touchTargetSizePreferenceController?.reset()
+        touchTargetSizePreferenceSnapshot = touchTargetSizePreferenceController?.snapshot
+        lastTouchTargetSizePreferenceError = touchTargetSizePreferenceController?.lastError
+    }
+
+    @discardableResult
+    public func selectScorePopupStyle(_ style: ScorePopupStyleOption) -> Bool {
+        let didSelect = scorePopupStyleController?.selectStyle(style) ?? false
+        scorePopupStyleSnapshot = scorePopupStyleController?.snapshot
+        lastScorePopupStyleError = scorePopupStyleController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setScorePopupMinimumPoints(_ points: Int) -> Bool {
+        let didUpdate = scorePopupStyleController?.setMinimumPointsToShow(points) ?? false
+        scorePopupStyleSnapshot = scorePopupStyleController?.snapshot
+        lastScorePopupStyleError = scorePopupStyleController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setScorePopupShowPlusSign(_ show: Bool) -> Bool {
+        let didUpdate = scorePopupStyleController?.setShowPlusSign(show) ?? false
+        scorePopupStyleSnapshot = scorePopupStyleController?.snapshot
+        lastScorePopupStyleError = scorePopupStyleController?.lastError
+        return didUpdate
+    }
+
+    public func resetScorePopupStyle() {
+        scorePopupStyleController?.reset()
+        scorePopupStyleSnapshot = scorePopupStyleController?.snapshot
+        lastScorePopupStyleError = scorePopupStyleController?.lastError
+    }
+
+    @discardableResult
+    public func selectAutoSaveInterval(_ interval: AutoSaveIntervalOption) -> Bool {
+        let didSelect = autoSaveIntervalPreferenceController?.selectInterval(interval) ?? false
+        autoSaveIntervalPreferenceSnapshot = autoSaveIntervalPreferenceController?.snapshot
+        lastAutoSaveIntervalPreferenceError = autoSaveIntervalPreferenceController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setAutoSaveOnBackground(_ enabled: Bool) -> Bool {
+        let didUpdate = autoSaveIntervalPreferenceController?.setSaveOnBackground(enabled) ?? false
+        autoSaveIntervalPreferenceSnapshot = autoSaveIntervalPreferenceController?.snapshot
+        lastAutoSaveIntervalPreferenceError = autoSaveIntervalPreferenceController?.lastError
+        return didUpdate
+    }
+
+    public func resetAutoSaveIntervalPreference() {
+        autoSaveIntervalPreferenceController?.reset()
+        autoSaveIntervalPreferenceSnapshot = autoSaveIntervalPreferenceController?.snapshot
+        lastAutoSaveIntervalPreferenceError = autoSaveIntervalPreferenceController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2474,6 +2651,33 @@ public struct PuzzleGameScreen: View {
             onToggleQuickRestartGuardEnabled: { let current = viewModel.quickRestartGuardSnapshot?.isEnabled ?? true; _ = viewModel.setQuickRestartGuardEnabled(!current) },
             onSelectQuickRestartGuardThreshold: { _ = viewModel.setQuickRestartGuardMinimumScoreThreshold($0) },
             onResetQuickRestartGuard: { viewModel.resetQuickRestartGuard() },
+            mergeChainGoalSnapshot: viewModel.mergeChainGoalSnapshot,
+            mergeChainGoalError: viewModel.lastMergeChainGoalError,
+            onToggleMergeChainGoalEnabled: { let current = viewModel.mergeChainGoalSnapshot?.isEnabled ?? true; _ = viewModel.setMergeChainGoalEnabled(!current) },
+            onSelectMergeChainGoalTarget: { _ = viewModel.setMergeChainGoalTarget($0) },
+            onResetMergeChainGoal: { viewModel.resetMergeChainGoal() },
+            boardContrastPresetSnapshot: viewModel.boardContrastPresetSnapshot,
+            boardContrastPresetError: viewModel.lastBoardContrastPresetError,
+            onSelectBoardContrastLevel: { _ = viewModel.selectBoardContrastLevel($0) },
+            onToggleBoardContrastBoldLabels: { let current = viewModel.boardContrastPresetSnapshot?.boldTileLabels ?? false; _ = viewModel.setBoardContrastBoldTileLabels(!current) },
+            onToggleBoardContrastOutlineEmptyCells: { let current = viewModel.boardContrastPresetSnapshot?.outlineEmptyCells ?? false; _ = viewModel.setBoardContrastOutlineEmptyCells(!current) },
+            onResetBoardContrastPreset: { viewModel.resetBoardContrastPreset() },
+            touchTargetSizePreferenceSnapshot: viewModel.touchTargetSizePreferenceSnapshot,
+            touchTargetSizePreferenceError: viewModel.lastTouchTargetSizePreferenceError,
+            onSelectTouchTargetSizeOption: { _ = viewModel.selectTouchTargetSizeOption($0) },
+            onToggleTouchTargetExpandMargins: { let current = viewModel.touchTargetSizePreferenceSnapshot?.expandSwipeMargins ?? false; _ = viewModel.setTouchTargetExpandSwipeMargins(!current) },
+            onResetTouchTargetSizePreference: { viewModel.resetTouchTargetSizePreference() },
+            scorePopupStyleSnapshot: viewModel.scorePopupStyleSnapshot,
+            scorePopupStyleError: viewModel.lastScorePopupStyleError,
+            onSelectScorePopupStyle: { _ = viewModel.selectScorePopupStyle($0) },
+            onSelectScorePopupMinimumPoints: { _ = viewModel.setScorePopupMinimumPoints($0) },
+            onToggleScorePopupPlusSign: { let current = viewModel.scorePopupStyleSnapshot?.showPlusSign ?? true; _ = viewModel.setScorePopupShowPlusSign(!current) },
+            onResetScorePopupStyle: { viewModel.resetScorePopupStyle() },
+            autoSaveIntervalPreferenceSnapshot: viewModel.autoSaveIntervalPreferenceSnapshot,
+            autoSaveIntervalPreferenceError: viewModel.lastAutoSaveIntervalPreferenceError,
+            onSelectAutoSaveInterval: { _ = viewModel.selectAutoSaveInterval($0) },
+            onToggleAutoSaveOnBackground: { let current = viewModel.autoSaveIntervalPreferenceSnapshot?.saveOnBackground ?? true; _ = viewModel.setAutoSaveOnBackground(!current) },
+            onResetAutoSaveIntervalPreference: { viewModel.resetAutoSaveIntervalPreference() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

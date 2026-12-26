@@ -416,6 +416,18 @@ public struct PuzzleRootView: View {
     public let onToggleTileShimmerPauseForReduceMotion: (() -> Void)?
     public let onToggleTileShimmerHighlightMergedOnly: (() -> Void)?
     public let onResetTileShimmerEffectPreset: (() -> Void)?
+    public let boardBorderStylePresetSnapshot: BoardBorderStylePresetSnapshot?
+    public let boardBorderStylePresetError: BoardBorderStylePresetError?
+    public let onSelectBoardBorderStyle: ((BoardBorderStyleOption) -> Void)?
+    public let onToggleBoardBorderAdaptToHighContrast: (() -> Void)?
+    public let onToggleBoardBorderMatchBoardThemeTint: (() -> Void)?
+    public let onResetBoardBorderStylePreset: (() -> Void)?
+    public let tileElevationShadowPresetSnapshot: TileElevationShadowPresetSnapshot?
+    public let tileElevationShadowPresetError: TileElevationShadowPresetError?
+    public let onSelectTileElevationShadowDepth: ((TileElevationShadowOption) -> Void)?
+    public let onToggleTileElevationShadowFlattenInDarkMode: (() -> Void)?
+    public let onToggleTileElevationShadowEmphasizeHighValueTiles: (() -> Void)?
+    public let onResetTileElevationShadowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -825,6 +837,18 @@ public struct PuzzleRootView: View {
         onToggleTileShimmerPauseForReduceMotion: (() -> Void)? = nil,
         onToggleTileShimmerHighlightMergedOnly: (() -> Void)? = nil,
         onResetTileShimmerEffectPreset: (() -> Void)? = nil,
+        boardBorderStylePresetSnapshot: BoardBorderStylePresetSnapshot? = nil,
+        boardBorderStylePresetError: BoardBorderStylePresetError? = nil,
+        onSelectBoardBorderStyle: ((BoardBorderStyleOption) -> Void)? = nil,
+        onToggleBoardBorderAdaptToHighContrast: (() -> Void)? = nil,
+        onToggleBoardBorderMatchBoardThemeTint: (() -> Void)? = nil,
+        onResetBoardBorderStylePreset: (() -> Void)? = nil,
+        tileElevationShadowPresetSnapshot: TileElevationShadowPresetSnapshot? = nil,
+        tileElevationShadowPresetError: TileElevationShadowPresetError? = nil,
+        onSelectTileElevationShadowDepth: ((TileElevationShadowOption) -> Void)? = nil,
+        onToggleTileElevationShadowFlattenInDarkMode: (() -> Void)? = nil,
+        onToggleTileElevationShadowEmphasizeHighValueTiles: (() -> Void)? = nil,
+        onResetTileElevationShadowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1232,6 +1256,18 @@ public struct PuzzleRootView: View {
         self.onToggleTileShimmerPauseForReduceMotion = onToggleTileShimmerPauseForReduceMotion
         self.onToggleTileShimmerHighlightMergedOnly = onToggleTileShimmerHighlightMergedOnly
         self.onResetTileShimmerEffectPreset = onResetTileShimmerEffectPreset
+        self.boardBorderStylePresetSnapshot = boardBorderStylePresetSnapshot
+        self.boardBorderStylePresetError = boardBorderStylePresetError
+        self.onSelectBoardBorderStyle = onSelectBoardBorderStyle
+        self.onToggleBoardBorderAdaptToHighContrast = onToggleBoardBorderAdaptToHighContrast
+        self.onToggleBoardBorderMatchBoardThemeTint = onToggleBoardBorderMatchBoardThemeTint
+        self.onResetBoardBorderStylePreset = onResetBoardBorderStylePreset
+        self.tileElevationShadowPresetSnapshot = tileElevationShadowPresetSnapshot
+        self.tileElevationShadowPresetError = tileElevationShadowPresetError
+        self.onSelectTileElevationShadowDepth = onSelectTileElevationShadowDepth
+        self.onToggleTileElevationShadowFlattenInDarkMode = onToggleTileElevationShadowFlattenInDarkMode
+        self.onToggleTileElevationShadowEmphasizeHighValueTiles = onToggleTileElevationShadowEmphasizeHighValueTiles
+        self.onResetTileElevationShadowPreset = onResetTileElevationShadowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1512,6 +1548,8 @@ public struct PuzzleRootView: View {
         if mergeStreakBannerPresetError != nil { count += 1 }
         if gameOverSummaryStylePresetError != nil { count += 1 }
         if tileShimmerEffectPresetError != nil { count += 1 }
+        if boardBorderStylePresetError != nil { count += 1 }
+        if tileElevationShadowPresetError != nil { count += 1 }
         return count
     }
 
@@ -2957,6 +2995,36 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileShimmerEffectStyle,
                     onTogglePauseForReduceMotion: onToggleTileShimmerPauseForReduceMotion,
                     onToggleHighlightMergedOnly: onToggleTileShimmerHighlightMergedOnly
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardBorderStylePresetError {
+                BoardBorderStylePresetErrorBannerView(
+                    error: boardBorderStylePresetError,
+                    onReset: onResetBoardBorderStylePreset
+                )
+            }
+            if let boardBorderStylePresetSnapshot {
+                BoardBorderStylePresetCardView(
+                    snapshot: boardBorderStylePresetSnapshot,
+                    onSelectStyle: onSelectBoardBorderStyle,
+                    onToggleAdaptToHighContrast: onToggleBoardBorderAdaptToHighContrast,
+                    onToggleMatchBoardThemeTint: onToggleBoardBorderMatchBoardThemeTint
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileElevationShadowPresetError {
+                TileElevationShadowPresetErrorBannerView(
+                    error: tileElevationShadowPresetError,
+                    onReset: onResetTileElevationShadowPreset
+                )
+            }
+            if let tileElevationShadowPresetSnapshot {
+                TileElevationShadowPresetCardView(
+                    snapshot: tileElevationShadowPresetSnapshot,
+                    onSelectDepth: onSelectTileElevationShadowDepth,
+                    onToggleFlattenInDarkMode: onToggleTileElevationShadowFlattenInDarkMode,
+                    onToggleEmphasizeHighValueTiles: onToggleTileElevationShadowEmphasizeHighValueTiles
                 )
                 .opacity(secondaryChromeOpacity)
             }

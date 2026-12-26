@@ -169,6 +169,10 @@ public final class PuzzleGameAppAssembly {
     public let gameOverSummaryStylePresetController: GameOverSummaryStylePresetController
     public let tileShimmerEffectPresetStore: TileShimmerEffectPresetStore
     public let tileShimmerEffectPresetController: TileShimmerEffectPresetController
+    public let boardBorderStylePresetStore: BoardBorderStylePresetStore
+    public let boardBorderStylePresetController: BoardBorderStylePresetController
+    public let tileElevationShadowPresetStore: TileElevationShadowPresetStore
+    public let tileElevationShadowPresetController: TileElevationShadowPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -260,6 +264,8 @@ public final class PuzzleGameAppAssembly {
         mergeStreakBannerPresetStore: MergeStreakBannerPresetStore = InMemoryMergeStreakBannerPresetStore(),
         gameOverSummaryStylePresetStore: GameOverSummaryStylePresetStore = InMemoryGameOverSummaryStylePresetStore(),
         tileShimmerEffectPresetStore: TileShimmerEffectPresetStore = InMemoryTileShimmerEffectPresetStore(),
+        boardBorderStylePresetStore: BoardBorderStylePresetStore = InMemoryBoardBorderStylePresetStore(),
+        tileElevationShadowPresetStore: TileElevationShadowPresetStore = InMemoryTileElevationShadowPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -347,6 +353,8 @@ public final class PuzzleGameAppAssembly {
         let mergeStreakBannerPresetController = MergeStreakBannerPresetController(store: mergeStreakBannerPresetStore)
         let gameOverSummaryStylePresetController = GameOverSummaryStylePresetController(store: gameOverSummaryStylePresetStore)
         let tileShimmerEffectPresetController = TileShimmerEffectPresetController(store: tileShimmerEffectPresetStore)
+        let boardBorderStylePresetController = BoardBorderStylePresetController(store: boardBorderStylePresetStore)
+        let tileElevationShadowPresetController = TileElevationShadowPresetController(store: tileElevationShadowPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -523,6 +531,10 @@ public final class PuzzleGameAppAssembly {
         self.gameOverSummaryStylePresetController = gameOverSummaryStylePresetController
         self.tileShimmerEffectPresetStore = tileShimmerEffectPresetStore
         self.tileShimmerEffectPresetController = tileShimmerEffectPresetController
+        self.boardBorderStylePresetStore = boardBorderStylePresetStore
+        self.boardBorderStylePresetController = boardBorderStylePresetController
+        self.tileElevationShadowPresetStore = tileElevationShadowPresetStore
+        self.tileElevationShadowPresetController = tileElevationShadowPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -608,7 +620,9 @@ public final class PuzzleGameAppAssembly {
             tileLabelFormatPresetController: tileLabelFormatPresetController,
             mergeStreakBannerPresetController: mergeStreakBannerPresetController,
             gameOverSummaryStylePresetController: gameOverSummaryStylePresetController,
-            tileShimmerEffectPresetController: tileShimmerEffectPresetController
+            tileShimmerEffectPresetController: tileShimmerEffectPresetController,
+            boardBorderStylePresetController: boardBorderStylePresetController,
+            tileElevationShadowPresetController: tileElevationShadowPresetController
         )
     }
 
@@ -703,6 +717,8 @@ public final class PuzzleGameAppAssembly {
         mergeStreakBannerPresetKey: String = "puzzle_game.merge_streak_banner_preset.v1",
         gameOverSummaryStylePresetKey: String = "puzzle_game.game_over_summary_style_preset.v1",
         tileShimmerEffectPresetKey: String = "puzzle_game.tile_shimmer_effect_preset.v1",
+        boardBorderStylePresetKey: String = "puzzle_game.board_border_style_preset.v1",
+        tileElevationShadowPresetKey: String = "puzzle_game.tile_elevation_shadow_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1046,6 +1062,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileShimmerEffectPresetKey
         )
+        let boardBorderStylePresetStore = UserDefaultsBoardBorderStylePresetStore(
+            userDefaults: userDefaults,
+            key: boardBorderStylePresetKey
+        )
+        let tileElevationShadowPresetStore = UserDefaultsTileElevationShadowPresetStore(
+            userDefaults: userDefaults,
+            key: tileElevationShadowPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1132,6 +1156,8 @@ public final class PuzzleGameAppAssembly {
             mergeStreakBannerPresetStore: mergeStreakBannerPresetStore,
             gameOverSummaryStylePresetStore: gameOverSummaryStylePresetStore,
             tileShimmerEffectPresetStore: tileShimmerEffectPresetStore,
+            boardBorderStylePresetStore: boardBorderStylePresetStore,
+            tileElevationShadowPresetStore: tileElevationShadowPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -3126,6 +3152,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileShimmerEffectPreset()
     }
 
+    public var boardBorderStylePresetSnapshot: BoardBorderStylePresetSnapshot? {
+        gameViewModel.boardBorderStylePresetSnapshot
+    }
+
+    public var lastBoardBorderStylePresetError: BoardBorderStylePresetError? {
+        gameViewModel.lastBoardBorderStylePresetError
+    }
+
+    @discardableResult
+    public func selectBoardBorderStyle(_ style: BoardBorderStyleOption) -> Bool {
+        gameViewModel.selectBoardBorderStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardBorderAdaptToHighContrast(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardBorderAdaptToHighContrast(enabled)
+    }
+
+    @discardableResult
+    public func setBoardBorderMatchBoardThemeTint(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardBorderMatchBoardThemeTint(enabled)
+    }
+
+    public func resetBoardBorderStylePreset() {
+        gameViewModel.resetBoardBorderStylePreset()
+    }
+
+    public var tileElevationShadowPresetSnapshot: TileElevationShadowPresetSnapshot? {
+        gameViewModel.tileElevationShadowPresetSnapshot
+    }
+
+    public var lastTileElevationShadowPresetError: TileElevationShadowPresetError? {
+        gameViewModel.lastTileElevationShadowPresetError
+    }
+
+    @discardableResult
+    public func selectTileElevationShadowDepth(_ depth: TileElevationShadowOption) -> Bool {
+        gameViewModel.selectTileElevationShadowDepth(depth)
+    }
+
+    @discardableResult
+    public func setTileElevationShadowFlattenInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileElevationShadowFlattenInDarkMode(enabled)
+    }
+
+    @discardableResult
+    public func setTileElevationShadowEmphasizeHighValueTiles(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileElevationShadowEmphasizeHighValueTiles(enabled)
+    }
+
+    public func resetTileElevationShadowPreset() {
+        gameViewModel.resetTileElevationShadowPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -3211,6 +3291,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMergeStreakBannerPreset()
         gameViewModel.resetGameOverSummaryStylePreset()
         gameViewModel.resetTileShimmerEffectPreset()
+        gameViewModel.resetBoardBorderStylePreset()
+        gameViewModel.resetTileElevationShadowPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

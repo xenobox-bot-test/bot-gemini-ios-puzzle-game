@@ -464,6 +464,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardBackdropBlurRespectReduceTransparency: (() -> Void)?
     public let onToggleBoardBackdropBlurTintWithThemeColor: (() -> Void)?
     public let onResetBoardBackdropBlurPreset: (() -> Void)?
+    public let boardGridGapPresetSnapshot: BoardGridGapPresetSnapshot?
+    public let boardGridGapPresetError: BoardGridGapPresetError?
+    public let onSelectBoardGridGap: ((BoardGridGapOption) -> Void)?
+    public let onToggleBoardGridGapScaleForLargeBoards: (() -> Void)?
+    public let onToggleBoardGridGapMatchOuterPadding: (() -> Void)?
+    public let onResetBoardGridGapPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -921,6 +927,12 @@ public struct PuzzleRootView: View {
         onToggleBoardBackdropBlurRespectReduceTransparency: (() -> Void)? = nil,
         onToggleBoardBackdropBlurTintWithThemeColor: (() -> Void)? = nil,
         onResetBoardBackdropBlurPreset: (() -> Void)? = nil,
+        boardGridGapPresetSnapshot: BoardGridGapPresetSnapshot? = nil,
+        boardGridGapPresetError: BoardGridGapPresetError? = nil,
+        onSelectBoardGridGap: ((BoardGridGapOption) -> Void)? = nil,
+        onToggleBoardGridGapScaleForLargeBoards: (() -> Void)? = nil,
+        onToggleBoardGridGapMatchOuterPadding: (() -> Void)? = nil,
+        onResetBoardGridGapPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1376,6 +1388,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardBackdropBlurRespectReduceTransparency = onToggleBoardBackdropBlurRespectReduceTransparency
         self.onToggleBoardBackdropBlurTintWithThemeColor = onToggleBoardBackdropBlurTintWithThemeColor
         self.onResetBoardBackdropBlurPreset = onResetBoardBackdropBlurPreset
+        self.boardGridGapPresetSnapshot = boardGridGapPresetSnapshot
+        self.boardGridGapPresetError = boardGridGapPresetError
+        self.onSelectBoardGridGap = onSelectBoardGridGap
+        self.onToggleBoardGridGapScaleForLargeBoards = onToggleBoardGridGapScaleForLargeBoards
+        self.onToggleBoardGridGapMatchOuterPadding = onToggleBoardGridGapMatchOuterPadding
+        self.onResetBoardGridGapPreset = onResetBoardGridGapPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1664,6 +1682,7 @@ public struct PuzzleRootView: View {
         if boardPaddingDensityPresetError != nil { count += 1 }
         if boardThemeAccentPresetError != nil { count += 1 }
         if boardBackdropBlurPresetError != nil { count += 1 }
+        if boardGridGapPresetError != nil { count += 1 }
         return count
     }
 
@@ -3229,6 +3248,21 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardBackdropBlurStyle,
                     onToggleRespectReduceTransparency: onToggleBoardBackdropBlurRespectReduceTransparency,
                     onToggleTintWithThemeColor: onToggleBoardBackdropBlurTintWithThemeColor
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardGridGapPresetError {
+                BoardGridGapPresetErrorBannerView(
+                    error: boardGridGapPresetError,
+                    onReset: onResetBoardGridGapPreset
+                )
+            }
+            if let boardGridGapPresetSnapshot {
+                BoardGridGapPresetCardView(
+                    snapshot: boardGridGapPresetSnapshot,
+                    onSelectGap: onSelectBoardGridGap,
+                    onToggleScaleForLargeBoards: onToggleBoardGridGapScaleForLargeBoards,
+                    onToggleMatchOuterPadding: onToggleBoardGridGapMatchOuterPadding
                 )
                 .opacity(secondaryChromeOpacity)
             }

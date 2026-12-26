@@ -116,6 +116,13 @@ public struct PuzzleRootView: View {
     public let tutorialOnboardingError: TutorialOnboardingError?
     public let onSkipTutorial: (() -> Void)?
     public let onRestartTutorial: (() -> Void)?
+    public let sessionBookmarkSnapshot: SessionBookmarkSnapshot?
+    public let sessionBookmarkError: SessionBookmarkError?
+    public let onRemoveSessionBookmark: ((String) -> Void)?
+    public let onResetSessionBookmarks: (() -> Void)?
+    public let movePaceSnapshot: MovePaceSnapshot?
+    public let movePaceError: MovePaceError?
+    public let onResetMovePace: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -225,6 +232,13 @@ public struct PuzzleRootView: View {
         tutorialOnboardingError: TutorialOnboardingError? = nil,
         onSkipTutorial: (() -> Void)? = nil,
         onRestartTutorial: (() -> Void)? = nil,
+        sessionBookmarkSnapshot: SessionBookmarkSnapshot? = nil,
+        sessionBookmarkError: SessionBookmarkError? = nil,
+        onRemoveSessionBookmark: ((String) -> Void)? = nil,
+        onResetSessionBookmarks: (() -> Void)? = nil,
+        movePaceSnapshot: MovePaceSnapshot? = nil,
+        movePaceError: MovePaceError? = nil,
+        onResetMovePace: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -332,6 +346,13 @@ public struct PuzzleRootView: View {
         self.tutorialOnboardingError = tutorialOnboardingError
         self.onSkipTutorial = onSkipTutorial
         self.onRestartTutorial = onRestartTutorial
+        self.sessionBookmarkSnapshot = sessionBookmarkSnapshot
+        self.sessionBookmarkError = sessionBookmarkError
+        self.onRemoveSessionBookmark = onRemoveSessionBookmark
+        self.onResetSessionBookmarks = onResetSessionBookmarks
+        self.movePaceSnapshot = movePaceSnapshot
+        self.movePaceError = movePaceError
+        self.onResetMovePace = onResetMovePace
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -554,6 +575,8 @@ public struct PuzzleRootView: View {
         if swipeSensitivityError != nil { count += 1 }
         if quickPauseError != nil { count += 1 }
         if tutorialOnboardingError != nil { count += 1 }
+        if sessionBookmarkError != nil { count += 1 }
+        if movePaceError != nil { count += 1 }
         return count
     }
 
@@ -1145,6 +1168,31 @@ public struct PuzzleRootView: View {
                     snapshot: tutorialOnboardingSnapshot,
                     onSkip: onSkipTutorial
                 )
+            }
+
+            if let sessionBookmarkError {
+                SessionBookmarkErrorBannerView(
+                    error: sessionBookmarkError,
+                    onReset: onResetSessionBookmarks
+                )
+            }
+
+            if let sessionBookmarkSnapshot {
+                SessionBookmarkCardView(
+                    snapshot: sessionBookmarkSnapshot,
+                    onRemove: onRemoveSessionBookmark
+                )
+            }
+
+            if let movePaceError {
+                MovePaceErrorBannerView(
+                    error: movePaceError,
+                    onReset: onResetMovePace
+                )
+            }
+
+            if let movePaceSnapshot {
+                MovePaceCardView(snapshot: movePaceSnapshot)
             }
 
             if let statisticsSnapshot {

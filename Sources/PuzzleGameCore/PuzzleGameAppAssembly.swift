@@ -53,6 +53,10 @@ public final class PuzzleGameAppAssembly {
     public let quickPauseController: QuickPauseResumeController
     public let tutorialOnboardingStore: TutorialOnboardingStore
     public let tutorialOnboardingController: TutorialOnboardingController
+    public let sessionBookmarkStore: SessionBookmarkStore
+    public let sessionBookmarkController: SessionBookmarkController
+    public let movePaceStore: MovePaceStore
+    public let movePaceController: MovePaceController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -86,6 +90,8 @@ public final class PuzzleGameAppAssembly {
         swipeSensitivityStore: SwipeSensitivityStore = InMemorySwipeSensitivityStore(),
         quickPauseStore: QuickPauseResumeStore = InMemoryQuickPauseResumeStore(),
         tutorialOnboardingStore: TutorialOnboardingStore = InMemoryTutorialOnboardingStore(),
+        sessionBookmarkStore: SessionBookmarkStore = InMemorySessionBookmarkStore(),
+        movePaceStore: MovePaceStore = InMemoryMovePaceStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -115,6 +121,8 @@ public final class PuzzleGameAppAssembly {
         let swipeSensitivityController = SwipeSensitivityController(store: swipeSensitivityStore)
         let quickPauseController = QuickPauseResumeController(store: quickPauseStore)
         let tutorialOnboardingController = TutorialOnboardingController(store: tutorialOnboardingStore)
+        let sessionBookmarkController = SessionBookmarkController(store: sessionBookmarkStore)
+        let movePaceController = MovePaceController(store: movePaceStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -175,6 +183,10 @@ public final class PuzzleGameAppAssembly {
         self.quickPauseController = quickPauseController
         self.tutorialOnboardingStore = tutorialOnboardingStore
         self.tutorialOnboardingController = tutorialOnboardingController
+        self.sessionBookmarkStore = sessionBookmarkStore
+        self.sessionBookmarkController = sessionBookmarkController
+        self.movePaceStore = movePaceStore
+        self.movePaceController = movePaceController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -202,7 +214,9 @@ public final class PuzzleGameAppAssembly {
             gameOverInsightController: gameOverInsightController,
             swipeSensitivityController: swipeSensitivityController,
             quickPauseController: quickPauseController,
-            tutorialOnboardingController: tutorialOnboardingController
+            tutorialOnboardingController: tutorialOnboardingController,
+            sessionBookmarkController: sessionBookmarkController,
+            movePaceController: movePaceController
         )
     }
 
@@ -239,6 +253,8 @@ public final class PuzzleGameAppAssembly {
         swipeSensitivityKey: String = "puzzle_game.swipe_sensitivity.v1",
         quickPauseKey: String = "puzzle_game.quick_pause.v1",
         tutorialOnboardingKey: String = "puzzle_game.tutorial_onboarding.v1",
+        sessionBookmarksKey: String = "puzzle_game.session_bookmarks.v1",
+        movePaceKey: String = "puzzle_game.move_pace.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -350,6 +366,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tutorialOnboardingKey
         )
+        let sessionBookmarkStore = UserDefaultsSessionBookmarkStore(
+            userDefaults: userDefaults,
+            key: sessionBookmarksKey
+        )
+        let movePaceStore = UserDefaultsMovePaceStore(
+            userDefaults: userDefaults,
+            key: movePaceKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -378,6 +402,8 @@ public final class PuzzleGameAppAssembly {
             swipeSensitivityStore: swipeSensitivityStore,
             quickPauseStore: quickPauseStore,
             tutorialOnboardingStore: tutorialOnboardingStore,
+            sessionBookmarkStore: sessionBookmarkStore,
+            movePaceStore: movePaceStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -945,6 +971,40 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.restartTutorialOnboarding()
     }
 
+    public var sessionBookmarkSnapshot: SessionBookmarkSnapshot? {
+        gameViewModel.sessionBookmarkSnapshot
+    }
+
+    public var lastSessionBookmarkError: SessionBookmarkError? {
+        gameViewModel.lastSessionBookmarkError
+    }
+
+    @discardableResult
+    public func addSessionBookmark(label: String, score: Int, highestTile: Int, boardSize: Int, savedAt: Date = Date()) -> Bool {
+        gameViewModel.addSessionBookmark(label: label, score: score, highestTile: highestTile, boardSize: boardSize, savedAt: savedAt)
+    }
+
+    public func resetSessionBookmarks() {
+        gameViewModel.resetSessionBookmarks()
+    }
+
+    public var movePaceSnapshot: MovePaceSnapshot? {
+        gameViewModel.movePaceSnapshot
+    }
+
+    public var lastMovePaceError: MovePaceError? {
+        gameViewModel.lastMovePaceError
+    }
+
+    @discardableResult
+    public func recordMovePaceSession(moves: Int, durationSeconds: Double) -> Bool {
+        gameViewModel.recordMovePaceSession(moves: moves, durationSeconds: durationSeconds)
+    }
+
+    public func resetMovePace() {
+        gameViewModel.resetMovePace()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -972,6 +1032,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMoveReplayTimeline()
         gameViewModel.resetGameOverInsights()
         gameViewModel.resetSwipeSensitivity()
+        gameViewModel.resetSessionBookmarks()
+        gameViewModel.resetMovePace()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

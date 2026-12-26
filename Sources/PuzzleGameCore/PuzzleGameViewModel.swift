@@ -60,6 +60,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastQuickPauseError: QuickPauseResumeError?
     @Published public private(set) var tutorialOnboardingSnapshot: TutorialOnboardingSnapshot?
     @Published public private(set) var lastTutorialOnboardingError: TutorialOnboardingError?
+    @Published public private(set) var sessionBookmarkSnapshot: SessionBookmarkSnapshot?
+    @Published public private(set) var lastSessionBookmarkError: SessionBookmarkError?
+    @Published public private(set) var movePaceSnapshot: MovePaceSnapshot?
+    @Published public private(set) var lastMovePaceError: MovePaceError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -91,6 +95,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let swipeSensitivityController: SwipeSensitivityController?
     public let quickPauseController: QuickPauseResumeController?
     public let tutorialOnboardingController: TutorialOnboardingController?
+    public let sessionBookmarkController: SessionBookmarkController?
+    public let movePaceController: MovePaceController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var hasCountedCurrentGameInWeeklyQuest: Bool = false
     private var hasCountedCurrentGameInDailyGoal: Bool = false
@@ -233,7 +239,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         gameOverInsightController: GameOverInsightController? = nil,
         swipeSensitivityController: SwipeSensitivityController? = nil,
         quickPauseController: QuickPauseResumeController? = nil,
-        tutorialOnboardingController: TutorialOnboardingController? = nil
+        tutorialOnboardingController: TutorialOnboardingController? = nil,
+        sessionBookmarkController: SessionBookmarkController? = nil,
+        movePaceController: MovePaceController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -306,6 +314,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.tutorialOnboardingController = tutorialOnboardingController
         self.tutorialOnboardingSnapshot = tutorialOnboardingController?.snapshot
         self.lastTutorialOnboardingError = tutorialOnboardingController?.lastError
+        self.sessionBookmarkController = sessionBookmarkController
+        self.sessionBookmarkSnapshot = sessionBookmarkController?.snapshot
+        self.lastSessionBookmarkError = sessionBookmarkController?.lastError
+        self.movePaceController = movePaceController
+        self.movePaceSnapshot = movePaceController?.snapshot
+        self.lastMovePaceError = movePaceController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1094,6 +1108,45 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastTutorialOnboardingError = tutorialOnboardingController?.lastError
     }
 
+    @discardableResult
+    public func addSessionBookmark(label: String, score: Int, highestTile: Int, boardSize: Int, savedAt: Date = Date()) -> Bool {
+        guard let sessionBookmarkController else { return false }
+        let added = sessionBookmarkController.addBookmark(label: label, score: score, highestTile: highestTile, boardSize: boardSize, savedAt: savedAt)
+        sessionBookmarkSnapshot = sessionBookmarkController.snapshot
+        lastSessionBookmarkError = sessionBookmarkController.lastError
+        return added
+    }
+
+    @discardableResult
+    public func removeSessionBookmark(id: String) -> Bool {
+        guard let sessionBookmarkController else { return false }
+        let removed = sessionBookmarkController.removeBookmark(id: id)
+        sessionBookmarkSnapshot = sessionBookmarkController.snapshot
+        lastSessionBookmarkError = sessionBookmarkController.lastError
+        return removed
+    }
+
+    public func resetSessionBookmarks() {
+        sessionBookmarkController?.reset()
+        sessionBookmarkSnapshot = sessionBookmarkController?.snapshot
+        lastSessionBookmarkError = sessionBookmarkController?.lastError
+    }
+
+    @discardableResult
+    public func recordMovePaceSession(moves: Int, durationSeconds: Double) -> Bool {
+        guard let movePaceController else { return false }
+        let recorded = movePaceController.recordSession(moves: moves, durationSeconds: durationSeconds)
+        movePaceSnapshot = movePaceController.snapshot
+        lastMovePaceError = movePaceController.lastError
+        return recorded
+    }
+
+    public func resetMovePace() {
+        movePaceController?.reset()
+        movePaceSnapshot = movePaceController?.snapshot
+        lastMovePaceError = movePaceController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -1563,6 +1616,13 @@ public struct PuzzleGameScreen: View {
             tutorialOnboardingError: viewModel.lastTutorialOnboardingError,
             onSkipTutorial: { viewModel.skipTutorialOnboarding() },
             onRestartTutorial: { viewModel.restartTutorialOnboarding() },
+            sessionBookmarkSnapshot: viewModel.sessionBookmarkSnapshot,
+            sessionBookmarkError: viewModel.lastSessionBookmarkError,
+            onRemoveSessionBookmark: { _ = viewModel.removeSessionBookmark(id: $0) },
+            onResetSessionBookmarks: { viewModel.resetSessionBookmarks() },
+            movePaceSnapshot: viewModel.movePaceSnapshot,
+            movePaceError: viewModel.lastMovePaceError,
+            onResetMovePace: { viewModel.resetMovePace() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

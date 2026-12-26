@@ -52,10 +52,32 @@ final class DailyStreakShieldTests: XCTestCase {
             store: UserDefaultsDailyStreakShieldStore(userDefaults: defaults, key: key)
         )
         XCTAssertEqual(broken.lastError, .corruptedData)
+        XCTAssertFalse(broken.earnShield())
+        XCTAssertFalse(broken.consumeShield(for: "2026-12-27"))
+        XCTAssertEqual(broken.lastError, .corruptedData)
+        XCTAssertEqual(broken.snapshot.availableShields, 1)
+        XCTAssertEqual(defaults.data(forKey: key), Data("corrupted".utf8))
 
         broken.reset()
         XCTAssertNil(broken.lastError)
         XCTAssertEqual(broken.snapshot.availableShields, 1)
+    }
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        let store = InMemoryDailyStreakShieldStore()
+        let controller = DailyStreakShieldController(store: store, defaultMaxShields: 3)
+        XCTAssertEqual(controller.snapshot.availableShields, 1)
+
+        store.shouldThrowOnSave = true
+        XCTAssertFalse(controller.earnShield())
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot.availableShields, 1)
+
+        XCTAssertFalse(controller.consumeShield(for: "2026-12-27"))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot.availableShields, 1)
+        XCTAssertNil(controller.snapshot.lastProtectedDateKey)
+        XCTAssertEqual(controller.snapshot.totalShieldsUsed, 0)
     }
 
     #if canImport(SwiftUI)

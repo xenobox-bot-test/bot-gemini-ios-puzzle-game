@@ -145,6 +145,9 @@ public final class DailyStreakShieldController {
 
     @discardableResult
     public func earnShield() -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard !snapshot.isFull else {
             lastError = .inventoryFull
             return false
@@ -156,6 +159,9 @@ public final class DailyStreakShieldController {
 
     @discardableResult
     public func consumeShield(for dateKey: String) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard !snapshot.isProtected(on: dateKey) else {
             lastError = .alreadyProtectedToday
             return false

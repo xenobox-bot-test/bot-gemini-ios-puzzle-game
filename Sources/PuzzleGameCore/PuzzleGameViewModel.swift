@@ -234,6 +234,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileGlossAnglePresetError: TileGlossAnglePresetError?
     @Published public private(set) var boardCornerGlowPresetSnapshot: BoardCornerGlowPresetSnapshot?
     @Published public private(set) var lastBoardCornerGlowPresetError: BoardCornerGlowPresetError?
+    @Published public private(set) var tileCornerShadePresetSnapshot: TileCornerShadePresetSnapshot?
+    @Published public private(set) var lastTileCornerShadePresetError: TileCornerShadePresetError?
+    @Published public private(set) var boardFrameGlowPresetSnapshot: BoardFrameGlowPresetSnapshot?
+    @Published public private(set) var lastBoardFrameGlowPresetError: BoardFrameGlowPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -352,6 +356,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardInnerBevelPresetController: BoardInnerBevelPresetController?
     public let tileGlossAnglePresetController: TileGlossAnglePresetController?
     public let boardCornerGlowPresetController: BoardCornerGlowPresetController?
+    public let tileCornerShadePresetController: TileCornerShadePresetController?
+    public let boardFrameGlowPresetController: BoardFrameGlowPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -590,7 +596,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         tileNumberOutlinePresetController: TileNumberOutlinePresetController? = nil,
         boardInnerBevelPresetController: BoardInnerBevelPresetController? = nil,
         tileGlossAnglePresetController: TileGlossAnglePresetController? = nil,
-        boardCornerGlowPresetController: BoardCornerGlowPresetController? = nil
+        boardCornerGlowPresetController: BoardCornerGlowPresetController? = nil,
+        tileCornerShadePresetController: TileCornerShadePresetController? = nil,
+        boardFrameGlowPresetController: BoardFrameGlowPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -924,6 +932,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardCornerGlowPresetController = boardCornerGlowPresetController
         self.boardCornerGlowPresetSnapshot = boardCornerGlowPresetController?.snapshot
         self.lastBoardCornerGlowPresetError = boardCornerGlowPresetController?.lastError
+        self.tileCornerShadePresetController = tileCornerShadePresetController
+        self.tileCornerShadePresetSnapshot = tileCornerShadePresetController?.snapshot
+        self.lastTileCornerShadePresetError = tileCornerShadePresetController?.lastError
+        self.boardFrameGlowPresetController = boardFrameGlowPresetController
+        self.boardFrameGlowPresetSnapshot = boardFrameGlowPresetController?.snapshot
+        self.lastBoardFrameGlowPresetError = boardFrameGlowPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -4283,6 +4297,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardCornerGlowPresetError = boardCornerGlowPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileCornerShadeStrength(_ strength: TileCornerShadeStrength) -> Bool {
+        let didSelect = tileCornerShadePresetController?.selectStrength(strength) ?? false
+        tileCornerShadePresetSnapshot = tileCornerShadePresetController?.snapshot
+        lastTileCornerShadePresetError = tileCornerShadePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileCornerShadeBottomCornersOnly(_ enabled: Bool) -> Bool {
+        let didUpdate = tileCornerShadePresetController?.setBottomCornersOnly(enabled) ?? false
+        tileCornerShadePresetSnapshot = tileCornerShadePresetController?.snapshot
+        lastTileCornerShadePresetError = tileCornerShadePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileCornerShadeReduceInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileCornerShadePresetController?.setReduceInDarkMode(enabled) ?? false
+        tileCornerShadePresetSnapshot = tileCornerShadePresetController?.snapshot
+        lastTileCornerShadePresetError = tileCornerShadePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileCornerShadePreset() {
+        tileCornerShadePresetController?.reset()
+        tileCornerShadePresetSnapshot = tileCornerShadePresetController?.snapshot
+        lastTileCornerShadePresetError = tileCornerShadePresetController?.lastError
+    }
+
+    @discardableResult
+    public func selectBoardFrameGlowLevel(_ level: BoardFrameGlowLevel) -> Bool {
+        let didSelect = boardFrameGlowPresetController?.selectLevel(level) ?? false
+        boardFrameGlowPresetSnapshot = boardFrameGlowPresetController?.snapshot
+        lastBoardFrameGlowPresetError = boardFrameGlowPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardFrameGlowTintWithTheme(_ enabled: Bool) -> Bool {
+        let didUpdate = boardFrameGlowPresetController?.setTintWithTheme(enabled) ?? false
+        boardFrameGlowPresetSnapshot = boardFrameGlowPresetController?.snapshot
+        lastBoardFrameGlowPresetError = boardFrameGlowPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardFrameGlowSuppressInFocusMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardFrameGlowPresetController?.setSuppressInFocusMode(enabled) ?? false
+        boardFrameGlowPresetSnapshot = boardFrameGlowPresetController?.snapshot
+        lastBoardFrameGlowPresetError = boardFrameGlowPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardFrameGlowPreset() {
+        boardFrameGlowPresetController?.reset()
+        boardFrameGlowPresetSnapshot = boardFrameGlowPresetController?.snapshot
+        lastBoardFrameGlowPresetError = boardFrameGlowPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -5226,6 +5300,18 @@ public struct PuzzleGameScreen: View {
             onToggleBoardCornerGlowPulseOnNewBest: { let current = viewModel.boardCornerGlowPresetSnapshot?.pulseOnNewBest ?? true; _ = viewModel.setBoardCornerGlowPulseOnNewBest(!current) },
             onToggleBoardCornerGlowDisableInLowPowerMode: { let current = viewModel.boardCornerGlowPresetSnapshot?.disableInLowPowerMode ?? true; _ = viewModel.setBoardCornerGlowDisableInLowPowerMode(!current) },
             onResetBoardCornerGlowPreset: { viewModel.resetBoardCornerGlowPreset() },
+            tileCornerShadePresetSnapshot: viewModel.tileCornerShadePresetSnapshot,
+            tileCornerShadePresetError: viewModel.lastTileCornerShadePresetError,
+            onSelectTileCornerShadeStrength: { _ = viewModel.selectTileCornerShadeStrength($0) },
+            onToggleTileCornerShadeBottomCornersOnly: { let current = viewModel.tileCornerShadePresetSnapshot?.bottomCornersOnly ?? true; _ = viewModel.setTileCornerShadeBottomCornersOnly(!current) },
+            onToggleTileCornerShadeReduceInDarkMode: { let current = viewModel.tileCornerShadePresetSnapshot?.reduceInDarkMode ?? false; _ = viewModel.setTileCornerShadeReduceInDarkMode(!current) },
+            onResetTileCornerShadePreset: { viewModel.resetTileCornerShadePreset() },
+            boardFrameGlowPresetSnapshot: viewModel.boardFrameGlowPresetSnapshot,
+            boardFrameGlowPresetError: viewModel.lastBoardFrameGlowPresetError,
+            onSelectBoardFrameGlowLevel: { _ = viewModel.selectBoardFrameGlowLevel($0) },
+            onToggleBoardFrameGlowTintWithTheme: { let current = viewModel.boardFrameGlowPresetSnapshot?.tintWithTheme ?? true; _ = viewModel.setBoardFrameGlowTintWithTheme(!current) },
+            onToggleBoardFrameGlowSuppressInFocusMode: { let current = viewModel.boardFrameGlowPresetSnapshot?.suppressInFocusMode ?? true; _ = viewModel.setBoardFrameGlowSuppressInFocusMode(!current) },
+            onResetBoardFrameGlowPreset: { viewModel.resetBoardFrameGlowPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -716,6 +716,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileAccentFrameEmphasizeHighTiles: (() -> Void)?
     public let onToggleTileAccentFrameSoftenInDarkMode: (() -> Void)?
     public let onResetTileAccentFramePreset: (() -> Void)?
+    public let boardDepthRimPresetSnapshot: BoardDepthRimPresetSnapshot?
+    public let boardDepthRimPresetError: BoardDepthRimPresetError?
+    public let onSelectBoardDepthRimStyle: ((BoardDepthRimStyle) -> Void)?
+    public let onToggleBoardDepthRimFollowScoreTier: (() -> Void)?
+    public let onToggleBoardDepthRimDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardDepthRimPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1425,6 +1431,12 @@ public struct PuzzleRootView: View {
         onToggleTileAccentFrameEmphasizeHighTiles: (() -> Void)? = nil,
         onToggleTileAccentFrameSoftenInDarkMode: (() -> Void)? = nil,
         onResetTileAccentFramePreset: (() -> Void)? = nil,
+        boardDepthRimPresetSnapshot: BoardDepthRimPresetSnapshot? = nil,
+        boardDepthRimPresetError: BoardDepthRimPresetError? = nil,
+        onSelectBoardDepthRimStyle: ((BoardDepthRimStyle) -> Void)? = nil,
+        onToggleBoardDepthRimFollowScoreTier: (() -> Void)? = nil,
+        onToggleBoardDepthRimDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardDepthRimPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2132,6 +2144,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileAccentFrameEmphasizeHighTiles = onToggleTileAccentFrameEmphasizeHighTiles
         self.onToggleTileAccentFrameSoftenInDarkMode = onToggleTileAccentFrameSoftenInDarkMode
         self.onResetTileAccentFramePreset = onResetTileAccentFramePreset
+        self.boardDepthRimPresetSnapshot = boardDepthRimPresetSnapshot
+        self.boardDepthRimPresetError = boardDepthRimPresetError
+        self.onSelectBoardDepthRimStyle = onSelectBoardDepthRimStyle
+        self.onToggleBoardDepthRimFollowScoreTier = onToggleBoardDepthRimFollowScoreTier
+        self.onToggleBoardDepthRimDimInLowPowerMode = onToggleBoardDepthRimDimInLowPowerMode
+        self.onResetBoardDepthRimPreset = onResetBoardDepthRimPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2462,6 +2480,7 @@ public struct PuzzleRootView: View {
         if boardEdgeTrimPresetError != nil { count += 1 }
         if boardPanelTintPresetError != nil { count += 1 }
         if tileAccentFramePresetError != nil { count += 1 }
+        if boardDepthRimPresetError != nil { count += 1 }
         return count
     }
 
@@ -4676,6 +4695,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileAccentFrameStyle,
                     onToggleEmphasizeHighTiles: onToggleTileAccentFrameEmphasizeHighTiles,
                     onToggleSoftenInDarkMode: onToggleTileAccentFrameSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardDepthRimPresetError {
+                BoardDepthRimPresetErrorBannerView(
+                    error: boardDepthRimPresetError,
+                    onReset: onResetBoardDepthRimPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardDepthRimPresetSnapshot {
+                BoardDepthRimPresetCardView(
+                    snapshot: boardDepthRimPresetSnapshot,
+                    onSelectStyle: onSelectBoardDepthRimStyle,
+                    onToggleFollowScoreTier: onToggleBoardDepthRimFollowScoreTier,
+                    onToggleDimInLowPowerMode: onToggleBoardDepthRimDimInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

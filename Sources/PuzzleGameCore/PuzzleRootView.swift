@@ -237,6 +237,17 @@ public struct PuzzleRootView: View {
     public let onSelectAutoSaveInterval: ((AutoSaveIntervalOption) -> Void)?
     public let onToggleAutoSaveOnBackground: (() -> Void)?
     public let onResetAutoSaveIntervalPreference: (() -> Void)?
+    public let keyboardShortcutHintBannerSnapshot: KeyboardShortcutHintBannerSnapshot?
+    public let keyboardShortcutHintBannerError: KeyboardShortcutHintBannerError?
+    public let onSelectKeyboardShortcutHintLayout: ((KeyboardShortcutHintLayout) -> Void)?
+    public let onDismissKeyboardShortcutHintBanner: (() -> Void)?
+    public let onShowKeyboardShortcutHintBanner: (() -> Void)?
+    public let onResetKeyboardShortcutHintBanner: (() -> Void)?
+    public let idleReminderBannerSnapshot: IdleReminderBannerSnapshot?
+    public let idleReminderBannerError: IdleReminderBannerError?
+    public let onToggleIdleReminderBannerEnabled: (() -> Void)?
+    public let onSelectIdleReminderBannerDelay: ((Int) -> Void)?
+    public let onResetIdleReminderBanner: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -467,6 +478,17 @@ public struct PuzzleRootView: View {
         onSelectAutoSaveInterval: ((AutoSaveIntervalOption) -> Void)? = nil,
         onToggleAutoSaveOnBackground: (() -> Void)? = nil,
         onResetAutoSaveIntervalPreference: (() -> Void)? = nil,
+        keyboardShortcutHintBannerSnapshot: KeyboardShortcutHintBannerSnapshot? = nil,
+        keyboardShortcutHintBannerError: KeyboardShortcutHintBannerError? = nil,
+        onSelectKeyboardShortcutHintLayout: ((KeyboardShortcutHintLayout) -> Void)? = nil,
+        onDismissKeyboardShortcutHintBanner: (() -> Void)? = nil,
+        onShowKeyboardShortcutHintBanner: (() -> Void)? = nil,
+        onResetKeyboardShortcutHintBanner: (() -> Void)? = nil,
+        idleReminderBannerSnapshot: IdleReminderBannerSnapshot? = nil,
+        idleReminderBannerError: IdleReminderBannerError? = nil,
+        onToggleIdleReminderBannerEnabled: (() -> Void)? = nil,
+        onSelectIdleReminderBannerDelay: ((Int) -> Void)? = nil,
+        onResetIdleReminderBanner: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -695,6 +717,17 @@ public struct PuzzleRootView: View {
         self.onSelectAutoSaveInterval = onSelectAutoSaveInterval
         self.onToggleAutoSaveOnBackground = onToggleAutoSaveOnBackground
         self.onResetAutoSaveIntervalPreference = onResetAutoSaveIntervalPreference
+        self.keyboardShortcutHintBannerSnapshot = keyboardShortcutHintBannerSnapshot
+        self.keyboardShortcutHintBannerError = keyboardShortcutHintBannerError
+        self.onSelectKeyboardShortcutHintLayout = onSelectKeyboardShortcutHintLayout
+        self.onDismissKeyboardShortcutHintBanner = onDismissKeyboardShortcutHintBanner
+        self.onShowKeyboardShortcutHintBanner = onShowKeyboardShortcutHintBanner
+        self.onResetKeyboardShortcutHintBanner = onResetKeyboardShortcutHintBanner
+        self.idleReminderBannerSnapshot = idleReminderBannerSnapshot
+        self.idleReminderBannerError = idleReminderBannerError
+        self.onToggleIdleReminderBannerEnabled = onToggleIdleReminderBannerEnabled
+        self.onSelectIdleReminderBannerDelay = onSelectIdleReminderBannerDelay
+        self.onResetIdleReminderBanner = onResetIdleReminderBanner
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -945,6 +978,8 @@ public struct PuzzleRootView: View {
         if touchTargetSizePreferenceError != nil { count += 1 }
         if scorePopupStyleError != nil { count += 1 }
         if autoSaveIntervalPreferenceError != nil { count += 1 }
+        if keyboardShortcutHintBannerError != nil { count += 1 }
+        if idleReminderBannerError != nil { count += 1 }
         return count
     }
 
@@ -1941,6 +1976,35 @@ public struct PuzzleRootView: View {
                     snapshot: autoSaveIntervalPreferenceSnapshot,
                     onSelectInterval: onSelectAutoSaveInterval,
                     onToggleSaveOnBackground: onToggleAutoSaveOnBackground
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let keyboardShortcutHintBannerError {
+                KeyboardShortcutHintBannerErrorView(
+                    error: keyboardShortcutHintBannerError,
+                    onReset: onResetKeyboardShortcutHintBanner
+                )
+            }
+            if let keyboardShortcutHintBannerSnapshot {
+                KeyboardShortcutHintBannerCardView(
+                    snapshot: keyboardShortcutHintBannerSnapshot,
+                    onSelectLayout: onSelectKeyboardShortcutHintLayout,
+                    onDismiss: onDismissKeyboardShortcutHintBanner,
+                    onShow: onShowKeyboardShortcutHintBanner
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let idleReminderBannerError {
+                IdleReminderBannerErrorView(
+                    error: idleReminderBannerError,
+                    onReset: onResetIdleReminderBanner
+                )
+            }
+            if let idleReminderBannerSnapshot {
+                IdleReminderBannerCardView(
+                    snapshot: idleReminderBannerSnapshot,
+                    onToggleEnabled: onToggleIdleReminderBannerEnabled,
+                    onSelectDelay: onSelectIdleReminderBannerDelay
                 )
                 .opacity(secondaryChromeOpacity)
             }

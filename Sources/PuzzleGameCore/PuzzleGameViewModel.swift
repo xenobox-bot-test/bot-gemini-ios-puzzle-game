@@ -116,6 +116,10 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastScorePopupStyleError: ScorePopupStyleError?
     @Published public private(set) var autoSaveIntervalPreferenceSnapshot: AutoSaveIntervalPreferenceSnapshot?
     @Published public private(set) var lastAutoSaveIntervalPreferenceError: AutoSaveIntervalPreferenceError?
+    @Published public private(set) var keyboardShortcutHintBannerSnapshot: KeyboardShortcutHintBannerSnapshot?
+    @Published public private(set) var lastKeyboardShortcutHintBannerError: KeyboardShortcutHintBannerError?
+    @Published public private(set) var idleReminderBannerSnapshot: IdleReminderBannerSnapshot?
+    @Published public private(set) var lastIdleReminderBannerError: IdleReminderBannerError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -175,6 +179,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let touchTargetSizePreferenceController: TouchTargetSizePreferenceController?
     public let scorePopupStyleController: ScorePopupStyleController?
     public let autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController?
+    public let keyboardShortcutHintBannerController: KeyboardShortcutHintBannerController?
+    public let idleReminderBannerController: IdleReminderBannerController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -354,7 +360,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardContrastPresetController: BoardContrastPresetController? = nil,
         touchTargetSizePreferenceController: TouchTargetSizePreferenceController? = nil,
         scorePopupStyleController: ScorePopupStyleController? = nil,
-        autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController? = nil
+        autoSaveIntervalPreferenceController: AutoSaveIntervalPreferenceController? = nil,
+        keyboardShortcutHintBannerController: KeyboardShortcutHintBannerController? = nil,
+        idleReminderBannerController: IdleReminderBannerController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -511,6 +519,12 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.autoSaveIntervalPreferenceController = autoSaveIntervalPreferenceController
         self.autoSaveIntervalPreferenceSnapshot = autoSaveIntervalPreferenceController?.snapshot
         self.lastAutoSaveIntervalPreferenceError = autoSaveIntervalPreferenceController?.lastError
+        self.keyboardShortcutHintBannerController = keyboardShortcutHintBannerController
+        self.keyboardShortcutHintBannerSnapshot = keyboardShortcutHintBannerController?.snapshot
+        self.lastKeyboardShortcutHintBannerError = keyboardShortcutHintBannerController?.lastError
+        self.idleReminderBannerController = idleReminderBannerController
+        self.idleReminderBannerSnapshot = idleReminderBannerController?.snapshot
+        self.lastIdleReminderBannerError = idleReminderBannerController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2088,6 +2102,66 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastAutoSaveIntervalPreferenceError = autoSaveIntervalPreferenceController?.lastError
     }
 
+    @discardableResult
+    public func selectKeyboardShortcutHintLayout(_ layout: KeyboardShortcutHintLayout) -> Bool {
+        let didSelect = keyboardShortcutHintBannerController?.selectLayout(layout) ?? false
+        keyboardShortcutHintBannerSnapshot = keyboardShortcutHintBannerController?.snapshot
+        lastKeyboardShortcutHintBannerError = keyboardShortcutHintBannerController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func dismissKeyboardShortcutHintBanner() -> Bool {
+        let didDismiss = keyboardShortcutHintBannerController?.dismiss() ?? false
+        keyboardShortcutHintBannerSnapshot = keyboardShortcutHintBannerController?.snapshot
+        lastKeyboardShortcutHintBannerError = keyboardShortcutHintBannerController?.lastError
+        return didDismiss
+    }
+
+    @discardableResult
+    public func showKeyboardShortcutHintBanner() -> Bool {
+        let didShow = keyboardShortcutHintBannerController?.show() ?? false
+        keyboardShortcutHintBannerSnapshot = keyboardShortcutHintBannerController?.snapshot
+        lastKeyboardShortcutHintBannerError = keyboardShortcutHintBannerController?.lastError
+        return didShow
+    }
+
+    public func resetKeyboardShortcutHintBanner() {
+        keyboardShortcutHintBannerController?.reset()
+        keyboardShortcutHintBannerSnapshot = keyboardShortcutHintBannerController?.snapshot
+        lastKeyboardShortcutHintBannerError = keyboardShortcutHintBannerController?.lastError
+    }
+
+    @discardableResult
+    public func setIdleReminderBannerEnabled(_ isEnabled: Bool) -> Bool {
+        let didUpdate = idleReminderBannerController?.setEnabled(isEnabled) ?? false
+        idleReminderBannerSnapshot = idleReminderBannerController?.snapshot
+        lastIdleReminderBannerError = idleReminderBannerController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setIdleReminderBannerDelaySeconds(_ seconds: Int) -> Bool {
+        let didUpdate = idleReminderBannerController?.setDelaySeconds(seconds) ?? false
+        idleReminderBannerSnapshot = idleReminderBannerController?.snapshot
+        lastIdleReminderBannerError = idleReminderBannerController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func recordIdleReminderBannerShown() -> Bool {
+        let didRecord = idleReminderBannerController?.recordReminderShown() ?? false
+        idleReminderBannerSnapshot = idleReminderBannerController?.snapshot
+        lastIdleReminderBannerError = idleReminderBannerController?.lastError
+        return didRecord
+    }
+
+    public func resetIdleReminderBanner() {
+        idleReminderBannerController?.reset()
+        idleReminderBannerSnapshot = idleReminderBannerController?.snapshot
+        lastIdleReminderBannerError = idleReminderBannerController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2678,6 +2752,17 @@ public struct PuzzleGameScreen: View {
             onSelectAutoSaveInterval: { _ = viewModel.selectAutoSaveInterval($0) },
             onToggleAutoSaveOnBackground: { let current = viewModel.autoSaveIntervalPreferenceSnapshot?.saveOnBackground ?? true; _ = viewModel.setAutoSaveOnBackground(!current) },
             onResetAutoSaveIntervalPreference: { viewModel.resetAutoSaveIntervalPreference() },
+            keyboardShortcutHintBannerSnapshot: viewModel.keyboardShortcutHintBannerSnapshot,
+            keyboardShortcutHintBannerError: viewModel.lastKeyboardShortcutHintBannerError,
+            onSelectKeyboardShortcutHintLayout: { _ = viewModel.selectKeyboardShortcutHintLayout($0) },
+            onDismissKeyboardShortcutHintBanner: { _ = viewModel.dismissKeyboardShortcutHintBanner() },
+            onShowKeyboardShortcutHintBanner: { _ = viewModel.showKeyboardShortcutHintBanner() },
+            onResetKeyboardShortcutHintBanner: { viewModel.resetKeyboardShortcutHintBanner() },
+            idleReminderBannerSnapshot: viewModel.idleReminderBannerSnapshot,
+            idleReminderBannerError: viewModel.lastIdleReminderBannerError,
+            onToggleIdleReminderBannerEnabled: { let current = viewModel.idleReminderBannerSnapshot?.isEnabled ?? true; _ = viewModel.setIdleReminderBannerEnabled(!current) },
+            onSelectIdleReminderBannerDelay: { _ = viewModel.setIdleReminderBannerDelaySeconds($0) },
+            onResetIdleReminderBanner: { viewModel.resetIdleReminderBanner() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -199,6 +199,9 @@ public final class BoardBorderStylePresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isVisible else {
+            return false
+        }
         guard snapshot.adaptToHighContrast != enabled else {
             return false
         }
@@ -212,6 +215,9 @@ public final class BoardBorderStylePresetController {
     @discardableResult
     public func setMatchBoardThemeTint(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isVisible else {
             return false
         }
         guard snapshot.matchBoardThemeTint != enabled else {
@@ -326,10 +332,12 @@ public struct BoardBorderStylePresetCardView: View {
                     Text(snapshot.adaptToHighContrast ? "High Contrast: On" : "High Contrast: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
                 Button(action: { onToggleMatchBoardThemeTint?() }) {
                     Text(snapshot.matchBoardThemeTint ? "Theme Tint: On" : "Theme Tint: Off")
                         .font(.caption)
                 }
+                .disabled(!snapshot.isVisible)
             }
         }
         .padding(12)

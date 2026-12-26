@@ -40,6 +40,12 @@ final class BoardDropShadowPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectDepth(.ambient))
         XCTAssertTrue(controller.setTintWithBoardTheme(true))
         XCTAssertEqual(controller.snapshot.statusLabel, "Ambient (dark-soft, tinted)")
+
+        XCTAssertTrue(controller.selectDepth(.none))
+        XCTAssertFalse(controller.setSoftenInDarkMode(false))
+        XCTAssertFalse(controller.setTintWithBoardTheme(false))
+        XCTAssertTrue(controller.snapshot.softenInDarkMode)
+        XCTAssertTrue(controller.snapshot.tintWithBoardTheme)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

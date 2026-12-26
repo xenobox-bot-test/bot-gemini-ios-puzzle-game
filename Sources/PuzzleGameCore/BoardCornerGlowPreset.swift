@@ -202,6 +202,9 @@ public final class BoardCornerGlowPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.pulseOnNewBest != enabled else {
             return false
         }
@@ -216,6 +219,9 @@ public final class BoardCornerGlowPresetController {
     @discardableResult
     public func setDisableInLowPowerMode(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.disableInLowPowerMode != enabled else {
@@ -344,10 +350,12 @@ public struct BoardCornerGlowPresetCardView: View {
                     Text(bestPulseButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleDisableInLowPowerMode?() }) {
                     Text(powerSafeButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

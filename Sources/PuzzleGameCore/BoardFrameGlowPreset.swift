@@ -199,6 +199,9 @@ public final class BoardFrameGlowPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.tintWithTheme != enabled else {
             return false
         }
@@ -213,6 +216,9 @@ public final class BoardFrameGlowPresetController {
     @discardableResult
     public func setSuppressInFocusMode(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.suppressInFocusMode != enabled else {
@@ -341,10 +347,12 @@ public struct BoardFrameGlowPresetCardView: View {
                     Text(themeTintButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleSuppressInFocusMode?() }) {
                     Text(focusSuppressButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

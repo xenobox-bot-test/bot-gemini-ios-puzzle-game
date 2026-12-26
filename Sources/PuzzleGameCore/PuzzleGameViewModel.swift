@@ -564,17 +564,32 @@ public final class PuzzleGameViewModel: ObservableObject {
                 mergeEfficiencySnapshot = mergeEfficiencyController.snapshot
                 lastMergeEfficiencyError = mergeEfficiencyController.lastError
             }
-            if let movePaceController {
-                let elapsed: Double
+            let shouldTrackMoveElapsed = movePaceController != nil || restReminderController?.snapshot.isEnabled == true
+            let moveElapsedSeconds: Double
+            if shouldTrackMoveElapsed {
                 if let previousTimestamp = lastMoveEventTimestamp {
-                    elapsed = min(15.0, max(0.5, now.timeIntervalSince(previousTimestamp)))
+                    moveElapsedSeconds = min(15.0, max(0.5, now.timeIntervalSince(previousTimestamp)))
                 } else {
-                    elapsed = 1.0
+                    moveElapsedSeconds = 1.0
                 }
                 lastMoveEventTimestamp = now
-                _ = movePaceController.recordSession(moves: 1, durationSeconds: elapsed)
+            } else {
+                moveElapsedSeconds = 0
+            }
+            if let movePaceController {
+                _ = movePaceController.recordSession(moves: 1, durationSeconds: moveElapsedSeconds)
                 movePaceSnapshot = movePaceController.snapshot
                 lastMovePaceError = movePaceController.lastError
+            }
+            if let restReminderController, restReminderController.snapshot.isEnabled {
+                _ = restReminderController.recordPlayDuration(moveElapsedSeconds)
+                restReminderSnapshot = restReminderController.snapshot
+                lastRestReminderError = restReminderController.lastError
+            }
+            if let endlessScoreGoalController, rootState.isEndlessMode && rootState.currentScore > 0 {
+                _ = endlessScoreGoalController.recordEndlessScore(rootState.currentScore)
+                endlessScoreGoalSnapshot = endlessScoreGoalController.snapshot
+                lastEndlessScoreGoalError = endlessScoreGoalController.lastError
             }
             if let personalBestArchiveController,
                !previousWasFinished && rootState.isBoardFinished && rootState.currentScore > 0 {

@@ -734,6 +734,12 @@ public struct PuzzleRootView: View {
     public let onToggleTileFrostTintEmphasizeHighTiles: (() -> Void)?
     public let onToggleTileFrostTintSoftenInDarkMode: (() -> Void)?
     public let onResetTileFrostTintPreset: (() -> Void)?
+    public let boardInlayLinePresetSnapshot: BoardInlayLinePresetSnapshot?
+    public let boardInlayLinePresetError: BoardInlayLinePresetError?
+    public let onSelectBoardInlayLineStyle: ((BoardInlayLineStyle) -> Void)?
+    public let onToggleBoardInlayLineFollowScoreTier: (() -> Void)?
+    public let onToggleBoardInlayLineDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardInlayLinePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1461,6 +1467,12 @@ public struct PuzzleRootView: View {
         onToggleTileFrostTintEmphasizeHighTiles: (() -> Void)? = nil,
         onToggleTileFrostTintSoftenInDarkMode: (() -> Void)? = nil,
         onResetTileFrostTintPreset: (() -> Void)? = nil,
+        boardInlayLinePresetSnapshot: BoardInlayLinePresetSnapshot? = nil,
+        boardInlayLinePresetError: BoardInlayLinePresetError? = nil,
+        onSelectBoardInlayLineStyle: ((BoardInlayLineStyle) -> Void)? = nil,
+        onToggleBoardInlayLineFollowScoreTier: (() -> Void)? = nil,
+        onToggleBoardInlayLineDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardInlayLinePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2186,6 +2198,12 @@ public struct PuzzleRootView: View {
         self.onToggleTileFrostTintEmphasizeHighTiles = onToggleTileFrostTintEmphasizeHighTiles
         self.onToggleTileFrostTintSoftenInDarkMode = onToggleTileFrostTintSoftenInDarkMode
         self.onResetTileFrostTintPreset = onResetTileFrostTintPreset
+        self.boardInlayLinePresetSnapshot = boardInlayLinePresetSnapshot
+        self.boardInlayLinePresetError = boardInlayLinePresetError
+        self.onSelectBoardInlayLineStyle = onSelectBoardInlayLineStyle
+        self.onToggleBoardInlayLineFollowScoreTier = onToggleBoardInlayLineFollowScoreTier
+        self.onToggleBoardInlayLineDimInLowPowerMode = onToggleBoardInlayLineDimInLowPowerMode
+        self.onResetBoardInlayLinePreset = onResetBoardInlayLinePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2519,6 +2537,7 @@ public struct PuzzleRootView: View {
         if boardDepthRimPresetError != nil { count += 1 }
         if boardVignetteEdgePresetError != nil { count += 1 }
         if tileFrostTintPresetError != nil { count += 1 }
+        if boardInlayLinePresetError != nil { count += 1 }
         return count
     }
 
@@ -4781,6 +4800,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileFrostTintStyle,
                     onToggleEmphasizeHighTiles: onToggleTileFrostTintEmphasizeHighTiles,
                     onToggleSoftenInDarkMode: onToggleTileFrostTintSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInlayLinePresetError {
+                BoardInlayLinePresetErrorBannerView(
+                    error: boardInlayLinePresetError,
+                    onReset: onResetBoardInlayLinePreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInlayLinePresetSnapshot {
+                BoardInlayLinePresetCardView(
+                    snapshot: boardInlayLinePresetSnapshot,
+                    onSelectStyle: onSelectBoardInlayLineStyle,
+                    onToggleFollowScoreTier: onToggleBoardInlayLineFollowScoreTier,
+                    onToggleDimInLowPowerMode: onToggleBoardInlayLineDimInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

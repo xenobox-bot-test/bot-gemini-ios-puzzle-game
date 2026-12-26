@@ -620,6 +620,18 @@ public struct PuzzleRootView: View {
     public let onToggleTileCornerHighlightTopLeadingOnly: (() -> Void)?
     public let onToggleTileCornerHighlightSoftenInDarkMode: (() -> Void)?
     public let onResetTileCornerHighlightPreset: (() -> Void)?
+    public let tileCornerBorderPresetSnapshot: TileCornerBorderPresetSnapshot?
+    public let tileCornerBorderPresetError: TileCornerBorderPresetError?
+    public let onSelectTileCornerBorderStyle: ((TileCornerBorderStyle) -> Void)?
+    public let onToggleTileCornerBorderHighTilesOnly: (() -> Void)?
+    public let onToggleTileCornerBorderMuteInDarkMode: (() -> Void)?
+    public let onResetTileCornerBorderPreset: (() -> Void)?
+    public let boardEdgeGlowPresetSnapshot: BoardEdgeGlowPresetSnapshot?
+    public let boardEdgeGlowPresetError: BoardEdgeGlowPresetError?
+    public let onSelectBoardEdgeGlowLevel: ((BoardEdgeGlowLevel) -> Void)?
+    public let onToggleBoardEdgeGlowPulseOnBestScore: (() -> Void)?
+    public let onToggleBoardEdgeGlowDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardEdgeGlowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1233,6 +1245,18 @@ public struct PuzzleRootView: View {
         onToggleTileCornerHighlightTopLeadingOnly: (() -> Void)? = nil,
         onToggleTileCornerHighlightSoftenInDarkMode: (() -> Void)? = nil,
         onResetTileCornerHighlightPreset: (() -> Void)? = nil,
+        tileCornerBorderPresetSnapshot: TileCornerBorderPresetSnapshot? = nil,
+        tileCornerBorderPresetError: TileCornerBorderPresetError? = nil,
+        onSelectTileCornerBorderStyle: ((TileCornerBorderStyle) -> Void)? = nil,
+        onToggleTileCornerBorderHighTilesOnly: (() -> Void)? = nil,
+        onToggleTileCornerBorderMuteInDarkMode: (() -> Void)? = nil,
+        onResetTileCornerBorderPreset: (() -> Void)? = nil,
+        boardEdgeGlowPresetSnapshot: BoardEdgeGlowPresetSnapshot? = nil,
+        boardEdgeGlowPresetError: BoardEdgeGlowPresetError? = nil,
+        onSelectBoardEdgeGlowLevel: ((BoardEdgeGlowLevel) -> Void)? = nil,
+        onToggleBoardEdgeGlowPulseOnBestScore: (() -> Void)? = nil,
+        onToggleBoardEdgeGlowDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardEdgeGlowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1844,6 +1868,18 @@ public struct PuzzleRootView: View {
         self.onToggleTileCornerHighlightTopLeadingOnly = onToggleTileCornerHighlightTopLeadingOnly
         self.onToggleTileCornerHighlightSoftenInDarkMode = onToggleTileCornerHighlightSoftenInDarkMode
         self.onResetTileCornerHighlightPreset = onResetTileCornerHighlightPreset
+        self.tileCornerBorderPresetSnapshot = tileCornerBorderPresetSnapshot
+        self.tileCornerBorderPresetError = tileCornerBorderPresetError
+        self.onSelectTileCornerBorderStyle = onSelectTileCornerBorderStyle
+        self.onToggleTileCornerBorderHighTilesOnly = onToggleTileCornerBorderHighTilesOnly
+        self.onToggleTileCornerBorderMuteInDarkMode = onToggleTileCornerBorderMuteInDarkMode
+        self.onResetTileCornerBorderPreset = onResetTileCornerBorderPreset
+        self.boardEdgeGlowPresetSnapshot = boardEdgeGlowPresetSnapshot
+        self.boardEdgeGlowPresetError = boardEdgeGlowPresetError
+        self.onSelectBoardEdgeGlowLevel = onSelectBoardEdgeGlowLevel
+        self.onToggleBoardEdgeGlowPulseOnBestScore = onToggleBoardEdgeGlowPulseOnBestScore
+        self.onToggleBoardEdgeGlowDimInLowPowerMode = onToggleBoardEdgeGlowDimInLowPowerMode
+        self.onResetBoardEdgeGlowPreset = onResetBoardEdgeGlowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2158,6 +2194,8 @@ public struct PuzzleRootView: View {
         if tileDropShadowPresetError != nil { count += 1 }
         if boardOuterGlowPresetError != nil { count += 1 }
         if tileCornerHighlightPresetError != nil { count += 1 }
+        if tileCornerBorderPresetError != nil { count += 1 }
+        if boardEdgeGlowPresetError != nil { count += 1 }
         return count
     }
 
@@ -4116,6 +4154,38 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileCornerHighlightStyle,
                     onToggleTopLeadingOnly: onToggleTileCornerHighlightTopLeadingOnly,
                     onToggleSoftenInDarkMode: onToggleTileCornerHighlightSoftenInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileCornerBorderPresetError {
+                TileCornerBorderPresetErrorBannerView(
+                    error: tileCornerBorderPresetError,
+                    onReset: onResetTileCornerBorderPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileCornerBorderPresetSnapshot {
+                TileCornerBorderPresetCardView(
+                    snapshot: tileCornerBorderPresetSnapshot,
+                    onSelectStyle: onSelectTileCornerBorderStyle,
+                    onToggleHighTilesOnly: onToggleTileCornerBorderHighTilesOnly,
+                    onToggleMuteInDarkMode: onToggleTileCornerBorderMuteInDarkMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardEdgeGlowPresetError {
+                BoardEdgeGlowPresetErrorBannerView(
+                    error: boardEdgeGlowPresetError,
+                    onReset: onResetBoardEdgeGlowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardEdgeGlowPresetSnapshot {
+                BoardEdgeGlowPresetCardView(
+                    snapshot: boardEdgeGlowPresetSnapshot,
+                    onSelectLevel: onSelectBoardEdgeGlowLevel,
+                    onTogglePulseOnBestScore: onToggleBoardEdgeGlowPulseOnBestScore,
+                    onToggleDimInLowPowerMode: onToggleBoardEdgeGlowDimInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

@@ -125,6 +125,9 @@ public final class UndoStreakController {
 
     @discardableResult
     public func recordCleanMove(count: Int = 1) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard count > 0 else {
             lastError = .invalidMoveCount
             return false
@@ -140,6 +143,9 @@ public final class UndoStreakController {
 
     @discardableResult
     public func recordUndoUsed() -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = UndoStreakSnapshot(
             currentNoUndoMoves: 0,
             bestNoUndoMoves: snapshot.bestNoUndoMoves,
@@ -155,6 +161,9 @@ public final class UndoStreakController {
     }
 
     private func persist(_ updated: UndoStreakSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
             try store.save(updated)
             snapshot = updated

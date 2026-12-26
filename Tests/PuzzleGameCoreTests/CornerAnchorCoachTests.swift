@@ -45,10 +45,52 @@ final class CornerAnchorCoachTests: XCTestCase {
         let store = UserDefaultsCornerAnchorStore(userDefaults: defaults, key: key)
         let controller = CornerAnchorController(store: store)
         XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertFalse(controller.selectPreferredCorner(.topRight))
+        XCTAssertFalse(controller.recordCheck(isHighestTileAnchored: true))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(defaults.data(forKey: key), Data("broken".utf8))
 
         controller.reset()
         XCTAssertNil(controller.lastError)
         XCTAssertNil(defaults.data(forKey: key))
+    }
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveCornerAnchorStore: CornerAnchorStore {
+            private(set) var clearCount = 0
+            var errorToThrow: Error = CornerAnchorError.saveFailed
+            private let snapshot = CornerAnchorSnapshot()
+
+            func load() throws -> CornerAnchorSnapshot {
+                snapshot
+            }
+
+            func save(_ snapshot: CornerAnchorSnapshot) throws {
+                throw errorToThrow
+            }
+
+            func clear() {
+                clearCount += 1
+            }
+        }
+
+        let store = FailingSaveCornerAnchorStore()
+        let controller = CornerAnchorController(store: store)
+        let original = controller.snapshot
+
+        XCTAssertFalse(controller.selectPreferredCorner(.topRight))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        store.errorToThrow = NSError(domain: "CornerAnchorCoachTests", code: 1)
+        XCTAssertFalse(controller.recordCheck(isHighestTileAnchored: true))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, original)
+
+        controller.reset()
+        XCTAssertEqual(store.clearCount, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot, CornerAnchorSnapshot())
     }
 
     #if canImport(SwiftUI)

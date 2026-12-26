@@ -146,6 +146,9 @@ public final class CornerAnchorController {
 
     @discardableResult
     public func selectPreferredCorner(_ corner: BoardCornerAnchor) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = CornerAnchorSnapshot(
             preferredCorner: corner,
             totalChecks: snapshot.totalChecks,
@@ -156,6 +159,9 @@ public final class CornerAnchorController {
 
     @discardableResult
     public func recordCheck(isHighestTileAnchored: Bool) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = CornerAnchorSnapshot(
             preferredCorner: snapshot.preferredCorner,
             totalChecks: snapshot.totalChecks + 1,

@@ -133,5 +133,41 @@ final class FocusModeAndWarmupIntegrationTests: XCTestCase {
         XCTAssertFalse(hiddenHeader.shouldShowBestProgress)
         XCTAssertEqual(hiddenHeader.headerAccessibilitySummary, "Score hidden in focus mode, Board size: 4x4")
     }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testSecondaryChromeOpacityAndStaticUTCDayFormatter() {
+        let board = GameBoard(size: 4)
+        let state = PuzzleRootState.from(session: GameSession(board: board))
+
+        let standardView = PuzzleRootView(
+            state: state,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in },
+            focusModeSnapshot: .forPreset(.standard)
+        )
+        XCTAssertEqual(standardView.secondaryChromeOpacity, 1.0, accuracy: 0.001)
+
+        let zenView = PuzzleRootView(
+            state: state,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in },
+            focusModeSnapshot: .forPreset(.zen)
+        )
+        XCTAssertEqual(zenView.secondaryChromeOpacity, 0.8, accuracy: 0.001)
+
+        let competitionView = PuzzleRootView(
+            state: state,
+            onUndo: {},
+            onReset: {},
+            onSelectSize: { _ in },
+            focusModeSnapshot: .forPreset(.competition)
+        )
+        XCTAssertEqual(competitionView.secondaryChromeOpacity, 0.8, accuracy: 0.001)
+
+        let date = Date(timeIntervalSince1970: 1_798_243_200)
+        XCTAssertEqual(PuzzleGameViewModel.utcDayFormatter.string(from: date), "2026-12-26")
+    }
     #endif
 }

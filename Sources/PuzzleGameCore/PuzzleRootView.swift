@@ -440,6 +440,18 @@ public struct PuzzleRootView: View {
     public let onToggleUndoButtonShowRemainingCountBadge: (() -> Void)?
     public let onToggleUndoButtonConfirmInBottomBar: (() -> Void)?
     public let onResetUndoButtonPlacementPreset: (() -> Void)?
+    public let moveCounterStylePresetSnapshot: MoveCounterStylePresetSnapshot?
+    public let moveCounterStylePresetError: MoveCounterStylePresetError?
+    public let onSelectMoveCounterStyle: ((MoveCounterStyleOption) -> Void)?
+    public let onToggleMoveCounterShowMovesPerMinute: (() -> Void)?
+    public let onToggleMoveCounterHighlightLowMoves: (() -> Void)?
+    public let onResetMoveCounterStylePreset: (() -> Void)?
+    public let boardPaddingDensityPresetSnapshot: BoardPaddingDensityPresetSnapshot?
+    public let boardPaddingDensityPresetError: BoardPaddingDensityPresetError?
+    public let onSelectBoardPaddingDensity: ((BoardPaddingDensityOption) -> Void)?
+    public let onToggleBoardPaddingCompactOnSmallScreens: (() -> Void)?
+    public let onToggleBoardPaddingMirrorInnerSpacing: (() -> Void)?
+    public let onResetBoardPaddingDensityPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -873,6 +885,18 @@ public struct PuzzleRootView: View {
         onToggleUndoButtonShowRemainingCountBadge: (() -> Void)? = nil,
         onToggleUndoButtonConfirmInBottomBar: (() -> Void)? = nil,
         onResetUndoButtonPlacementPreset: (() -> Void)? = nil,
+        moveCounterStylePresetSnapshot: MoveCounterStylePresetSnapshot? = nil,
+        moveCounterStylePresetError: MoveCounterStylePresetError? = nil,
+        onSelectMoveCounterStyle: ((MoveCounterStyleOption) -> Void)? = nil,
+        onToggleMoveCounterShowMovesPerMinute: (() -> Void)? = nil,
+        onToggleMoveCounterHighlightLowMoves: (() -> Void)? = nil,
+        onResetMoveCounterStylePreset: (() -> Void)? = nil,
+        boardPaddingDensityPresetSnapshot: BoardPaddingDensityPresetSnapshot? = nil,
+        boardPaddingDensityPresetError: BoardPaddingDensityPresetError? = nil,
+        onSelectBoardPaddingDensity: ((BoardPaddingDensityOption) -> Void)? = nil,
+        onToggleBoardPaddingCompactOnSmallScreens: (() -> Void)? = nil,
+        onToggleBoardPaddingMirrorInnerSpacing: (() -> Void)? = nil,
+        onResetBoardPaddingDensityPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1304,6 +1328,18 @@ public struct PuzzleRootView: View {
         self.onToggleUndoButtonShowRemainingCountBadge = onToggleUndoButtonShowRemainingCountBadge
         self.onToggleUndoButtonConfirmInBottomBar = onToggleUndoButtonConfirmInBottomBar
         self.onResetUndoButtonPlacementPreset = onResetUndoButtonPlacementPreset
+        self.moveCounterStylePresetSnapshot = moveCounterStylePresetSnapshot
+        self.moveCounterStylePresetError = moveCounterStylePresetError
+        self.onSelectMoveCounterStyle = onSelectMoveCounterStyle
+        self.onToggleMoveCounterShowMovesPerMinute = onToggleMoveCounterShowMovesPerMinute
+        self.onToggleMoveCounterHighlightLowMoves = onToggleMoveCounterHighlightLowMoves
+        self.onResetMoveCounterStylePreset = onResetMoveCounterStylePreset
+        self.boardPaddingDensityPresetSnapshot = boardPaddingDensityPresetSnapshot
+        self.boardPaddingDensityPresetError = boardPaddingDensityPresetError
+        self.onSelectBoardPaddingDensity = onSelectBoardPaddingDensity
+        self.onToggleBoardPaddingCompactOnSmallScreens = onToggleBoardPaddingCompactOnSmallScreens
+        self.onToggleBoardPaddingMirrorInnerSpacing = onToggleBoardPaddingMirrorInnerSpacing
+        self.onResetBoardPaddingDensityPreset = onResetBoardPaddingDensityPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1588,6 +1624,8 @@ public struct PuzzleRootView: View {
         if tileElevationShadowPresetError != nil { count += 1 }
         if scoreBadgeLayoutPresetError != nil { count += 1 }
         if undoButtonPlacementPresetError != nil { count += 1 }
+        if moveCounterStylePresetError != nil { count += 1 }
+        if boardPaddingDensityPresetError != nil { count += 1 }
         return count
     }
 
@@ -3093,6 +3131,36 @@ public struct PuzzleRootView: View {
                     onSelectPlacement: onSelectUndoButtonPlacement,
                     onToggleShowRemainingCountBadge: onToggleUndoButtonShowRemainingCountBadge,
                     onToggleConfirmInBottomBar: onToggleUndoButtonConfirmInBottomBar
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let moveCounterStylePresetError {
+                MoveCounterStylePresetErrorBannerView(
+                    error: moveCounterStylePresetError,
+                    onReset: onResetMoveCounterStylePreset
+                )
+            }
+            if let moveCounterStylePresetSnapshot {
+                MoveCounterStylePresetCardView(
+                    snapshot: moveCounterStylePresetSnapshot,
+                    onSelectStyle: onSelectMoveCounterStyle,
+                    onToggleShowMovesPerMinute: onToggleMoveCounterShowMovesPerMinute,
+                    onToggleHighlightLowMoves: onToggleMoveCounterHighlightLowMoves
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardPaddingDensityPresetError {
+                BoardPaddingDensityPresetErrorBannerView(
+                    error: boardPaddingDensityPresetError,
+                    onReset: onResetBoardPaddingDensityPreset
+                )
+            }
+            if let boardPaddingDensityPresetSnapshot {
+                BoardPaddingDensityPresetCardView(
+                    snapshot: boardPaddingDensityPresetSnapshot,
+                    onSelectDensity: onSelectBoardPaddingDensity,
+                    onToggleCompactOnSmallScreens: onToggleBoardPaddingCompactOnSmallScreens,
+                    onToggleMirrorInnerSpacing: onToggleBoardPaddingMirrorInnerSpacing
                 )
                 .opacity(secondaryChromeOpacity)
             }

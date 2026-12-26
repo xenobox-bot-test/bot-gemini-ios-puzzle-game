@@ -177,6 +177,10 @@ public final class PuzzleGameAppAssembly {
     public let scoreBadgeLayoutPresetController: ScoreBadgeLayoutPresetController
     public let undoButtonPlacementPresetStore: UndoButtonPlacementPresetStore
     public let undoButtonPlacementPresetController: UndoButtonPlacementPresetController
+    public let moveCounterStylePresetStore: MoveCounterStylePresetStore
+    public let moveCounterStylePresetController: MoveCounterStylePresetController
+    public let boardPaddingDensityPresetStore: BoardPaddingDensityPresetStore
+    public let boardPaddingDensityPresetController: BoardPaddingDensityPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -272,6 +276,8 @@ public final class PuzzleGameAppAssembly {
         tileElevationShadowPresetStore: TileElevationShadowPresetStore = InMemoryTileElevationShadowPresetStore(),
         scoreBadgeLayoutPresetStore: ScoreBadgeLayoutPresetStore = InMemoryScoreBadgeLayoutPresetStore(),
         undoButtonPlacementPresetStore: UndoButtonPlacementPresetStore = InMemoryUndoButtonPlacementPresetStore(),
+        moveCounterStylePresetStore: MoveCounterStylePresetStore = InMemoryMoveCounterStylePresetStore(),
+        boardPaddingDensityPresetStore: BoardPaddingDensityPresetStore = InMemoryBoardPaddingDensityPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -363,6 +369,8 @@ public final class PuzzleGameAppAssembly {
         let tileElevationShadowPresetController = TileElevationShadowPresetController(store: tileElevationShadowPresetStore)
         let scoreBadgeLayoutPresetController = ScoreBadgeLayoutPresetController(store: scoreBadgeLayoutPresetStore)
         let undoButtonPlacementPresetController = UndoButtonPlacementPresetController(store: undoButtonPlacementPresetStore)
+        let moveCounterStylePresetController = MoveCounterStylePresetController(store: moveCounterStylePresetStore)
+        let boardPaddingDensityPresetController = BoardPaddingDensityPresetController(store: boardPaddingDensityPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -547,6 +555,10 @@ public final class PuzzleGameAppAssembly {
         self.scoreBadgeLayoutPresetController = scoreBadgeLayoutPresetController
         self.undoButtonPlacementPresetStore = undoButtonPlacementPresetStore
         self.undoButtonPlacementPresetController = undoButtonPlacementPresetController
+        self.moveCounterStylePresetStore = moveCounterStylePresetStore
+        self.moveCounterStylePresetController = moveCounterStylePresetController
+        self.boardPaddingDensityPresetStore = boardPaddingDensityPresetStore
+        self.boardPaddingDensityPresetController = boardPaddingDensityPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -636,7 +648,9 @@ public final class PuzzleGameAppAssembly {
             boardBorderStylePresetController: boardBorderStylePresetController,
             tileElevationShadowPresetController: tileElevationShadowPresetController,
             scoreBadgeLayoutPresetController: scoreBadgeLayoutPresetController,
-            undoButtonPlacementPresetController: undoButtonPlacementPresetController
+            undoButtonPlacementPresetController: undoButtonPlacementPresetController,
+            moveCounterStylePresetController: moveCounterStylePresetController,
+            boardPaddingDensityPresetController: boardPaddingDensityPresetController
         )
     }
 
@@ -735,6 +749,8 @@ public final class PuzzleGameAppAssembly {
         tileElevationShadowPresetKey: String = "puzzle_game.tile_elevation_shadow_preset.v1",
         scoreBadgeLayoutPresetKey: String = "puzzle_game.score_badge_layout_preset.v1",
         undoButtonPlacementPresetKey: String = "puzzle_game.undo_button_placement_preset.v1",
+        moveCounterStylePresetKey: String = "puzzle_game.move_counter_style_preset.v1",
+        boardPaddingDensityPresetKey: String = "puzzle_game.board_padding_density_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1094,6 +1110,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: undoButtonPlacementPresetKey
         )
+        let moveCounterStylePresetStore = UserDefaultsMoveCounterStylePresetStore(
+            userDefaults: userDefaults,
+            key: moveCounterStylePresetKey
+        )
+        let boardPaddingDensityPresetStore = UserDefaultsBoardPaddingDensityPresetStore(
+            userDefaults: userDefaults,
+            key: boardPaddingDensityPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1184,6 +1208,8 @@ public final class PuzzleGameAppAssembly {
             tileElevationShadowPresetStore: tileElevationShadowPresetStore,
             scoreBadgeLayoutPresetStore: scoreBadgeLayoutPresetStore,
             undoButtonPlacementPresetStore: undoButtonPlacementPresetStore,
+            moveCounterStylePresetStore: moveCounterStylePresetStore,
+            boardPaddingDensityPresetStore: boardPaddingDensityPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -3286,6 +3312,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetUndoButtonPlacementPreset()
     }
 
+    public var moveCounterStylePresetSnapshot: MoveCounterStylePresetSnapshot? {
+        gameViewModel.moveCounterStylePresetSnapshot
+    }
+
+    public var lastMoveCounterStylePresetError: MoveCounterStylePresetError? {
+        gameViewModel.lastMoveCounterStylePresetError
+    }
+
+    @discardableResult
+    public func selectMoveCounterStyle(_ style: MoveCounterStyleOption) -> Bool {
+        gameViewModel.selectMoveCounterStyle(style)
+    }
+
+    @discardableResult
+    public func setMoveCounterShowMovesPerMinute(_ enabled: Bool) -> Bool {
+        gameViewModel.setMoveCounterShowMovesPerMinute(enabled)
+    }
+
+    @discardableResult
+    public func setMoveCounterHighlightLowMoves(_ enabled: Bool) -> Bool {
+        gameViewModel.setMoveCounterHighlightLowMoves(enabled)
+    }
+
+    public func resetMoveCounterStylePreset() {
+        gameViewModel.resetMoveCounterStylePreset()
+    }
+
+    public var boardPaddingDensityPresetSnapshot: BoardPaddingDensityPresetSnapshot? {
+        gameViewModel.boardPaddingDensityPresetSnapshot
+    }
+
+    public var lastBoardPaddingDensityPresetError: BoardPaddingDensityPresetError? {
+        gameViewModel.lastBoardPaddingDensityPresetError
+    }
+
+    @discardableResult
+    public func selectBoardPaddingDensity(_ density: BoardPaddingDensityOption) -> Bool {
+        gameViewModel.selectBoardPaddingDensity(density)
+    }
+
+    @discardableResult
+    public func setBoardPaddingCompactOnSmallScreens(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardPaddingCompactOnSmallScreens(enabled)
+    }
+
+    @discardableResult
+    public func setBoardPaddingMirrorInnerSpacing(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardPaddingMirrorInnerSpacing(enabled)
+    }
+
+    public func resetBoardPaddingDensityPreset() {
+        gameViewModel.resetBoardPaddingDensityPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -3375,6 +3455,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileElevationShadowPreset()
         gameViewModel.resetScoreBadgeLayoutPreset()
         gameViewModel.resetUndoButtonPlacementPreset()
+        gameViewModel.resetMoveCounterStylePreset()
+        gameViewModel.resetBoardPaddingDensityPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

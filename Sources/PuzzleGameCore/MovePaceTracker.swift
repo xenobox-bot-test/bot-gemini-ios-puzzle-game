@@ -138,6 +138,9 @@ public final class MovePaceController {
             lastError = .invalidSession
             return false
         }
+        guard lastError != .corruptedData else {
+            return false
+        }
         let sessionPace = Double(moves) / (durationSeconds / 60.0)
         let updated = MovePaceSnapshot(
             totalMoves: snapshot.totalMoves + moves,

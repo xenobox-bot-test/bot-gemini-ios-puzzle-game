@@ -146,6 +146,9 @@ public final class RestReminderController {
 
     @discardableResult
     public func setEnabled(_ enabled: Bool) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = RestReminderSnapshot(
             isEnabled: enabled,
             interval: snapshot.interval,
@@ -157,6 +160,9 @@ public final class RestReminderController {
 
     @discardableResult
     public func selectInterval(_ interval: RestReminderInterval) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = RestReminderSnapshot(
             isEnabled: snapshot.isEnabled,
             interval: interval,
@@ -172,6 +178,9 @@ public final class RestReminderController {
             lastError = .invalidDuration
             return false
         }
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = RestReminderSnapshot(
             isEnabled: snapshot.isEnabled,
             interval: snapshot.interval,
@@ -183,6 +192,9 @@ public final class RestReminderController {
 
     @discardableResult
     public func acknowledgeBreak() -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let updated = RestReminderSnapshot(
             isEnabled: snapshot.isEnabled,
             interval: snapshot.interval,
@@ -199,6 +211,9 @@ public final class RestReminderController {
     }
 
     private func persist(_ updated: RestReminderSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
             try store.save(updated)
             snapshot = updated

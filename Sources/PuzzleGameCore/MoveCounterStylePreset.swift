@@ -58,7 +58,7 @@ public struct MoveCounterStylePresetSnapshot: Codable, Equatable, Sendable {
         case .pill:
             return "Moves: \(clamped)"
         case .progress:
-            return "\(clamped) moves"
+            return clamped == 1 ? "1 move" : "\(clamped) moves"
         }
     }
 

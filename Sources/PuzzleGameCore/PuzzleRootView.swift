@@ -356,6 +356,12 @@ public struct PuzzleRootView: View {
     public let onToggleSwipeTrailScaleWithVelocity: (() -> Void)?
     public let onToggleSwipeTrailFadeOnRelease: (() -> Void)?
     public let onResetSwipeTrailStylePreset: (() -> Void)?
+    public let boardGlowFramePresetSnapshot: BoardGlowFramePresetSnapshot?
+    public let boardGlowFramePresetError: BoardGlowFramePresetError?
+    public let onSelectBoardGlowFrameStyle: ((BoardGlowFrameOption) -> Void)?
+    public let onToggleBoardGlowFramePulseOnCombo: (() -> Void)?
+    public let onToggleBoardGlowFrameDimInLowPowerMode: (() -> Void)?
+    public let onResetBoardGlowFramePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -705,6 +711,12 @@ public struct PuzzleRootView: View {
         onToggleSwipeTrailScaleWithVelocity: (() -> Void)? = nil,
         onToggleSwipeTrailFadeOnRelease: (() -> Void)? = nil,
         onResetSwipeTrailStylePreset: (() -> Void)? = nil,
+        boardGlowFramePresetSnapshot: BoardGlowFramePresetSnapshot? = nil,
+        boardGlowFramePresetError: BoardGlowFramePresetError? = nil,
+        onSelectBoardGlowFrameStyle: ((BoardGlowFrameOption) -> Void)? = nil,
+        onToggleBoardGlowFramePulseOnCombo: (() -> Void)? = nil,
+        onToggleBoardGlowFrameDimInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardGlowFramePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1052,6 +1064,12 @@ public struct PuzzleRootView: View {
         self.onToggleSwipeTrailScaleWithVelocity = onToggleSwipeTrailScaleWithVelocity
         self.onToggleSwipeTrailFadeOnRelease = onToggleSwipeTrailFadeOnRelease
         self.onResetSwipeTrailStylePreset = onResetSwipeTrailStylePreset
+        self.boardGlowFramePresetSnapshot = boardGlowFramePresetSnapshot
+        self.boardGlowFramePresetError = boardGlowFramePresetError
+        self.onSelectBoardGlowFrameStyle = onSelectBoardGlowFrameStyle
+        self.onToggleBoardGlowFramePulseOnCombo = onToggleBoardGlowFramePulseOnCombo
+        self.onToggleBoardGlowFrameDimInLowPowerMode = onToggleBoardGlowFrameDimInLowPowerMode
+        self.onResetBoardGlowFramePreset = onResetBoardGlowFramePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1322,6 +1340,7 @@ public struct PuzzleRootView: View {
         if moveSoundPitchPresetError != nil { count += 1 }
         if tileFontWeightPresetError != nil { count += 1 }
         if swipeTrailStylePresetError != nil { count += 1 }
+        if boardGlowFramePresetError != nil { count += 1 }
         return count
     }
 
@@ -2617,6 +2636,21 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectSwipeTrailStyle,
                     onToggleScaleWithVelocity: onToggleSwipeTrailScaleWithVelocity,
                     onToggleFadeOnRelease: onToggleSwipeTrailFadeOnRelease
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardGlowFramePresetError {
+                BoardGlowFramePresetErrorBannerView(
+                    error: boardGlowFramePresetError,
+                    onReset: onResetBoardGlowFramePreset
+                )
+            }
+            if let boardGlowFramePresetSnapshot {
+                BoardGlowFramePresetCardView(
+                    snapshot: boardGlowFramePresetSnapshot,
+                    onSelectStyle: onSelectBoardGlowFrameStyle,
+                    onTogglePulseOnCombo: onToggleBoardGlowFramePulseOnCombo,
+                    onToggleDimInLowPowerMode: onToggleBoardGlowFrameDimInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

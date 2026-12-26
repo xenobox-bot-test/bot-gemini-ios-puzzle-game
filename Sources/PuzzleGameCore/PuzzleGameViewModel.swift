@@ -156,6 +156,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileFontWeightPresetError: TileFontWeightPresetError?
     @Published public private(set) var swipeTrailStylePresetSnapshot: SwipeTrailStylePresetSnapshot?
     @Published public private(set) var lastSwipeTrailStylePresetError: SwipeTrailStylePresetError?
+    @Published public private(set) var boardGlowFramePresetSnapshot: BoardGlowFramePresetSnapshot?
+    @Published public private(set) var lastBoardGlowFramePresetError: BoardGlowFramePresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -235,6 +237,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let moveSoundPitchPresetController: MoveSoundPitchPresetController?
     public let tileFontWeightPresetController: TileFontWeightPresetController?
     public let swipeTrailStylePresetController: SwipeTrailStylePresetController?
+    public let boardGlowFramePresetController: BoardGlowFramePresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -434,7 +437,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardBackgroundTexturePresetController: BoardBackgroundTexturePresetController? = nil,
         moveSoundPitchPresetController: MoveSoundPitchPresetController? = nil,
         tileFontWeightPresetController: TileFontWeightPresetController? = nil,
-        swipeTrailStylePresetController: SwipeTrailStylePresetController? = nil
+        swipeTrailStylePresetController: SwipeTrailStylePresetController? = nil,
+        boardGlowFramePresetController: BoardGlowFramePresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -651,6 +655,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.swipeTrailStylePresetController = swipeTrailStylePresetController
         self.swipeTrailStylePresetSnapshot = swipeTrailStylePresetController?.snapshot
         self.lastSwipeTrailStylePresetError = swipeTrailStylePresetController?.lastError
+        self.boardGlowFramePresetController = boardGlowFramePresetController
+        self.boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
+        self.lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2840,6 +2847,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastSwipeTrailStylePresetError = swipeTrailStylePresetController?.lastError
     }
 
+    @discardableResult
+    public func selectBoardGlowFrameStyle(_ style: BoardGlowFrameOption) -> Bool {
+        let didSelect = boardGlowFramePresetController?.selectStyle(style) ?? false
+        boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
+        lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setBoardGlowFramePulseOnCombo(_ enabled: Bool) -> Bool {
+        let didUpdate = boardGlowFramePresetController?.setPulseOnCombo(enabled) ?? false
+        boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
+        lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setBoardGlowFrameDimInLowPowerMode(_ enabled: Bool) -> Bool {
+        let didUpdate = boardGlowFramePresetController?.setDimInLowPowerMode(enabled) ?? false
+        boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
+        lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetBoardGlowFramePreset() {
+        boardGlowFramePresetController?.reset()
+        boardGlowFramePresetSnapshot = boardGlowFramePresetController?.snapshot
+        lastBoardGlowFramePresetError = boardGlowFramePresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3549,6 +3586,12 @@ public struct PuzzleGameScreen: View {
             onToggleSwipeTrailScaleWithVelocity: { let current = viewModel.swipeTrailStylePresetSnapshot?.scaleWithVelocity ?? true; _ = viewModel.setSwipeTrailScaleWithVelocity(!current) },
             onToggleSwipeTrailFadeOnRelease: { let current = viewModel.swipeTrailStylePresetSnapshot?.fadeOnRelease ?? true; _ = viewModel.setSwipeTrailFadeOnRelease(!current) },
             onResetSwipeTrailStylePreset: { viewModel.resetSwipeTrailStylePreset() },
+            boardGlowFramePresetSnapshot: viewModel.boardGlowFramePresetSnapshot,
+            boardGlowFramePresetError: viewModel.lastBoardGlowFramePresetError,
+            onSelectBoardGlowFrameStyle: { _ = viewModel.selectBoardGlowFrameStyle($0) },
+            onToggleBoardGlowFramePulseOnCombo: { let current = viewModel.boardGlowFramePresetSnapshot?.pulseOnCombo ?? true; _ = viewModel.setBoardGlowFramePulseOnCombo(!current) },
+            onToggleBoardGlowFrameDimInLowPowerMode: { let current = viewModel.boardGlowFramePresetSnapshot?.dimInLowPowerMode ?? true; _ = viewModel.setBoardGlowFrameDimInLowPowerMode(!current) },
+            onResetBoardGlowFramePreset: { viewModel.resetBoardGlowFramePreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

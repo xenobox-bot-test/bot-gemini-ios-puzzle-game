@@ -35,7 +35,7 @@ final class PuzzleGameCoordinatorTests: XCTestCase {
 
     func testCoordinatorAutoSavesAcrossMoveUndoResizeAndNewGame() throws {
         let store = InMemoryGameStateStore()
-        var seed = SeededGenerator(seed: 444)
+        let seed = SeededGenerator(seed: 444)
         let board = GameBoard(cells: [
             [4, 4, 0, 0],
             [0, 0, 0, 0],

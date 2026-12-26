@@ -100,6 +100,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileThemeFavoritesError: TileThemeFavoritesError?
     @Published public private(set) var milestoneAudioCuePreferencesSnapshot: MilestoneAudioCuePreferencesSnapshot?
     @Published public private(set) var lastMilestoneAudioCuePreferencesError: MilestoneAudioCuePreferencesError?
+    @Published public private(set) var boardRotationHintSnapshot: BoardRotationHintSnapshot?
+    @Published public private(set) var lastBoardRotationHintError: BoardRotationHintError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -151,6 +153,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let dailyStreakFreezeController: DailyStreakFreezeController?
     public let tileThemeFavoritesController: TileThemeFavoritesController?
     public let milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController?
+    public let boardRotationHintController: BoardRotationHintController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -322,7 +325,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         comboBonusBannerController: ComboBonusBannerController? = nil,
         dailyStreakFreezeController: DailyStreakFreezeController? = nil,
         tileThemeFavoritesController: TileThemeFavoritesController? = nil,
-        milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController? = nil
+        milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController? = nil,
+        boardRotationHintController: BoardRotationHintController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -455,6 +459,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.milestoneAudioCuePreferencesController = milestoneAudioCuePreferencesController
         self.milestoneAudioCuePreferencesSnapshot = milestoneAudioCuePreferencesController?.snapshot
         self.lastMilestoneAudioCuePreferencesError = milestoneAudioCuePreferencesController?.lastError
+        self.boardRotationHintController = boardRotationHintController
+        self.boardRotationHintSnapshot = boardRotationHintController?.snapshot
+        self.lastBoardRotationHintError = boardRotationHintController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1792,6 +1799,44 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastMilestoneAudioCuePreferencesError = milestoneAudioCuePreferencesController?.lastError
     }
 
+    @discardableResult
+    public func setBoardRotationHintEnabled(_ isEnabled: Bool) -> Bool {
+        let didUpdate = boardRotationHintController?.setEnabled(isEnabled) ?? false
+        boardRotationHintSnapshot = boardRotationHintController?.snapshot
+        lastBoardRotationHintError = boardRotationHintController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func showBoardRotationHint(direction: BoardRotationDirection? = nil) -> Bool {
+        let didShow = boardRotationHintController?.showHint(direction: direction) ?? false
+        boardRotationHintSnapshot = boardRotationHintController?.snapshot
+        lastBoardRotationHintError = boardRotationHintController?.lastError
+        return didShow
+    }
+
+    @discardableResult
+    public func dismissBoardRotationHint() -> Bool {
+        let didDismiss = boardRotationHintController?.dismissHint() ?? false
+        boardRotationHintSnapshot = boardRotationHintController?.snapshot
+        lastBoardRotationHintError = boardRotationHintController?.lastError
+        return didDismiss
+    }
+
+    @discardableResult
+    public func selectBoardRotationHintDirection(_ direction: BoardRotationDirection) -> Bool {
+        let didSelect = boardRotationHintController?.selectDirection(direction) ?? false
+        boardRotationHintSnapshot = boardRotationHintController?.snapshot
+        lastBoardRotationHintError = boardRotationHintController?.lastError
+        return didSelect
+    }
+
+    public func resetBoardRotationHint() {
+        boardRotationHintController?.reset()
+        boardRotationHintSnapshot = boardRotationHintController?.snapshot
+        lastBoardRotationHintError = boardRotationHintController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2338,6 +2383,12 @@ public struct PuzzleGameScreen: View {
             onSelectMilestoneAudioCueStyle: { _ = viewModel.selectMilestoneAudioCueStyle($0) },
             onSelectMilestoneAudioCueMinimumTile: { _ = viewModel.setMilestoneAudioCueMinimumTile($0) },
             onResetMilestoneAudioCuePreferences: { viewModel.resetMilestoneAudioCuePreferences() },
+            boardRotationHintSnapshot: viewModel.boardRotationHintSnapshot,
+            boardRotationHintError: viewModel.lastBoardRotationHintError,
+            onDismissBoardRotationHint: { _ = viewModel.dismissBoardRotationHint() },
+            onToggleBoardRotationHintEnabled: { let current = viewModel.boardRotationHintSnapshot?.isEnabled ?? true; _ = viewModel.setBoardRotationHintEnabled(!current) },
+            onSelectBoardRotationHintDirection: { _ = viewModel.selectBoardRotationHintDirection($0) },
+            onResetBoardRotationHint: { viewModel.resetBoardRotationHint() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

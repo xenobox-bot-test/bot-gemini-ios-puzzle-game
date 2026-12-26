@@ -193,6 +193,12 @@ public struct PuzzleRootView: View {
     public let onSelectMilestoneAudioCueStyle: ((MilestoneAudioCueStyle) -> Void)?
     public let onSelectMilestoneAudioCueMinimumTile: ((Int) -> Void)?
     public let onResetMilestoneAudioCuePreferences: (() -> Void)?
+    public let boardRotationHintSnapshot: BoardRotationHintSnapshot?
+    public let boardRotationHintError: BoardRotationHintError?
+    public let onDismissBoardRotationHint: (() -> Void)?
+    public let onToggleBoardRotationHintEnabled: (() -> Void)?
+    public let onSelectBoardRotationHintDirection: ((BoardRotationDirection) -> Void)?
+    public let onResetBoardRotationHint: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -379,6 +385,12 @@ public struct PuzzleRootView: View {
         onSelectMilestoneAudioCueStyle: ((MilestoneAudioCueStyle) -> Void)? = nil,
         onSelectMilestoneAudioCueMinimumTile: ((Int) -> Void)? = nil,
         onResetMilestoneAudioCuePreferences: (() -> Void)? = nil,
+        boardRotationHintSnapshot: BoardRotationHintSnapshot? = nil,
+        boardRotationHintError: BoardRotationHintError? = nil,
+        onDismissBoardRotationHint: (() -> Void)? = nil,
+        onToggleBoardRotationHintEnabled: (() -> Void)? = nil,
+        onSelectBoardRotationHintDirection: ((BoardRotationDirection) -> Void)? = nil,
+        onResetBoardRotationHint: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -563,6 +575,12 @@ public struct PuzzleRootView: View {
         self.onSelectMilestoneAudioCueStyle = onSelectMilestoneAudioCueStyle
         self.onSelectMilestoneAudioCueMinimumTile = onSelectMilestoneAudioCueMinimumTile
         self.onResetMilestoneAudioCuePreferences = onResetMilestoneAudioCuePreferences
+        self.boardRotationHintSnapshot = boardRotationHintSnapshot
+        self.boardRotationHintError = boardRotationHintError
+        self.onDismissBoardRotationHint = onDismissBoardRotationHint
+        self.onToggleBoardRotationHintEnabled = onToggleBoardRotationHintEnabled
+        self.onSelectBoardRotationHintDirection = onSelectBoardRotationHintDirection
+        self.onResetBoardRotationHint = onResetBoardRotationHint
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -805,6 +823,7 @@ public struct PuzzleRootView: View {
         if dailyStreakFreezeError != nil { count += 1 }
         if tileThemeFavoritesError != nil { count += 1 }
         if milestoneAudioCuePreferencesError != nil { count += 1 }
+        if boardRotationHintError != nil { count += 1 }
         return count
     }
 
@@ -1685,6 +1704,21 @@ public struct PuzzleRootView: View {
                     onToggleEnabled: onToggleMilestoneAudioCueEnabled,
                     onSelectStyle: onSelectMilestoneAudioCueStyle,
                     onSelectMinimumTile: onSelectMilestoneAudioCueMinimumTile
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardRotationHintError {
+                BoardRotationHintErrorBannerView(
+                    error: boardRotationHintError,
+                    onReset: onResetBoardRotationHint
+                )
+            }
+            if let boardRotationHintSnapshot {
+                BoardRotationHintCardView(
+                    snapshot: boardRotationHintSnapshot,
+                    onDismiss: onDismissBoardRotationHint,
+                    onToggleEnabled: onToggleBoardRotationHintEnabled,
+                    onSelectDirection: onSelectBoardRotationHintDirection
                 )
                 .opacity(secondaryChromeOpacity)
             }

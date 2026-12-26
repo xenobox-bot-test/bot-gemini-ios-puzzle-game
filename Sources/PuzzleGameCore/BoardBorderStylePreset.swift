@@ -292,6 +292,20 @@ public struct BoardBorderStylePresetCardView: View {
         }
     }
 
+    public var highContrastButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "High Contrast: Disabled"
+        }
+        return snapshot.adaptToHighContrast ? "High Contrast: On" : "High Contrast: Off"
+    }
+
+    public var themeTintButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Theme Tint: Disabled"
+        }
+        return snapshot.matchBoardThemeTint ? "Theme Tint: On" : "Theme Tint: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Board border style: \(snapshot.statusLabel)"]
         guard snapshot.isVisible else {
@@ -329,12 +343,12 @@ public struct BoardBorderStylePresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleAdaptToHighContrast?() }) {
-                    Text(snapshot.adaptToHighContrast ? "High Contrast: On" : "High Contrast: Off")
+                    Text(highContrastButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isVisible)
                 Button(action: { onToggleMatchBoardThemeTint?() }) {
-                    Text(snapshot.matchBoardThemeTint ? "Theme Tint: On" : "Theme Tint: Off")
+                    Text(themeTintButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isVisible)

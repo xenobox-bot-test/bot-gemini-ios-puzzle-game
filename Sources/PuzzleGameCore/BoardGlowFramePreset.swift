@@ -300,6 +300,20 @@ public struct BoardGlowFramePresetCardView: View {
         }
     }
 
+    public var comboPulseButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Combo Pulse: Disabled"
+        }
+        return snapshot.pulseOnCombo ? "Combo Pulse: On" : "Combo Pulse: Off"
+    }
+
+    public var ecoDimButtonLabel: String {
+        guard snapshot.isVisible else {
+            return "Eco Dim: Disabled"
+        }
+        return snapshot.dimInLowPowerMode ? "Eco Dim: On" : "Eco Dim: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Board glow frame: \(snapshot.statusLabel)"]
         guard snapshot.isVisible else {
@@ -337,12 +351,12 @@ public struct BoardGlowFramePresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onTogglePulseOnCombo?() }) {
-                    Text(snapshot.pulseOnCombo ? "Combo Pulse: On" : "Combo Pulse: Off")
+                    Text(comboPulseButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isVisible)
                 Button(action: { onToggleDimInLowPowerMode?() }) {
-                    Text(snapshot.dimInLowPowerMode ? "Eco Dim: On" : "Eco Dim: Off")
+                    Text(ecoDimButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.isVisible)

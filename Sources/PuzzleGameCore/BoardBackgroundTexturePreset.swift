@@ -295,6 +295,20 @@ public struct BoardBackgroundTexturePresetCardView: View {
         }
     }
 
+    public var contrastSafeButtonLabel: String {
+        guard snapshot.hasTexture else {
+            return "Contrast Safe: Disabled"
+        }
+        return snapshot.highContrastSoftening ? "Contrast Safe: On" : "Contrast Safe: Off"
+    }
+
+    public var autoMatchButtonLabel: String {
+        guard snapshot.hasTexture else {
+            return "Auto Match: Disabled"
+        }
+        return snapshot.matchSystemAppearance ? "Auto Match: On" : "Auto Match: Off"
+    }
+
     public var accessibilitySummary: String {
         var parts = ["Board background texture: \(snapshot.statusLabel)"]
         guard snapshot.hasTexture else {
@@ -332,12 +346,12 @@ public struct BoardBackgroundTexturePresetCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: { onToggleHighContrastSoftening?() }) {
-                    Text(snapshot.highContrastSoftening ? "Contrast Safe: On" : "Contrast Safe: Off")
+                    Text(contrastSafeButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.hasTexture)
                 Button(action: { onToggleMatchSystemAppearance?() }) {
-                    Text(snapshot.matchSystemAppearance ? "Auto Match: On" : "Auto Match: Off")
+                    Text(autoMatchButtonLabel)
                         .font(.caption)
                 }
                 .disabled(!snapshot.hasTexture)

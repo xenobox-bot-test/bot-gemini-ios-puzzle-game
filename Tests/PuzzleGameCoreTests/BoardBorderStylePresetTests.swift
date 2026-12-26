@@ -116,6 +116,8 @@ final class BoardBorderStylePresetTests: XCTestCase {
             snapshot: BoardBorderStylePresetSnapshot(style: .none, adaptToHighContrast: true, matchBoardThemeTint: true)
         )
         XCTAssertEqual(noneCard.visualState, .hidden)
+        XCTAssertEqual(noneCard.highContrastButtonLabel, "High Contrast: Disabled")
+        XCTAssertEqual(noneCard.themeTintButtonLabel, "Theme Tint: Disabled")
         XCTAssertEqual(noneCard.accessibilitySummary, "Board border style: None")
         _ = noneCard.body
 
@@ -123,6 +125,8 @@ final class BoardBorderStylePresetTests: XCTestCase {
             snapshot: BoardBorderStylePresetSnapshot(style: .hairline)
         )
         XCTAssertEqual(hairlineCard.visualState, .crisp)
+        XCTAssertEqual(hairlineCard.highContrastButtonLabel, "High Contrast: On")
+        XCTAssertEqual(hairlineCard.themeTintButtonLabel, "Theme Tint: On")
         _ = hairlineCard.body
 
         var selectedStyle: BoardBorderStyleOption?
@@ -135,6 +139,8 @@ final class BoardBorderStylePresetTests: XCTestCase {
             onToggleMatchBoardThemeTint: { toggledTint = true }
         )
         XCTAssertEqual(bevelCard.visualState, .bold)
+        XCTAssertEqual(bevelCard.highContrastButtonLabel, "High Contrast: On")
+        XCTAssertEqual(bevelCard.themeTintButtonLabel, "Theme Tint: On")
         XCTAssertTrue(bevelCard.accessibilitySummary.contains("High contrast stroke enabled"))
         XCTAssertTrue(bevelCard.accessibilitySummary.contains("Theme tint matched"))
         bevelCard.onSelectStyle?(.doubleFrame)

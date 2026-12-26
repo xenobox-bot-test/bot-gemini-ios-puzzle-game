@@ -58,6 +58,32 @@ final class MilestoneCelebrationBannerTests: XCTestCase {
         XCTAssertEqual(decoded.pendingCount, 0)
     }
 
+    func testStrandedPendingMilestonesPromoteActiveAndFilterInvalidEntries() throws {
+        let suiteName = "MilestoneCelebrationBannerTests.stranded.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let key = "test.milestone_celebration.stranded"
+        let json = Data(#"{"shownMilestones":[64,128,256],"activeMilestone":null,"pendingMilestones":[1,128,128,256]}"#.utf8)
+        defaults.set(json, forKey: key)
+
+        let store = UserDefaultsMilestoneCelebrationStore(userDefaults: defaults, key: key)
+        let controller = MilestoneCelebrationController(store: store)
+
+        XCTAssertNil(controller.lastError)
+        XCTAssertTrue(controller.snapshot.isVisible)
+        XCTAssertEqual(controller.snapshot.activeMilestone, 128)
+        XCTAssertEqual(controller.snapshot.pendingMilestones, [256])
+
+        XCTAssertTrue(controller.dismissActive())
+        XCTAssertEqual(controller.snapshot.activeMilestone, 256)
+        XCTAssertEqual(controller.snapshot.pendingMilestones, [])
+
+        XCTAssertTrue(controller.dismissActive())
+        XCTAssertNil(controller.snapshot.activeMilestone)
+        XCTAssertFalse(controller.snapshot.isVisible)
+    }
+
     func testInvalidMilestoneSetsErrorWithoutMutatingSnapshot() {
         let controller = MilestoneCelebrationController(store: InMemoryMilestoneCelebrationStore())
         XCTAssertFalse(controller.triggerIfNew(milestone: 1))

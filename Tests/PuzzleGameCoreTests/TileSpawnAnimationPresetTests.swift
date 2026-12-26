@@ -47,6 +47,13 @@ final class TileSpawnAnimationPresetTests: XCTestCase {
         XCTAssertTrue(controller.setReduceMotionOverride(true))
         XCTAssertEqual(controller.snapshot.effectiveStyle, .none)
         XCTAssertEqual(controller.snapshot.effectiveDurationMilliseconds, 0)
+
+        XCTAssertTrue(controller.setReduceMotionOverride(false))
+        XCTAssertTrue(controller.selectDurationMilliseconds(0))
+        XCTAssertEqual(controller.snapshot.statusLabel, "None (0ms)")
+        XCTAssertTrue(controller.selectStyle(.fade))
+        XCTAssertEqual(controller.snapshot.durationMilliseconds, TileSpawnAnimationStyle.fade.defaultDurationMilliseconds)
+        XCTAssertEqual(controller.snapshot.statusLabel, "Fade (220ms)")
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

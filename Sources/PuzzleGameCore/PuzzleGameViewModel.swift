@@ -354,6 +354,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastBoardLeftTintPresetError: BoardLeftTintPresetError?
     @Published public private(set) var boardRightTintPresetSnapshot: BoardRightTintPresetSnapshot?
     @Published public private(set) var lastBoardRightTintPresetError: BoardRightTintPresetError?
+    @Published public private(set) var tileRightTintPresetSnapshot: TileRightTintPresetSnapshot?
+    @Published public private(set) var lastTileRightTintPresetError: TileRightTintPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -532,6 +534,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let tileBottomTintPresetController: TileBottomTintPresetController?
     public let boardLeftTintPresetController: BoardLeftTintPresetController?
     public let boardRightTintPresetController: BoardRightTintPresetController?
+    public let tileRightTintPresetController: TileRightTintPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -830,7 +833,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         boardBottomTintPresetController: BoardBottomTintPresetController? = nil,
         tileBottomTintPresetController: TileBottomTintPresetController? = nil,
         boardLeftTintPresetController: BoardLeftTintPresetController? = nil,
-        boardRightTintPresetController: BoardRightTintPresetController? = nil
+        boardRightTintPresetController: BoardRightTintPresetController? = nil,
+        tileRightTintPresetController: TileRightTintPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -1344,6 +1348,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardRightTintPresetController = boardRightTintPresetController
         self.boardRightTintPresetSnapshot = boardRightTintPresetController?.snapshot
         self.lastBoardRightTintPresetError = boardRightTintPresetController?.lastError
+        self.tileRightTintPresetController = tileRightTintPresetController
+        self.tileRightTintPresetSnapshot = tileRightTintPresetController?.snapshot
+        self.lastTileRightTintPresetError = tileRightTintPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -6503,6 +6510,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardRightTintPresetError = boardRightTintPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileRightTintStyle(_ style: TileRightTintStyle) -> Bool {
+        let didSelect = tileRightTintPresetController?.selectStyle(style) ?? false
+        tileRightTintPresetSnapshot = tileRightTintPresetController?.snapshot
+        lastTileRightTintPresetError = tileRightTintPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileRightTintSoftenInDarkMode(_ enabled: Bool) -> Bool {
+        let didUpdate = tileRightTintPresetController?.setSoftenInDarkMode(enabled) ?? false
+        tileRightTintPresetSnapshot = tileRightTintPresetController?.snapshot
+        lastTileRightTintPresetError = tileRightTintPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileRightTintMatchAccentColor(_ enabled: Bool) -> Bool {
+        let didUpdate = tileRightTintPresetController?.setMatchAccentColor(enabled) ?? false
+        tileRightTintPresetSnapshot = tileRightTintPresetController?.snapshot
+        lastTileRightTintPresetError = tileRightTintPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileRightTintPreset() {
+        tileRightTintPresetController?.reset()
+        tileRightTintPresetSnapshot = tileRightTintPresetController?.snapshot
+        lastTileRightTintPresetError = tileRightTintPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -7806,6 +7843,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardRightTintSoftenInDarkMode: { let current = viewModel.boardRightTintPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setBoardRightTintSoftenInDarkMode(!current) },
             onToggleBoardRightTintMatchAccentColor: { let current = viewModel.boardRightTintPresetSnapshot?.matchAccentColor ?? true; _ = viewModel.setBoardRightTintMatchAccentColor(!current) },
             onResetBoardRightTintPreset: { viewModel.resetBoardRightTintPreset() },
+            tileRightTintPresetSnapshot: viewModel.tileRightTintPresetSnapshot,
+            tileRightTintPresetError: viewModel.lastTileRightTintPresetError,
+            onSelectTileRightTintStyle: { _ = viewModel.selectTileRightTintStyle($0) },
+            onToggleTileRightTintSoftenInDarkMode: { let current = viewModel.tileRightTintPresetSnapshot?.softenInDarkMode ?? true; _ = viewModel.setTileRightTintSoftenInDarkMode(!current) },
+            onToggleTileRightTintMatchAccentColor: { let current = viewModel.tileRightTintPresetSnapshot?.matchAccentColor ?? true; _ = viewModel.setTileRightTintMatchAccentColor(!current) },
+            onResetTileRightTintPreset: { viewModel.resetTileRightTintPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

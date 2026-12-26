@@ -45,12 +45,55 @@ final class MergeEfficiencyProfileTests: XCTestCase {
         let store = UserDefaultsMergeEfficiencyStore(userDefaults: defaults, key: key)
         let controller = MergeEfficiencyController(store: store)
         XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertFalse(controller.recordRun(moves: 10, scoreGained: 100))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(controller.snapshot.totalMoves, 0)
+        XCTAssertEqual(defaults.data(forKey: key), Data("broken".utf8))
 
         XCTAssertFalse(controller.recordRun(moves: 0, scoreGained: 100))
         XCTAssertEqual(controller.lastError, .invalidRun)
 
         controller.reset()
         XCTAssertNil(controller.lastError)
+    }
+
+    func testSaveFailureSetsLastErrorAndPreservesSnapshot() {
+        final class FailingSaveStore: MergeEfficiencyStore {
+            enum SimulatedError: Error {
+                case diskFull
+            }
+
+            var shouldFail = false
+            var stored = MergeEfficiencySnapshot()
+
+            func load() throws -> MergeEfficiencySnapshot {
+                stored
+            }
+
+            func save(_ snapshot: MergeEfficiencySnapshot) throws {
+                if shouldFail {
+                    throw SimulatedError.diskFull
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = MergeEfficiencySnapshot()
+            }
+        }
+
+        let store = FailingSaveStore()
+        let controller = MergeEfficiencyController(store: store)
+        XCTAssertTrue(controller.recordRun(moves: 10, scoreGained: 100))
+        XCTAssertEqual(controller.snapshot.totalMoves, 10)
+        XCTAssertEqual(controller.snapshot.totalScoreGained, 100)
+
+        store.shouldFail = true
+        XCTAssertFalse(controller.recordRun(moves: 5, scoreGained: 200))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot.totalMoves, 10)
+        XCTAssertEqual(controller.snapshot.totalScoreGained, 100)
+        XCTAssertEqual(controller.snapshot.bestScorePerMove, 10.0, accuracy: 0.001)
     }
 
     #if canImport(SwiftUI)

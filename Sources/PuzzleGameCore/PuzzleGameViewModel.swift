@@ -648,7 +648,7 @@ public final class PuzzleGameViewModel: ObservableObject {
                 tileDiscoveryLogSnapshot = tileDiscoveryLogController.snapshot
                 lastTileDiscoveryLogError = tileDiscoveryLogController.lastError
             }
-            if let sessionGoalChecklistController {
+            if let sessionGoalChecklistController, sessionGoalChecklistController.lastError != .corruptedData {
                 if scoreDelta > 0 {
                     _ = sessionGoalChecklistController.markCompleted(.makeFirstMerge)
                 }

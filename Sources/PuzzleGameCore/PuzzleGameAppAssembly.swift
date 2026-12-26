@@ -189,6 +189,10 @@ public final class PuzzleGameAppAssembly {
     public let boardGridGapPresetController: BoardGridGapPresetController
     public let tileSwipeTrailPresetStore: TileSwipeTrailPresetStore
     public let tileSwipeTrailPresetController: TileSwipeTrailPresetController
+    public let tileMergePulsePresetStore: TileMergePulsePresetStore
+    public let tileMergePulsePresetController: TileMergePulsePresetController
+    public let boardCornerStylePresetStore: BoardCornerStylePresetStore
+    public let boardCornerStylePresetController: BoardCornerStylePresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -290,6 +294,8 @@ public final class PuzzleGameAppAssembly {
         boardBackdropBlurPresetStore: BoardBackdropBlurPresetStore = InMemoryBoardBackdropBlurPresetStore(),
         boardGridGapPresetStore: BoardGridGapPresetStore = InMemoryBoardGridGapPresetStore(),
         tileSwipeTrailPresetStore: TileSwipeTrailPresetStore = InMemoryTileSwipeTrailPresetStore(),
+        tileMergePulsePresetStore: TileMergePulsePresetStore = InMemoryTileMergePulsePresetStore(),
+        boardCornerStylePresetStore: BoardCornerStylePresetStore = InMemoryBoardCornerStylePresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -387,6 +393,8 @@ public final class PuzzleGameAppAssembly {
         let boardBackdropBlurPresetController = BoardBackdropBlurPresetController(store: boardBackdropBlurPresetStore)
         let boardGridGapPresetController = BoardGridGapPresetController(store: boardGridGapPresetStore)
         let tileSwipeTrailPresetController = TileSwipeTrailPresetController(store: tileSwipeTrailPresetStore)
+        let tileMergePulsePresetController = TileMergePulsePresetController(store: tileMergePulsePresetStore)
+        let boardCornerStylePresetController = BoardCornerStylePresetController(store: boardCornerStylePresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -583,6 +591,10 @@ public final class PuzzleGameAppAssembly {
         self.boardGridGapPresetController = boardGridGapPresetController
         self.tileSwipeTrailPresetStore = tileSwipeTrailPresetStore
         self.tileSwipeTrailPresetController = tileSwipeTrailPresetController
+        self.tileMergePulsePresetStore = tileMergePulsePresetStore
+        self.tileMergePulsePresetController = tileMergePulsePresetController
+        self.boardCornerStylePresetStore = boardCornerStylePresetStore
+        self.boardCornerStylePresetController = boardCornerStylePresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -678,7 +690,9 @@ public final class PuzzleGameAppAssembly {
             boardThemeAccentPresetController: boardThemeAccentPresetController,
             boardBackdropBlurPresetController: boardBackdropBlurPresetController,
             boardGridGapPresetController: boardGridGapPresetController,
-            tileSwipeTrailPresetController: tileSwipeTrailPresetController
+            tileSwipeTrailPresetController: tileSwipeTrailPresetController,
+            tileMergePulsePresetController: tileMergePulsePresetController,
+            boardCornerStylePresetController: boardCornerStylePresetController
         )
     }
 
@@ -783,6 +797,8 @@ public final class PuzzleGameAppAssembly {
         boardBackdropBlurPresetKey: String = "puzzle_game.board_backdrop_blur_preset.v1",
         boardGridGapPresetKey: String = "puzzle_game.board_grid_gap_preset.v1",
         tileSwipeTrailPresetKey: String = "puzzle_game.tile_swipe_trail_preset.v1",
+        tileMergePulsePresetKey: String = "puzzle_game.tile_merge_pulse_preset.v1",
+        boardCornerStylePresetKey: String = "puzzle_game.board_corner_style_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1166,6 +1182,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: tileSwipeTrailPresetKey
         )
+        let tileMergePulsePresetStore = UserDefaultsTileMergePulsePresetStore(
+            userDefaults: userDefaults,
+            key: tileMergePulsePresetKey
+        )
+        let boardCornerStylePresetStore = UserDefaultsBoardCornerStylePresetStore(
+            userDefaults: userDefaults,
+            key: boardCornerStylePresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1262,6 +1286,8 @@ public final class PuzzleGameAppAssembly {
             boardBackdropBlurPresetStore: boardBackdropBlurPresetStore,
             boardGridGapPresetStore: boardGridGapPresetStore,
             tileSwipeTrailPresetStore: tileSwipeTrailPresetStore,
+            tileMergePulsePresetStore: tileMergePulsePresetStore,
+            boardCornerStylePresetStore: boardCornerStylePresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -3526,6 +3552,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileSwipeTrailPreset()
     }
 
+    public var tileMergePulsePresetSnapshot: TileMergePulsePresetSnapshot? {
+        gameViewModel.tileMergePulsePresetSnapshot
+    }
+
+    public var lastTileMergePulsePresetError: TileMergePulsePresetError? {
+        gameViewModel.lastTileMergePulsePresetError
+    }
+
+    @discardableResult
+    public func selectTileMergePulseStyle(_ style: TileMergePulseOption) -> Bool {
+        gameViewModel.selectTileMergePulseStyle(style)
+    }
+
+    @discardableResult
+    public func setTileMergePulseRespectReduceMotion(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileMergePulseRespectReduceMotion(enabled)
+    }
+
+    @discardableResult
+    public func setTileMergePulseEmphasizeHighValueMerges(_ enabled: Bool) -> Bool {
+        gameViewModel.setTileMergePulseEmphasizeHighValueMerges(enabled)
+    }
+
+    public func resetTileMergePulsePreset() {
+        gameViewModel.resetTileMergePulsePreset()
+    }
+
+    public var boardCornerStylePresetSnapshot: BoardCornerStylePresetSnapshot? {
+        gameViewModel.boardCornerStylePresetSnapshot
+    }
+
+    public var lastBoardCornerStylePresetError: BoardCornerStylePresetError? {
+        gameViewModel.lastBoardCornerStylePresetError
+    }
+
+    @discardableResult
+    public func selectBoardCornerStyle(_ style: BoardCornerStyleOption) -> Bool {
+        gameViewModel.selectBoardCornerStyle(style)
+    }
+
+    @discardableResult
+    public func setBoardCornerContinuousCurve(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardCornerContinuousCurve(enabled)
+    }
+
+    @discardableResult
+    public func setBoardCornerSyncWithTileCorners(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardCornerSyncWithTileCorners(enabled)
+    }
+
+    public func resetBoardCornerStylePreset() {
+        gameViewModel.resetBoardCornerStylePreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -3621,6 +3701,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardBackdropBlurPreset()
         gameViewModel.resetBoardGridGapPreset()
         gameViewModel.resetTileSwipeTrailPreset()
+        gameViewModel.resetTileMergePulsePreset()
+        gameViewModel.resetBoardCornerStylePreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

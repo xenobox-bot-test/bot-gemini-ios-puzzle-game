@@ -476,6 +476,18 @@ public struct PuzzleRootView: View {
     public let onToggleTileSwipeTrailRespectReduceMotion: (() -> Void)?
     public let onToggleTileSwipeTrailFadeOnMerge: (() -> Void)?
     public let onResetTileSwipeTrailPreset: (() -> Void)?
+    public let tileMergePulsePresetSnapshot: TileMergePulsePresetSnapshot?
+    public let tileMergePulsePresetError: TileMergePulsePresetError?
+    public let onSelectTileMergePulseStyle: ((TileMergePulseOption) -> Void)?
+    public let onToggleTileMergePulseRespectReduceMotion: (() -> Void)?
+    public let onToggleTileMergePulseEmphasizeHighValueMerges: (() -> Void)?
+    public let onResetTileMergePulsePreset: (() -> Void)?
+    public let boardCornerStylePresetSnapshot: BoardCornerStylePresetSnapshot?
+    public let boardCornerStylePresetError: BoardCornerStylePresetError?
+    public let onSelectBoardCornerStyle: ((BoardCornerStyleOption) -> Void)?
+    public let onToggleBoardCornerContinuousCurve: (() -> Void)?
+    public let onToggleBoardCornerSyncWithTileCorners: (() -> Void)?
+    public let onResetBoardCornerStylePreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -945,6 +957,18 @@ public struct PuzzleRootView: View {
         onToggleTileSwipeTrailRespectReduceMotion: (() -> Void)? = nil,
         onToggleTileSwipeTrailFadeOnMerge: (() -> Void)? = nil,
         onResetTileSwipeTrailPreset: (() -> Void)? = nil,
+        tileMergePulsePresetSnapshot: TileMergePulsePresetSnapshot? = nil,
+        tileMergePulsePresetError: TileMergePulsePresetError? = nil,
+        onSelectTileMergePulseStyle: ((TileMergePulseOption) -> Void)? = nil,
+        onToggleTileMergePulseRespectReduceMotion: (() -> Void)? = nil,
+        onToggleTileMergePulseEmphasizeHighValueMerges: (() -> Void)? = nil,
+        onResetTileMergePulsePreset: (() -> Void)? = nil,
+        boardCornerStylePresetSnapshot: BoardCornerStylePresetSnapshot? = nil,
+        boardCornerStylePresetError: BoardCornerStylePresetError? = nil,
+        onSelectBoardCornerStyle: ((BoardCornerStyleOption) -> Void)? = nil,
+        onToggleBoardCornerContinuousCurve: (() -> Void)? = nil,
+        onToggleBoardCornerSyncWithTileCorners: (() -> Void)? = nil,
+        onResetBoardCornerStylePreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1412,6 +1436,18 @@ public struct PuzzleRootView: View {
         self.onToggleTileSwipeTrailRespectReduceMotion = onToggleTileSwipeTrailRespectReduceMotion
         self.onToggleTileSwipeTrailFadeOnMerge = onToggleTileSwipeTrailFadeOnMerge
         self.onResetTileSwipeTrailPreset = onResetTileSwipeTrailPreset
+        self.tileMergePulsePresetSnapshot = tileMergePulsePresetSnapshot
+        self.tileMergePulsePresetError = tileMergePulsePresetError
+        self.onSelectTileMergePulseStyle = onSelectTileMergePulseStyle
+        self.onToggleTileMergePulseRespectReduceMotion = onToggleTileMergePulseRespectReduceMotion
+        self.onToggleTileMergePulseEmphasizeHighValueMerges = onToggleTileMergePulseEmphasizeHighValueMerges
+        self.onResetTileMergePulsePreset = onResetTileMergePulsePreset
+        self.boardCornerStylePresetSnapshot = boardCornerStylePresetSnapshot
+        self.boardCornerStylePresetError = boardCornerStylePresetError
+        self.onSelectBoardCornerStyle = onSelectBoardCornerStyle
+        self.onToggleBoardCornerContinuousCurve = onToggleBoardCornerContinuousCurve
+        self.onToggleBoardCornerSyncWithTileCorners = onToggleBoardCornerSyncWithTileCorners
+        self.onResetBoardCornerStylePreset = onResetBoardCornerStylePreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1702,6 +1738,8 @@ public struct PuzzleRootView: View {
         if boardBackdropBlurPresetError != nil { count += 1 }
         if boardGridGapPresetError != nil { count += 1 }
         if tileSwipeTrailPresetError != nil { count += 1 }
+        if tileMergePulsePresetError != nil { count += 1 }
+        if boardCornerStylePresetError != nil { count += 1 }
         return count
     }
 
@@ -3297,6 +3335,36 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectTileSwipeTrailStyle,
                     onToggleRespectReduceMotion: onToggleTileSwipeTrailRespectReduceMotion,
                     onToggleFadeOnMerge: onToggleTileSwipeTrailFadeOnMerge
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileMergePulsePresetError {
+                TileMergePulsePresetErrorBannerView(
+                    error: tileMergePulsePresetError,
+                    onReset: onResetTileMergePulsePreset
+                )
+            }
+            if let tileMergePulsePresetSnapshot {
+                TileMergePulsePresetCardView(
+                    snapshot: tileMergePulsePresetSnapshot,
+                    onSelectStyle: onSelectTileMergePulseStyle,
+                    onToggleRespectReduceMotion: onToggleTileMergePulseRespectReduceMotion,
+                    onToggleEmphasizeHighValueMerges: onToggleTileMergePulseEmphasizeHighValueMerges
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardCornerStylePresetError {
+                BoardCornerStylePresetErrorBannerView(
+                    error: boardCornerStylePresetError,
+                    onReset: onResetBoardCornerStylePreset
+                )
+            }
+            if let boardCornerStylePresetSnapshot {
+                BoardCornerStylePresetCardView(
+                    snapshot: boardCornerStylePresetSnapshot,
+                    onSelectStyle: onSelectBoardCornerStyle,
+                    onToggleContinuousCurve: onToggleBoardCornerContinuousCurve,
+                    onToggleSyncWithTileCorners: onToggleBoardCornerSyncWithTileCorners
                 )
                 .opacity(secondaryChromeOpacity)
             }

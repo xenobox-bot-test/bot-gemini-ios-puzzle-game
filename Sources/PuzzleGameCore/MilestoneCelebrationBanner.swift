@@ -17,10 +17,19 @@ public struct MilestoneCelebrationSnapshot: Codable, Equatable, Sendable {
         pendingMilestones: [Int] = []
     ) {
         self.shownMilestones = Array(Set(shownMilestones)).sorted()
-        self.activeMilestone = activeMilestone
         var seen = Set<Int>()
-        self.pendingMilestones = pendingMilestones.filter { milestone in
-            milestone != activeMilestone && seen.insert(milestone).inserted
+        let normalizedPending = pendingMilestones.filter { milestone in
+            milestone >= 2 && milestone != activeMilestone && seen.insert(milestone).inserted
+        }
+        if let activeMilestone {
+            self.activeMilestone = activeMilestone
+            self.pendingMilestones = normalizedPending
+        } else if let promoted = normalizedPending.first {
+            self.activeMilestone = promoted
+            self.pendingMilestones = Array(normalizedPending.dropFirst())
+        } else {
+            self.activeMilestone = nil
+            self.pendingMilestones = []
         }
     }
 

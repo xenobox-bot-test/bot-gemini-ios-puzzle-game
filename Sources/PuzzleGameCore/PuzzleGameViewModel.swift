@@ -481,6 +481,11 @@ public final class PuzzleGameViewModel: ObservableObject {
             moveReplayTimelineController?.reset()
             moveReplayTimelineSnapshot = moveReplayTimelineController?.snapshot
             lastMoveReplayTimelineError = moveReplayTimelineController?.lastError
+            if let sessionGoalChecklistController, sessionGoalChecklistController.lastError == nil {
+                sessionGoalChecklistController.reset()
+                sessionGoalChecklistSnapshot = sessionGoalChecklistController.snapshot
+                lastSessionGoalChecklistError = sessionGoalChecklistController.lastError
+            }
             if quickPauseController?.snapshot.isPaused == true {
                 _ = quickPauseController?.resume()
                 quickPauseSnapshot = quickPauseController?.snapshot

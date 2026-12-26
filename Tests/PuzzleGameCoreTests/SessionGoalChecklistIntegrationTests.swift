@@ -30,7 +30,87 @@ final class SessionGoalChecklistIntegrationTests: XCTestCase {
     }
 
     @available(macOS 11.0, iOS 14.0, *)
-    func testCorruptedFileBackedStoreSurfacesErrorAndRecoversViaRootViewReset() throws {
+    func testDeterministicBoardAutoCompletesFirstMergeAndReachTile64AndRetainsOnUndo() throws {
+        let gameStore = InMemoryGameStateStore()
+        let board = GameBoard(cells: [
+            [32, 32, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ])
+        try gameStore.save(GameSession(board: board, bestScore: 0))
+
+        let store = InMemorySessionGoalChecklistStore()
+        let assembly = PuzzleGameAppAssembly(
+            gameStore: gameStore,
+            sessionGoalChecklistStore: store,
+            generator: SeededGenerator(seed: 9503)
+        )
+        let viewModel = assembly.gameViewModel
+        XCTAssertEqual(viewModel.sessionGoalChecklistSnapshot, SessionGoalChecklistSnapshot())
+
+        viewModel.send(.move(.left))
+        viewModel.send(.finishAnimation)
+
+        XCTAssertEqual(
+            viewModel.sessionGoalChecklistSnapshot,
+            SessionGoalChecklistSnapshot(completedItems: [.makeFirstMerge, .reachTile64])
+        )
+        XCTAssertFalse(viewModel.sessionGoalChecklistSnapshot?.isCompleted(.completeCleanStreak5) ?? true)
+
+        viewModel.send(.undo)
+        XCTAssertEqual(
+            viewModel.sessionGoalChecklistSnapshot,
+            SessionGoalChecklistSnapshot(completedItems: [.makeFirstMerge, .reachTile64])
+        )
+
+        viewModel.send(.startNewGame)
+        XCTAssertEqual(viewModel.sessionGoalChecklistSnapshot, SessionGoalChecklistSnapshot())
+    }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testDeterministicCleanStreak5AutoCompletesAfterFiveConsecutiveValidMoves() throws {
+        let gameStore = InMemoryGameStateStore()
+        let board = GameBoard(cells: [
+            [2, 4, 8, 16],
+            [32, 64, 128, 256],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ])
+        try gameStore.save(GameSession(board: board, bestScore: 0))
+
+        let store = InMemorySessionGoalChecklistStore()
+        let assembly = PuzzleGameAppAssembly(
+            gameStore: gameStore,
+            sessionGoalChecklistStore: store,
+            generator: SeededGenerator(seed: 9504)
+        )
+        let viewModel = assembly.gameViewModel
+
+        let warmup: [MoveDirection] = [.down, .up, .down]
+        for direction in warmup {
+            viewModel.send(.move(direction))
+            viewModel.send(.finishAnimation)
+        }
+        XCTAssertFalse(viewModel.sessionGoalChecklistSnapshot?.isCompleted(.completeCleanStreak5) ?? true)
+
+        viewModel.send(.undo)
+        XCTAssertEqual(viewModel.undoStreakSnapshot?.currentNoUndoMoves, 0)
+
+        let streakMoves: [MoveDirection] = [.up, .down, .up, .down]
+        for direction in streakMoves {
+            viewModel.send(.move(direction))
+            viewModel.send(.finishAnimation)
+        }
+        XCTAssertFalse(viewModel.sessionGoalChecklistSnapshot?.isCompleted(.completeCleanStreak5) ?? true)
+
+        viewModel.send(.move(.up))
+        viewModel.send(.finishAnimation)
+        XCTAssertTrue(viewModel.sessionGoalChecklistSnapshot?.isCompleted(.completeCleanStreak5) ?? false)
+    }
+
+    @available(macOS 11.0, iOS 14.0, *)
+    func testCorruptedFileBackedStoreSurfacesErrorAndPreservesItAcrossStartNewGame() throws {
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("SessionGoalChecklistIntegrationTests.\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
@@ -47,6 +127,10 @@ final class SessionGoalChecklistIntegrationTests: XCTestCase {
             generator: SeededGenerator(seed: 9502),
             userDefaults: defaults
         )
+        XCTAssertEqual(assembly.lastSessionGoalChecklistError, .corruptedData)
+
+        let viewModel = assembly.gameViewModel
+        viewModel.send(.startNewGame)
         XCTAssertEqual(assembly.lastSessionGoalChecklistError, .corruptedData)
 
         let rootView = assembly.makeScreen().makeRootView()

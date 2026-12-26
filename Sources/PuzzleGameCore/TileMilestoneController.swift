@@ -69,8 +69,25 @@ public final class TileMilestoneController {
         boardSize: BoardSizeOption,
         now: Date = Date()
     ) -> [TileMilestoneID] {
+        guard lastStoreError != .corruptedData else {
+            return []
+        }
         let before = tracker.snapshot
-        let newlyReached = tracker.evaluate(board: board, boardSize: boardSize, now: now)
+        var nextTracker = tracker
+        let newlyReached = nextTracker.evaluate(board: board, boardSize: boardSize, now: now)
+        if nextTracker.snapshot != before {
+            do {
+                try store.save(nextTracker.snapshot)
+                tracker = nextTracker
+                lastStoreError = nil
+            } catch let storeError as TileMilestoneStoreError {
+                lastStoreError = storeError
+                return []
+            } catch {
+                lastStoreError = .corruptedData
+                return []
+            }
+        }
         if let highestNew = newlyReached.max(), let record = tracker.snapshot.records[highestNew] {
             latestUnlockNotice = TileMilestoneUnlockNotice(
                 milestone: highestNew,
@@ -78,16 +95,6 @@ public final class TileMilestoneController {
                 bestScoreAtReach: record.bestScoreAtReach,
                 boardSize: record.boardSize
             )
-        }
-        if tracker.snapshot != before {
-            do {
-                try store.save(tracker.snapshot)
-                lastStoreError = nil
-            } catch let storeError as TileMilestoneStoreError {
-                lastStoreError = storeError
-            } catch {
-                lastStoreError = .corruptedData
-            }
         }
         return newlyReached
     }

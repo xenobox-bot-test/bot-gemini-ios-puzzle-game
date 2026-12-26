@@ -554,6 +554,42 @@ public struct PuzzleRootView: View {
     public let onToggleBoardOuterRimScaleForCompactWidth: (() -> Void)?
     public let onToggleBoardOuterRimAccentuateInFocusMode: (() -> Void)?
     public let onResetBoardOuterRimPreset: (() -> Void)?
+    public let tileEdgeHighlightPresetSnapshot: TileEdgeHighlightPresetSnapshot?
+    public let tileEdgeHighlightPresetError: TileEdgeHighlightPresetError?
+    public let onSelectTileEdgeHighlightStyle: ((TileEdgeHighlightStyle) -> Void)?
+    public let onToggleTileEdgeHighlightDimInDarkMode: (() -> Void)?
+    public let onToggleTileEdgeHighlightTopAndLeadingOnly: (() -> Void)?
+    public let onResetTileEdgeHighlightPreset: (() -> Void)?
+    public let boardTintOverlayPresetSnapshot: BoardTintOverlayPresetSnapshot?
+    public let boardTintOverlayPresetError: BoardTintOverlayPresetError?
+    public let onSelectBoardTintOverlayStrength: ((BoardTintOverlayStrength) -> Void)?
+    public let onToggleBoardTintOverlayFollowSystemAppearance: (() -> Void)?
+    public let onToggleBoardTintOverlayPauseWhenGameOver: (() -> Void)?
+    public let onResetBoardTintOverlayPreset: (() -> Void)?
+    public let tileNumberOutlinePresetSnapshot: TileNumberOutlinePresetSnapshot?
+    public let tileNumberOutlinePresetError: TileNumberOutlinePresetError?
+    public let onSelectTileNumberOutlineWidth: ((TileNumberOutlineWidth) -> Void)?
+    public let onToggleTileNumberOutlineHighContrastOnly: (() -> Void)?
+    public let onToggleTileNumberOutlineDarkModeBoost: (() -> Void)?
+    public let onResetTileNumberOutlinePreset: (() -> Void)?
+    public let boardInnerBevelPresetSnapshot: BoardInnerBevelPresetSnapshot?
+    public let boardInnerBevelPresetError: BoardInnerBevelPresetError?
+    public let onSelectBoardInnerBevelDepth: ((BoardInnerBevelDepth) -> Void)?
+    public let onToggleBoardInnerBevelSoftenInDarkMode: (() -> Void)?
+    public let onToggleBoardInnerBevelMatchBoardCornerRadius: (() -> Void)?
+    public let onResetBoardInnerBevelPreset: (() -> Void)?
+    public let tileGlossAnglePresetSnapshot: TileGlossAnglePresetSnapshot?
+    public let tileGlossAnglePresetError: TileGlossAnglePresetError?
+    public let onSelectTileGlossAngle: ((TileGlossAngleOption) -> Void)?
+    public let onToggleTileGlossAngleSoftInDarkMode: (() -> Void)?
+    public let onToggleTileGlossAngleHighTilesOnly: (() -> Void)?
+    public let onResetTileGlossAnglePreset: (() -> Void)?
+    public let boardCornerGlowPresetSnapshot: BoardCornerGlowPresetSnapshot?
+    public let boardCornerGlowPresetError: BoardCornerGlowPresetError?
+    public let onSelectBoardCornerGlowIntensity: ((BoardCornerGlowIntensity) -> Void)?
+    public let onToggleBoardCornerGlowPulseOnNewBest: (() -> Void)?
+    public let onToggleBoardCornerGlowDisableInLowPowerMode: (() -> Void)?
+    public let onResetBoardCornerGlowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1101,6 +1137,42 @@ public struct PuzzleRootView: View {
         onToggleBoardOuterRimScaleForCompactWidth: (() -> Void)? = nil,
         onToggleBoardOuterRimAccentuateInFocusMode: (() -> Void)? = nil,
         onResetBoardOuterRimPreset: (() -> Void)? = nil,
+        tileEdgeHighlightPresetSnapshot: TileEdgeHighlightPresetSnapshot? = nil,
+        tileEdgeHighlightPresetError: TileEdgeHighlightPresetError? = nil,
+        onSelectTileEdgeHighlightStyle: ((TileEdgeHighlightStyle) -> Void)? = nil,
+        onToggleTileEdgeHighlightDimInDarkMode: (() -> Void)? = nil,
+        onToggleTileEdgeHighlightTopAndLeadingOnly: (() -> Void)? = nil,
+        onResetTileEdgeHighlightPreset: (() -> Void)? = nil,
+        boardTintOverlayPresetSnapshot: BoardTintOverlayPresetSnapshot? = nil,
+        boardTintOverlayPresetError: BoardTintOverlayPresetError? = nil,
+        onSelectBoardTintOverlayStrength: ((BoardTintOverlayStrength) -> Void)? = nil,
+        onToggleBoardTintOverlayFollowSystemAppearance: (() -> Void)? = nil,
+        onToggleBoardTintOverlayPauseWhenGameOver: (() -> Void)? = nil,
+        onResetBoardTintOverlayPreset: (() -> Void)? = nil,
+        tileNumberOutlinePresetSnapshot: TileNumberOutlinePresetSnapshot? = nil,
+        tileNumberOutlinePresetError: TileNumberOutlinePresetError? = nil,
+        onSelectTileNumberOutlineWidth: ((TileNumberOutlineWidth) -> Void)? = nil,
+        onToggleTileNumberOutlineHighContrastOnly: (() -> Void)? = nil,
+        onToggleTileNumberOutlineDarkModeBoost: (() -> Void)? = nil,
+        onResetTileNumberOutlinePreset: (() -> Void)? = nil,
+        boardInnerBevelPresetSnapshot: BoardInnerBevelPresetSnapshot? = nil,
+        boardInnerBevelPresetError: BoardInnerBevelPresetError? = nil,
+        onSelectBoardInnerBevelDepth: ((BoardInnerBevelDepth) -> Void)? = nil,
+        onToggleBoardInnerBevelSoftenInDarkMode: (() -> Void)? = nil,
+        onToggleBoardInnerBevelMatchBoardCornerRadius: (() -> Void)? = nil,
+        onResetBoardInnerBevelPreset: (() -> Void)? = nil,
+        tileGlossAnglePresetSnapshot: TileGlossAnglePresetSnapshot? = nil,
+        tileGlossAnglePresetError: TileGlossAnglePresetError? = nil,
+        onSelectTileGlossAngle: ((TileGlossAngleOption) -> Void)? = nil,
+        onToggleTileGlossAngleSoftInDarkMode: (() -> Void)? = nil,
+        onToggleTileGlossAngleHighTilesOnly: (() -> Void)? = nil,
+        onResetTileGlossAnglePreset: (() -> Void)? = nil,
+        boardCornerGlowPresetSnapshot: BoardCornerGlowPresetSnapshot? = nil,
+        boardCornerGlowPresetError: BoardCornerGlowPresetError? = nil,
+        onSelectBoardCornerGlowIntensity: ((BoardCornerGlowIntensity) -> Void)? = nil,
+        onToggleBoardCornerGlowPulseOnNewBest: (() -> Void)? = nil,
+        onToggleBoardCornerGlowDisableInLowPowerMode: (() -> Void)? = nil,
+        onResetBoardCornerGlowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1646,6 +1718,42 @@ public struct PuzzleRootView: View {
         self.onToggleBoardOuterRimScaleForCompactWidth = onToggleBoardOuterRimScaleForCompactWidth
         self.onToggleBoardOuterRimAccentuateInFocusMode = onToggleBoardOuterRimAccentuateInFocusMode
         self.onResetBoardOuterRimPreset = onResetBoardOuterRimPreset
+        self.tileEdgeHighlightPresetSnapshot = tileEdgeHighlightPresetSnapshot
+        self.tileEdgeHighlightPresetError = tileEdgeHighlightPresetError
+        self.onSelectTileEdgeHighlightStyle = onSelectTileEdgeHighlightStyle
+        self.onToggleTileEdgeHighlightDimInDarkMode = onToggleTileEdgeHighlightDimInDarkMode
+        self.onToggleTileEdgeHighlightTopAndLeadingOnly = onToggleTileEdgeHighlightTopAndLeadingOnly
+        self.onResetTileEdgeHighlightPreset = onResetTileEdgeHighlightPreset
+        self.boardTintOverlayPresetSnapshot = boardTintOverlayPresetSnapshot
+        self.boardTintOverlayPresetError = boardTintOverlayPresetError
+        self.onSelectBoardTintOverlayStrength = onSelectBoardTintOverlayStrength
+        self.onToggleBoardTintOverlayFollowSystemAppearance = onToggleBoardTintOverlayFollowSystemAppearance
+        self.onToggleBoardTintOverlayPauseWhenGameOver = onToggleBoardTintOverlayPauseWhenGameOver
+        self.onResetBoardTintOverlayPreset = onResetBoardTintOverlayPreset
+        self.tileNumberOutlinePresetSnapshot = tileNumberOutlinePresetSnapshot
+        self.tileNumberOutlinePresetError = tileNumberOutlinePresetError
+        self.onSelectTileNumberOutlineWidth = onSelectTileNumberOutlineWidth
+        self.onToggleTileNumberOutlineHighContrastOnly = onToggleTileNumberOutlineHighContrastOnly
+        self.onToggleTileNumberOutlineDarkModeBoost = onToggleTileNumberOutlineDarkModeBoost
+        self.onResetTileNumberOutlinePreset = onResetTileNumberOutlinePreset
+        self.boardInnerBevelPresetSnapshot = boardInnerBevelPresetSnapshot
+        self.boardInnerBevelPresetError = boardInnerBevelPresetError
+        self.onSelectBoardInnerBevelDepth = onSelectBoardInnerBevelDepth
+        self.onToggleBoardInnerBevelSoftenInDarkMode = onToggleBoardInnerBevelSoftenInDarkMode
+        self.onToggleBoardInnerBevelMatchBoardCornerRadius = onToggleBoardInnerBevelMatchBoardCornerRadius
+        self.onResetBoardInnerBevelPreset = onResetBoardInnerBevelPreset
+        self.tileGlossAnglePresetSnapshot = tileGlossAnglePresetSnapshot
+        self.tileGlossAnglePresetError = tileGlossAnglePresetError
+        self.onSelectTileGlossAngle = onSelectTileGlossAngle
+        self.onToggleTileGlossAngleSoftInDarkMode = onToggleTileGlossAngleSoftInDarkMode
+        self.onToggleTileGlossAngleHighTilesOnly = onToggleTileGlossAngleHighTilesOnly
+        self.onResetTileGlossAnglePreset = onResetTileGlossAnglePreset
+        self.boardCornerGlowPresetSnapshot = boardCornerGlowPresetSnapshot
+        self.boardCornerGlowPresetError = boardCornerGlowPresetError
+        self.onSelectBoardCornerGlowIntensity = onSelectBoardCornerGlowIntensity
+        self.onToggleBoardCornerGlowPulseOnNewBest = onToggleBoardCornerGlowPulseOnNewBest
+        self.onToggleBoardCornerGlowDisableInLowPowerMode = onToggleBoardCornerGlowDisableInLowPowerMode
+        self.onResetBoardCornerGlowPreset = onResetBoardCornerGlowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1949,6 +2057,12 @@ public struct PuzzleRootView: View {
         if boardBackdropPatternPresetError != nil { count += 1 }
         if tileCornerGlossPresetError != nil { count += 1 }
         if boardOuterRimPresetError != nil { count += 1 }
+        if tileEdgeHighlightPresetError != nil { count += 1 }
+        if boardTintOverlayPresetError != nil { count += 1 }
+        if tileNumberOutlinePresetError != nil { count += 1 }
+        if boardInnerBevelPresetError != nil { count += 1 }
+        if tileGlossAnglePresetError != nil { count += 1 }
+        if boardCornerGlowPresetError != nil { count += 1 }
         return count
     }
 
@@ -3739,6 +3853,96 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardOuterRimStyle,
                     onToggleScaleForCompactWidth: onToggleBoardOuterRimScaleForCompactWidth,
                     onToggleAccentuateInFocusMode: onToggleBoardOuterRimAccentuateInFocusMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileEdgeHighlightPresetError {
+                TileEdgeHighlightPresetErrorBannerView(
+                    error: tileEdgeHighlightPresetError,
+                    onReset: onResetTileEdgeHighlightPreset
+                )
+            }
+            if let tileEdgeHighlightPresetSnapshot {
+                TileEdgeHighlightPresetCardView(
+                    snapshot: tileEdgeHighlightPresetSnapshot,
+                    onSelectStyle: onSelectTileEdgeHighlightStyle,
+                    onToggleDimInDarkMode: onToggleTileEdgeHighlightDimInDarkMode,
+                    onToggleTopAndLeadingOnly: onToggleTileEdgeHighlightTopAndLeadingOnly
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardTintOverlayPresetError {
+                BoardTintOverlayPresetErrorBannerView(
+                    error: boardTintOverlayPresetError,
+                    onReset: onResetBoardTintOverlayPreset
+                )
+            }
+            if let boardTintOverlayPresetSnapshot {
+                BoardTintOverlayPresetCardView(
+                    snapshot: boardTintOverlayPresetSnapshot,
+                    onSelectStrength: onSelectBoardTintOverlayStrength,
+                    onToggleFollowSystemAppearance: onToggleBoardTintOverlayFollowSystemAppearance,
+                    onTogglePauseWhenGameOver: onToggleBoardTintOverlayPauseWhenGameOver
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileNumberOutlinePresetError {
+                TileNumberOutlinePresetErrorBannerView(
+                    error: tileNumberOutlinePresetError,
+                    onReset: onResetTileNumberOutlinePreset
+                )
+            }
+            if let tileNumberOutlinePresetSnapshot {
+                TileNumberOutlinePresetCardView(
+                    snapshot: tileNumberOutlinePresetSnapshot,
+                    onSelectWidth: onSelectTileNumberOutlineWidth,
+                    onToggleHighContrastOnly: onToggleTileNumberOutlineHighContrastOnly,
+                    onToggleDarkModeBoost: onToggleTileNumberOutlineDarkModeBoost
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardInnerBevelPresetError {
+                BoardInnerBevelPresetErrorBannerView(
+                    error: boardInnerBevelPresetError,
+                    onReset: onResetBoardInnerBevelPreset
+                )
+            }
+            if let boardInnerBevelPresetSnapshot {
+                BoardInnerBevelPresetCardView(
+                    snapshot: boardInnerBevelPresetSnapshot,
+                    onSelectDepth: onSelectBoardInnerBevelDepth,
+                    onToggleSoftenInDarkMode: onToggleBoardInnerBevelSoftenInDarkMode,
+                    onToggleMatchBoardCornerRadius: onToggleBoardInnerBevelMatchBoardCornerRadius
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileGlossAnglePresetError {
+                TileGlossAnglePresetErrorBannerView(
+                    error: tileGlossAnglePresetError,
+                    onReset: onResetTileGlossAnglePreset
+                )
+            }
+            if let tileGlossAnglePresetSnapshot {
+                TileGlossAnglePresetCardView(
+                    snapshot: tileGlossAnglePresetSnapshot,
+                    onSelectAngle: onSelectTileGlossAngle,
+                    onToggleSoftInDarkMode: onToggleTileGlossAngleSoftInDarkMode,
+                    onToggleHighTilesOnly: onToggleTileGlossAngleHighTilesOnly
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardCornerGlowPresetError {
+                BoardCornerGlowPresetErrorBannerView(
+                    error: boardCornerGlowPresetError,
+                    onReset: onResetBoardCornerGlowPreset
+                )
+            }
+            if let boardCornerGlowPresetSnapshot {
+                BoardCornerGlowPresetCardView(
+                    snapshot: boardCornerGlowPresetSnapshot,
+                    onSelectIntensity: onSelectBoardCornerGlowIntensity,
+                    onTogglePulseOnNewBest: onToggleBoardCornerGlowPulseOnNewBest,
+                    onToggleDisableInLowPowerMode: onToggleBoardCornerGlowDisableInLowPowerMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

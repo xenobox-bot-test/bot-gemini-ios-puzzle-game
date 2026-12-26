@@ -1,0 +1,109 @@
+import XCTest
+@testable import PuzzleGameCore
+
+final class TileDiscoveryLogTests: XCTestCase {
+    func testRecordTracksUniqueTilesCountsAndEarliestTimestamp() {
+        let controller = TileDiscoveryLogController(store: InMemoryTileDiscoveryLogStore())
+        let firstDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let laterDate = Date(timeIntervalSince1970: 1_700_000_500)
+
+        XCTAssertTrue(controller.record(tileValue: 64, at: laterDate))
+        XCTAssertTrue(controller.record(tileValue: 64, at: firstDate))
+        XCTAssertTrue(controller.record(tileValue: 128, at: laterDate))
+
+        XCTAssertEqual(controller.snapshot.totalUniqueTiles, 2)
+        XCTAssertEqual(controller.snapshot.highestDiscoveredTile, 128)
+        XCTAssertEqual(controller.snapshot.entry(for: 64)?.discoveryCount, 2)
+        XCTAssertEqual(controller.snapshot.entry(for: 64)?.firstDiscoveredAt, firstDate)
+        XCTAssertEqual(controller.snapshot.latestDiscovery?.tileValue, 128)
+        XCTAssertTrue(controller.snapshot.hasDiscovered(64))
+        XCTAssertFalse(controller.snapshot.hasDiscovered(256))
+    }
+
+    func testRecordBoardValuesFiltersInvalidAndReturnsNewDiscoveryCount() {
+        let controller = TileDiscoveryLogController(store: InMemoryTileDiscoveryLogStore())
+        let now = Date(timeIntervalSince1970: 1_700_001_000)
+
+        let firstBatch = controller.recordBoardValues([0, 1, 2, 4, 4, 8], at: now)
+        XCTAssertEqual(firstBatch, 3)
+        XCTAssertEqual(controller.snapshot.totalUniqueTiles, 3)
+
+        let secondBatch = controller.recordBoardValues([4, 8, 16], at: now.addingTimeInterval(30))
+        XCTAssertEqual(secondBatch, 1)
+        XCTAssertEqual(controller.snapshot.entry(for: 4)?.discoveryCount, 2)
+        XCTAssertEqual(controller.snapshot.highestDiscoveredTile, 16)
+    }
+
+    func testInvalidTileValueSetsErrorWithoutMutatingSnapshot() {
+        let controller = TileDiscoveryLogController(store: InMemoryTileDiscoveryLogStore())
+        XCTAssertFalse(controller.record(tileValue: 1))
+        XCTAssertEqual(controller.lastError, .invalidTileValue)
+        XCTAssertEqual(controller.snapshot, TileDiscoveryLogSnapshot())
+        XCTAssertEqual(
+            TileDiscoveryLogError.invalidTileValue.userFacingMessage,
+            "Discovered tile value must be at least 2."
+        )
+    }
+
+    func testUserDefaultsPersistenceAndReset() {
+        let suiteName = "TileDiscoveryLogTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let key = "test.tile_discovery_log"
+        let store = UserDefaultsTileDiscoveryLogStore(userDefaults: defaults, key: key)
+        let first = TileDiscoveryLogController(store: store)
+        let date = Date(timeIntervalSince1970: 1_700_002_000)
+        XCTAssertTrue(first.record(tileValue: 256, at: date))
+
+        let reloaded = TileDiscoveryLogController(store: store)
+        XCTAssertTrue(reloaded.snapshot.hasDiscovered(256))
+        XCTAssertEqual(reloaded.snapshot.entry(for: 256)?.firstDiscoveredAt, date)
+
+        reloaded.reset()
+        XCTAssertEqual(reloaded.snapshot, TileDiscoveryLogSnapshot())
+        XCTAssertNil(reloaded.lastError)
+    }
+
+    func testCorruptedUserDefaultsDataSetsCorruptedDataError() {
+        let suiteName = "TileDiscoveryLogTests.corrupt.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let key = "test.tile_discovery_log.corrupt"
+        defaults.set(Data("invalid-json".utf8), forKey: key)
+
+        let store = UserDefaultsTileDiscoveryLogStore(userDefaults: defaults, key: key)
+        let controller = TileDiscoveryLogController(store: store)
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(controller.snapshot, TileDiscoveryLogSnapshot())
+
+        controller.reset()
+        XCTAssertNil(controller.lastError)
+    }
+
+    #if canImport(SwiftUI)
+    @available(macOS 11.0, iOS 14.0, *)
+    func testCardViewVisualStateAndAccessibilitySummary() {
+        let emptyCard = TileDiscoveryLogCardView(snapshot: TileDiscoveryLogSnapshot())
+        XCTAssertEqual(emptyCard.visualState, .empty)
+        XCTAssertEqual(emptyCard.accessibilitySummary, "No tiles discovered yet")
+        _ = emptyCard.body
+
+        let populatedCard = TileDiscoveryLogCardView(
+            snapshot: TileDiscoveryLogSnapshot(
+                entries: [
+                    TileDiscoveryEntry(tileValue: 64, firstDiscoveredAt: Date(timeIntervalSince1970: 100)),
+                    TileDiscoveryEntry(tileValue: 128, firstDiscoveredAt: Date(timeIntervalSince1970: 200))
+                ]
+            )
+        )
+        XCTAssertEqual(populatedCard.visualState, .populated)
+        XCTAssertEqual(
+            populatedCard.accessibilitySummary,
+            "Discovered 2 unique tiles, highest 128, latest 128"
+        )
+        _ = populatedCard.body
+    }
+    #endif
+}

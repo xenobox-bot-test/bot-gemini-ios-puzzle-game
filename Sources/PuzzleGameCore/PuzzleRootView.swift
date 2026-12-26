@@ -326,6 +326,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardPaddingCenterVertically: (() -> Void)?
     public let onToggleBoardPaddingCompactInLandscape: (() -> Void)?
     public let onResetBoardPaddingPreset: (() -> Void)?
+    public let tileCornerRadiusPresetSnapshot: TileCornerRadiusPresetSnapshot?
+    public let tileCornerRadiusPresetError: TileCornerRadiusPresetError?
+    public let onSelectTileCornerRadiusOption: ((TileCornerRadiusOption) -> Void)?
+    public let onToggleTileCornerRadiusScaleWithTileSize: (() -> Void)?
+    public let onToggleTileCornerRadiusMatchBoardCorner: (() -> Void)?
+    public let onResetTileCornerRadiusPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -645,6 +651,12 @@ public struct PuzzleRootView: View {
         onToggleBoardPaddingCenterVertically: (() -> Void)? = nil,
         onToggleBoardPaddingCompactInLandscape: (() -> Void)? = nil,
         onResetBoardPaddingPreset: (() -> Void)? = nil,
+        tileCornerRadiusPresetSnapshot: TileCornerRadiusPresetSnapshot? = nil,
+        tileCornerRadiusPresetError: TileCornerRadiusPresetError? = nil,
+        onSelectTileCornerRadiusOption: ((TileCornerRadiusOption) -> Void)? = nil,
+        onToggleTileCornerRadiusScaleWithTileSize: (() -> Void)? = nil,
+        onToggleTileCornerRadiusMatchBoardCorner: (() -> Void)? = nil,
+        onResetTileCornerRadiusPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -962,6 +974,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardPaddingCenterVertically = onToggleBoardPaddingCenterVertically
         self.onToggleBoardPaddingCompactInLandscape = onToggleBoardPaddingCompactInLandscape
         self.onResetBoardPaddingPreset = onResetBoardPaddingPreset
+        self.tileCornerRadiusPresetSnapshot = tileCornerRadiusPresetSnapshot
+        self.tileCornerRadiusPresetError = tileCornerRadiusPresetError
+        self.onSelectTileCornerRadiusOption = onSelectTileCornerRadiusOption
+        self.onToggleTileCornerRadiusScaleWithTileSize = onToggleTileCornerRadiusScaleWithTileSize
+        self.onToggleTileCornerRadiusMatchBoardCorner = onToggleTileCornerRadiusMatchBoardCorner
+        self.onResetTileCornerRadiusPreset = onResetTileCornerRadiusPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1227,6 +1245,7 @@ public struct PuzzleRootView: View {
         if moveHistoryDensityError != nil { count += 1 }
         if tileShadowDepthError != nil { count += 1 }
         if boardPaddingPresetError != nil { count += 1 }
+        if tileCornerRadiusPresetError != nil { count += 1 }
         return count
     }
 
@@ -2447,6 +2466,21 @@ public struct PuzzleRootView: View {
                     onSelectOption: onSelectBoardPaddingOption,
                     onToggleCenterVertically: onToggleBoardPaddingCenterVertically,
                     onToggleCompactInLandscape: onToggleBoardPaddingCompactInLandscape
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileCornerRadiusPresetError {
+                TileCornerRadiusPresetErrorBannerView(
+                    error: tileCornerRadiusPresetError,
+                    onReset: onResetTileCornerRadiusPreset
+                )
+            }
+            if let tileCornerRadiusPresetSnapshot {
+                TileCornerRadiusPresetCardView(
+                    snapshot: tileCornerRadiusPresetSnapshot,
+                    onSelectOption: onSelectTileCornerRadiusOption,
+                    onToggleScaleWithTileSize: onToggleTileCornerRadiusScaleWithTileSize,
+                    onToggleMatchBoardCorner: onToggleTileCornerRadiusMatchBoardCorner
                 )
                 .opacity(secondaryChromeOpacity)
             }

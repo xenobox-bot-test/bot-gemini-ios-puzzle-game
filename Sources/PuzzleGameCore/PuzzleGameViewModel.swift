@@ -146,6 +146,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastTileShadowDepthError: TileShadowDepthError?
     @Published public private(set) var boardPaddingPresetSnapshot: BoardPaddingPresetSnapshot?
     @Published public private(set) var lastBoardPaddingPresetError: BoardPaddingPresetError?
+    @Published public private(set) var tileCornerRadiusPresetSnapshot: TileCornerRadiusPresetSnapshot?
+    @Published public private(set) var lastTileCornerRadiusPresetError: TileCornerRadiusPresetError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -220,6 +222,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let moveHistoryDensityController: MoveHistoryDensityController?
     public let tileShadowDepthController: TileShadowDepthController?
     public let boardPaddingPresetController: BoardPaddingPresetController?
+    public let tileCornerRadiusPresetController: TileCornerRadiusPresetController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -414,7 +417,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         pauseOverlayStyleController: PauseOverlayStyleController? = nil,
         moveHistoryDensityController: MoveHistoryDensityController? = nil,
         tileShadowDepthController: TileShadowDepthController? = nil,
-        boardPaddingPresetController: BoardPaddingPresetController? = nil
+        boardPaddingPresetController: BoardPaddingPresetController? = nil,
+        tileCornerRadiusPresetController: TileCornerRadiusPresetController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -616,6 +620,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.boardPaddingPresetController = boardPaddingPresetController
         self.boardPaddingPresetSnapshot = boardPaddingPresetController?.snapshot
         self.lastBoardPaddingPresetError = boardPaddingPresetController?.lastError
+        self.tileCornerRadiusPresetController = tileCornerRadiusPresetController
+        self.tileCornerRadiusPresetSnapshot = tileCornerRadiusPresetController?.snapshot
+        self.lastTileCornerRadiusPresetError = tileCornerRadiusPresetController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -2655,6 +2662,36 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastBoardPaddingPresetError = boardPaddingPresetController?.lastError
     }
 
+    @discardableResult
+    public func selectTileCornerRadiusOption(_ option: TileCornerRadiusOption) -> Bool {
+        let didSelect = tileCornerRadiusPresetController?.selectOption(option) ?? false
+        tileCornerRadiusPresetSnapshot = tileCornerRadiusPresetController?.snapshot
+        lastTileCornerRadiusPresetError = tileCornerRadiusPresetController?.lastError
+        return didSelect
+    }
+
+    @discardableResult
+    public func setTileCornerRadiusScaleWithTileSize(_ enabled: Bool) -> Bool {
+        let didUpdate = tileCornerRadiusPresetController?.setScaleWithTileSize(enabled) ?? false
+        tileCornerRadiusPresetSnapshot = tileCornerRadiusPresetController?.snapshot
+        lastTileCornerRadiusPresetError = tileCornerRadiusPresetController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setTileCornerRadiusMatchBoardCorner(_ enabled: Bool) -> Bool {
+        let didUpdate = tileCornerRadiusPresetController?.setMatchBoardCorner(enabled) ?? false
+        tileCornerRadiusPresetSnapshot = tileCornerRadiusPresetController?.snapshot
+        lastTileCornerRadiusPresetError = tileCornerRadiusPresetController?.lastError
+        return didUpdate
+    }
+
+    public func resetTileCornerRadiusPreset() {
+        tileCornerRadiusPresetController?.reset()
+        tileCornerRadiusPresetSnapshot = tileCornerRadiusPresetController?.snapshot
+        lastTileCornerRadiusPresetError = tileCornerRadiusPresetController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -3334,6 +3371,12 @@ public struct PuzzleGameScreen: View {
             onToggleBoardPaddingCenterVertically: { let current = viewModel.boardPaddingPresetSnapshot?.centerVertically ?? true; _ = viewModel.setBoardPaddingCenterVertically(!current) },
             onToggleBoardPaddingCompactInLandscape: { let current = viewModel.boardPaddingPresetSnapshot?.compactInLandscape ?? true; _ = viewModel.setBoardPaddingCompactInLandscape(!current) },
             onResetBoardPaddingPreset: { viewModel.resetBoardPaddingPreset() },
+            tileCornerRadiusPresetSnapshot: viewModel.tileCornerRadiusPresetSnapshot,
+            tileCornerRadiusPresetError: viewModel.lastTileCornerRadiusPresetError,
+            onSelectTileCornerRadiusOption: { _ = viewModel.selectTileCornerRadiusOption($0) },
+            onToggleTileCornerRadiusScaleWithTileSize: { let current = viewModel.tileCornerRadiusPresetSnapshot?.scaleWithTileSize ?? true; _ = viewModel.setTileCornerRadiusScaleWithTileSize(!current) },
+            onToggleTileCornerRadiusMatchBoardCorner: { let current = viewModel.tileCornerRadiusPresetSnapshot?.matchBoardCorner ?? false; _ = viewModel.setTileCornerRadiusMatchBoardCorner(!current) },
+            onResetTileCornerRadiusPreset: { viewModel.resetTileCornerRadiusPreset() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

@@ -252,14 +252,16 @@ public final class CoinWalletController {
         kind: CoinTransactionKind = .gameReward,
         at date: Date = Date()
     ) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard amount > 0 else {
             lastError = .invalidAmount
             return false
         }
-        snapshot.credit(amount, kind: kind, at: date)
-        lastError = nil
-        persist()
-        return true
+        var next = snapshot
+        next.credit(amount, kind: kind, at: date)
+        return persist(next)
     }
 
     @discardableResult
@@ -268,6 +270,9 @@ public final class CoinWalletController {
         kind: CoinTransactionKind = .powerUpPurchase,
         at date: Date = Date()
     ) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard amount > 0 else {
             lastError = .invalidAmount
             return false
@@ -276,10 +281,9 @@ public final class CoinWalletController {
             lastError = .insufficientFunds(required: amount, available: snapshot.balance)
             return false
         }
-        snapshot.debit(amount, kind: kind, at: date)
-        lastError = nil
-        persist()
-        return true
+        var next = snapshot
+        next.debit(amount, kind: kind, at: date)
+        return persist(next)
     }
 
     public func clearError() {
@@ -295,14 +299,19 @@ public final class CoinWalletController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: CoinWalletSnapshot) -> Bool {
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as CoinWalletError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

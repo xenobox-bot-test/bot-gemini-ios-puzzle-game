@@ -99,6 +99,8 @@ public final class PuzzleGameAppAssembly {
     public let sessionTimerModeController: SessionTimerModeController
     public let quickRestartGuardStore: QuickRestartGuardStore
     public let quickRestartGuardController: QuickRestartGuardController
+    public let mergeChainGoalStore: MergeChainGoalStore
+    public let mergeChainGoalController: MergeChainGoalController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -155,6 +157,7 @@ public final class PuzzleGameAppAssembly {
         boardRotationHintStore: BoardRotationHintStore = InMemoryBoardRotationHintStore(),
         sessionTimerModeStore: SessionTimerModeStore = InMemorySessionTimerModeStore(),
         quickRestartGuardStore: QuickRestartGuardStore = InMemoryQuickRestartGuardStore(),
+        mergeChainGoalStore: MergeChainGoalStore = InMemoryMergeChainGoalStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -207,6 +210,7 @@ public final class PuzzleGameAppAssembly {
         let boardRotationHintController = BoardRotationHintController(store: boardRotationHintStore)
         let sessionTimerModeController = SessionTimerModeController(store: sessionTimerModeStore)
         let quickRestartGuardController = QuickRestartGuardController(store: quickRestartGuardStore)
+        let mergeChainGoalController = MergeChainGoalController(store: mergeChainGoalStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -313,6 +317,8 @@ public final class PuzzleGameAppAssembly {
         self.sessionTimerModeController = sessionTimerModeController
         self.quickRestartGuardStore = quickRestartGuardStore
         self.quickRestartGuardController = quickRestartGuardController
+        self.mergeChainGoalStore = mergeChainGoalStore
+        self.mergeChainGoalController = mergeChainGoalController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -363,7 +369,8 @@ public final class PuzzleGameAppAssembly {
             milestoneAudioCuePreferencesController: milestoneAudioCuePreferencesController,
             boardRotationHintController: boardRotationHintController,
             sessionTimerModeController: sessionTimerModeController,
-            quickRestartGuardController: quickRestartGuardController
+            quickRestartGuardController: quickRestartGuardController,
+            mergeChainGoalController: mergeChainGoalController
         )
     }
 
@@ -423,6 +430,7 @@ public final class PuzzleGameAppAssembly {
         boardRotationHintKey: String = "puzzle_game.board_rotation_hint.v1",
         sessionTimerModeKey: String = "puzzle_game.session_timer_mode.v1",
         quickRestartGuardKey: String = "puzzle_game.quick_restart_guard.v1",
+        mergeChainGoalKey: String = "puzzle_game.merge_chain_goal.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -626,6 +634,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: quickRestartGuardKey
         )
+        let mergeChainGoalStore = UserDefaultsMergeChainGoalStore(
+            userDefaults: userDefaults,
+            key: mergeChainGoalKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -677,6 +689,7 @@ public final class PuzzleGameAppAssembly {
             boardRotationHintStore: boardRotationHintStore,
             sessionTimerModeStore: sessionTimerModeStore,
             quickRestartGuardStore: quickRestartGuardStore,
+            mergeChainGoalStore: mergeChainGoalStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1719,6 +1732,38 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetQuickRestartGuard()
     }
 
+    public var mergeChainGoalSnapshot: MergeChainGoalSnapshot? {
+        gameViewModel.mergeChainGoalSnapshot
+    }
+
+    public var lastMergeChainGoalError: MergeChainGoalError? {
+        gameViewModel.lastMergeChainGoalError
+    }
+
+    @discardableResult
+    public func setMergeChainGoalEnabled(_ isEnabled: Bool) -> Bool {
+        gameViewModel.setMergeChainGoalEnabled(isEnabled)
+    }
+
+    @discardableResult
+    public func setMergeChainGoalTarget(_ target: Int) -> Bool {
+        gameViewModel.setMergeChainGoalTarget(target)
+    }
+
+    @discardableResult
+    public func recordMergeChain(_ length: Int) -> Bool {
+        gameViewModel.recordMergeChain(length)
+    }
+
+    @discardableResult
+    public func resetMergeChainSessionProgress() -> Bool {
+        gameViewModel.resetMergeChainSessionProgress()
+    }
+
+    public func resetMergeChainGoal() {
+        gameViewModel.resetMergeChainGoal()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1769,6 +1814,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardRotationHint()
         gameViewModel.resetSessionTimerMode()
         gameViewModel.resetQuickRestartGuard()
+        gameViewModel.resetMergeChainGoal()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

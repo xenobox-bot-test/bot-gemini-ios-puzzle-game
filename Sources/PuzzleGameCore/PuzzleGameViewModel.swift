@@ -106,6 +106,8 @@ public final class PuzzleGameViewModel: ObservableObject {
     @Published public private(set) var lastSessionTimerModeError: SessionTimerModeError?
     @Published public private(set) var quickRestartGuardSnapshot: QuickRestartGuardSnapshot?
     @Published public private(set) var lastQuickRestartGuardError: QuickRestartGuardError?
+    @Published public private(set) var mergeChainGoalSnapshot: MergeChainGoalSnapshot?
+    @Published public private(set) var lastMergeChainGoalError: MergeChainGoalError?
     @Published public private(set) var recentlyUnlockedAchievements: [PlayerAchievementID]
     @Published public private(set) var statisticsSnapshot: GameStatisticsSnapshot
     @Published public private(set) var selectedHistoryFilter: GameHistoryFilter = .all
@@ -160,6 +162,7 @@ public final class PuzzleGameViewModel: ObservableObject {
     public let boardRotationHintController: BoardRotationHintController?
     public let sessionTimerModeController: SessionTimerModeController?
     public let quickRestartGuardController: QuickRestartGuardController?
+    public let mergeChainGoalController: MergeChainGoalController?
     private var hasRecordedCurrentGameInLeaderboard: Bool = false
     private var lastMoveEventTimestamp: Date?
     static let utcDayFormatter: DateFormatter = {
@@ -334,7 +337,8 @@ public final class PuzzleGameViewModel: ObservableObject {
         milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController? = nil,
         boardRotationHintController: BoardRotationHintController? = nil,
         sessionTimerModeController: SessionTimerModeController? = nil,
-        quickRestartGuardController: QuickRestartGuardController? = nil
+        quickRestartGuardController: QuickRestartGuardController? = nil,
+        mergeChainGoalController: MergeChainGoalController? = nil
     ) {
         self.dispatcher = PuzzleGameActionDispatcher(coordinator: coordinator)
         self.dailyStatsController = dailyStatsController ?? coordinator.dailyStatsController
@@ -476,6 +480,9 @@ public final class PuzzleGameViewModel: ObservableObject {
         self.quickRestartGuardController = quickRestartGuardController
         self.quickRestartGuardSnapshot = quickRestartGuardController?.snapshot
         self.lastQuickRestartGuardError = quickRestartGuardController?.lastError
+        self.mergeChainGoalController = mergeChainGoalController
+        self.mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        self.lastMergeChainGoalError = mergeChainGoalController?.lastError
         self.hasCountedCurrentGameInWeeklyQuest = coordinator.currentRootState.isBoardFinished
         self.hasRewardedCurrentGameCoins = coordinator.currentRootState.isBoardFinished
         self.hasRecordedCurrentGameInLeaderboard = coordinator.currentRootState.isBoardFinished
@@ -1911,6 +1918,44 @@ public final class PuzzleGameViewModel: ObservableObject {
         lastQuickRestartGuardError = quickRestartGuardController?.lastError
     }
 
+    @discardableResult
+    public func setMergeChainGoalEnabled(_ isEnabled: Bool) -> Bool {
+        let didUpdate = mergeChainGoalController?.setEnabled(isEnabled) ?? false
+        mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        lastMergeChainGoalError = mergeChainGoalController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func setMergeChainGoalTarget(_ target: Int) -> Bool {
+        let didUpdate = mergeChainGoalController?.setTargetChainLength(target) ?? false
+        mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        lastMergeChainGoalError = mergeChainGoalController?.lastError
+        return didUpdate
+    }
+
+    @discardableResult
+    public func recordMergeChain(_ length: Int) -> Bool {
+        let didRecord = mergeChainGoalController?.recordChain(length) ?? false
+        mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        lastMergeChainGoalError = mergeChainGoalController?.lastError
+        return didRecord
+    }
+
+    @discardableResult
+    public func resetMergeChainSessionProgress() -> Bool {
+        let didReset = mergeChainGoalController?.resetSessionProgress() ?? false
+        mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        lastMergeChainGoalError = mergeChainGoalController?.lastError
+        return didReset
+    }
+
+    public func resetMergeChainGoal() {
+        mergeChainGoalController?.reset()
+        mergeChainGoalSnapshot = mergeChainGoalController?.snapshot
+        lastMergeChainGoalError = mergeChainGoalController?.lastError
+    }
+
     public func startDailyChallenge(date: Date = Date(), size: BoardSizeOption? = nil) {
         send(.startDailyChallenge(date: date, size: size ?? rootState.selectedSize))
     }
@@ -2474,6 +2519,11 @@ public struct PuzzleGameScreen: View {
             onToggleQuickRestartGuardEnabled: { let current = viewModel.quickRestartGuardSnapshot?.isEnabled ?? true; _ = viewModel.setQuickRestartGuardEnabled(!current) },
             onSelectQuickRestartGuardThreshold: { _ = viewModel.setQuickRestartGuardMinimumScoreThreshold($0) },
             onResetQuickRestartGuard: { viewModel.resetQuickRestartGuard() },
+            mergeChainGoalSnapshot: viewModel.mergeChainGoalSnapshot,
+            mergeChainGoalError: viewModel.lastMergeChainGoalError,
+            onToggleMergeChainGoalEnabled: { let current = viewModel.mergeChainGoalSnapshot?.isEnabled ?? true; _ = viewModel.setMergeChainGoalEnabled(!current) },
+            onSelectMergeChainGoalTarget: { _ = viewModel.setMergeChainGoalTarget($0) },
+            onResetMergeChainGoal: { viewModel.resetMergeChainGoal() },
             statisticsSnapshot: viewModel.statisticsSnapshot,
             recentGames: viewModel.recentGames,
             selectedHistoryFilter: viewModel.selectedHistoryFilter,

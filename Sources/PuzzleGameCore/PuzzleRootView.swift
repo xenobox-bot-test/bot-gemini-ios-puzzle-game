@@ -210,6 +210,11 @@ public struct PuzzleRootView: View {
     public let onToggleQuickRestartGuardEnabled: (() -> Void)?
     public let onSelectQuickRestartGuardThreshold: ((Int) -> Void)?
     public let onResetQuickRestartGuard: (() -> Void)?
+    public let mergeChainGoalSnapshot: MergeChainGoalSnapshot?
+    public let mergeChainGoalError: MergeChainGoalError?
+    public let onToggleMergeChainGoalEnabled: (() -> Void)?
+    public let onSelectMergeChainGoalTarget: ((Int) -> Void)?
+    public let onResetMergeChainGoal: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -413,6 +418,11 @@ public struct PuzzleRootView: View {
         onToggleQuickRestartGuardEnabled: (() -> Void)? = nil,
         onSelectQuickRestartGuardThreshold: ((Int) -> Void)? = nil,
         onResetQuickRestartGuard: (() -> Void)? = nil,
+        mergeChainGoalSnapshot: MergeChainGoalSnapshot? = nil,
+        mergeChainGoalError: MergeChainGoalError? = nil,
+        onToggleMergeChainGoalEnabled: (() -> Void)? = nil,
+        onSelectMergeChainGoalTarget: ((Int) -> Void)? = nil,
+        onResetMergeChainGoal: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -614,6 +624,11 @@ public struct PuzzleRootView: View {
         self.onToggleQuickRestartGuardEnabled = onToggleQuickRestartGuardEnabled
         self.onSelectQuickRestartGuardThreshold = onSelectQuickRestartGuardThreshold
         self.onResetQuickRestartGuard = onResetQuickRestartGuard
+        self.mergeChainGoalSnapshot = mergeChainGoalSnapshot
+        self.mergeChainGoalError = mergeChainGoalError
+        self.onToggleMergeChainGoalEnabled = onToggleMergeChainGoalEnabled
+        self.onSelectMergeChainGoalTarget = onSelectMergeChainGoalTarget
+        self.onResetMergeChainGoal = onResetMergeChainGoal
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -859,6 +874,7 @@ public struct PuzzleRootView: View {
         if boardRotationHintError != nil { count += 1 }
         if sessionTimerModeError != nil { count += 1 }
         if quickRestartGuardError != nil { count += 1 }
+        if mergeChainGoalError != nil { count += 1 }
         return count
     }
 
@@ -1783,6 +1799,20 @@ public struct PuzzleRootView: View {
                     snapshot: quickRestartGuardSnapshot,
                     onToggleEnabled: onToggleQuickRestartGuardEnabled,
                     onSelectThreshold: onSelectQuickRestartGuardThreshold
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let mergeChainGoalError {
+                MergeChainGoalErrorBannerView(
+                    error: mergeChainGoalError,
+                    onReset: onResetMergeChainGoal
+                )
+            }
+            if let mergeChainGoalSnapshot {
+                MergeChainGoalCardView(
+                    snapshot: mergeChainGoalSnapshot,
+                    onToggleEnabled: onToggleMergeChainGoalEnabled,
+                    onSelectTarget: onSelectMergeChainGoalTarget
                 )
                 .opacity(secondaryChromeOpacity)
             }

@@ -83,6 +83,8 @@ public final class PuzzleGameAppAssembly {
     public let tileDiscoveryLogController: TileDiscoveryLogController
     public let sessionGoalChecklistStore: SessionGoalChecklistStore
     public let sessionGoalChecklistController: SessionGoalChecklistController
+    public let scoreTargetAlertStore: ScoreTargetAlertStore
+    public let scoreTargetAlertController: ScoreTargetAlertController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -131,6 +133,7 @@ public final class PuzzleGameAppAssembly {
         milestoneCelebrationStore: MilestoneCelebrationStore = InMemoryMilestoneCelebrationStore(),
         tileDiscoveryLogStore: TileDiscoveryLogStore = InMemoryTileDiscoveryLogStore(),
         sessionGoalChecklistStore: SessionGoalChecklistStore = InMemorySessionGoalChecklistStore(),
+        scoreTargetAlertStore: ScoreTargetAlertStore = InMemoryScoreTargetAlertStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -175,6 +178,7 @@ public final class PuzzleGameAppAssembly {
         let milestoneCelebrationController = MilestoneCelebrationController(store: milestoneCelebrationStore)
         let tileDiscoveryLogController = TileDiscoveryLogController(store: tileDiscoveryLogStore)
         let sessionGoalChecklistController = SessionGoalChecklistController(store: sessionGoalChecklistStore)
+        let scoreTargetAlertController = ScoreTargetAlertController(store: scoreTargetAlertStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -265,6 +269,8 @@ public final class PuzzleGameAppAssembly {
         self.tileDiscoveryLogController = tileDiscoveryLogController
         self.sessionGoalChecklistStore = sessionGoalChecklistStore
         self.sessionGoalChecklistController = sessionGoalChecklistController
+        self.scoreTargetAlertStore = scoreTargetAlertStore
+        self.scoreTargetAlertController = scoreTargetAlertController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -307,7 +313,8 @@ public final class PuzzleGameAppAssembly {
             undoStreakController: undoStreakController,
             milestoneCelebrationController: milestoneCelebrationController,
             tileDiscoveryLogController: tileDiscoveryLogController,
-            sessionGoalChecklistController: sessionGoalChecklistController
+            sessionGoalChecklistController: sessionGoalChecklistController,
+            scoreTargetAlertController: scoreTargetAlertController
         )
     }
 
@@ -359,6 +366,7 @@ public final class PuzzleGameAppAssembly {
         milestoneCelebrationKey: String = "puzzle_game.milestone_celebration.v1",
         tileDiscoveryLogKey: String = "puzzle_game.tile_discovery_log.v1",
         sessionGoalChecklistKey: String = "puzzle_game.session_goal_checklist.v1",
+        scoreTargetAlertKey: String = "puzzle_game.score_target_alert.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -530,6 +538,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: sessionGoalChecklistKey
         )
+        let scoreTargetAlertStore = UserDefaultsScoreTargetAlertStore(
+            userDefaults: userDefaults,
+            key: scoreTargetAlertKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -573,6 +585,7 @@ public final class PuzzleGameAppAssembly {
             milestoneCelebrationStore: milestoneCelebrationStore,
             tileDiscoveryLogStore: tileDiscoveryLogStore,
             sessionGoalChecklistStore: sessionGoalChecklistStore,
+            scoreTargetAlertStore: scoreTargetAlertStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1419,6 +1432,23 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetSessionGoalChecklist()
     }
 
+    public var scoreTargetAlertSnapshot: ScoreTargetAlertSnapshot? {
+        gameViewModel.scoreTargetAlertSnapshot
+    }
+
+    public var lastScoreTargetAlertError: ScoreTargetAlertError? {
+        gameViewModel.lastScoreTargetAlertError
+    }
+
+    @discardableResult
+    public func dismissScoreTargetAlert() -> Bool {
+        gameViewModel.dismissScoreTargetAlert()
+    }
+
+    public func resetScoreTargetAlert() {
+        gameViewModel.resetScoreTargetAlert()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1461,6 +1491,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetMilestoneCelebration()
         gameViewModel.resetTileDiscoveryLog()
         gameViewModel.resetSessionGoalChecklist()
+        gameViewModel.resetScoreTargetAlert()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

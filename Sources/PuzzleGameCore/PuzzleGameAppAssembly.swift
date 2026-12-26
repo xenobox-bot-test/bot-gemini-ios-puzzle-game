@@ -95,6 +95,10 @@ public final class PuzzleGameAppAssembly {
     public let milestoneAudioCuePreferencesController: MilestoneAudioCuePreferencesController
     public let boardRotationHintStore: BoardRotationHintStore
     public let boardRotationHintController: BoardRotationHintController
+    public let sessionTimerModeStore: SessionTimerModeStore
+    public let sessionTimerModeController: SessionTimerModeController
+    public let quickRestartGuardStore: QuickRestartGuardStore
+    public let quickRestartGuardController: QuickRestartGuardController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -149,6 +153,8 @@ public final class PuzzleGameAppAssembly {
         tileThemeFavoritesStore: TileThemeFavoritesStore = InMemoryTileThemeFavoritesStore(),
         milestoneAudioCuePreferencesStore: MilestoneAudioCuePreferencesStore = InMemoryMilestoneAudioCuePreferencesStore(),
         boardRotationHintStore: BoardRotationHintStore = InMemoryBoardRotationHintStore(),
+        sessionTimerModeStore: SessionTimerModeStore = InMemorySessionTimerModeStore(),
+        quickRestartGuardStore: QuickRestartGuardStore = InMemoryQuickRestartGuardStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -199,6 +205,8 @@ public final class PuzzleGameAppAssembly {
         let tileThemeFavoritesController = TileThemeFavoritesController(store: tileThemeFavoritesStore)
         let milestoneAudioCuePreferencesController = MilestoneAudioCuePreferencesController(store: milestoneAudioCuePreferencesStore)
         let boardRotationHintController = BoardRotationHintController(store: boardRotationHintStore)
+        let sessionTimerModeController = SessionTimerModeController(store: sessionTimerModeStore)
+        let quickRestartGuardController = QuickRestartGuardController(store: quickRestartGuardStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -301,6 +309,10 @@ public final class PuzzleGameAppAssembly {
         self.milestoneAudioCuePreferencesController = milestoneAudioCuePreferencesController
         self.boardRotationHintStore = boardRotationHintStore
         self.boardRotationHintController = boardRotationHintController
+        self.sessionTimerModeStore = sessionTimerModeStore
+        self.sessionTimerModeController = sessionTimerModeController
+        self.quickRestartGuardStore = quickRestartGuardStore
+        self.quickRestartGuardController = quickRestartGuardController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -349,7 +361,9 @@ public final class PuzzleGameAppAssembly {
             dailyStreakFreezeController: dailyStreakFreezeController,
             tileThemeFavoritesController: tileThemeFavoritesController,
             milestoneAudioCuePreferencesController: milestoneAudioCuePreferencesController,
-            boardRotationHintController: boardRotationHintController
+            boardRotationHintController: boardRotationHintController,
+            sessionTimerModeController: sessionTimerModeController,
+            quickRestartGuardController: quickRestartGuardController
         )
     }
 
@@ -407,6 +421,8 @@ public final class PuzzleGameAppAssembly {
         tileThemeFavoritesKey: String = "puzzle_game.tile_theme_favorites.v1",
         milestoneAudioCuePreferencesKey: String = "puzzle_game.milestone_audio_cue_preferences.v1",
         boardRotationHintKey: String = "puzzle_game.board_rotation_hint.v1",
+        sessionTimerModeKey: String = "puzzle_game.session_timer_mode.v1",
+        quickRestartGuardKey: String = "puzzle_game.quick_restart_guard.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -602,6 +618,14 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardRotationHintKey
         )
+        let sessionTimerModeStore = UserDefaultsSessionTimerModeStore(
+            userDefaults: userDefaults,
+            key: sessionTimerModeKey
+        )
+        let quickRestartGuardStore = UserDefaultsQuickRestartGuardStore(
+            userDefaults: userDefaults,
+            key: quickRestartGuardKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -651,6 +675,8 @@ public final class PuzzleGameAppAssembly {
             tileThemeFavoritesStore: tileThemeFavoritesStore,
             milestoneAudioCuePreferencesStore: milestoneAudioCuePreferencesStore,
             boardRotationHintStore: boardRotationHintStore,
+            sessionTimerModeStore: sessionTimerModeStore,
+            quickRestartGuardStore: quickRestartGuardStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -1639,6 +1665,60 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardRotationHint()
     }
 
+    public var sessionTimerModeSnapshot: SessionTimerModeSnapshot? {
+        gameViewModel.sessionTimerModeSnapshot
+    }
+
+    public var lastSessionTimerModeError: SessionTimerModeError? {
+        gameViewModel.lastSessionTimerModeError
+    }
+
+    @discardableResult
+    public func selectSessionTimerStyle(_ style: SessionTimerStyle) -> Bool {
+        gameViewModel.selectSessionTimerStyle(style)
+    }
+
+    @discardableResult
+    public func setSessionTimerCountdownMinutes(_ minutes: Int) -> Bool {
+        gameViewModel.setSessionTimerCountdownMinutes(minutes)
+    }
+
+    @discardableResult
+    public func setSessionTimerShowSeconds(_ showSeconds: Bool) -> Bool {
+        gameViewModel.setSessionTimerShowSeconds(showSeconds)
+    }
+
+    public func resetSessionTimerMode() {
+        gameViewModel.resetSessionTimerMode()
+    }
+
+    public var quickRestartGuardSnapshot: QuickRestartGuardSnapshot? {
+        gameViewModel.quickRestartGuardSnapshot
+    }
+
+    public var lastQuickRestartGuardError: QuickRestartGuardError? {
+        gameViewModel.lastQuickRestartGuardError
+    }
+
+    @discardableResult
+    public func setQuickRestartGuardEnabled(_ isEnabled: Bool) -> Bool {
+        gameViewModel.setQuickRestartGuardEnabled(isEnabled)
+    }
+
+    @discardableResult
+    public func setQuickRestartGuardMinimumScoreThreshold(_ threshold: Int) -> Bool {
+        gameViewModel.setQuickRestartGuardMinimumScoreThreshold(threshold)
+    }
+
+    @discardableResult
+    public func recordPreventedQuickRestart() -> Bool {
+        gameViewModel.recordPreventedQuickRestart()
+    }
+
+    public func resetQuickRestartGuard() {
+        gameViewModel.resetQuickRestartGuard()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -1687,6 +1767,8 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetTileThemeFavorites()
         gameViewModel.resetMilestoneAudioCuePreferences()
         gameViewModel.resetBoardRotationHint()
+        gameViewModel.resetSessionTimerMode()
+        gameViewModel.resetQuickRestartGuard()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

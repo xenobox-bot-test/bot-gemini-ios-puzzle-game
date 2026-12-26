@@ -162,6 +162,9 @@ public final class SwipeSensitivityController {
     }
 
     public func selectPreset(_ preset: SwipeSensitivityPreset) {
+        guard lastError != .corruptedData else {
+            return
+        }
         let next = SwipeSensitivitySnapshot(
             preset: preset,
             minimumDistance: preset.defaultMinimumDistance,
@@ -171,6 +174,9 @@ public final class SwipeSensitivityController {
     }
 
     public func setMinimumDistance(_ distance: Double) {
+        guard lastError != .corruptedData else {
+            return
+        }
         let next = SwipeSensitivitySnapshot(
             preset: snapshot.preset,
             minimumDistance: distance,
@@ -180,6 +186,9 @@ public final class SwipeSensitivityController {
     }
 
     public func toggleDiagonalTolerance() {
+        guard lastError != .corruptedData else {
+            return
+        }
         let next = SwipeSensitivitySnapshot(
             preset: snapshot.preset,
             minimumDistance: snapshot.minimumDistance,
@@ -195,6 +204,9 @@ public final class SwipeSensitivityController {
     }
 
     private func persist(_ next: SwipeSensitivitySnapshot) {
+        guard lastError != .corruptedData else {
+            return
+        }
         do {
             try store.save(next)
             snapshot = next

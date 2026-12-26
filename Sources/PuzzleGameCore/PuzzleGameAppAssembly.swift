@@ -181,6 +181,8 @@ public final class PuzzleGameAppAssembly {
     public let moveCounterStylePresetController: MoveCounterStylePresetController
     public let boardPaddingDensityPresetStore: BoardPaddingDensityPresetStore
     public let boardPaddingDensityPresetController: BoardPaddingDensityPresetController
+    public let boardThemeAccentPresetStore: BoardThemeAccentPresetStore
+    public let boardThemeAccentPresetController: BoardThemeAccentPresetController
     public let coordinator: PuzzleGameCoordinator
     public let settingsViewModel: PuzzleSettingsViewModel
     public let gameViewModel: PuzzleGameViewModel
@@ -278,6 +280,7 @@ public final class PuzzleGameAppAssembly {
         undoButtonPlacementPresetStore: UndoButtonPlacementPresetStore = InMemoryUndoButtonPlacementPresetStore(),
         moveCounterStylePresetStore: MoveCounterStylePresetStore = InMemoryMoveCounterStylePresetStore(),
         boardPaddingDensityPresetStore: BoardPaddingDensityPresetStore = InMemoryBoardPaddingDensityPresetStore(),
+        boardThemeAccentPresetStore: BoardThemeAccentPresetStore = InMemoryBoardThemeAccentPresetStore(),
         defaultSize: BoardSizeOption = .fourByFour,
         generator: SeededGenerator,
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
@@ -371,6 +374,7 @@ public final class PuzzleGameAppAssembly {
         let undoButtonPlacementPresetController = UndoButtonPlacementPresetController(store: undoButtonPlacementPresetStore)
         let moveCounterStylePresetController = MoveCounterStylePresetController(store: moveCounterStylePresetStore)
         let boardPaddingDensityPresetController = BoardPaddingDensityPresetController(store: boardPaddingDensityPresetStore)
+        let boardThemeAccentPresetController = BoardThemeAccentPresetController(store: boardThemeAccentPresetStore)
         let feedbackDispatcher = PuzzleFeedbackDispatcher(onSound: onSound, onHaptic: onHaptic)
         let coordinator = PuzzleGameCoordinator(
             store: gameStore,
@@ -559,6 +563,8 @@ public final class PuzzleGameAppAssembly {
         self.moveCounterStylePresetController = moveCounterStylePresetController
         self.boardPaddingDensityPresetStore = boardPaddingDensityPresetStore
         self.boardPaddingDensityPresetController = boardPaddingDensityPresetController
+        self.boardThemeAccentPresetStore = boardThemeAccentPresetStore
+        self.boardThemeAccentPresetController = boardThemeAccentPresetController
         self.feedbackDispatcher = feedbackDispatcher
         self.coordinator = coordinator
         self.settingsViewModel = PuzzleSettingsViewModel(controller: settingsController)
@@ -650,7 +656,8 @@ public final class PuzzleGameAppAssembly {
             scoreBadgeLayoutPresetController: scoreBadgeLayoutPresetController,
             undoButtonPlacementPresetController: undoButtonPlacementPresetController,
             moveCounterStylePresetController: moveCounterStylePresetController,
-            boardPaddingDensityPresetController: boardPaddingDensityPresetController
+            boardPaddingDensityPresetController: boardPaddingDensityPresetController,
+            boardThemeAccentPresetController: boardThemeAccentPresetController
         )
     }
 
@@ -751,6 +758,7 @@ public final class PuzzleGameAppAssembly {
         undoButtonPlacementPresetKey: String = "puzzle_game.undo_button_placement_preset.v1",
         moveCounterStylePresetKey: String = "puzzle_game.move_counter_style_preset.v1",
         boardPaddingDensityPresetKey: String = "puzzle_game.board_padding_density_preset.v1",
+        boardThemeAccentPresetKey: String = "puzzle_game.board_theme_accent_preset.v1",
         onSound: ((PuzzleSoundEffect) -> Void)? = nil,
         onHaptic: ((PuzzleHapticStyle) -> Void)? = nil
     ) -> PuzzleGameAppAssembly {
@@ -1118,6 +1126,10 @@ public final class PuzzleGameAppAssembly {
             userDefaults: userDefaults,
             key: boardPaddingDensityPresetKey
         )
+        let boardThemeAccentPresetStore = UserDefaultsBoardThemeAccentPresetStore(
+            userDefaults: userDefaults,
+            key: boardThemeAccentPresetKey
+        )
         return PuzzleGameAppAssembly(
             gameStore: gameStore,
             settingsStore: settingsStore,
@@ -1210,6 +1222,7 @@ public final class PuzzleGameAppAssembly {
             undoButtonPlacementPresetStore: undoButtonPlacementPresetStore,
             moveCounterStylePresetStore: moveCounterStylePresetStore,
             boardPaddingDensityPresetStore: boardPaddingDensityPresetStore,
+            boardThemeAccentPresetStore: boardThemeAccentPresetStore,
             defaultSize: defaultSize,
             generator: generator,
             onSound: onSound,
@@ -3366,6 +3379,33 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetBoardPaddingDensityPreset()
     }
 
+    public var boardThemeAccentPresetSnapshot: BoardThemeAccentPresetSnapshot? {
+        gameViewModel.boardThemeAccentPresetSnapshot
+    }
+
+    public var lastBoardThemeAccentPresetError: BoardThemeAccentPresetError? {
+        gameViewModel.lastBoardThemeAccentPresetError
+    }
+
+    @discardableResult
+    public func selectBoardThemeAccent(_ accent: BoardThemeAccentOption) -> Bool {
+        gameViewModel.selectBoardThemeAccent(accent)
+    }
+
+    @discardableResult
+    public func setBoardThemeSyncButtonsWithAccent(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardThemeSyncButtonsWithAccent(enabled)
+    }
+
+    @discardableResult
+    public func setBoardThemeBoostContrastInDarkMode(_ enabled: Bool) -> Bool {
+        gameViewModel.setBoardThemeBoostContrastInDarkMode(enabled)
+    }
+
+    public func resetBoardThemeAccentPreset() {
+        gameViewModel.resetBoardThemeAccentPreset()
+    }
+
     public func resetAllPlayerProgress() {
         gameViewModel.send(.startNewGame)
         gameViewModel.resetAchievements()
@@ -3457,6 +3497,7 @@ public final class PuzzleGameAppAssembly {
         gameViewModel.resetUndoButtonPlacementPreset()
         gameViewModel.resetMoveCounterStylePreset()
         gameViewModel.resetBoardPaddingDensityPreset()
+        gameViewModel.resetBoardThemeAccentPreset()
     }
 
     public var dailyBadgeSummary: DailyChallengeBadgeSummary? {

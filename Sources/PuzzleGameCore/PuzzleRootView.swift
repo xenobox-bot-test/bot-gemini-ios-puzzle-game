@@ -452,6 +452,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardPaddingCompactOnSmallScreens: (() -> Void)?
     public let onToggleBoardPaddingMirrorInnerSpacing: (() -> Void)?
     public let onResetBoardPaddingDensityPreset: (() -> Void)?
+    public let boardThemeAccentPresetSnapshot: BoardThemeAccentPresetSnapshot?
+    public let boardThemeAccentPresetError: BoardThemeAccentPresetError?
+    public let onSelectBoardThemeAccent: ((BoardThemeAccentOption) -> Void)?
+    public let onToggleBoardThemeSyncButtonsWithAccent: (() -> Void)?
+    public let onToggleBoardThemeBoostContrastInDarkMode: (() -> Void)?
+    public let onResetBoardThemeAccentPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -897,6 +903,12 @@ public struct PuzzleRootView: View {
         onToggleBoardPaddingCompactOnSmallScreens: (() -> Void)? = nil,
         onToggleBoardPaddingMirrorInnerSpacing: (() -> Void)? = nil,
         onResetBoardPaddingDensityPreset: (() -> Void)? = nil,
+        boardThemeAccentPresetSnapshot: BoardThemeAccentPresetSnapshot? = nil,
+        boardThemeAccentPresetError: BoardThemeAccentPresetError? = nil,
+        onSelectBoardThemeAccent: ((BoardThemeAccentOption) -> Void)? = nil,
+        onToggleBoardThemeSyncButtonsWithAccent: (() -> Void)? = nil,
+        onToggleBoardThemeBoostContrastInDarkMode: (() -> Void)? = nil,
+        onResetBoardThemeAccentPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -1340,6 +1352,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardPaddingCompactOnSmallScreens = onToggleBoardPaddingCompactOnSmallScreens
         self.onToggleBoardPaddingMirrorInnerSpacing = onToggleBoardPaddingMirrorInnerSpacing
         self.onResetBoardPaddingDensityPreset = onResetBoardPaddingDensityPreset
+        self.boardThemeAccentPresetSnapshot = boardThemeAccentPresetSnapshot
+        self.boardThemeAccentPresetError = boardThemeAccentPresetError
+        self.onSelectBoardThemeAccent = onSelectBoardThemeAccent
+        self.onToggleBoardThemeSyncButtonsWithAccent = onToggleBoardThemeSyncButtonsWithAccent
+        self.onToggleBoardThemeBoostContrastInDarkMode = onToggleBoardThemeBoostContrastInDarkMode
+        self.onResetBoardThemeAccentPreset = onResetBoardThemeAccentPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -1626,6 +1644,7 @@ public struct PuzzleRootView: View {
         if undoButtonPlacementPresetError != nil { count += 1 }
         if moveCounterStylePresetError != nil { count += 1 }
         if boardPaddingDensityPresetError != nil { count += 1 }
+        if boardThemeAccentPresetError != nil { count += 1 }
         return count
     }
 
@@ -3161,6 +3180,21 @@ public struct PuzzleRootView: View {
                     onSelectDensity: onSelectBoardPaddingDensity,
                     onToggleCompactOnSmallScreens: onToggleBoardPaddingCompactOnSmallScreens,
                     onToggleMirrorInnerSpacing: onToggleBoardPaddingMirrorInnerSpacing
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let boardThemeAccentPresetError {
+                BoardThemeAccentPresetErrorBannerView(
+                    error: boardThemeAccentPresetError,
+                    onReset: onResetBoardThemeAccentPreset
+                )
+            }
+            if let boardThemeAccentPresetSnapshot {
+                BoardThemeAccentPresetCardView(
+                    snapshot: boardThemeAccentPresetSnapshot,
+                    onSelectAccent: onSelectBoardThemeAccent,
+                    onToggleSyncButtonsWithAccent: onToggleBoardThemeSyncButtonsWithAccent,
+                    onToggleBoostContrastInDarkMode: onToggleBoardThemeBoostContrastInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

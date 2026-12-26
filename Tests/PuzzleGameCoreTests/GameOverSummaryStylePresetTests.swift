@@ -103,6 +103,7 @@ final class GameOverSummaryStylePresetTests: XCTestCase {
             snapshot: GameOverSummaryStylePresetSnapshot(style: .minimal, boostHighContrast: false, includeShareBadge: true)
         )
         XCTAssertEqual(minimalCard.visualState, .compact)
+        XCTAssertEqual(minimalCard.shareBadgeButtonLabel, "Share Badge: Hidden")
         XCTAssertEqual(minimalCard.accessibilitySummary, "Game over summary style: Minimal")
         _ = minimalCard.body
 
@@ -110,6 +111,7 @@ final class GameOverSummaryStylePresetTests: XCTestCase {
             snapshot: GameOverSummaryStylePresetSnapshot(style: .card)
         )
         XCTAssertEqual(cardView.visualState, .balanced)
+        XCTAssertEqual(cardView.shareBadgeButtonLabel, "Share Badge: Off")
         _ = cardView.body
 
         var selectedStyle: GameOverSummaryStyleOption?
@@ -122,6 +124,7 @@ final class GameOverSummaryStylePresetTests: XCTestCase {
             onToggleIncludeShareBadge: { toggledBadge = true }
         )
         XCTAssertEqual(shareCard.visualState, .expressive)
+        XCTAssertEqual(shareCard.shareBadgeButtonLabel, "Share Badge: On")
         XCTAssertTrue(shareCard.accessibilitySummary.contains("High contrast enabled"))
         XCTAssertTrue(shareCard.accessibilitySummary.contains("Share badge included"))
         shareCard.onSelectStyle?(.detailed)

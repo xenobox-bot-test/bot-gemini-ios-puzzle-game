@@ -76,6 +76,19 @@ final class ScoreTargetAlertTests: XCTestCase {
         corrupted.reset()
         XCTAssertNil(corrupted.lastError)
         XCTAssertEqual(corrupted.snapshot, ScoreTargetAlertSnapshot())
+
+        let impossibleReached = Data(#"{"targetScore":1000,"reachedScore":200,"isAlertVisible":true}"#.utf8)
+        defaults.set(impossibleReached, forKey: key)
+        let invalidReachedController = ScoreTargetAlertController(store: store)
+        XCTAssertEqual(invalidReachedController.lastError, .corruptedData)
+        XCTAssertEqual(invalidReachedController.snapshot, ScoreTargetAlertSnapshot())
+        XCTAssertEqual(defaults.data(forKey: key), impossibleReached)
+
+        let negativeReached = Data(#"{"targetScore":1000,"reachedScore":-50,"isAlertVisible":true}"#.utf8)
+        defaults.set(negativeReached, forKey: key)
+        let negativeController = ScoreTargetAlertController(store: store)
+        XCTAssertEqual(negativeController.lastError, .corruptedData)
+        XCTAssertEqual(negativeController.snapshot, ScoreTargetAlertSnapshot())
     }
 
     #if canImport(SwiftUI)

@@ -740,6 +740,12 @@ public struct PuzzleRootView: View {
     public let onToggleBoardInlayLineFollowScoreTier: (() -> Void)?
     public let onToggleBoardInlayLineDimInLowPowerMode: (() -> Void)?
     public let onResetBoardInlayLinePreset: (() -> Void)?
+    public let tileOuterGlowPresetSnapshot: TileOuterGlowPresetSnapshot?
+    public let tileOuterGlowPresetError: TileOuterGlowPresetError?
+    public let onSelectTileOuterGlowStyle: ((TileOuterGlowStyle) -> Void)?
+    public let onToggleTileOuterGlowEmphasizeHighTiles: (() -> Void)?
+    public let onToggleTileOuterGlowSoftenInDarkMode: (() -> Void)?
+    public let onResetTileOuterGlowPreset: (() -> Void)?
     public let statisticsSnapshot: GameStatisticsSnapshot?
     public let recentGames: [GameHistoryEntry]?
     public let selectedHistoryFilter: GameHistoryFilter
@@ -1473,6 +1479,12 @@ public struct PuzzleRootView: View {
         onToggleBoardInlayLineFollowScoreTier: (() -> Void)? = nil,
         onToggleBoardInlayLineDimInLowPowerMode: (() -> Void)? = nil,
         onResetBoardInlayLinePreset: (() -> Void)? = nil,
+        tileOuterGlowPresetSnapshot: TileOuterGlowPresetSnapshot? = nil,
+        tileOuterGlowPresetError: TileOuterGlowPresetError? = nil,
+        onSelectTileOuterGlowStyle: ((TileOuterGlowStyle) -> Void)? = nil,
+        onToggleTileOuterGlowEmphasizeHighTiles: (() -> Void)? = nil,
+        onToggleTileOuterGlowSoftenInDarkMode: (() -> Void)? = nil,
+        onResetTileOuterGlowPreset: (() -> Void)? = nil,
         statisticsSnapshot: GameStatisticsSnapshot? = nil,
         recentGames: [GameHistoryEntry]? = nil,
         selectedHistoryFilter: GameHistoryFilter = .all,
@@ -2204,6 +2216,12 @@ public struct PuzzleRootView: View {
         self.onToggleBoardInlayLineFollowScoreTier = onToggleBoardInlayLineFollowScoreTier
         self.onToggleBoardInlayLineDimInLowPowerMode = onToggleBoardInlayLineDimInLowPowerMode
         self.onResetBoardInlayLinePreset = onResetBoardInlayLinePreset
+        self.tileOuterGlowPresetSnapshot = tileOuterGlowPresetSnapshot
+        self.tileOuterGlowPresetError = tileOuterGlowPresetError
+        self.onSelectTileOuterGlowStyle = onSelectTileOuterGlowStyle
+        self.onToggleTileOuterGlowEmphasizeHighTiles = onToggleTileOuterGlowEmphasizeHighTiles
+        self.onToggleTileOuterGlowSoftenInDarkMode = onToggleTileOuterGlowSoftenInDarkMode
+        self.onResetTileOuterGlowPreset = onResetTileOuterGlowPreset
         self.statisticsSnapshot = statisticsSnapshot
         self.recentGames = recentGames
         self.selectedHistoryFilter = selectedHistoryFilter
@@ -2538,6 +2556,7 @@ public struct PuzzleRootView: View {
         if boardVignetteEdgePresetError != nil { count += 1 }
         if tileFrostTintPresetError != nil { count += 1 }
         if boardInlayLinePresetError != nil { count += 1 }
+        if tileOuterGlowPresetError != nil { count += 1 }
         return count
     }
 
@@ -4816,6 +4835,22 @@ public struct PuzzleRootView: View {
                     onSelectStyle: onSelectBoardInlayLineStyle,
                     onToggleFollowScoreTier: onToggleBoardInlayLineFollowScoreTier,
                     onToggleDimInLowPowerMode: onToggleBoardInlayLineDimInLowPowerMode
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileOuterGlowPresetError {
+                TileOuterGlowPresetErrorBannerView(
+                    error: tileOuterGlowPresetError,
+                    onReset: onResetTileOuterGlowPreset
+                )
+                .opacity(secondaryChromeOpacity)
+            }
+            if let tileOuterGlowPresetSnapshot {
+                TileOuterGlowPresetCardView(
+                    snapshot: tileOuterGlowPresetSnapshot,
+                    onSelectStyle: onSelectTileOuterGlowStyle,
+                    onToggleEmphasizeHighTiles: onToggleTileOuterGlowEmphasizeHighTiles,
+                    onToggleSoftenInDarkMode: onToggleTileOuterGlowSoftenInDarkMode
                 )
                 .opacity(secondaryChromeOpacity)
             }

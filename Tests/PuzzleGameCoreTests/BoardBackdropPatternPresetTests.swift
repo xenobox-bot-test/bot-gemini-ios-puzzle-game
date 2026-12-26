@@ -41,6 +41,16 @@ final class BoardBackdropPatternPresetTests: XCTestCase {
         XCTAssertTrue(controller.selectPattern(.diagonalLines))
         XCTAssertTrue(controller.setDimBehindTiles(false))
         XCTAssertEqual(controller.snapshot.statusLabel, "Diagonal Lines (low-power-hide)")
+
+        XCTAssertTrue(controller.selectPattern(.none))
+        XCTAssertFalse(controller.setHideInLowPowerMode(false))
+        XCTAssertFalse(controller.setDimBehindTiles(true))
+        XCTAssertTrue(controller.snapshot.hideInLowPowerMode)
+        XCTAssertFalse(controller.snapshot.dimBehindTiles)
+
+        XCTAssertTrue(controller.selectPattern(.softGrid))
+        XCTAssertTrue(controller.setHideInLowPowerMode(false))
+        XCTAssertFalse(controller.snapshot.hideInLowPowerMode)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDataGuards() {

@@ -199,6 +199,9 @@ public final class TileCornerGlossPresetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled else {
+            return false
+        }
         guard snapshot.reduceInDarkMode != enabled else {
             return false
         }
@@ -213,6 +216,9 @@ public final class TileCornerGlossPresetController {
     @discardableResult
     public func setHighlightTopCornerOnly(_ enabled: Bool) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.isEnabled else {
             return false
         }
         guard snapshot.highlightTopCornerOnly != enabled else {
@@ -341,10 +347,12 @@ public struct TileCornerGlossPresetCardView: View {
                     Text(darkSoftButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
                 Button(action: { onToggleHighlightTopCornerOnly?() }) {
                     Text(topCornerButtonLabel)
                         .font(.caption)
                 }
+                .disabled(!snapshot.isEnabled)
             }
         }
         .padding(12)

@@ -152,8 +152,9 @@ public struct CeladonCrackGlazePreferencesSnapshot: Codable, Equatable, Sendable
 
     public func specularSheen(viewingAngleDegrees: Double) -> Double {
         guard viewingAngleDegrees.isFinite else { return 0.0 }
+        let absoluteAngle = abs(viewingAngleDegrees)
         let clampedAngle = min(
-            max(viewingAngleDegrees, CeladonCrackGlazeBounds.minViewingAngleDegrees),
+            max(absoluteAngle, CeladonCrackGlazeBounds.minViewingAngleDegrees),
             CeladonCrackGlazeBounds.maxViewingAngleDegrees
         )
         let grazingRatio = clampedAngle / CeladonCrackGlazeBounds.maxViewingAngleDegrees

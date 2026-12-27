@@ -109,4 +109,17 @@ final class SunstoneGoalPulsePreferencesTests: XCTestCase {
         XCTAssertFalse(settings.resolvedGoalPulse(progressRatio: .nan, isReduceMotionEnabled: false).isActive)
         XCTAssertFalse(settings.resolvedGoalPulse(progressRatio: -0.0, isReduceMotionEnabled: false).isActive)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: SunstoneGoalPulsePreferences.storageKey)
+        XCTAssertEqual(preferences.load(), SunstoneGoalPulseSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"shimmer","triggerRatio":5,"durationMs":9999,"brightnessBoost":-1,"respectsReduceMotion":false}"#
+        defaults.set(Data(outOfRange.utf8), forKey: SunstoneGoalPulsePreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .shimmer)
+        XCTAssertEqual(loaded.triggerRatio, SunstoneGoalPulseSettings.maxTriggerRatio)
+        XCTAssertEqual(loaded.durationMs, SunstoneGoalPulseSettings.maxDurationMs)
+        XCTAssertEqual(loaded.brightnessBoost, SunstoneGoalPulseSettings.minBrightnessBoost)
+    }
 }

@@ -117,4 +117,18 @@ final class SeleniteSwapSparkPreferencesTests: XCTestCase {
         XCTAssertEqual(negZeroPlan.travelPoints, 10.0, accuracy: 0.001)
         XCTAssertEqual(negZeroPlan.brightness, 0.74, accuracy: 0.001)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: SeleniteSwapSparkPreferences.storageKey)
+        XCTAssertEqual(preferences.load(), SeleniteSwapSparkSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"stardust","sparkCount":99,"travelPoints":-5,"fadeDurationMs":9999,"brightness":5,"respectsReduceMotion":true}"#
+        defaults.set(Data(outOfRange.utf8), forKey: SeleniteSwapSparkPreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .stardust)
+        XCTAssertEqual(loaded.sparkCount, SeleniteSwapSparkSettings.maxSparkCount)
+        XCTAssertEqual(loaded.travelPoints, SeleniteSwapSparkSettings.minTravelPoints)
+        XCTAssertEqual(loaded.fadeDurationMs, SeleniteSwapSparkSettings.maxFadeDurationMs)
+        XCTAssertEqual(loaded.brightness, SeleniteSwapSparkSettings.maxBrightness)
+    }
 }

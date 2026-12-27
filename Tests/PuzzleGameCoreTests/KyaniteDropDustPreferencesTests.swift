@@ -106,4 +106,18 @@ final class KyaniteDropDustPreferencesTests: XCTestCase {
         XCTAssertFalse(settings.resolvedDust(dropDistanceTiles: -.infinity, isReduceMotionEnabled: false).isVisible)
         XCTAssertFalse(settings.resolvedDust(dropDistanceTiles: .nan, isReduceMotionEnabled: false).isVisible)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: KyaniteDropDustPreferences.storageKey)
+        XCTAssertEqual(preferences.load(), KyaniteDropDustSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"scatter","particleCount":99,"radiusPoints":-5,"durationMs":9999,"opacity":5,"respectsReduceMotion":true}"#
+        defaults.set(Data(outOfRange.utf8), forKey: KyaniteDropDustPreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .scatter)
+        XCTAssertEqual(loaded.particleCount, KyaniteDropDustSettings.maxParticleCount)
+        XCTAssertEqual(loaded.radiusPoints, KyaniteDropDustSettings.minRadiusPoints)
+        XCTAssertEqual(loaded.durationMs, KyaniteDropDustSettings.maxDurationMs)
+        XCTAssertEqual(loaded.opacity, KyaniteDropDustSettings.maxOpacity)
+    }
 }

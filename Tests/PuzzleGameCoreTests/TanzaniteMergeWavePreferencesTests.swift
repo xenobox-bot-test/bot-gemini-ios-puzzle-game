@@ -115,4 +115,18 @@ final class TanzaniteMergeWavePreferencesTests: XCTestCase {
         let negZeroPlan = settings.resolvedWave(mergeTier: -0.0, isReduceMotionEnabled: false)
         XCTAssertEqual(negZeroPlan.maxRadiusPoints, 60.0, accuracy: 0.001)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: TanzaniteMergeWavePreferences.storageKey)
+        XCTAssertEqual(preferences.load(), TanzaniteMergeWaveSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"concentric","maxRadiusPoints":999,"ringCount":99,"durationMs":-10,"opacity":5,"respectsReduceMotion":false}"#
+        defaults.set(Data(outOfRange.utf8), forKey: TanzaniteMergeWavePreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .concentric)
+        XCTAssertEqual(loaded.maxRadiusPoints, TanzaniteMergeWaveSettings.maxAllowedRadiusPoints)
+        XCTAssertEqual(loaded.ringCount, TanzaniteMergeWaveSettings.maxRingCount)
+        XCTAssertEqual(loaded.durationMs, TanzaniteMergeWaveSettings.minDurationMs)
+        XCTAssertEqual(loaded.opacity, TanzaniteMergeWaveSettings.maxOpacity)
+    }
 }

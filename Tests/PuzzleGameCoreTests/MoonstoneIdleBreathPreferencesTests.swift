@@ -106,4 +106,17 @@ final class MoonstoneIdleBreathPreferencesTests: XCTestCase {
         XCTAssertFalse(settings.resolvedBreath(idleSeconds: .nan, isReduceMotionEnabled: false).isActive)
         XCTAssertFalse(settings.resolvedBreath(idleSeconds: -0.0, isReduceMotionEnabled: false).isActive)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: MoonstoneIdleBreathPreferences.storageKey)
+        XCTAssertEqual(preferences.load(), MoonstoneIdleBreathSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"combined","cycleSeconds":99,"amplitude":-1,"idleDelaySeconds":99,"respectsReduceMotion":true}"#
+        defaults.set(Data(outOfRange.utf8), forKey: MoonstoneIdleBreathPreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .combined)
+        XCTAssertEqual(loaded.cycleSeconds, MoonstoneIdleBreathSettings.maxCycleSeconds)
+        XCTAssertEqual(loaded.amplitude, MoonstoneIdleBreathSettings.minAmplitude)
+        XCTAssertEqual(loaded.idleDelaySeconds, MoonstoneIdleBreathSettings.maxIdleDelaySeconds)
+    }
 }

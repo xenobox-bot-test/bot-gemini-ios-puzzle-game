@@ -117,4 +117,18 @@ final class CarnelianChainSparkPreferencesTests: XCTestCase {
         let negZeroPlan = settings.resolvedSparkChain(chainLength: 4, speedMultiplier: -0.0, isReduceMotionEnabled: false)
         XCTAssertEqual(negZeroPlan.durationMs, 600.0, accuracy: 0.001)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: CarnelianChainSparkPreferences.storageKey)
+        XCTAssertEqual(preferences.load(), CarnelianChainSparkSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"comet","density":99,"durationMs":-10,"fadeExponent":9,"minChainLength":99,"respectsReduceMotion":false}"#
+        defaults.set(Data(outOfRange.utf8), forKey: CarnelianChainSparkPreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .comet)
+        XCTAssertEqual(loaded.density, CarnelianChainSparkSettings.maxDensity)
+        XCTAssertEqual(loaded.durationMs, CarnelianChainSparkSettings.minDurationMs)
+        XCTAssertEqual(loaded.fadeExponent, CarnelianChainSparkSettings.maxFadeExponent)
+        XCTAssertEqual(loaded.minChainLength, CarnelianChainSparkSettings.maxAllowedChainLength)
+    }
 }

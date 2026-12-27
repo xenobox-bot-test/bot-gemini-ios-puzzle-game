@@ -117,4 +117,18 @@ final class MorganiteHintBeaconPreferencesTests: XCTestCase {
         XCTAssertFalse(settings.resolvedBeacon(idleSeconds: .nan, isReduceMotionEnabled: false).isVisible)
         XCTAssertFalse(settings.resolvedBeacon(idleSeconds: -0.0, isReduceMotionEnabled: false).isVisible)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: MorganiteHintBeaconPreferences.storageKey)
+        XCTAssertEqual(preferences.load(), MorganiteHintBeaconSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"gentlePulse","delaySeconds":999,"pulseIntervalMs":10,"haloRadiusPoints":999,"opacity":-5,"respectsReduceMotion":true}"#
+        defaults.set(Data(outOfRange.utf8), forKey: MorganiteHintBeaconPreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .gentlePulse)
+        XCTAssertEqual(loaded.delaySeconds, MorganiteHintBeaconSettings.maxDelaySeconds)
+        XCTAssertEqual(loaded.pulseIntervalMs, MorganiteHintBeaconSettings.minPulseIntervalMs)
+        XCTAssertEqual(loaded.haloRadiusPoints, MorganiteHintBeaconSettings.maxHaloRadiusPoints)
+        XCTAssertEqual(loaded.opacity, MorganiteHintBeaconSettings.minOpacity)
+    }
 }

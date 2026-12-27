@@ -116,4 +116,17 @@ final class KunziteScoreTickPreferencesTests: XCTestCase {
         XCTAssertEqual(negZeroPlan.stepCount, 6)
         XCTAssertEqual(negZeroPlan.totalDurationMs, 480.0, accuracy: 0.001)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: KunziteScoreTickPreferences.storageKey)
+        XCTAssertEqual(preferences.load(), KunziteScoreTickSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"odometer","stepIntervalMs":999,"maxDurationMs":-5,"emphasisScale":5,"respectsReduceMotion":true,"triggersSoftTick":false}"#
+        defaults.set(Data(outOfRange.utf8), forKey: KunziteScoreTickPreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .odometer)
+        XCTAssertEqual(loaded.stepIntervalMs, KunziteScoreTickSettings.maxStepIntervalMs)
+        XCTAssertEqual(loaded.maxDurationMs, KunziteScoreTickSettings.minMaxDurationMs)
+        XCTAssertEqual(loaded.emphasisScale, KunziteScoreTickSettings.maxEmphasisScale)
+    }
 }

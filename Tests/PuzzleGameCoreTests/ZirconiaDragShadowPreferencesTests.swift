@@ -114,4 +114,17 @@ final class ZirconiaDragShadowPreferencesTests: XCTestCase {
         let nanPlan = settings.resolvedShadow(liftProgress: .nan, isReduceMotionEnabled: false)
         XCTAssertFalse(nanPlan.isVisible)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: ZirconiaDragShadowPreferences.storageKey)
+        XCTAssertEqual(preferences.load(), ZirconiaDragShadowSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"ambient","blurRadiusPoints":999,"offsetYPoints":-5,"opacity":5,"respectsReduceMotion":true,"tracksLiftProgress":false}"#
+        defaults.set(Data(outOfRange.utf8), forKey: ZirconiaDragShadowPreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .ambient)
+        XCTAssertEqual(loaded.blurRadiusPoints, ZirconiaDragShadowSettings.maxBlurRadiusPoints)
+        XCTAssertEqual(loaded.offsetYPoints, ZirconiaDragShadowSettings.minOffsetYPoints)
+        XCTAssertEqual(loaded.opacity, ZirconiaDragShadowSettings.maxOpacity)
+    }
 }

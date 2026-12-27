@@ -195,7 +195,6 @@ public final class TileDiscoveryLogController {
         }
         let uniqueValid = Array(Set(values.filter { TileDiscoveryLogSnapshot.isValidTileValue($0) })).sorted()
         guard !uniqueValid.isEmpty else {
-            lastError = nil
             return 0
         }
         var existingByTile: [Int: TileDiscoveryEntry] = Dictionary(

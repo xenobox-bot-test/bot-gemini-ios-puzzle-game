@@ -100,6 +100,56 @@ final class FocusModePreferencesTests: XCTestCase {
         XCTAssertEqual(controller.snapshot, FocusModeSnapshot())
     }
 
+    func testNoOpSelectPresetSkipsSaveAndPreservesLastError() {
+        final class CountingFocusModeStore: FocusModeStore {
+            var stored = FocusModeSnapshot()
+            var saveCount = 0
+            var shouldThrowOnSave = false
+
+            func load() throws -> FocusModeSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: FocusModeSnapshot) throws {
+                saveCount += 1
+                if shouldThrowOnSave {
+                    throw FocusModeError.saveFailed
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = FocusModeSnapshot()
+                shouldThrowOnSave = false
+            }
+        }
+
+        let store = CountingFocusModeStore()
+        let controller = FocusModeController(store: store)
+        XCTAssertFalse(controller.selectPreset(.standard))
+        XCTAssertEqual(store.saveCount, 0)
+
+        store.shouldThrowOnSave = true
+        XCTAssertFalse(controller.selectPreset(.zen))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCount, 1)
+
+        store.shouldThrowOnSave = false
+        XCTAssertFalse(controller.selectPreset(.standard))
+        XCTAssertEqual(store.saveCount, 1)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+
+        XCTAssertTrue(controller.selectPreset(.zen))
+        XCTAssertEqual(store.saveCount, 2)
+        XCTAssertNil(controller.lastError)
+
+        XCTAssertTrue(controller.toggleHideTimer())
+        XCTAssertEqual(store.saveCount, 3)
+        XCTAssertTrue(controller.selectPreset(.zen))
+        XCTAssertEqual(store.saveCount, 4)
+        XCTAssertTrue(controller.snapshot.hideTimerDuringRun)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardVisualStatesAndAccessibilitySummary() {

@@ -169,7 +169,11 @@ public final class FocusModeController {
         guard lastError != .corruptedData else {
             return false
         }
-        return persist(.forPreset(preset))
+        let updated = FocusModeSnapshot.forPreset(preset)
+        guard updated != snapshot else {
+            return false
+        }
+        return persist(updated)
     }
 
     @discardableResult

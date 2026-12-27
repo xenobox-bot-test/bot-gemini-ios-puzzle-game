@@ -165,7 +165,6 @@ public final class MilestoneCelebrationController {
             return false
         }
         guard !snapshot.hasCelebrated(milestone) else {
-            lastError = nil
             return false
         }
         let nextActive: Int
@@ -191,7 +190,6 @@ public final class MilestoneCelebrationController {
             return false
         }
         guard snapshot.activeMilestone != nil else {
-            lastError = nil
             return false
         }
         let nextActive = snapshot.pendingMilestones.first

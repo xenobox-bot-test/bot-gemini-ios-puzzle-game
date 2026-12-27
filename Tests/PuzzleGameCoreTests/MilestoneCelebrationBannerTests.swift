@@ -191,6 +191,19 @@ final class MilestoneCelebrationBannerTests: XCTestCase {
         XCTAssertFalse(saveFailController.triggerIfNew(milestone: 512))
         XCTAssertEqual(saveFailController.lastError, .saveFailed)
         XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+
+        XCTAssertFalse(saveFailController.triggerIfNew(milestone: 256))
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+
+        saveFailStore.saveError = nil
+        XCTAssertTrue(saveFailController.dismissActive())
+        XCTAssertNil(saveFailController.lastError)
+        XCTAssertFalse(saveFailController.dismissActive())
+        saveFailStore.saveError = MilestoneCelebrationError.saveFailed
+        XCTAssertFalse(saveFailController.triggerIfNew(milestone: 512))
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+        XCTAssertFalse(saveFailController.dismissActive())
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
     }
 
     #if canImport(SwiftUI)

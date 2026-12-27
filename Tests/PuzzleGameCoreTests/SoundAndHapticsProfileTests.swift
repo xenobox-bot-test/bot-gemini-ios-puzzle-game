@@ -138,6 +138,46 @@ final class SoundAndHapticsProfileTests: XCTestCase {
         XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
     }
 
+    func testNoOpUpdatesSkipSaveAndPreserveLastError() {
+        final class CountingSoundAndHapticsProfileStore: SoundAndHapticsProfileStore {
+            var stored: SoundAndHapticsProfileSnapshot?
+            var saveCalls = 0
+
+            func load() throws -> SoundAndHapticsProfileSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: SoundAndHapticsProfileSnapshot) throws {
+                saveCalls += 1
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let store = CountingSoundAndHapticsProfileStore()
+        let controller = SoundAndHapticsProfileController(store: store, defaultPreset: .classic)
+        let baseline = controller.snapshot
+
+        XCTAssertFalse(controller.updateSfxVolume(1.5))
+        XCTAssertEqual(controller.lastError, .invalidVolumeRange)
+
+        controller.selectPreset(baseline.preset)
+        controller.setMasterMuted(baseline.isMasterMuted)
+        controller.setSfxEnabled(baseline.isSfxEnabled)
+        XCTAssertFalse(controller.updateSfxVolume(baseline.sfxVolume))
+        controller.setHapticIntensity(baseline.hapticIntensity)
+        XCTAssertEqual(store.saveCalls, 0)
+        XCTAssertEqual(controller.lastError, .invalidVolumeRange)
+
+        XCTAssertTrue(controller.updateSfxVolume(0.5))
+        XCTAssertEqual(store.saveCalls, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot.sfxVolume, 0.5)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testSoundAndHapticsProfileCardSummary() {

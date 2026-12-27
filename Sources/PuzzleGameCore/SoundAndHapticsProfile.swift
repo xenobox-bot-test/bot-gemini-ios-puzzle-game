@@ -257,6 +257,9 @@ public final class SoundAndHapticsProfileController {
         }
         var next = snapshot
         next.applyPreset(preset)
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 
@@ -266,6 +269,9 @@ public final class SoundAndHapticsProfileController {
         }
         var next = snapshot
         next.setMasterMuted(muted)
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 
@@ -275,6 +281,9 @@ public final class SoundAndHapticsProfileController {
         }
         var next = snapshot
         next.setSfxEnabled(enabled)
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 
@@ -289,6 +298,9 @@ public final class SoundAndHapticsProfileController {
         }
         var next = snapshot
         next.setSfxVolume(volume)
+        guard next != snapshot else {
+            return false
+        }
         return persist(next)
     }
 
@@ -298,6 +310,9 @@ public final class SoundAndHapticsProfileController {
         }
         var next = snapshot
         next.setHapticIntensity(level)
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 

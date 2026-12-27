@@ -65,6 +65,13 @@ final class ObsidianEdgeGlowPreferencesTests: XCTestCase {
         XCTAssertEqual(pulsing.effectiveBlurRadius(deviceScale: 0.0), 0.0)
         XCTAssertEqual(pulsing.effectiveBlurRadius(deviceScale: -2.0), 0.0)
         XCTAssertEqual(pulsing.effectiveBlurRadius(deviceScale: .nan), 0.0)
+        XCTAssertEqual(pulsing.effectiveBlurRadius(deviceScale: -.infinity), 0.0)
+        XCTAssertFalse(pulsing.effectiveBlurRadius(deviceScale: -0.0).sign == .minus)
+        XCTAssertEqual(
+            pulsing.effectiveBlurRadius(deviceScale: .infinity),
+            pulsing.effectiveBlurRadius(deviceScale: ObsidianEdgeGlowBounds.maxDeviceScale),
+            accuracy: 0.0001
+        )
         XCTAssertGreaterThan(
             pulsing.effectiveBlurRadius(deviceScale: 3.0),
             pulsing.effectiveBlurRadius(deviceScale: 1.0)

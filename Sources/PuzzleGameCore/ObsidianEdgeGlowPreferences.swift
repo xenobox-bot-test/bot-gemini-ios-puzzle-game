@@ -158,11 +158,17 @@ public struct ObsidianEdgeGlowPreferencesSnapshot: Codable, Equatable, Sendable 
     }
 
     public func effectiveBlurRadius(deviceScale: Double) -> Double {
-        guard deviceScale.isFinite, deviceScale > 0.0 else { return 0.0 }
-        let boundedScale = min(
-            max(deviceScale, ObsidianEdgeGlowBounds.minDeviceScale),
-            ObsidianEdgeGlowBounds.maxDeviceScale
-        )
+        let boundedScale: Double
+        if deviceScale == .infinity {
+            boundedScale = ObsidianEdgeGlowBounds.maxDeviceScale
+        } else if deviceScale.isFinite, deviceScale > 0.0 {
+            boundedScale = min(
+                max(deviceScale, ObsidianEdgeGlowBounds.minDeviceScale),
+                ObsidianEdgeGlowBounds.maxDeviceScale
+            )
+        } else {
+            return 0.0
+        }
         let result = glowRadiusPoints * (0.75 + 0.25 * (boundedScale / ObsidianEdgeGlowBounds.maxDeviceScale))
         guard result.isFinite, result >= 0.0 else { return 0.0 }
         return result == 0.0 ? 0.0 : result

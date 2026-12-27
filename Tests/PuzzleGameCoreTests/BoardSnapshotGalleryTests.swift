@@ -215,6 +215,67 @@ final class BoardSnapshotGalleryTests: XCTestCase {
         XCTAssertEqual(controller.snapshot.bestScore, 2048)
     }
 
+    func testDuplicateEqualRecordSkipsSaveAndPreservesLastError() {
+        final class CountingStore: BoardSnapshotGalleryStore {
+            var stored: BoardSnapshotGallerySnapshot?
+            var shouldThrowOnSave = false
+            var saveCalls = 0
+
+            func load() throws -> BoardSnapshotGallerySnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: BoardSnapshotGallerySnapshot) throws {
+                saveCalls += 1
+                if shouldThrowOnSave {
+                    throw BoardSnapshotGalleryError.saveFailed
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                shouldThrowOnSave = false
+            }
+        }
+
+        let store = CountingStore()
+        let controller = BoardSnapshotGalleryController(store: store, maxCapacity: 4)
+        let t0 = Date(timeIntervalSince1970: 1_700_000_000)
+
+        let baseline = BoardSnapshotRecord(
+            dateKey: "2026-12-26",
+            boardSize: 4,
+            score: 2048,
+            highestTile: 256,
+            moveCount: 120,
+            savedAt: t0
+        )
+        controller.record(baseline)
+        XCTAssertEqual(store.saveCalls, 1)
+
+        controller.record(baseline)
+        XCTAssertEqual(store.saveCalls, 1)
+
+        store.shouldThrowOnSave = true
+        let failedUpdate = BoardSnapshotRecord(
+            dateKey: "2026-12-27",
+            boardSize: 4,
+            score: 4096,
+            highestTile: 512,
+            moveCount: 200,
+            savedAt: t0.addingTimeInterval(60)
+        )
+        controller.record(failedUpdate)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, 2)
+
+        store.shouldThrowOnSave = false
+        controller.record(baseline)
+        XCTAssertEqual(store.saveCalls, 2)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewAccessibilityLabels() {

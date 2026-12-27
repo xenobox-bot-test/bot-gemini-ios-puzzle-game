@@ -170,6 +170,9 @@ public final class BoardSnapshotGalleryController {
         updated.insert(entry, at: 0)
         updated.sort { $0.savedAt > $1.savedAt }
         let next = BoardSnapshotGallerySnapshot(records: updated, maxCapacity: snapshot.maxCapacity)
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 

@@ -96,6 +96,8 @@ final class QuickPauseResumeTests: XCTestCase {
         let corruptedController = QuickPauseResumeController(store: corruptedStore)
 
         XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.clearError()
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
         XCTAssertFalse(corruptedController.pause(reason: .userRequested, at: start))
         XCTAssertNil(corruptedController.resume(at: start.addingTimeInterval(10)))
         XCTAssertEqual(corruptedController.lastError, .corruptedData)

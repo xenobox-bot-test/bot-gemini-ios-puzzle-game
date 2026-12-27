@@ -204,6 +204,9 @@ public final class QuickPauseResumeController {
     }
 
     public func clearError() {
+        guard lastError != .corruptedData else {
+            return
+        }
         lastError = nil
     }
 

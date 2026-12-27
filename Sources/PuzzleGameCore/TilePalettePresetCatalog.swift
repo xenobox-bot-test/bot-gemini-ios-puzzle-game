@@ -167,9 +167,10 @@ public final class UserDefaultsTilePalettePresetCatalogStore: TilePalettePresetC
         do {
             let decoded = try decoder.decode(TilePalettePresetCatalogSnapshot.self, from: data)
             let validIDs = Set(TilePalettePreset.allCases.map(\.rawValue))
+            let unlockedIDs = Set(decoded.unlockedPresets.map(\.rawValue))
             guard decoded.unlockedPresets.contains(decoded.selectedPreset),
                   Set(decoded.favoritePresetIDs).count == decoded.favoritePresetIDs.count,
-                  decoded.favoritePresetIDs.allSatisfy({ validIDs.contains($0) }) else {
+                  decoded.favoritePresetIDs.allSatisfy({ validIDs.contains($0) && unlockedIDs.contains($0) }) else {
                 throw TilePalettePresetCatalogError.corruptedData
             }
             return decoded

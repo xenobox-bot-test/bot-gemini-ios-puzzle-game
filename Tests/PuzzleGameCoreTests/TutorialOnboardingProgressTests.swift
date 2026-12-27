@@ -96,6 +96,8 @@ final class TutorialOnboardingProgressTests: XCTestCase {
         let corruptedController = TutorialOnboardingController(store: corruptedStore)
 
         XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.clearError()
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
         XCTAssertFalse(corruptedController.completeStep(.swipeBasics))
         corruptedController.skipTutorial()
         XCTAssertEqual(corruptedController.lastError, .corruptedData)

@@ -92,6 +92,53 @@ final class PersonalBestArchiveTests: XCTestCase {
         XCTAssertEqual(controller.bestEntry(for: 4)?.highestTile, 256)
     }
 
+    func testNoOpRunPreservesLastErrorAfterSaveFailure() {
+        final class FailingSaveStore: PersonalBestArchiveStore {
+            enum SimulatedError: Error {
+                case diskFull
+            }
+
+            var shouldFail = false
+            var stored = PersonalBestArchiveSnapshot()
+
+            func load() throws -> PersonalBestArchiveSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: PersonalBestArchiveSnapshot) throws {
+                if shouldFail {
+                    throw SimulatedError.diskFull
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = PersonalBestArchiveSnapshot()
+            }
+        }
+
+        let store = FailingSaveStore()
+        let controller = PersonalBestArchiveController(store: store)
+        XCTAssertTrue(controller.recordRun(boardSize: 4, score: 2400, highestTile: 256))
+
+        store.shouldFail = true
+        XCTAssertFalse(controller.recordRun(boardSize: 4, score: 3600, highestTile: 512))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.bestEntry(for: 4)?.bestScore, 2400)
+        XCTAssertEqual(controller.bestEntry(for: 4)?.highestTile, 256)
+
+        XCTAssertFalse(controller.recordRun(boardSize: 4, score: 1800, highestTile: 128))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.bestEntry(for: 4)?.bestScore, 2400)
+        XCTAssertEqual(controller.bestEntry(for: 4)?.highestTile, 256)
+
+        store.shouldFail = false
+        XCTAssertTrue(controller.recordRun(boardSize: 4, score: 3600, highestTile: 512))
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.bestEntry(for: 4)?.bestScore, 3600)
+        XCTAssertEqual(controller.bestEntry(for: 4)?.highestTile, 512)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardVisualStatesAndAccessibilityStrings() {

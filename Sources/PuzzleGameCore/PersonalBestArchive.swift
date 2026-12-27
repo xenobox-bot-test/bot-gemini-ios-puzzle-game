@@ -154,7 +154,6 @@ public final class PersonalBestArchiveController {
         let clampedScore = max(0, score)
         let clampedTile = max(0, highestTile)
         if let existing, clampedScore <= existing.bestScore, clampedTile <= existing.highestTile {
-            lastError = nil
             return false
         }
         let merged = PersonalBestEntry(

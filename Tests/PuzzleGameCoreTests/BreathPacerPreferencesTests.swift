@@ -2,6 +2,15 @@ import XCTest
 @testable import PuzzleGameCore
 
 final class BreathPacerPreferencesTests: XCTestCase {
+    func testDefaultSnapshotMatchesRelaxedPatternTiming() {
+        let snapshot = BreathPacerPreferencesSnapshot.default
+        XCTAssertEqual(snapshot.pattern, .relaxed)
+        XCTAssertEqual(snapshot.inhaleSeconds, snapshot.pattern.recommendedInhaleSeconds)
+        XCTAssertEqual(snapshot.holdSeconds, snapshot.pattern.recommendedHoldSeconds)
+        XCTAssertEqual(snapshot.exhaleSeconds, snapshot.pattern.recommendedExhaleSeconds)
+        XCTAssertEqual(snapshot.totalCycleSeconds(), 8)
+    }
+
     func testSnapshotClampsOutOfRangeValues() {
         let low = BreathPacerPreferencesSnapshot(
             isEnabled: true,

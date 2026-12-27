@@ -7,7 +7,7 @@ public enum BreathPacerBounds {
 
     public static let minHoldSeconds: Int = 0
     public static let maxHoldSeconds: Int = 6
-    public static let defaultHoldSeconds: Int = 2
+    public static let defaultHoldSeconds: Int = 0
 
     public static let minExhaleSeconds: Int = 2
     public static let maxExhaleSeconds: Int = 10

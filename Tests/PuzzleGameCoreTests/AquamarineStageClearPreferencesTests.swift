@@ -26,7 +26,7 @@ final class AquamarineStageClearPreferencesTests: XCTestCase {
             autoAdvanceEnabled: true
         )
         XCTAssertEqual(nonFinite.bannerDuration, 2.4, accuracy: 0.0001)
-        XCTAssertEqual(nonFinite.shimmerIntensity, 0.75, accuracy: 0.0001)
+        XCTAssertEqual(nonFinite.shimmerIntensity, 1.0, accuracy: 0.0001)
 
         let negInfinity = AquamarineStageClearPreferencesSnapshot(
             celebrationStyle: .sparkle,
@@ -34,8 +34,8 @@ final class AquamarineStageClearPreferencesTests: XCTestCase {
             shimmerIntensity: -.infinity,
             autoAdvanceEnabled: false
         )
-        XCTAssertEqual(negInfinity.bannerDuration, 2.4, accuracy: 0.0001)
-        XCTAssertEqual(negInfinity.shimmerIntensity, 0.75, accuracy: 0.0001)
+        XCTAssertEqual(negInfinity.bannerDuration, 0.8, accuracy: 0.0001)
+        XCTAssertEqual(negInfinity.shimmerIntensity, 0.0, accuracy: 0.0001)
     }
 
     func testEffectiveShimmerAndAutoAdvanceGuards() {

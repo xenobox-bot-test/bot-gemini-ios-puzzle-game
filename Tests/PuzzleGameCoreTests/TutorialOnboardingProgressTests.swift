@@ -120,6 +120,39 @@ final class TutorialOnboardingProgressTests: XCTestCase {
         XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
     }
 
+    func testRepeatSkipTutorialSkipsSaveAndPreservesLastError() {
+        final class CountingTutorialOnboardingStore: TutorialOnboardingStore {
+            var stored: TutorialOnboardingSnapshot?
+            var saveCalls = 0
+
+            func load() throws -> TutorialOnboardingSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: TutorialOnboardingSnapshot) throws {
+                saveCalls += 1
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let store = CountingTutorialOnboardingStore()
+        let controller = TutorialOnboardingController(store: store)
+        controller.skipTutorial()
+        XCTAssertTrue(controller.snapshot.isSkipped)
+        XCTAssertEqual(store.saveCalls, 1)
+
+        XCTAssertFalse(controller.completeStep(.swipeBasics))
+        XCTAssertEqual(controller.lastError, .tutorialAlreadySkipped)
+
+        controller.skipTutorial()
+        XCTAssertEqual(store.saveCalls, 1)
+        XCTAssertEqual(controller.lastError, .tutorialAlreadySkipped)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testProgressCardText() {

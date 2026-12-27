@@ -114,6 +114,42 @@ final class TilePaletteAccessibilityTests: XCTestCase {
         XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
     }
 
+    func testNoOpUpdatesSkipSaveAndPreserveLastError() {
+        final class CountingTilePaletteAccessibilityStore: TilePaletteAccessibilityStore {
+            var stored: TilePaletteAccessibilitySnapshot?
+            var saveCalls = 0
+
+            func load() throws -> TilePaletteAccessibilitySnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: TilePaletteAccessibilitySnapshot) throws {
+                saveCalls += 1
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let store = CountingTilePaletteAccessibilityStore()
+        let controller = TilePaletteAccessibilityController(store: store)
+        controller.selectPaletteMode(.highContrast)
+        controller.setUsesBoldLabels(true)
+        controller.setReducesMotion(true)
+        XCTAssertEqual(store.saveCalls, 3)
+
+        controller.selectPaletteMode(.highContrast)
+        controller.setUsesBoldLabels(true)
+        controller.setReducesMotion(true)
+        XCTAssertEqual(store.saveCalls, 3)
+
+        controller.selectPaletteMode(.deuteranopia)
+        XCTAssertEqual(store.saveCalls, 4)
+        XCTAssertEqual(controller.snapshot.paletteMode, .deuteranopia)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardSummaryText() {

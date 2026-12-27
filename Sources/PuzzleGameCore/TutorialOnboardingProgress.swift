@@ -206,6 +206,9 @@ public final class TutorialOnboardingController {
         }
         var next = snapshot
         next.skipAll()
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 

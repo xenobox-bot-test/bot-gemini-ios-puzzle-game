@@ -54,10 +54,17 @@ public struct AdaptedRGBColor: Equatable, Sendable {
     public let green: Double
     public let blue: Double
 
+    public static func clampChannel(_ value: Double) -> Double {
+        guard value.isFinite else {
+            return value == .infinity ? 1 : 0
+        }
+        return min(max(value, 0), 1)
+    }
+
     public init(red: Double, green: Double, blue: Double) {
-        self.red = min(max(red, 0), 1)
-        self.green = min(max(green, 0), 1)
-        self.blue = min(max(blue, 0), 1)
+        self.red = Self.clampChannel(red)
+        self.green = Self.clampChannel(green)
+        self.blue = Self.clampChannel(blue)
     }
 }
 
@@ -96,16 +103,16 @@ public struct ColorVisionAssistProfileSnapshot: Codable, Equatable, Sendable {
     }
 
     public func markerIfEnabled(forTileValue value: Int) -> TileAssistShapeMarker? {
-        guard showShapeMarkers else {
+        guard showShapeMarkers, value > 0 else {
             return nil
         }
         return TileAssistShapeMarker.marker(forTileValue: value)
     }
 
     public func adaptColor(red: Double, green: Double, blue: Double) -> AdaptedRGBColor {
-        let clampedRed = min(max(red, 0), 1)
-        let clampedGreen = min(max(green, 0), 1)
-        let clampedBlue = min(max(blue, 0), 1)
+        let clampedRed = AdaptedRGBColor.clampChannel(red)
+        let clampedGreen = AdaptedRGBColor.clampChannel(green)
+        let clampedBlue = AdaptedRGBColor.clampChannel(blue)
 
         var adaptedRed: Double
         var adaptedGreen: Double

@@ -93,4 +93,32 @@ final class ColorVisionAssistProfileTests: XCTestCase {
         let controller = ColorVisionAssistProfileController(store: store)
         XCTAssertEqual(controller.lastError, .corruptedData)
     }
+
+    func testAdaptColorGuardsNonFiniteAndMarkerRejectsNonPositiveValues() {
+        let snapshot = ColorVisionAssistProfileSnapshot(
+            mode: .deuteranopia,
+            showShapeMarkers: true,
+            contrastBoostPercent: 10
+        )
+
+        XCTAssertNil(snapshot.markerIfEnabled(forTileValue: 0))
+        XCTAssertNil(snapshot.markerIfEnabled(forTileValue: -2))
+        XCTAssertEqual(snapshot.markerIfEnabled(forTileValue: 2), .dot)
+
+        let nonFinite = snapshot.adaptColor(red: .nan, green: .infinity, blue: -.infinity)
+        XCTAssertTrue(nonFinite.red.isFinite)
+        XCTAssertTrue(nonFinite.green.isFinite)
+        XCTAssertTrue(nonFinite.blue.isFinite)
+        XCTAssertGreaterThanOrEqual(nonFinite.red, 0)
+        XCTAssertLessThanOrEqual(nonFinite.red, 1)
+        XCTAssertGreaterThanOrEqual(nonFinite.green, 0)
+        XCTAssertLessThanOrEqual(nonFinite.green, 1)
+        XCTAssertGreaterThanOrEqual(nonFinite.blue, 0)
+        XCTAssertLessThanOrEqual(nonFinite.blue, 1)
+
+        let outOfRange = AdaptedRGBColor(red: -0.5, green: 1.8, blue: .nan)
+        XCTAssertEqual(outOfRange.red, 0)
+        XCTAssertEqual(outOfRange.green, 1)
+        XCTAssertEqual(outOfRange.blue, 0)
+    }
 }

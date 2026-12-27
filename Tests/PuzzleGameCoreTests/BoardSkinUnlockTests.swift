@@ -87,6 +87,8 @@ final class BoardSkinUnlockTests: XCTestCase {
         let corruptStore = UserDefaultsBoardSkinUnlockStore(userDefaults: defaults, key: key)
         let corruptController = BoardSkinUnlockController(store: corruptStore)
         XCTAssertEqual(corruptController.lastError, .corruptedData)
+        corruptController.clearError()
+        XCTAssertEqual(corruptController.lastError, .corruptedData)
         XCTAssertFalse(corruptController.unlockSkin(.midnight))
         XCTAssertFalse(corruptController.selectSkin(.classic))
         XCTAssertEqual(corruptController.lastError, .corruptedData)

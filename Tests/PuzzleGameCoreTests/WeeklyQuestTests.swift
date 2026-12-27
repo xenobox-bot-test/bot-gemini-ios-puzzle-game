@@ -128,6 +128,8 @@ final class WeeklyQuestTests: XCTestCase {
         let corruptedController = WeeklyQuestController(store: corruptedStore, referenceDate: date)
 
         XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.clearError()
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
         corruptedController.record(metric: .mergeCount, delta: 250, on: date)
         XCTAssertNil(corruptedController.claim(questID: "weekly.merges.250", on: date))
         XCTAssertEqual(corruptedController.lastError, .corruptedData)

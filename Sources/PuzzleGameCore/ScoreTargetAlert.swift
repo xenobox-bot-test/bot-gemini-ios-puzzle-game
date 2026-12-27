@@ -159,7 +159,6 @@ public final class ScoreTargetAlertController {
             return false
         }
         guard newTarget != snapshot.targetScore else {
-            lastError = nil
             return false
         }
         let updated = ScoreTargetAlertSnapshot(

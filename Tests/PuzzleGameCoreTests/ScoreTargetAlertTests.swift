@@ -91,6 +91,43 @@ final class ScoreTargetAlertTests: XCTestCase {
         XCTAssertEqual(negativeController.snapshot, ScoreTargetAlertSnapshot())
     }
 
+    func testSaveFailurePreservesSnapshotAndNoOpPreservesLastError() {
+        final class FailingScoreTargetAlertStore: ScoreTargetAlertStore {
+            var stored = ScoreTargetAlertSnapshot()
+            var saveError: Error?
+
+            func load() throws -> ScoreTargetAlertSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: ScoreTargetAlertSnapshot) throws {
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = ScoreTargetAlertSnapshot()
+                saveError = nil
+            }
+        }
+
+        let store = FailingScoreTargetAlertStore()
+        let controller = ScoreTargetAlertController(store: store)
+        XCTAssertTrue(controller.setTargetScore(1500))
+        let expectedSnapshot = controller.snapshot
+
+        store.saveError = ScoreTargetAlertError.saveFailed
+        XCTAssertFalse(controller.setTargetScore(2000))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, expectedSnapshot)
+
+        XCTAssertFalse(controller.setTargetScore(1500))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardAndErrorBannerVisualStatesAndAccessibilityStrings() {

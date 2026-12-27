@@ -146,9 +146,16 @@ public struct SoapstoneTrayTintPreferencesSnapshot: Codable, Equatable, Sendable
 
     public func effectiveGrainLevel(zoomScale: Double) -> Double {
         guard matteGrainLevel.isFinite, matteGrainLevel > 0.0 else { return 0.0 }
-        let safeZoom = zoomScale.isFinite
-            ? min(max(zoomScale, SoapstoneTrayTintBounds.minZoomScale), SoapstoneTrayTintBounds.maxZoomScale)
-            : 1.0
+        let safeZoom: Double
+        if zoomScale == .infinity {
+            safeZoom = SoapstoneTrayTintBounds.maxZoomScale
+        } else if zoomScale == -.infinity {
+            safeZoom = SoapstoneTrayTintBounds.minZoomScale
+        } else if zoomScale.isFinite {
+            safeZoom = min(max(zoomScale, SoapstoneTrayTintBounds.minZoomScale), SoapstoneTrayTintBounds.maxZoomScale)
+        } else {
+            safeZoom = 1.0
+        }
         let raw = matteGrainLevel * (0.7 + safeZoom * 0.2)
         guard raw.isFinite else { return 0.0 }
         let clamped = min(max(raw, 0.0), 1.0)

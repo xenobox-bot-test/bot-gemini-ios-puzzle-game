@@ -53,6 +53,16 @@ final class SoapstoneTrayTintPreferencesTests: XCTestCase {
             accuracy: 0.0001
         )
         XCTAssertEqual(
+            snapshot.effectiveGrainLevel(zoomScale: .infinity),
+            snapshot.effectiveGrainLevel(zoomScale: 2.5),
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            snapshot.effectiveGrainLevel(zoomScale: -.infinity),
+            snapshot.effectiveGrainLevel(zoomScale: 0.5),
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
             snapshot.effectiveGrainLevel(zoomScale: .nan),
             snapshot.effectiveGrainLevel(zoomScale: 1.0),
             accuracy: 0.0001

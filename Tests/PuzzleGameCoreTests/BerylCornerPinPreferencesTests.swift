@@ -46,6 +46,11 @@ final class BerylCornerPinPreferencesTests: XCTestCase {
             accuracy: 0.0001
         )
         XCTAssertEqual(snapshot.cornerInsetPoints(boardCornerRadius: .nan), 2.5, accuracy: 0.0001)
+        XCTAssertEqual(
+            snapshot.cornerInsetPoints(boardCornerRadius: .infinity),
+            BerylCornerPinBounds.maxInsetPoints,
+            accuracy: 0.0001
+        )
         XCTAssertEqual(snapshot.cornerInsetPoints(boardCornerRadius: -10.0), 2.5, accuracy: 0.0001)
     }
 

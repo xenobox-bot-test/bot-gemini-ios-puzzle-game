@@ -145,6 +145,9 @@ public struct BerylCornerPinPreferencesSnapshot: Codable, Equatable, Sendable {
     }
 
     public func cornerInsetPoints(boardCornerRadius: Double) -> Double {
+        if boardCornerRadius == .infinity {
+            return BerylCornerPinBounds.maxInsetPoints
+        }
         let safeRadius = boardCornerRadius.isFinite ? max(boardCornerRadius, 0.0) : 0.0
         let raw = safeRadius * 0.35 + pinSizePoints * 0.25
         guard raw.isFinite, raw >= 0.0 else { return 0.0 }

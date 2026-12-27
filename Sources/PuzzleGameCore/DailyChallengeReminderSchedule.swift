@@ -266,6 +266,9 @@ public final class DailyChallengeReminderScheduleController: ObservableObject {
 
     @discardableResult
     public func setEnabled(_ enabled: Bool) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         if enabled && snapshot.isTimeInQuietHours(snapshot.reminderTime) {
             lastError = .quietHoursConflict
             return false
@@ -286,6 +289,9 @@ public final class DailyChallengeReminderScheduleController: ObservableObject {
 
     @discardableResult
     public func setReminderTime(hour: Int, minute: Int) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let newTime = DailyChallengeReminderTime(hour: hour, minute: minute)
         guard newTime.isValid else {
             lastError = .invalidTime
@@ -311,6 +317,9 @@ public final class DailyChallengeReminderScheduleController: ObservableObject {
 
     @discardableResult
     public func toggleWeekday(_ weekday: DailyChallengeReminderWeekday) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         var next = snapshot.activeWeekdays
         if next.contains(weekday) {
             if next.count == 1 {
@@ -326,6 +335,9 @@ public final class DailyChallengeReminderScheduleController: ObservableObject {
 
     @discardableResult
     public func setActiveWeekdays(_ weekdays: Set<DailyChallengeReminderWeekday>) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard !weekdays.isEmpty else {
             lastError = .emptyWeekdays
             return false
@@ -350,6 +362,9 @@ public final class DailyChallengeReminderScheduleController: ObservableObject {
         start: DailyChallengeReminderTime? = nil,
         end: DailyChallengeReminderTime? = nil
     ) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         let nextStart = start ?? snapshot.quietStartTime
         let nextEnd = end ?? snapshot.quietEndTime
         guard nextStart.isValid && nextEnd.isValid else {
@@ -376,7 +391,13 @@ public final class DailyChallengeReminderScheduleController: ObservableObject {
 
     public func reset() {
         let defaultSnapshot = DailyChallengeReminderScheduleSnapshot()
-        _ = persist(defaultSnapshot)
+        do {
+            try store.save(defaultSnapshot)
+            snapshot = defaultSnapshot
+            lastError = nil
+        } catch {
+            lastError = .saveFailed
+        }
     }
 
     public func clearError() {
@@ -384,6 +405,9 @@ public final class DailyChallengeReminderScheduleController: ObservableObject {
     }
 
     private func persist(_ updated: DailyChallengeReminderScheduleSnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
             try store.save(updated)
             snapshot = updated

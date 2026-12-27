@@ -114,6 +114,52 @@ final class SwipeSensitivityProfileTests: XCTestCase {
         XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
     }
 
+    func testNoOpSelectAndDistanceSkipSaveAndPreserveLastError() {
+        final class CountingStore: SwipeSensitivityStore {
+            var stored: SwipeSensitivitySnapshot?
+            var shouldThrow = false
+            var saveCalls = 0
+
+            func load() throws -> SwipeSensitivitySnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: SwipeSensitivitySnapshot) throws {
+                saveCalls += 1
+                if shouldThrow {
+                    throw SwipeSensitivityError.saveFailed
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                shouldThrow = false
+            }
+        }
+
+        let store = CountingStore()
+        let controller = SwipeSensitivityController(store: store)
+        let baseline = controller.snapshot
+
+        store.shouldThrow = true
+        controller.selectPreset(.high)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, baseline)
+        let savesBeforeNoOp = store.saveCalls
+
+        store.shouldThrow = false
+        controller.selectPreset(baseline.preset)
+        controller.setMinimumDistance(baseline.minimumDistance)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp)
+
+        controller.selectPreset(.low)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp + 1)
+        XCTAssertEqual(controller.snapshot.preset, .low)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewSummaryText() {

@@ -114,6 +114,44 @@ final class ComboStreakBannerTests: XCTestCase {
         XCTAssertEqual(controller.snapshot.currentCombo, 4)
     }
 
+    func testNoOpClearAndRecordSkipSaveAndPreserveLastError() {
+        final class CountingStore: ComboStreakStore {
+            var stored: ComboStreakSnapshot?
+            var saveCalls = 0
+
+            func load() throws -> ComboStreakSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: ComboStreakSnapshot) throws {
+                saveCalls += 1
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let store = CountingStore()
+        let controller = ComboStreakController(store: store)
+        XCTAssertFalse(controller.recordCombo(-1))
+        XCTAssertEqual(controller.lastError, .invalidComboCount)
+
+        controller.clearCurrentCombo()
+        XCTAssertEqual(store.saveCalls, 0)
+        XCTAssertEqual(controller.lastError, .invalidComboCount)
+
+        XCTAssertFalse(controller.recordCombo(0))
+        XCTAssertEqual(store.saveCalls, 0)
+        XCTAssertEqual(controller.lastError, .invalidComboCount)
+
+        XCTAssertTrue(controller.recordCombo(2))
+        XCTAssertEqual(store.saveCalls, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot.currentCombo, 2)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testBadgeTextFormatting() {

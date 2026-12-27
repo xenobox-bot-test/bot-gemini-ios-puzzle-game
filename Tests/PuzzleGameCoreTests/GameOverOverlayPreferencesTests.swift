@@ -40,6 +40,8 @@ final class GameOverOverlayPreferencesTests: XCTestCase {
         let detailed = GameOverOverlayPreferencesSnapshot(density: .detailedStats, blurPercent: 50)
         XCTAssertEqual(detailed.effectiveBlurRadius(maxRadius: 20.0), 10.0, accuracy: 0.0001)
         XCTAssertEqual(detailed.effectiveBlurRadius(maxRadius: -4.0), 0.0, accuracy: 0.0001)
+        XCTAssertEqual(detailed.effectiveBlurRadius(maxRadius: .nan), 0.0, accuracy: 0.0001)
+        XCTAssertEqual(detailed.effectiveBlurRadius(maxRadius: .infinity), 0.0, accuracy: 0.0001)
         XCTAssertTrue(detailed.shouldShowExpandedMetrics())
     }
 

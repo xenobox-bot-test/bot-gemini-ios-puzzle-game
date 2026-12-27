@@ -68,7 +68,7 @@ public struct BoardShakeReductionPreferencesSnapshot: Codable, Equatable, Sendab
     public static let `default` = BoardShakeReductionPreferencesSnapshot()
 
     public func effectiveAmplitude(basePoints: Double, isLowPowerMode: Bool) -> Double {
-        guard basePoints > 0, level != .off else {
+        guard basePoints.isFinite, basePoints > 0, level != .off else {
             return 0
         }
         if disableOnLowPowerMode && isLowPowerMode {

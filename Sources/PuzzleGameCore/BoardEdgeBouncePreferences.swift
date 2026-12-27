@@ -68,7 +68,7 @@ public struct BoardEdgeBouncePreferencesSnapshot: Codable, Equatable, Sendable {
     public static let `default` = BoardEdgeBouncePreferencesSnapshot()
 
     public func displacementPoints(baseOffset: Double = 10.0) -> Double {
-        guard style != .off, baseOffset > 0 else {
+        guard style != .off, baseOffset.isFinite, baseOffset > 0 else {
             return 0
         }
         let styleMultiplier: Double = style == .snappy ? 1.25 : 0.75

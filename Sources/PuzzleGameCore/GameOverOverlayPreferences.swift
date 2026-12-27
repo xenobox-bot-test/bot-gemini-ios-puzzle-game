@@ -68,7 +68,7 @@ public struct GameOverOverlayPreferencesSnapshot: Codable, Equatable, Sendable {
     public static let `default` = GameOverOverlayPreferencesSnapshot()
 
     public func effectiveBlurRadius(maxRadius: Double = 20.0) -> Double {
-        guard maxRadius > 0 else {
+        guard maxRadius.isFinite, maxRadius > 0 else {
             return 0
         }
         return maxRadius * (Double(blurPercent) / 100.0)

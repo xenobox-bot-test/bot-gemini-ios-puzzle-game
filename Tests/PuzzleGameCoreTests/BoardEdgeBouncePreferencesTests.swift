@@ -42,6 +42,8 @@ final class BoardEdgeBouncePreferencesTests: XCTestCase {
         let snappy = BoardEdgeBouncePreferencesSnapshot(style: .snappy, intensityPercent: 80)
         XCTAssertEqual(snappy.displacementPoints(baseOffset: 10.0), 10.0, accuracy: 0.0001)
         XCTAssertEqual(snappy.displacementPoints(baseOffset: -5.0), 0.0, accuracy: 0.0001)
+        XCTAssertEqual(snappy.displacementPoints(baseOffset: .nan), 0.0, accuracy: 0.0001)
+        XCTAssertEqual(snappy.displacementPoints(baseOffset: .infinity), 0.0, accuracy: 0.0001)
     }
 
     func testCodableValidationAndUserDefaultsRoundtrip() throws {

@@ -50,6 +50,8 @@ final class BoardShakeReductionPreferencesTests: XCTestCase {
             disableOnLowPowerMode: false
         )
         XCTAssertEqual(full.effectiveAmplitude(basePoints: 10.0, isLowPowerMode: true), 10.0, accuracy: 0.0001)
+        XCTAssertEqual(full.effectiveAmplitude(basePoints: .nan, isLowPowerMode: false), 0.0, accuracy: 0.0001)
+        XCTAssertEqual(full.effectiveAmplitude(basePoints: .infinity, isLowPowerMode: false), 0.0, accuracy: 0.0001)
     }
 
     func testCodableValidationAndUserDefaultsRoundtrip() throws {

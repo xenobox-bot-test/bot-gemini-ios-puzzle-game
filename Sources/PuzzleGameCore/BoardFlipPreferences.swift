@@ -41,6 +41,19 @@ public struct BoardFlipPreferencesSnapshot: Codable, Equatable, Sendable {
         }
         return mirrorVertically ? (gridSize - 1 - row) : row
     }
+
+    public func mappedDirection(_ direction: MoveDirection) -> MoveDirection {
+        switch direction {
+        case .left:
+            return mirrorHorizontally ? .right : .left
+        case .right:
+            return mirrorHorizontally ? .left : .right
+        case .up:
+            return mirrorVertically ? .down : .up
+        case .down:
+            return mirrorVertically ? .up : .down
+        }
+    }
 }
 
 public enum BoardFlipPreferencesError: Error, Equatable, Sendable {

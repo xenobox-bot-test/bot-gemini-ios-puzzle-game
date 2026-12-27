@@ -36,8 +36,37 @@ final class BoardFlipPreferencesTests: XCTestCase {
         let both = BoardFlipPreferencesSnapshot(mirrorHorizontally: true, mirrorVertically: true, showMirroredBadge: false)
         XCTAssertEqual(both.mappedColumn(column: 1, gridSize: 4), 2)
         XCTAssertEqual(both.mappedRow(row: 0, gridSize: 4), 3)
+        XCTAssertEqual(both.mappedColumn(column: 4, gridSize: 4), 4)
+        XCTAssertEqual(both.mappedRow(row: 4, gridSize: 4), 4)
+        XCTAssertEqual(both.mappedRow(row: 1, gridSize: -4), 1)
         XCTAssertTrue(both.isMirrored)
         XCTAssertFalse(both.shouldDisplayBadge)
+    }
+
+    func testDirectionMapping() {
+        let standard = BoardFlipPreferencesSnapshot.default
+        XCTAssertEqual(standard.mappedDirection(.left), .left)
+        XCTAssertEqual(standard.mappedDirection(.right), .right)
+        XCTAssertEqual(standard.mappedDirection(.up), .up)
+        XCTAssertEqual(standard.mappedDirection(.down), .down)
+
+        let horizontal = BoardFlipPreferencesSnapshot(mirrorHorizontally: true, mirrorVertically: false)
+        XCTAssertEqual(horizontal.mappedDirection(.left), .right)
+        XCTAssertEqual(horizontal.mappedDirection(.right), .left)
+        XCTAssertEqual(horizontal.mappedDirection(.up), .up)
+        XCTAssertEqual(horizontal.mappedDirection(.down), .down)
+
+        let vertical = BoardFlipPreferencesSnapshot(mirrorHorizontally: false, mirrorVertically: true)
+        XCTAssertEqual(vertical.mappedDirection(.left), .left)
+        XCTAssertEqual(vertical.mappedDirection(.right), .right)
+        XCTAssertEqual(vertical.mappedDirection(.up), .down)
+        XCTAssertEqual(vertical.mappedDirection(.down), .up)
+
+        let both = BoardFlipPreferencesSnapshot(mirrorHorizontally: true, mirrorVertically: true)
+        XCTAssertEqual(both.mappedDirection(.left), .right)
+        XCTAssertEqual(both.mappedDirection(.right), .left)
+        XCTAssertEqual(both.mappedDirection(.up), .down)
+        XCTAssertEqual(both.mappedDirection(.down), .up)
     }
 
     func testUserDefaultsRoundTripAndCorruptedDecoding() throws {

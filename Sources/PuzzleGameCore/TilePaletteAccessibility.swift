@@ -162,18 +162,30 @@ public final class TilePaletteAccessibilityController {
     }
 
     public func selectPaletteMode(_ mode: TilePaletteMode) {
-        snapshot.setPaletteMode(mode)
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.setPaletteMode(mode)
+        persist(next)
     }
 
     public func setUsesBoldLabels(_ enabled: Bool) {
-        snapshot.setUsesBoldLabels(enabled)
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.setUsesBoldLabels(enabled)
+        persist(next)
     }
 
     public func setReducesMotion(_ enabled: Bool) {
-        snapshot.setReducesMotion(enabled)
-        persist()
+        guard lastError != .corruptedData else {
+            return
+        }
+        var next = snapshot
+        next.setReducesMotion(enabled)
+        persist(next)
     }
 
     public func clearError() {
@@ -186,14 +198,22 @@ public final class TilePaletteAccessibilityController {
         lastError = nil
     }
 
-    private func persist() {
+    @discardableResult
+    private func persist(_ candidate: TilePaletteAccessibilitySnapshot) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         do {
-            try store.save(snapshot)
+            try store.save(candidate)
+            snapshot = candidate
             lastError = nil
+            return true
         } catch let error as TilePaletteAccessibilityError {
             lastError = error
+            return false
         } catch {
             lastError = .corruptedData
+            return false
         }
     }
 }

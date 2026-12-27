@@ -238,12 +238,18 @@ public final class TileLabelContrastController {
     }
 
     public func selectStandard(_ standard: TileContrastStandard) {
+        guard lastError != .corruptedData else {
+            return
+        }
         var next = preference
         next.standard = standard
         persist(next)
     }
 
     public func toggleAutoBoost() {
+        guard lastError != .corruptedData else {
+            return
+        }
         var next = preference
         next.autoBoostLowContrast.toggle()
         persist(next)
@@ -256,6 +262,9 @@ public final class TileLabelContrastController {
     }
 
     private func persist(_ next: TileLabelContrastPreference) {
+        guard lastError != .corruptedData else {
+            return
+        }
         do {
             try store.save(next)
             preference = next

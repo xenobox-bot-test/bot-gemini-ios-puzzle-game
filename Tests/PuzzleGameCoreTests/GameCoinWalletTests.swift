@@ -98,6 +98,8 @@ final class GameCoinWalletTests: XCTestCase {
         let corruptStore = UserDefaultsCoinWalletStore(userDefaults: defaults, key: key)
         let corruptController = CoinWalletController(store: corruptStore, startingBalance: 50)
         XCTAssertEqual(corruptController.lastError, .corruptedData)
+        corruptController.clearError()
+        XCTAssertEqual(corruptController.lastError, .corruptedData)
         XCTAssertFalse(corruptController.earn(25, kind: .dailyBonus))
         XCTAssertFalse(corruptController.spend(10, kind: .hintPurchase))
         XCTAssertEqual(corruptController.lastError, .corruptedData)

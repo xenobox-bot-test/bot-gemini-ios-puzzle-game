@@ -122,4 +122,66 @@ final class TileMilestoneTests: XCTestCase {
         XCTAssertTrue(completeView.rowAccessibilityLabel(for: .tile2048).contains("90000"))
     }
     #endif
+
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingTileMilestoneStore: TileMilestoneStore {
+            var stored: TileMilestoneSnapshot?
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> TileMilestoneSnapshot? {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: TileMilestoneSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let board = GameBoard(cells: [
+            [512, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ])
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+
+        let corruptedStore = FailingTileMilestoneStore()
+        corruptedStore.loadError = TileMilestoneStoreError.corruptedData
+        let corruptedController = TileMilestoneController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastStoreError, .corruptedData)
+        XCTAssertTrue(corruptedController.evaluate(board: board, boardSize: .fourByFour, now: now).isEmpty)
+        XCTAssertEqual(corruptedController.lastStoreError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot, TileMilestoneSnapshot())
+        XCTAssertNil(corruptedController.latestUnlockNotice)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.resetAll()
+        XCTAssertNil(corruptedController.lastStoreError)
+        XCTAssertFalse(corruptedController.evaluate(board: board, boardSize: .fourByFour, now: now).isEmpty)
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingTileMilestoneStore()
+        saveFailStore.saveError = NSError(domain: "TileMilestoneTests", code: 1)
+        let saveFailController = TileMilestoneController(store: saveFailStore)
+        XCTAssertTrue(saveFailController.evaluate(board: board, boardSize: .fourByFour, now: now).isEmpty)
+        XCTAssertEqual(saveFailController.lastStoreError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, TileMilestoneSnapshot())
+        XCTAssertNil(saveFailController.latestUnlockNotice)
+    }
 }

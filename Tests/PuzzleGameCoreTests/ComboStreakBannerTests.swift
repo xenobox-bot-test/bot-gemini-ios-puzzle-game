@@ -54,6 +54,8 @@ final class ComboStreakBannerTests: XCTestCase {
         defaults.set(Data("broken".utf8), forKey: key)
         let brokenController = ComboStreakController(store: store)
         XCTAssertEqual(brokenController.lastError, .corruptedData)
+        brokenController.clearError()
+        XCTAssertEqual(brokenController.lastError, .corruptedData)
         XCTAssertFalse(brokenController.recordCombo(3))
         XCTAssertEqual(brokenController.lastError, .corruptedData)
         XCTAssertEqual(brokenController.snapshot.currentCombo, 0)

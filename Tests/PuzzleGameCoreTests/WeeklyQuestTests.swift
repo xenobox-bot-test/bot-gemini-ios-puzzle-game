@@ -91,4 +91,63 @@ final class WeeklyQuestTests: XCTestCase {
         XCTAssertEqual(snapshot.weekKey, WeeklyQuestCalendar.weekKey(for: week2))
         XCTAssertEqual(snapshot.quests.first(where: { $0.id == "weekly.games.10" })?.progressValue, 3)
     }
+
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingWeeklyQuestStore: WeeklyQuestStore {
+            var stored: WeeklyQuestSnapshot?
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> WeeklyQuestSnapshot? {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: WeeklyQuestSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+
+        let corruptedStore = FailingWeeklyQuestStore()
+        corruptedStore.loadError = WeeklyQuestError.corruptedData
+        let corruptedController = WeeklyQuestController(store: corruptedStore, referenceDate: date)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.record(metric: .mergeCount, delta: 250, on: date)
+        XCTAssertNil(corruptedController.claim(questID: "weekly.merges.250", on: date))
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot.completedCount, 0)
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset(referenceDate: date)
+        XCTAssertNil(corruptedController.lastError)
+        corruptedController.record(metric: .mergeCount, delta: 250, on: date)
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+        XCTAssertEqual(corruptedController.snapshot.completedCount, 1)
+
+        let saveFailStore = FailingWeeklyQuestStore()
+        let saveFailController = WeeklyQuestController(store: saveFailStore, referenceDate: date)
+        saveFailController.record(metric: .mergeCount, delta: 250, on: date)
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = NSError(domain: "WeeklyQuestTests", code: 1)
+        XCTAssertNil(saveFailController.claim(questID: "weekly.merges.250", on: date))
+        XCTAssertEqual(saveFailController.lastError, .corruptedData)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
 }

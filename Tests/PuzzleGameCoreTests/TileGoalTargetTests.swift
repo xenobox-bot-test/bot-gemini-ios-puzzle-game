@@ -53,6 +53,62 @@ final class TileGoalTargetTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingTileGoalTargetStore: TileGoalTargetStore {
+            var stored = TileGoalTargetSnapshot()
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> TileGoalTargetSnapshot {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: TileGoalTargetSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = TileGoalTargetSnapshot()
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let corruptedStore = FailingTileGoalTargetStore()
+        corruptedStore.loadError = TileGoalTargetError.corruptedData
+        let corruptedController = TileGoalTargetController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.selectTarget(.tile1024))
+        XCTAssertFalse(corruptedController.recordReachedTile(512))
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot, TileGoalTargetSnapshot())
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.selectTarget(.tile1024))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingTileGoalTargetStore()
+        let saveFailController = TileGoalTargetController(store: saveFailStore)
+        XCTAssertTrue(saveFailController.selectTarget(.tile1024))
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = TileGoalTargetError.saveFailed
+        XCTAssertFalse(saveFailController.recordReachedTile(512))
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardVisualStatesAndAccessibilitySummary() {

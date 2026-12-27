@@ -52,6 +52,64 @@ final class RestReminderProfileTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testCorruptedDataGuardsAndSaveFailurePreservesSnapshot() {
+        final class FailingRestReminderStore: RestReminderStore {
+            var stored = RestReminderSnapshot()
+            var loadError: Error?
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> RestReminderSnapshot {
+                if let loadError {
+                    throw loadError
+                }
+                return stored
+            }
+
+            func save(_ snapshot: RestReminderSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = RestReminderSnapshot()
+                loadError = nil
+                saveError = nil
+            }
+        }
+
+        let corruptedStore = FailingRestReminderStore()
+        corruptedStore.loadError = RestReminderError.corruptedData
+        let corruptedController = RestReminderController(store: corruptedStore)
+
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertFalse(corruptedController.setEnabled(true))
+        XCTAssertFalse(corruptedController.selectInterval(.fifteenMinutes))
+        XCTAssertFalse(corruptedController.recordPlayDuration(300))
+        XCTAssertFalse(corruptedController.acknowledgeBreak())
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        XCTAssertEqual(corruptedController.snapshot, RestReminderSnapshot())
+        XCTAssertEqual(corruptedStore.saveCalls, 0)
+
+        corruptedController.reset()
+        XCTAssertNil(corruptedController.lastError)
+        XCTAssertTrue(corruptedController.setEnabled(true))
+        XCTAssertEqual(corruptedStore.saveCalls, 1)
+
+        let saveFailStore = FailingRestReminderStore()
+        let saveFailController = RestReminderController(store: saveFailStore)
+        XCTAssertTrue(saveFailController.setEnabled(true))
+        let expectedSnapshot = saveFailController.snapshot
+
+        saveFailStore.saveError = RestReminderError.saveFailed
+        XCTAssertFalse(saveFailController.selectInterval(.sixtyMinutes))
+        XCTAssertEqual(saveFailController.lastError, .saveFailed)
+        XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardVisualStatesAndAccessibilitySummary() {

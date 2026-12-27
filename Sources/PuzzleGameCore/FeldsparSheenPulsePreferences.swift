@@ -150,6 +150,12 @@ public struct FeldsparSheenPulsePreferencesSnapshot: Codable, Equatable, Sendabl
     }
 
     public func normalizedAngleRadians(tiltOffsetDegrees: Double) -> Double {
+        if tiltOffsetDegrees == .infinity {
+            return .pi / 2.0
+        }
+        if tiltOffsetDegrees == -.infinity {
+            return 0.0
+        }
         let safeTilt = tiltOffsetDegrees.isFinite ? tiltOffsetDegrees : 0.0
         let combined = min(max(specularAngleDegrees + safeTilt, 0.0), 90.0)
         let radians = combined * .pi / 180.0

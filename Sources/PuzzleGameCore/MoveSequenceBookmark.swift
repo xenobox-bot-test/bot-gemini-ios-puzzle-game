@@ -53,6 +53,7 @@ public enum MoveSequenceBookmarkError: Error, Equatable, Sendable {
     case saveFailed
     case invalidTitle
     case capacityReached
+    case duplicateID
 
     public var userFacingMessage: String {
         switch self {
@@ -64,6 +65,8 @@ public enum MoveSequenceBookmarkError: Error, Equatable, Sendable {
             return "Bookmark title must not be empty."
         case .capacityReached:
             return "Move sequence bookmark list is full."
+        case .duplicateID:
+            return "A bookmark with this ID already exists."
         }
     }
 }
@@ -114,7 +117,8 @@ public final class UserDefaultsMoveSequenceBookmarkStore: MoveSequenceBookmarkSt
         }
         do {
             let decoded = try decoder.decode(MoveSequenceBookmarkSnapshot.self, from: data)
-            guard decoded.entries.allSatisfy({ !$0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
+            guard decoded.entries.allSatisfy({ !$0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
+                  Set(decoded.entries.map(\.id)).count == decoded.entries.count else {
                 throw MoveSequenceBookmarkError.corruptedData
             }
             return decoded
@@ -180,6 +184,10 @@ public final class MoveSequenceBookmarkController {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             lastError = .invalidTitle
+            return false
+        }
+        guard !snapshot.entries.contains(where: { $0.id == id }) else {
+            lastError = .duplicateID
             return false
         }
         guard !snapshot.isFull else {

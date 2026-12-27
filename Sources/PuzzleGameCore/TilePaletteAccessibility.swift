@@ -167,6 +167,9 @@ public final class TilePaletteAccessibilityController {
         }
         var next = snapshot
         next.setPaletteMode(mode)
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 
@@ -176,6 +179,9 @@ public final class TilePaletteAccessibilityController {
         }
         var next = snapshot
         next.setUsesBoldLabels(enabled)
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 
@@ -185,6 +191,9 @@ public final class TilePaletteAccessibilityController {
         }
         var next = snapshot
         next.setReducesMotion(enabled)
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 

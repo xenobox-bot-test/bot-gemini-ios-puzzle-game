@@ -68,6 +68,10 @@ public struct MoveHistoryStripPreferencesSnapshot: Codable, Equatable, Sendable 
 
     public static let `default` = MoveHistoryStripPreferencesSnapshot()
 
+    public var isEffectivelyVisible: Bool {
+        isEnabled && placement != .hidden
+    }
+
     public func displayedMoveCount(totalMoves: Int) -> Int {
         guard isEnabled, placement != .hidden, totalMoves > 0 else {
             return 0
@@ -267,9 +271,10 @@ public final class MoveHistoryStripPreferencesController: ObservableObject {
 
     @discardableResult
     public func setEnabled(_ value: Bool) -> Bool {
-        apply(MoveHistoryStripPreferencesSnapshot(
+        let nextPlacement: MoveHistoryStripPlacement = (value && snapshot.placement == .hidden) ? .bottom : snapshot.placement
+        return apply(MoveHistoryStripPreferencesSnapshot(
             isEnabled: value,
-            placement: snapshot.placement,
+            placement: nextPlacement,
             visibleCount: snapshot.visibleCount,
             opacityPercent: snapshot.opacityPercent,
             highlightMergeMoves: snapshot.highlightMergeMoves
@@ -278,8 +283,9 @@ public final class MoveHistoryStripPreferencesController: ObservableObject {
 
     @discardableResult
     public func setPlacement(_ value: MoveHistoryStripPlacement) -> Bool {
-        apply(MoveHistoryStripPreferencesSnapshot(
-            isEnabled: snapshot.isEnabled,
+        let nextEnabled: Bool = (value == .hidden) ? false : snapshot.isEnabled
+        return apply(MoveHistoryStripPreferencesSnapshot(
+            isEnabled: nextEnabled,
             placement: value,
             visibleCount: snapshot.visibleCount,
             opacityPercent: snapshot.opacityPercent,

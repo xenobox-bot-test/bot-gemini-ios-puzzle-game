@@ -56,10 +56,35 @@ public struct PrivacyTelemetryPreferencesSnapshot: Codable, Equatable, Sendable 
         self.acceptedPolicyVersion = max(0, acceptedPolicyVersion)
     }
 
+    private enum CodingKeys: String, CodingKey {
+        case analyticsLevel
+        case shareCrashReports
+        case allowPersonalizedAds
+        case shareAnonymousLeaderboardMetrics
+        case acceptedPolicyVersion
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let decodedVersion = try container.decode(Int.self, forKey: .acceptedPolicyVersion)
+        guard decodedVersion >= 0 else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .acceptedPolicyVersion,
+                in: container,
+                debugDescription: "acceptedPolicyVersion must be non-negative"
+            )
+        }
+        self.analyticsLevel = try container.decode(AnalyticsConsentLevel.self, forKey: .analyticsLevel)
+        self.shareCrashReports = try container.decode(Bool.self, forKey: .shareCrashReports)
+        self.allowPersonalizedAds = try container.decode(Bool.self, forKey: .allowPersonalizedAds)
+        self.shareAnonymousLeaderboardMetrics = try container.decode(Bool.self, forKey: .shareAnonymousLeaderboardMetrics)
+        self.acceptedPolicyVersion = decodedVersion
+    }
+
     public static let `default` = PrivacyTelemetryPreferencesSnapshot()
 
     public var effectiveTelemetryEnabled: Bool {
-        analyticsLevel != .off || shareCrashReports || shareAnonymousLeaderboardMetrics
+        analyticsLevel != .off || shareCrashReports
     }
 
     public func needsPolicyReconsent(currentPolicyVersion: Int) -> Bool {

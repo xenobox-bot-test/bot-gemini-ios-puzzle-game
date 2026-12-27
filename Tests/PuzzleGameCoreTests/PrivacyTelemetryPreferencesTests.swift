@@ -119,4 +119,44 @@ final class PrivacyTelemetryPreferencesTests: XCTestCase {
         XCTAssertTrue(corrupted.setAnalyticsLevel(.off))
         XCTAssertEqual(corrupted.snapshot.analyticsLevel, .off)
     }
+
+    @MainActor
+    func testEffectiveTelemetryConsistencyAndNegativeDecodedPolicyVersionRejected() {
+        let leaderboardOnlyWithAnalyticsOff = PrivacyTelemetryPreferencesSnapshot(
+            analyticsLevel: .off,
+            shareCrashReports: false,
+            allowPersonalizedAds: true,
+            shareAnonymousLeaderboardMetrics: true,
+            acceptedPolicyVersion: 2
+        )
+        XCTAssertFalse(leaderboardOnlyWithAnalyticsOff.canRecordEvent(category: .leaderboard))
+        XCTAssertFalse(leaderboardOnlyWithAnalyticsOff.effectiveTelemetryEnabled)
+
+        let crashOnlyWithAnalyticsOff = PrivacyTelemetryPreferencesSnapshot(
+            analyticsLevel: .off,
+            shareCrashReports: true,
+            allowPersonalizedAds: false,
+            shareAnonymousLeaderboardMetrics: false,
+            acceptedPolicyVersion: 2
+        )
+        XCTAssertTrue(crashOnlyWithAnalyticsOff.canRecordEvent(category: .crash))
+        XCTAssertTrue(crashOnlyWithAnalyticsOff.effectiveTelemetryEnabled)
+
+        let suiteName = "PrivacyTelemetryPreferencesTests.NegativeVersion.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: suiteName) else {
+            XCTFail("Failed to create isolated UserDefaults suite")
+            return
+        }
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let key = "test.privacy_telemetry_preferences.negative"
+        let payload = #"{"analyticsLevel":"full","shareCrashReports":true,"allowPersonalizedAds":false,"shareAnonymousLeaderboardMetrics":false,"acceptedPolicyVersion":-5}"#
+        defaults.set(Data(payload.utf8), forKey: key)
+
+        let store = UserDefaultsPrivacyTelemetryPreferencesStore(userDefaults: defaults, key: key)
+        let controller = PrivacyTelemetryPreferencesController(store: store)
+        XCTAssertTrue(controller.isCorrupted)
+        XCTAssertEqual(controller.error, .corruptedData)
+        XCTAssertEqual(controller.snapshot, .default)
+    }
 }

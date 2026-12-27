@@ -106,4 +106,18 @@ final class CelestiteTileGlintPreferencesTests: XCTestCase {
         let negZeroPlan = settings.resolvedGlint(tierLevel: 4, ambientScale: -0.0, isReduceMotionEnabled: false)
         XCTAssertEqual(negZeroPlan.opacity, 0.2, accuracy: 0.001)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: CelestiteTileGlintPreferences.storageKey)
+        XCTAssertEqual(preferences.load(), CelestiteTileGlintSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"starlight","intervalSeconds":999,"sweepDurationMs":1,"opacity":5,"minTierLevel":99,"respectsReduceMotion":true}"#
+        defaults.set(Data(outOfRange.utf8), forKey: CelestiteTileGlintPreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .starlight)
+        XCTAssertEqual(loaded.intervalSeconds, CelestiteTileGlintSettings.maxIntervalSeconds)
+        XCTAssertEqual(loaded.sweepDurationMs, CelestiteTileGlintSettings.minSweepDurationMs)
+        XCTAssertEqual(loaded.opacity, CelestiteTileGlintSettings.maxOpacity)
+        XCTAssertEqual(loaded.minTierLevel, CelestiteTileGlintSettings.maxAllowedTierLevel)
+    }
 }

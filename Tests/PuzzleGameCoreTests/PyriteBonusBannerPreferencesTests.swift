@@ -115,4 +115,18 @@ final class PyriteBonusBannerPreferencesTests: XCTestCase {
         let negZeroPlan = settings.resolvedBanner(bonusPoints: 100, durationScale: -0.0, isReduceMotionEnabled: false)
         XCTAssertEqual(negZeroPlan.displayDurationSeconds, 1.0, accuracy: 0.001)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: PyriteBonusBannerPreferences.storageKey)
+        XCTAssertEqual(preferences.load(), PyriteBonusBannerSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"toast","displayDurationSeconds":99,"slidePoints":-10,"opacity":2,"minBonusPoints":-50,"respectsReduceMotion":false}"#
+        defaults.set(Data(outOfRange.utf8), forKey: PyriteBonusBannerPreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .toast)
+        XCTAssertEqual(loaded.displayDurationSeconds, PyriteBonusBannerSettings.maxDisplayDurationSeconds)
+        XCTAssertEqual(loaded.slidePoints, PyriteBonusBannerSettings.minSlidePoints)
+        XCTAssertEqual(loaded.opacity, PyriteBonusBannerSettings.maxOpacity)
+        XCTAssertEqual(loaded.minBonusPoints, PyriteBonusBannerSettings.minAllowedBonusPoints)
+    }
 }

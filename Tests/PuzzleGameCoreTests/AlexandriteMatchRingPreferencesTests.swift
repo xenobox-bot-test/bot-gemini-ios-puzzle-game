@@ -115,4 +115,18 @@ final class AlexandriteMatchRingPreferencesTests: XCTestCase {
         XCTAssertEqual(negZeroPlan.thicknessPoints, 2.0, accuracy: 0.001)
         XCTAssertEqual(negZeroPlan.expansionRatio, 1.5, accuracy: 0.001)
     }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("invalid-json".utf8), forKey: AlexandriteMatchRingPreferences.storageKey)
+        XCTAssertEqual(preferences.load(), AlexandriteMatchRingSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"glow","thicknessPoints":999,"expansionRatio":0.1,"durationMs":9999,"opacity":-5,"respectsReduceMotion":true}"#
+        defaults.set(Data(outOfRange.utf8), forKey: AlexandriteMatchRingPreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .glow)
+        XCTAssertEqual(loaded.thicknessPoints, AlexandriteMatchRingSettings.maxThicknessPoints)
+        XCTAssertEqual(loaded.expansionRatio, AlexandriteMatchRingSettings.minExpansionRatio)
+        XCTAssertEqual(loaded.durationMs, AlexandriteMatchRingSettings.maxDurationMs)
+        XCTAssertEqual(loaded.opacity, AlexandriteMatchRingSettings.minOpacity)
+    }
 }

@@ -209,7 +209,7 @@ final class TileDiscoveryLogTests: XCTestCase {
 
         XCTAssertEqual(controller.recordBoardValues([64], at: now), 1)
         XCTAssertNil(controller.lastError)
-        XCTAssertEqual(controller.snapshot.highestTile, 64)
+        XCTAssertEqual(controller.snapshot.highestDiscoveredTile, 64)
     }
 
     #if canImport(SwiftUI)

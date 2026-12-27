@@ -16,8 +16,15 @@ final class HintArrowStylePreferencesTests: XCTestCase {
         XCTAssertEqual(clamped.pulseOffset(elapsedMs: .infinity), 0)
         XCTAssertEqual(clamped.pulseOffset(elapsedMs: -10), 0)
         XCTAssertEqual(clamped.pulseOffset(elapsedMs: 0), 0, accuracy: 0.0001)
-        XCTAssertEqual(clamped.pulseOffset(elapsedMs: 100), 10.0, accuracy: 0.0001)
-        XCTAssertEqual(clamped.pulseOffset(elapsedMs: 300), -10.0, accuracy: 0.0001)
+        XCTAssertEqual(clamped.effectiveAmplitudePoints(), 6.0, accuracy: 0.0001)
+        XCTAssertEqual(clamped.pulseOffset(elapsedMs: 100), 6.0, accuracy: 0.0001)
+        XCTAssertEqual(clamped.pulseOffset(elapsedMs: 300), -6.0, accuracy: 0.0001)
+        XCTAssertEqual(clamped.pulseOffset(elapsedMs: 200), 0.0)
+        XCTAssertFalse(clamped.pulseOffset(elapsedMs: 200).sign == .minus)
+
+        let thin = HintArrowStylePreferencesSnapshot(isEnabled: true, strokePoints: 2, bounceCycleMs: 400)
+        XCTAssertEqual(thin.effectiveAmplitudePoints(), 3.0, accuracy: 0.0001)
+        XCTAssertEqual(thin.pulseOffset(elapsedMs: 100), 3.0, accuracy: 0.0001)
 
         let disabled = HintArrowStylePreferencesSnapshot(isEnabled: false, strokePoints: 8)
         XCTAssertEqual(disabled.pulseOffset(elapsedMs: 100), 0)

@@ -93,6 +93,52 @@ final class CornerAnchorCoachTests: XCTestCase {
         XCTAssertEqual(controller.snapshot, CornerAnchorSnapshot())
     }
 
+    func testNoOpSelectPreferredCornerSkipsSaveAndPreservesLastError() {
+        final class CountingCornerAnchorStore: CornerAnchorStore {
+            var stored = CornerAnchorSnapshot()
+            var saveCount = 0
+            var shouldThrowOnSave = false
+
+            func load() throws -> CornerAnchorSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: CornerAnchorSnapshot) throws {
+                saveCount += 1
+                if shouldThrowOnSave {
+                    throw CornerAnchorError.saveFailed
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = CornerAnchorSnapshot()
+                shouldThrowOnSave = false
+            }
+        }
+
+        let store = CountingCornerAnchorStore()
+        let controller = CornerAnchorController(store: store)
+        XCTAssertEqual(controller.snapshot.preferredCorner, .bottomLeft)
+        XCTAssertFalse(controller.selectPreferredCorner(.bottomLeft))
+        XCTAssertEqual(store.saveCount, 0)
+
+        store.shouldThrowOnSave = true
+        XCTAssertFalse(controller.selectPreferredCorner(.topRight))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCount, 1)
+
+        store.shouldThrowOnSave = false
+        XCTAssertFalse(controller.selectPreferredCorner(.bottomLeft))
+        XCTAssertEqual(store.saveCount, 1)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+
+        XCTAssertTrue(controller.selectPreferredCorner(.topRight))
+        XCTAssertEqual(store.saveCount, 2)
+        XCTAssertEqual(controller.snapshot.preferredCorner, .topRight)
+        XCTAssertNil(controller.lastError)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardVisualStatesAndAccessibilitySummary() {

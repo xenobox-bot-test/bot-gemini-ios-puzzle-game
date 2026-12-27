@@ -149,6 +149,9 @@ public final class CornerAnchorController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.preferredCorner != corner else {
+            return false
+        }
         let updated = CornerAnchorSnapshot(
             preferredCorner: corner,
             totalChecks: snapshot.totalChecks,

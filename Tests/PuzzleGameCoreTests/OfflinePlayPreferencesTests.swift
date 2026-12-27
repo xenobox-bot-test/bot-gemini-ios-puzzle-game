@@ -115,4 +115,23 @@ final class OfflinePlayPreferencesTests: XCTestCase {
         XCTAssertTrue(corrupted.setReconnectBehavior(.autoUploadAlways))
         XCTAssertEqual(corrupted.snapshot.reconnectBehavior, .autoUploadAlways)
     }
+
+    func testEffectiveQueueLimitReflectsQueueToggleAndExtremeCounts() {
+        let enabled = OfflinePlayPreferencesSnapshot(
+            queuePendingScores: true,
+            maxQueuedSubmissions: 25
+        )
+        XCTAssertEqual(enabled.effectiveQueueLimit, 25)
+        XCTAssertTrue(enabled.canQueueMoreSubmissions(currentQueuedCount: 24))
+        XCTAssertFalse(enabled.canQueueMoreSubmissions(currentQueuedCount: 25))
+        XCTAssertFalse(enabled.canQueueMoreSubmissions(currentQueuedCount: Int.max))
+        XCTAssertFalse(enabled.canQueueMoreSubmissions(currentQueuedCount: -1))
+
+        let disabled = OfflinePlayPreferencesSnapshot(
+            queuePendingScores: false,
+            maxQueuedSubmissions: 25
+        )
+        XCTAssertEqual(disabled.effectiveQueueLimit, 0)
+        XCTAssertFalse(disabled.canQueueMoreSubmissions(currentQueuedCount: 0))
+    }
 }

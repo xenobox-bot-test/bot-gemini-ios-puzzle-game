@@ -38,6 +38,7 @@ final class TileMergeScalePreferencesTests: XCTestCase {
         XCTAssertEqual(bouncy.effectivePeakScale(baseScale: 1.0, isLowPowerMode: true), 1.1, accuracy: 0.0001)
         XCTAssertEqual(bouncy.effectivePeakScale(baseScale: .nan, isLowPowerMode: false), 1.0, accuracy: 0.0001)
         XCTAssertEqual(bouncy.effectivePeakScale(baseScale: .infinity, isLowPowerMode: false), 1.0, accuracy: 0.0001)
+        XCTAssertEqual(bouncy.effectivePeakScale(baseScale: .greatestFiniteMagnitude, isLowPowerMode: false), .greatestFiniteMagnitude)
 
         let subtle = TileMergeScalePreferencesSnapshot(style: .subtle, peakScalePercent: 120, dampenInLowPowerMode: false)
         XCTAssertEqual(subtle.effectivePeakScale(baseScale: 1.0, isLowPowerMode: true), 1.14, accuracy: 0.0001)

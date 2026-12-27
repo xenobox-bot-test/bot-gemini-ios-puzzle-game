@@ -73,7 +73,8 @@ public struct TileMergeScalePreferencesSnapshot: Codable, Equatable, Sendable {
         }
         let delta = Double(peakScalePercent - 100) / 100.0
         let multiplier: Double = (dampenInLowPowerMode && isLowPowerMode) ? 0.5 : (style == .subtle ? 0.7 : 1.0)
-        return baseScale * (1.0 + delta * multiplier)
+        let scaled = baseScale * (1.0 + delta * multiplier)
+        return scaled.isFinite ? scaled : baseScale
     }
 
     public func validated() -> TileMergeScalePreferencesSnapshot {

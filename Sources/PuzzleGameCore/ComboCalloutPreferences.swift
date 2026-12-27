@@ -92,7 +92,8 @@ public struct ComboCalloutPreferencesSnapshot: Codable, Equatable, Sendable {
         guard style != .off else {
             return baseScale
         }
-        return baseScale * (Double(scaleBoostPercent) / 100.0)
+        let scaled = baseScale * (Double(scaleBoostPercent) / 100.0)
+        return scaled.isFinite ? scaled : baseScale
     }
 
     public func validated() -> ComboCalloutPreferencesSnapshot {

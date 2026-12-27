@@ -43,6 +43,7 @@ final class ComboCalloutPreferencesTests: XCTestCase {
         XCTAssertEqual(expressive.effectiveScaleFactor(baseScale: 1.0), 1.2, accuracy: 0.0001)
         XCTAssertEqual(expressive.effectiveScaleFactor(baseScale: .nan), 1.0, accuracy: 0.0001)
         XCTAssertEqual(expressive.effectiveScaleFactor(baseScale: .infinity), 1.0, accuracy: 0.0001)
+        XCTAssertEqual(expressive.effectiveScaleFactor(baseScale: .greatestFiniteMagnitude), .greatestFiniteMagnitude)
     }
 
     func testCodableValidationAndUserDefaultsRoundtrip() throws {

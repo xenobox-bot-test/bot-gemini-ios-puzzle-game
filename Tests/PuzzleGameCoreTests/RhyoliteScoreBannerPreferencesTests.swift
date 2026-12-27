@@ -50,7 +50,7 @@ final class RhyoliteScoreBannerPreferencesTests: XCTestCase {
         XCTAssertEqual(compact.effectiveBackgroundOpacity(comboMultiplier: 5.0), 0.65, accuracy: 0.0001)
         XCTAssertEqual(compact.effectiveBackgroundOpacity(comboMultiplier: .nan), 0.5, accuracy: 0.0001)
         XCTAssertEqual(compact.effectiveBackgroundOpacity(comboMultiplier: -.infinity), 0.5, accuracy: 0.0001)
-        XCTAssertEqual(compact.effectiveBackgroundOpacity(comboMultiplier: .infinity), 1.0, accuracy: 0.0001)
+        XCTAssertEqual(compact.effectiveBackgroundOpacity(comboMultiplier: .infinity), 0.65, accuracy: 0.0001)
 
         let prominent = RhyoliteScoreBannerPreferencesSnapshot(
             bannerStyle: .prominent,

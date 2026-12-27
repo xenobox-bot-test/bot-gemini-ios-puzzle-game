@@ -143,13 +143,16 @@ public struct RhyoliteScoreBannerPreferencesSnapshot: Codable, Equatable, Sendab
 
     public func effectiveBackgroundOpacity(comboMultiplier: Double) -> Double {
         let baseOpacity = RhyoliteScoreBannerBounds.clampBackgroundOpacity(backgroundOpacity)
-        guard comboMultiplier.isFinite else {
-            if comboMultiplier == .infinity {
-                return RhyoliteScoreBannerBounds.maxBackgroundOpacity
-            }
+        let clampedCombo: Double
+        if comboMultiplier == .infinity {
+            clampedCombo = RhyoliteScoreBannerBounds.maxComboMultiplier
+        } else if comboMultiplier == -.infinity {
+            clampedCombo = RhyoliteScoreBannerBounds.minComboMultiplier
+        } else if comboMultiplier.isFinite {
+            clampedCombo = min(max(comboMultiplier, RhyoliteScoreBannerBounds.minComboMultiplier), RhyoliteScoreBannerBounds.maxComboMultiplier)
+        } else {
             return baseOpacity
         }
-        let clampedCombo = min(max(comboMultiplier, RhyoliteScoreBannerBounds.minComboMultiplier), RhyoliteScoreBannerBounds.maxComboMultiplier)
         let boost = (clampedCombo - RhyoliteScoreBannerBounds.minComboMultiplier) / (RhyoliteScoreBannerBounds.maxComboMultiplier - RhyoliteScoreBannerBounds.minComboMultiplier) * 0.15
         let adjusted = min(max(baseOpacity + boost, RhyoliteScoreBannerBounds.minBackgroundOpacity), RhyoliteScoreBannerBounds.maxBackgroundOpacity)
         return adjusted == 0.0 ? 0.0 : adjusted

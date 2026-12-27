@@ -139,7 +139,14 @@ public struct QuartziteSparkTrailPreferencesSnapshot: Codable, Equatable, Sendab
         if reducedMotionRespectEnabled && isReduceMotionActive {
             return 0
         }
-        let safeVelocity = velocity.isFinite ? min(max(abs(velocity), 0.0), QuartziteSparkTrailBounds.maxVelocity) : 0.0
+        let safeVelocity: Double
+        if velocity.isInfinite {
+            safeVelocity = QuartziteSparkTrailBounds.maxVelocity
+        } else if velocity.isFinite {
+            safeVelocity = min(max(abs(velocity), 0.0), QuartziteSparkTrailBounds.maxVelocity)
+        } else {
+            safeVelocity = 0.0
+        }
         let multiplier = 0.5 + safeVelocity * 0.5
         let raw = Double(trailDensity.baseParticleCount) * multiplier
         guard raw.isFinite, raw >= 0.0 else { return 0 }

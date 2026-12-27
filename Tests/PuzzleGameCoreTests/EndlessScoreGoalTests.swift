@@ -131,6 +131,59 @@ final class EndlessScoreGoalTests: XCTestCase {
         XCTAssertEqual(controller.snapshot, EndlessScoreGoalSnapshot())
     }
 
+    func testNoOpSelectAndRecordSkipSaveAndPreserveLastError() {
+        final class CountingStore: EndlessScoreGoalStore {
+            var stored = EndlessScoreGoalSnapshot()
+            var shouldThrow = false
+            var saveCalls = 0
+
+            func load() throws -> EndlessScoreGoalSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: EndlessScoreGoalSnapshot) throws {
+                saveCalls += 1
+                if shouldThrow {
+                    throw EndlessScoreGoalError.saveFailed
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = EndlessScoreGoalSnapshot()
+                shouldThrow = false
+            }
+        }
+
+        let store = CountingStore()
+        let controller = EndlessScoreGoalController(store: store)
+        XCTAssertTrue(controller.recordEndlessScore(5_000))
+        let baseline = controller.snapshot
+
+        store.shouldThrow = true
+        XCTAssertFalse(controller.selectTarget(.fiftyThousand))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, baseline)
+        let savesBeforeNoOp = store.saveCalls
+
+        store.shouldThrow = false
+        XCTAssertFalse(controller.selectTarget(baseline.target))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp)
+
+        XCTAssertFalse(controller.recordEndlessScore(4_000))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp)
+
+        XCTAssertFalse(controller.recordEndlessScore(5_000))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp)
+
+        XCTAssertTrue(controller.recordEndlessScore(6_000))
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot.bestEndlessScore, 6_000)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStateAndAccessibilitySummary() {

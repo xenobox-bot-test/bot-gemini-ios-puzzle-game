@@ -151,6 +151,9 @@ public final class EndlessScoreGoalController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.target != target else {
+            return false
+        }
         let updated = EndlessScoreGoalSnapshot(
             target: target,
             bestEndlessScore: snapshot.bestEndlessScore,
@@ -176,6 +179,9 @@ public final class EndlessScoreGoalController {
             bestEndlessScore: nextBest,
             goalsReachedCount: snapshot.goalsReachedCount + (newlyReached ? 1 : 0)
         )
+        guard updated != snapshot else {
+            return false
+        }
         return persist(updated)
     }
 

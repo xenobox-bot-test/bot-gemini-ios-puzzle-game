@@ -109,6 +109,52 @@ final class TileGoalTargetTests: XCTestCase {
         XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
     }
 
+    func testNoOpSelectTargetAndRecordReachedTileSkipSaveAndPreserveLastError() {
+        final class CountingTileGoalTargetStore: TileGoalTargetStore {
+            var stored = TileGoalTargetSnapshot()
+            var saveCalls = 0
+            var saveError: Error?
+
+            func load() throws -> TileGoalTargetSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: TileGoalTargetSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = TileGoalTargetSnapshot()
+                saveError = nil
+            }
+        }
+
+        let store = CountingTileGoalTargetStore()
+        let controller = TileGoalTargetController(store: store)
+        XCTAssertFalse(controller.selectTarget(.tile2048))
+        XCTAssertFalse(controller.recordReachedTile(0))
+        XCTAssertEqual(store.saveCalls, 0)
+
+        store.saveError = TileGoalTargetError.saveFailed
+        XCTAssertFalse(controller.selectTarget(.tile1024))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, 1)
+
+        store.saveError = nil
+        XCTAssertFalse(controller.selectTarget(.tile2048))
+        XCTAssertFalse(controller.recordReachedTile(0))
+        XCTAssertEqual(store.saveCalls, 1)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+
+        XCTAssertTrue(controller.recordReachedTile(1024))
+        XCTAssertEqual(store.saveCalls, 2)
+        XCTAssertNil(controller.lastError)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardVisualStatesAndAccessibilitySummary() {

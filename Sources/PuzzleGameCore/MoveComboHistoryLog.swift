@@ -58,6 +58,7 @@ public enum MoveComboHistoryLogError: Error, Equatable, Sendable {
     case invalidComboLength
     case invalidBonusPoints
     case invalidHighestTile
+    case invalidID
     case duplicateID
 
     public var userFacingMessage: String {
@@ -72,6 +73,8 @@ public enum MoveComboHistoryLogError: Error, Equatable, Sendable {
             return "Bonus points must not be negative."
         case .invalidHighestTile:
             return "Highest tile must be at least 2."
+        case .invalidID:
+            return "Combo entry ID must not be empty."
         case .duplicateID:
             return "A combo entry with this ID already exists."
         }
@@ -124,9 +127,11 @@ public final class UserDefaultsMoveComboHistoryLogStore: MoveComboHistoryLogStor
         }
         do {
             let decoded = try decoder.decode(MoveComboHistoryLogSnapshot.self, from: data)
+            let trimmedIDs = decoded.entries.map { $0.id.trimmingCharacters(in: .whitespacesAndNewlines) }
             guard decoded.maxEntries >= 1,
                   decoded.entries.count <= decoded.maxEntries,
-                  Set(decoded.entries.map(\.id)).count == decoded.entries.count,
+                  trimmedIDs.allSatisfy({ !$0.isEmpty }),
+                  Set(trimmedIDs).count == decoded.entries.count,
                   decoded.entries.allSatisfy({
                       $0.comboLength >= 2 && $0.bonusPoints >= 0 && $0.highestTile >= 2
                   }) else {
@@ -203,12 +208,17 @@ public final class MoveComboHistoryLogController {
             lastError = .invalidHighestTile
             return false
         }
-        guard !snapshot.entries.contains(where: { $0.id == id }) else {
+        let trimmedID = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedID.isEmpty else {
+            lastError = .invalidID
+            return false
+        }
+        guard !snapshot.entries.contains(where: { $0.id.trimmingCharacters(in: .whitespacesAndNewlines) == trimmedID }) else {
             lastError = .duplicateID
             return false
         }
         let entry = MoveComboHistoryEntry(
-            id: id,
+            id: trimmedID,
             comboLength: comboLength,
             bonusPoints: bonusPoints,
             highestTile: highestTile,

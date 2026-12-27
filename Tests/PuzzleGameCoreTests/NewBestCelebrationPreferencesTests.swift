@@ -70,7 +70,7 @@ final class NewBestCelebrationPreferencesTests: XCTestCase {
             dimBoardDuringCelebration: true
         )
 
-        XCTAssertEqual(store.save(snapshot), .success(()))
+        XCTAssertNoThrow(try store.save(snapshot).get())
         XCTAssertEqual(store.load(), .success(snapshot))
 
         let invalidDuration = Data(#"{"bannerDurationSeconds":20}"#.utf8)
@@ -81,7 +81,7 @@ final class NewBestCelebrationPreferencesTests: XCTestCase {
         defaults.set(invalidThreshold, forKey: UserDefaultsNewBestCelebrationPreferencesStore.defaultStorageKey)
         XCTAssertEqual(store.load(), .failure(.corruptedData))
 
-        XCTAssertEqual(store.clear(), .success(()))
+        XCTAssertNoThrow(try store.clear().get())
         XCTAssertEqual(store.load(), .success(nil))
     }
 

@@ -104,6 +104,65 @@ final class MoveSequenceBookmarkTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testDuplicateBookmarkIDIsRejectedWithoutSavingAndPreservesExistingEntry() {
+        final class CountingStore: MoveSequenceBookmarkStore {
+            var stored: MoveSequenceBookmarkSnapshot?
+            var saveCalls = 0
+
+            func load() throws -> MoveSequenceBookmarkSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: MoveSequenceBookmarkSnapshot) throws {
+                saveCalls += 1
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let store = CountingStore()
+        let controller = MoveSequenceBookmarkController(store: store, maxEntries: 1)
+        XCTAssertTrue(controller.addBookmark(id: "b1", title: "Original", moveCount: 12, score: 120, highestTile: 32))
+        XCTAssertEqual(store.saveCalls, 1)
+        XCTAssertTrue(controller.snapshot.isFull)
+
+        XCTAssertFalse(controller.addBookmark(id: "b1", title: "Duplicate", moveCount: 99, score: 999, highestTile: 512))
+        XCTAssertEqual(controller.lastError, .duplicateID)
+        XCTAssertEqual(store.saveCalls, 1)
+        XCTAssertEqual(controller.snapshot.entries.count, 1)
+        XCTAssertEqual(controller.snapshot.entries.first?.title, "Original")
+        XCTAssertEqual(controller.snapshot.entries.first?.moveCount, 12)
+
+        XCTAssertTrue(controller.renameBookmark(id: "b1", to: "Updated"))
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot.entries.first?.title, "Updated")
+        XCTAssertTrue(controller.removeBookmark(id: "b1"))
+        XCTAssertTrue(controller.snapshot.isEmpty)
+    }
+
+    func testPersistedDuplicateBookmarkIDsAreRejectedAsCorruptedData() throws {
+        let defaults = makeIsolatedDefaults()
+        let key = "test.move_sequence_bookmark.duplicate_ids.v1"
+        let duplicateSnapshot = MoveSequenceBookmarkSnapshot(
+            entries: [
+                MoveSequenceBookmarkEntry(id: "dup", title: "First", moveCount: 1, score: 2, highestTile: 2),
+                MoveSequenceBookmarkEntry(id: "dup", title: "Second", moveCount: 2, score: 4, highestTile: 4)
+            ],
+            maxEntries: 5
+        )
+        let data = try JSONEncoder().encode(duplicateSnapshot)
+        defaults.set(data, forKey: key)
+
+        let store = UserDefaultsMoveSequenceBookmarkStore(userDefaults: defaults, key: key)
+        let controller = MoveSequenceBookmarkController(store: store)
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertTrue(controller.snapshot.isEmpty)
+        XCTAssertEqual(defaults.data(forKey: key), data)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardAndErrorBannerViews() {

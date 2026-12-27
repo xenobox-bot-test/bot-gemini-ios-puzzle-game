@@ -296,6 +296,9 @@ public final class WeeklyQuestController {
     }
 
     public func clearError() {
+        guard lastError != .corruptedData else {
+            return
+        }
         lastError = nil
     }
 

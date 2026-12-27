@@ -37,6 +37,7 @@ public struct TileMilestoneUnlockNotice: Equatable, Identifiable, Sendable {
 
 public final class TileMilestoneController {
     private let store: TileMilestoneStore
+    private var hasCorruptedStore: Bool = false
     public private(set) var tracker: TileMilestoneTracker
     public private(set) var latestUnlockNotice: TileMilestoneUnlockNotice?
     public private(set) var lastStoreError: TileMilestoneStoreError?
@@ -57,9 +58,11 @@ public final class TileMilestoneController {
         } catch let storeError as TileMilestoneStoreError {
             self.tracker = TileMilestoneTracker()
             self.lastStoreError = storeError
+            self.hasCorruptedStore = (storeError == .corruptedData)
         } catch {
             self.tracker = TileMilestoneTracker()
             self.lastStoreError = .corruptedData
+            self.hasCorruptedStore = true
         }
     }
 
@@ -69,7 +72,7 @@ public final class TileMilestoneController {
         boardSize: BoardSizeOption,
         now: Date = Date()
     ) -> [TileMilestoneID] {
-        guard lastStoreError != .corruptedData else {
+        guard !hasCorruptedStore else {
             return []
         }
         let before = tracker.snapshot
@@ -108,6 +111,7 @@ public final class TileMilestoneController {
         tracker = TileMilestoneTracker()
         latestUnlockNotice = nil
         lastStoreError = nil
+        hasCorruptedStore = false
     }
 }
 

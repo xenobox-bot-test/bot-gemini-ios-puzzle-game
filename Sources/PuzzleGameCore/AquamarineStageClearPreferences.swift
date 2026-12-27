@@ -51,7 +51,11 @@ public enum AquamarineStageClearBounds {
     }
 
     public static func clampBannerDuration(_ value: Double) -> Double {
-        guard value.isFinite else { return defaultBannerDuration }
+        guard value.isFinite else {
+            if value == .infinity { return maxBannerDuration }
+            if value == -.infinity { return minBannerDuration }
+            return defaultBannerDuration
+        }
         let clamped = min(max(value, minBannerDuration), maxBannerDuration)
         return clamped == 0.0 ? 0.0 : clamped
     }
@@ -61,7 +65,11 @@ public enum AquamarineStageClearBounds {
     }
 
     public static func clampShimmerIntensity(_ value: Double) -> Double {
-        guard value.isFinite else { return defaultShimmerIntensity }
+        guard value.isFinite else {
+            if value == .infinity { return maxShimmerIntensity }
+            if value == -.infinity { return minShimmerIntensity }
+            return defaultShimmerIntensity
+        }
         let clamped = min(max(value, minShimmerIntensity), maxShimmerIntensity)
         return clamped == 0.0 ? 0.0 : clamped
     }

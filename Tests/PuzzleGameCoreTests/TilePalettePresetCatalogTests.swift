@@ -123,6 +123,27 @@ final class TilePalettePresetCatalogTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testLoadRejectsLockedFavoritePresetID() throws {
+        let defaults = makeIsolatedDefaults()
+        let key = "test.tile_palette_preset_catalog.locked_favorite.v1"
+        let store = UserDefaultsTilePalettePresetCatalogStore(userDefaults: defaults, key: key)
+
+        let invalidSnapshot = TilePalettePresetCatalogSnapshot(
+            selectedPreset: .classic,
+            unlockedPresets: TilePalettePreset.defaultUnlocked,
+            favoritePresetIDs: [TilePalettePreset.sunset.rawValue]
+        )
+        let data = try JSONEncoder().encode(invalidSnapshot)
+        defaults.set(data, forKey: key)
+
+        XCTAssertThrowsError(try store.load()) { error in
+            XCTAssertEqual(error as? TilePalettePresetCatalogError, .corruptedData)
+        }
+        let controller = TilePalettePresetCatalogController(store: store)
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(controller.snapshot, TilePalettePresetCatalogSnapshot())
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardAndErrorBannerViews() {

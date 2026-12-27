@@ -191,6 +191,9 @@ public final class MoveUndoQuotaController {
     }
 
     public func clearError() {
+        guard lastError != .corruptedData else {
+            return
+        }
         lastError = nil
     }
 

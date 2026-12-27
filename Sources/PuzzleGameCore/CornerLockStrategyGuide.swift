@@ -320,6 +320,9 @@ public final class CornerLockStrategyGuideController: ObservableObject {
 
     @discardableResult
     public func markLessonCompletedByID(_ rawID: String) -> Bool {
+        guard lastError != .corruptedData else {
+            return false
+        }
         guard let lesson = CornerLockStrategyLesson(rawValue: rawID) else {
             lastError = .invalidLessonID
             return false

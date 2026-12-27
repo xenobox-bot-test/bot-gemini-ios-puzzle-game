@@ -162,6 +162,56 @@ final class TileDiscoveryLogTests: XCTestCase {
         XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
     }
 
+    func testNoOpRecordBoardValuesPreservesLastErrorAfterSaveFailure() {
+        final class FailingTileDiscoveryLogStore: TileDiscoveryLogStore {
+            var stored = TileDiscoveryLogSnapshot()
+            var saveError: Error?
+            var saveCalls = 0
+
+            func load() throws -> TileDiscoveryLogSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: TileDiscoveryLogSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = TileDiscoveryLogSnapshot()
+                saveError = nil
+            }
+        }
+
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let store = FailingTileDiscoveryLogStore()
+        let controller = TileDiscoveryLogController(store: store)
+        XCTAssertTrue(controller.record(tileValue: 32, at: now))
+        let baseline = controller.snapshot
+
+        store.saveError = TileDiscoveryLogError.saveFailed
+        XCTAssertFalse(controller.record(tileValue: 64, at: now))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, baseline)
+        let savesBeforeNoOp = store.saveCalls
+
+        store.saveError = nil
+        XCTAssertEqual(controller.recordBoardValues([], at: now), 0)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp)
+
+        XCTAssertEqual(controller.recordBoardValues([0, -2, 3], at: now), 0)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp)
+
+        XCTAssertEqual(controller.recordBoardValues([64], at: now), 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot.highestDiscoveredTile, 64)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStateAndAccessibilitySummary() {

@@ -162,13 +162,12 @@ public final class BoardSnapshotGalleryController {
     }
 
     public func record(_ entry: BoardSnapshotRecord) {
-        var updated = snapshot.records.filter { $0.id != entry.id }
         if let existing = snapshot.records.first(where: { $0.id == entry.id }),
            existing.score > entry.score {
-            updated.insert(existing, at: 0)
-        } else {
-            updated.insert(entry, at: 0)
+            return
         }
+        var updated = snapshot.records.filter { $0.id != entry.id }
+        updated.insert(entry, at: 0)
         updated.sort { $0.savedAt > $1.savedAt }
         let next = BoardSnapshotGallerySnapshot(records: updated, maxCapacity: snapshot.maxCapacity)
         persist(next)

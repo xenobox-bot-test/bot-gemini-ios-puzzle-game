@@ -126,7 +126,7 @@ final class FocusModePreferencesTests: XCTestCase {
 
         let store = CountingFocusModeStore()
         let controller = FocusModeController(store: store)
-        XCTAssertFalse(controller.selectPreset(.standard))
+        XCTAssertTrue(controller.selectPreset(.standard))
         XCTAssertEqual(store.saveCount, 0)
 
         store.shouldThrowOnSave = true

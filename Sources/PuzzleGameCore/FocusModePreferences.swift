@@ -171,7 +171,7 @@ public final class FocusModeController {
         }
         let updated = FocusModeSnapshot.forPreset(preset)
         guard updated != snapshot else {
-            return false
+            return lastError == nil
         }
         return persist(updated)
     }

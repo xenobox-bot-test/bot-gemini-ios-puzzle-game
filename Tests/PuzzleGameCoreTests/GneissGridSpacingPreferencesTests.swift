@@ -45,6 +45,7 @@ final class GneissGridSpacingPreferencesTests: XCTestCase {
         XCTAssertEqual(snapshot.effectiveBoardPaddingPoints(viewportWidth: 400.0), 16.0, accuracy: 0.0001)
         XCTAssertEqual(snapshot.effectiveBoardPaddingPoints(viewportWidth: 1024.0), 20.0, accuracy: 0.0001)
         XCTAssertEqual(snapshot.effectiveBoardPaddingPoints(viewportWidth: .infinity), 20.0, accuracy: 0.0001)
+        XCTAssertEqual(snapshot.effectiveBoardPaddingPoints(viewportWidth: -.infinity), 12.0, accuracy: 0.0001)
         XCTAssertEqual(snapshot.effectiveBoardPaddingPoints(viewportWidth: .nan), 16.0, accuracy: 0.0001)
     }
 

@@ -150,6 +150,8 @@ public struct GneissGridSpacingPreferencesSnapshot: Codable, Equatable, Sendable
         let widthFactor: Double
         if viewportWidth == .infinity {
             widthFactor = 1.25
+        } else if viewportWidth == -.infinity {
+            widthFactor = 0.75
         } else if viewportWidth.isFinite {
             if viewportWidth < 360.0 {
                 widthFactor = 0.75

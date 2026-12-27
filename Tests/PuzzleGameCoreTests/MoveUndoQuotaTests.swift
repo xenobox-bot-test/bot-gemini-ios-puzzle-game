@@ -103,6 +103,8 @@ final class MoveUndoQuotaTests: XCTestCase {
         let corruptedController = MoveUndoQuotaController(store: corruptedStore, maxCharges: 2)
 
         XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.clearError()
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
         XCTAssertFalse(corruptedController.consumeUndo())
         corruptedController.refillForNewGame()
         corruptedController.grantBonusCharges(2)

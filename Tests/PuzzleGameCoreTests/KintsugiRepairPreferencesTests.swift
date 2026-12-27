@@ -48,6 +48,9 @@ final class KintsugiRepairPreferencesTests: XCTestCase {
             persistUntilNextMerge: true
         )
         XCTAssertEqual(persistent.seamOpacity(elapsedMs: 5000, hasMergedSinceUndo: false), 0.9, accuracy: 1e-9)
+        XCTAssertEqual(persistent.seamOpacity(elapsedMs: -50, hasMergedSinceUndo: false), 0.9, accuracy: 1e-9)
+        XCTAssertEqual(persistent.seamOpacity(elapsedMs: .nan, hasMergedSinceUndo: false), 0.9, accuracy: 1e-9)
+        XCTAssertEqual(persistent.seamOpacity(elapsedMs: .infinity, hasMergedSinceUndo: false), 0.9, accuracy: 1e-9)
         XCTAssertEqual(persistent.seamOpacity(elapsedMs: 100, hasMergedSinceUndo: true), 0)
     }
 

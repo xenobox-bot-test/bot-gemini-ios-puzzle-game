@@ -149,6 +149,9 @@ public final class RestReminderController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.isEnabled != enabled else {
+            return false
+        }
         let updated = RestReminderSnapshot(
             isEnabled: enabled,
             interval: snapshot.interval,
@@ -161,6 +164,9 @@ public final class RestReminderController {
     @discardableResult
     public func selectInterval(_ interval: RestReminderInterval) -> Bool {
         guard lastError != .corruptedData else {
+            return false
+        }
+        guard snapshot.interval != interval else {
             return false
         }
         let updated = RestReminderSnapshot(

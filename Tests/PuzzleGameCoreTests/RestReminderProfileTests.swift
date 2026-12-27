@@ -110,6 +110,52 @@ final class RestReminderProfileTests: XCTestCase {
         XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
     }
 
+    func testNoOpSetEnabledAndSelectIntervalSkipSaveAndPreserveLastError() {
+        final class CountingRestReminderStore: RestReminderStore {
+            var stored = RestReminderSnapshot()
+            var saveCalls = 0
+            var saveError: Error?
+
+            func load() throws -> RestReminderSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: RestReminderSnapshot) throws {
+                saveCalls += 1
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = RestReminderSnapshot()
+                saveError = nil
+            }
+        }
+
+        let store = CountingRestReminderStore()
+        let controller = RestReminderController(store: store)
+        XCTAssertFalse(controller.setEnabled(false))
+        XCTAssertFalse(controller.selectInterval(.thirtyMinutes))
+        XCTAssertEqual(store.saveCalls, 0)
+
+        store.saveError = RestReminderError.saveFailed
+        XCTAssertFalse(controller.setEnabled(true))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, 1)
+
+        store.saveError = nil
+        XCTAssertFalse(controller.setEnabled(false))
+        XCTAssertFalse(controller.selectInterval(.thirtyMinutes))
+        XCTAssertEqual(store.saveCalls, 1)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+
+        XCTAssertTrue(controller.setEnabled(true))
+        XCTAssertEqual(store.saveCalls, 2)
+        XCTAssertNil(controller.lastError)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardVisualStatesAndAccessibilitySummary() {

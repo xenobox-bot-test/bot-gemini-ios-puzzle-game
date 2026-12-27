@@ -142,6 +142,9 @@ public final class TileGoalTargetController {
         guard lastError != .corruptedData else {
             return false
         }
+        guard snapshot.targetTile != target else {
+            return false
+        }
         let updated = TileGoalTargetSnapshot(
             targetTile: target,
             bestReachedTile: snapshot.bestReachedTile,
@@ -167,6 +170,9 @@ public final class TileGoalTargetController {
             bestReachedTile: nextBest,
             targetsHitCount: snapshot.targetsHitCount + (newlyReached ? 1 : 0)
         )
+        guard updated != snapshot else {
+            return false
+        }
         return persist(updated)
     }
 

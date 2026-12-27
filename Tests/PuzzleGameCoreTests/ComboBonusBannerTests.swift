@@ -62,6 +62,53 @@ final class ComboBonusBannerTests: XCTestCase {
         XCTAssertEqual(corrupted.snapshot, ComboBonusBannerSnapshot())
     }
 
+    func testNoOpRecordComboSkipsSaveAndPreservesLastError() {
+        final class CountingComboBonusBannerStore: ComboBonusBannerStore {
+            var stored = ComboBonusBannerSnapshot()
+            var saveCount = 0
+            var shouldThrowOnSave = false
+
+            func load() throws -> ComboBonusBannerSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: ComboBonusBannerSnapshot) throws {
+                saveCount += 1
+                if shouldThrowOnSave {
+                    throw ComboBonusBannerError.saveFailed
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = ComboBonusBannerSnapshot()
+                shouldThrowOnSave = false
+            }
+        }
+
+        let store = CountingComboBonusBannerStore()
+        let controller = ComboBonusBannerController(store: store)
+        XCTAssertFalse(controller.recordCombo(count: 0, bonusPoints: 0))
+        XCTAssertEqual(store.saveCount, 0)
+
+        store.shouldThrowOnSave = true
+        XCTAssertFalse(controller.recordCombo(count: 3, bonusPoints: 120))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCount, 1)
+
+        store.shouldThrowOnSave = false
+        XCTAssertFalse(controller.recordCombo(count: 0, bonusPoints: 0))
+        XCTAssertEqual(store.saveCount, 1)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+
+        XCTAssertTrue(controller.recordCombo(count: 3, bonusPoints: 120))
+        XCTAssertEqual(store.saveCount, 2)
+        XCTAssertNil(controller.lastError)
+
+        XCTAssertFalse(controller.recordCombo(count: 3, bonusPoints: 120))
+        XCTAssertEqual(store.saveCount, 2)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardAndErrorBannerVisualStatesAndAccessibilityStrings() {

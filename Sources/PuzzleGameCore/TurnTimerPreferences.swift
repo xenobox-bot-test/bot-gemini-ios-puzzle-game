@@ -20,8 +20,12 @@ public enum TurnTimerBounds {
         value >= minWarningThresholdSeconds && value <= maxWarningThresholdSeconds
     }
 
+    public static func maxWarningThreshold(forSecondsPerMove secondsPerMove: Int) -> Int {
+        Swift.min(maxWarningThresholdSeconds, Swift.max(minWarningThresholdSeconds, secondsPerMove - 1))
+    }
+
     public static func clampWarningThresholdSeconds(_ value: Int, secondsPerMove: Int) -> Int {
-        let upperBound = Swift.min(maxWarningThresholdSeconds, Swift.max(minWarningThresholdSeconds, secondsPerMove - 1))
+        let upperBound = maxWarningThreshold(forSecondsPerMove: secondsPerMove)
         return Swift.min(upperBound, Swift.max(minWarningThresholdSeconds, value))
     }
 }
@@ -134,7 +138,8 @@ public struct TurnTimerPreferencesSnapshot: Codable, Equatable, Sendable {
                 debugDescription: "secondsPerMove out of bounds"
             )
         }
-        guard TurnTimerBounds.isValidWarningThresholdSeconds(warningThresholdSeconds) else {
+        guard TurnTimerBounds.isValidWarningThresholdSeconds(warningThresholdSeconds),
+              warningThresholdSeconds < secondsPerMove else {
             throw DecodingError.dataCorruptedError(
                 forKey: .warningThresholdSeconds,
                 in: container,
@@ -462,7 +467,7 @@ public struct TurnTimerPreferencesCardView: View {
                     get: { controller.snapshot.warningThresholdSeconds },
                     set: { _ = controller.setWarningThresholdSeconds($0) }
                 ),
-                in: TurnTimerBounds.minWarningThresholdSeconds...TurnTimerBounds.maxWarningThresholdSeconds
+                in: TurnTimerBounds.minWarningThresholdSeconds...TurnTimerBounds.maxWarningThreshold(forSecondsPerMove: controller.snapshot.secondsPerMove)
             )
             .disabled(!controller.snapshot.isEnabled)
             Picker(

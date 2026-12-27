@@ -78,6 +78,18 @@ final class TurnTimerPreferencesTests: XCTestCase {
         defaults.set(invalidWarning, forKey: UserDefaultsTurnTimerPreferencesStore.defaultStorageKey)
         XCTAssertEqual(store.load(), .failure(.corruptedData))
 
+        let inconsistentWarningEqual = Data(#"{"secondsPerMove":5,"warningThresholdSeconds":5}"#.utf8)
+        defaults.set(inconsistentWarningEqual, forKey: UserDefaultsTurnTimerPreferencesStore.defaultStorageKey)
+        XCTAssertEqual(store.load(), .failure(.corruptedData))
+
+        let inconsistentWarningHigher = Data(#"{"secondsPerMove":5,"warningThresholdSeconds":10}"#.utf8)
+        defaults.set(inconsistentWarningHigher, forKey: UserDefaultsTurnTimerPreferencesStore.defaultStorageKey)
+        XCTAssertEqual(store.load(), .failure(.corruptedData))
+
+        XCTAssertEqual(TurnTimerBounds.maxWarningThreshold(forSecondsPerMove: 5), 4)
+        XCTAssertEqual(TurnTimerBounds.maxWarningThreshold(forSecondsPerMove: 10), 9)
+        XCTAssertEqual(TurnTimerBounds.maxWarningThreshold(forSecondsPerMove: 30), 15)
+
         XCTAssertNoThrow(try store.clear().get())
         XCTAssertEqual(store.load(), .success(nil))
     }

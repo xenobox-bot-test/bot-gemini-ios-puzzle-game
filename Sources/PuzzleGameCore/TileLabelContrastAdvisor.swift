@@ -243,6 +243,9 @@ public final class TileLabelContrastController {
         }
         var next = preference
         next.standard = standard
+        guard next != preference else {
+            return
+        }
         persist(next)
     }
 

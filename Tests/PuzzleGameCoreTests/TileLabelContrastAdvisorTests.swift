@@ -125,6 +125,51 @@ final class TileLabelContrastAdvisorTests: XCTestCase {
         XCTAssertEqual(saveFailController.preference, expectedPreference)
     }
 
+    func testNoOpSelectStandardSkipsSaveAndPreservesLastError() {
+        final class CountingStore: TileLabelContrastStore {
+            var stored: TileLabelContrastPreference?
+            var shouldThrow = false
+            var saveCalls = 0
+
+            func load() throws -> TileLabelContrastPreference? {
+                stored
+            }
+
+            func save(_ preference: TileLabelContrastPreference) throws {
+                saveCalls += 1
+                if shouldThrow {
+                    throw TileLabelContrastError.saveFailed
+                }
+                stored = preference
+            }
+
+            func clear() {
+                stored = nil
+                shouldThrow = false
+            }
+        }
+
+        let store = CountingStore()
+        let controller = TileLabelContrastController(store: store)
+        let baseline = controller.preference
+
+        store.shouldThrow = true
+        controller.selectStandard(.aaa)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.preference, baseline)
+        let savesBeforeNoOp = store.saveCalls
+
+        store.shouldThrow = false
+        controller.selectStandard(baseline.standard)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp)
+
+        controller.selectStandard(.aaa)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp + 1)
+        XCTAssertEqual(controller.preference.standard, .aaa)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testBadgeViewText() {

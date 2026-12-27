@@ -165,8 +165,8 @@ final class SoundAndHapticsProfileTests: XCTestCase {
         XCTAssertEqual(controller.lastError, .invalidVolumeRange)
 
         controller.selectPreset(baseline.preset)
-        controller.setMasterMuted(baseline.isMasterMuted)
-        controller.setSfxEnabled(baseline.isSfxEnabled)
+        controller.setMasterMuted(baseline.masterMuted)
+        controller.setSfxEnabled(baseline.sfxEnabled)
         XCTAssertFalse(controller.updateSfxVolume(baseline.sfxVolume))
         controller.setHapticIntensity(baseline.hapticIntensity)
         XCTAssertEqual(store.saveCalls, 0)

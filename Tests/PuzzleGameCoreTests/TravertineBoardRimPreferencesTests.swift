@@ -56,6 +56,31 @@ final class TravertineBoardRimPreferencesTests: XCTestCase {
             snapshot.effectiveRimThickness(scaleFactor: 3.0, isCompactLayout: false),
             accuracy: 0.0001
         )
+        XCTAssertEqual(
+            snapshot.effectiveRimThickness(scaleFactor: .infinity, isCompactLayout: false),
+            snapshot.effectiveRimThickness(scaleFactor: 3.0, isCompactLayout: false),
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            snapshot.effectiveRimThickness(scaleFactor: -.infinity, isCompactLayout: false),
+            snapshot.effectiveRimThickness(scaleFactor: 0.5, isCompactLayout: false),
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            snapshot.effectiveRimOpacity(ambientBrightness: .infinity),
+            snapshot.effectiveRimOpacity(ambientBrightness: 1.0),
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            snapshot.effectiveRimOpacity(ambientBrightness: -.infinity),
+            snapshot.effectiveRimOpacity(ambientBrightness: 0.0),
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            snapshot.effectiveRimOpacity(ambientBrightness: .nan),
+            snapshot.effectiveRimOpacity(ambientBrightness: 0.5),
+            accuracy: 0.0001
+        )
 
         XCTAssertGreaterThan(
             snapshot.effectiveRimOpacity(ambientBrightness: 0.1),

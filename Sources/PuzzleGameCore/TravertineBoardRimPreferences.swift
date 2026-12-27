@@ -137,7 +137,11 @@ public struct TravertineBoardRimPreferencesSnapshot: Codable, Equatable, Sendabl
 
     public func effectiveRimThickness(scaleFactor: Double, isCompactLayout: Bool) -> Double {
         let safeScale: Double
-        if scaleFactor.isFinite {
+        if scaleFactor == .infinity {
+            safeScale = TravertineBoardRimBounds.maxScaleFactor
+        } else if scaleFactor == -.infinity {
+            safeScale = TravertineBoardRimBounds.minScaleFactor
+        } else if scaleFactor.isFinite {
             safeScale = min(max(scaleFactor, TravertineBoardRimBounds.minScaleFactor), TravertineBoardRimBounds.maxScaleFactor)
         } else {
             safeScale = 1.0
@@ -153,7 +157,16 @@ public struct TravertineBoardRimPreferencesSnapshot: Codable, Equatable, Sendabl
         guard adaptiveContrastEnabled else {
             return TravertineBoardRimBounds.clampWarmthOpacity(warmthOpacity)
         }
-        let safeBrightness = ambientBrightness.isFinite ? min(max(ambientBrightness, 0.0), 1.0) : 0.5
+        let safeBrightness: Double
+        if ambientBrightness == .infinity {
+            safeBrightness = 1.0
+        } else if ambientBrightness == -.infinity {
+            safeBrightness = 0.0
+        } else if ambientBrightness.isFinite {
+            safeBrightness = min(max(ambientBrightness, 0.0), 1.0)
+        } else {
+            safeBrightness = 0.5
+        }
         let contrastMultiplier = 0.75 + (1.0 - safeBrightness) * 0.45
         let raw = warmthOpacity * contrastMultiplier
         guard raw.isFinite else { return 0.0 }

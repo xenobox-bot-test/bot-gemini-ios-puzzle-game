@@ -56,9 +56,18 @@ final class CeladonCrackGlazePreferencesTests: XCTestCase {
             enabled.specularSheen(viewingAngleDegrees: 5.0)
         )
         XCTAssertEqual(
-            enabled.specularSheen(viewingAngleDegrees: -10.0),
-            enabled.specularSheen(viewingAngleDegrees: 0.0),
+            enabled.specularSheen(viewingAngleDegrees: -45.0),
+            enabled.specularSheen(viewingAngleDegrees: 45.0),
             accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            enabled.specularSheen(viewingAngleDegrees: -120.0),
+            enabled.specularSheen(viewingAngleDegrees: 90.0),
+            accuracy: 0.0001
+        )
+        XCTAssertGreaterThan(
+            enabled.specularSheen(viewingAngleDegrees: -45.0),
+            enabled.specularSheen(viewingAngleDegrees: 0.0)
         )
     }
 

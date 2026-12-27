@@ -124,11 +124,15 @@ public struct OfflinePlayPreferencesSnapshot: Codable, Equatable, Sendable {
         }
     }
 
+    public var effectiveQueueLimit: Int {
+        queuePendingScores ? maxQueuedSubmissions : 0
+    }
+
     public func canQueueMoreSubmissions(currentQueuedCount: Int) -> Bool {
-        guard queuePendingScores, currentQueuedCount >= 0 else {
+        guard currentQueuedCount >= 0 else {
             return false
         }
-        return currentQueuedCount < maxQueuedSubmissions
+        return currentQueuedCount < effectiveQueueLimit
     }
 }
 
@@ -439,6 +443,16 @@ public struct OfflinePlayPreferencesCardView: View {
                     set: { _ = controller.setQueuePendingScores($0) }
                 )
             )
+            Stepper(
+                "Max Queued Submissions: \(controller.snapshot.effectiveQueueLimit)",
+                value: Binding(
+                    get: { controller.snapshot.maxQueuedSubmissions },
+                    set: { _ = controller.setMaxQueuedSubmissions($0) }
+                ),
+                in: OfflinePlayBounds.minQueueLimit...OfflinePlayBounds.maxQueueLimit,
+                step: 10
+            )
+            .disabled(!controller.snapshot.queuePendingScores)
         }
     }
 }

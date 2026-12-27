@@ -80,6 +80,56 @@ final class MoveReplayTimelineTests: XCTestCase {
         XCTAssertFalse(controller.snapshot.isPlaying)
     }
 
+    func testNoOpSeekPreservesLastErrorAndSkipsSave() {
+        final class CountingStore: MoveReplayTimelineStore {
+            var stored: MoveReplayTimelineSnapshot?
+            var shouldThrowOnSave = false
+            var saveCalls = 0
+
+            func load() throws -> MoveReplayTimelineSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: MoveReplayTimelineSnapshot) throws {
+                saveCalls += 1
+                if shouldThrowOnSave {
+                    throw MoveReplayTimelineError.saveFailed
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+                shouldThrowOnSave = false
+            }
+        }
+
+        let store = CountingStore()
+        let controller = MoveReplayTimelineController(store: store, maxSteps: 10)
+        controller.append(direction: .left, scoreAfter: 4, scoreDelta: 4, highestTile: 4, cells: [[4, 0], [0, 0]])
+        controller.append(direction: .right, scoreAfter: 12, scoreDelta: 8, highestTile: 8, cells: [[8, 0], [0, 0]])
+        XCTAssertEqual(controller.snapshot.currentIndex, 1)
+
+        store.shouldThrowOnSave = true
+        controller.stepBackward()
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot.currentIndex, 1)
+        let savesBeforeNoOp = store.saveCalls
+
+        store.shouldThrowOnSave = false
+        controller.seek(to: 1)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp)
+
+        controller.seek(to: 99)
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(store.saveCalls, savesBeforeNoOp)
+
+        controller.seek(to: 0)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot.currentIndex, 0)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewProgressLabel() {

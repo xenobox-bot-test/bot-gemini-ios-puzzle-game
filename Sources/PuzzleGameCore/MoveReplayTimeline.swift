@@ -218,8 +218,10 @@ public final class MoveReplayTimelineController {
 
     public func seek(to index: Int) {
         guard !snapshot.steps.isEmpty else { return }
+        let targetIndex = min(max(0, index), snapshot.steps.count - 1)
+        guard targetIndex != snapshot.currentIndex else { return }
         var next = snapshot
-        next.currentIndex = min(max(0, index), snapshot.steps.count - 1)
+        next.currentIndex = targetIndex
         persist(next)
     }
 

@@ -105,6 +105,8 @@ final class PlaytimeSessionTrackerTests: XCTestCase {
         )
 
         XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.clearError()
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
         XCTAssertFalse(corruptedController.recordDuration(seconds: 120, on: day1))
         corruptedController.startSession(at: day1)
         XCTAssertNil(corruptedController.endSession(at: day1.addingTimeInterval(60)))

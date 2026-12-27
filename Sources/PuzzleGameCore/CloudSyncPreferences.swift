@@ -30,6 +30,17 @@ public enum SyncConflictPolicy: String, Codable, CaseIterable, Equatable, Hashab
     public func resolve(localTimestampMs: Int64, remoteTimestampMs: Int64) -> SyncConflictResolution {
         switch self {
         case .newestTimestamp:
+            let localValid = localTimestampMs >= 0
+            let remoteValid = remoteTimestampMs >= 0
+            if !localValid && !remoteValid {
+                return .promptUser
+            }
+            if !localValid {
+                return .useRemote
+            }
+            if !remoteValid {
+                return .keepLocal
+            }
             if remoteTimestampMs > localTimestampMs {
                 return .useRemote
             }
@@ -110,7 +121,7 @@ public struct CloudSyncPreferencesSnapshot: Codable, Equatable, Sendable {
     }
 
     public func shouldSyncNow(isOnWifi: Bool, isBatteryLow: Bool, elapsedMinutes: Int) -> Bool {
-        guard isEnabled, !includedScopes.isEmpty, !isBatteryLow else {
+        guard isValid, isEnabled, !includedScopes.isEmpty, !isBatteryLow, elapsedMinutes >= 0 else {
             return false
         }
         if wifiOnly && !isOnWifi {

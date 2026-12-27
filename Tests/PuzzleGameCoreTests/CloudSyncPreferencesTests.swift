@@ -95,4 +95,18 @@ final class CloudSyncPreferencesTests: XCTestCase {
         let controller = CloudSyncPreferencesController(store: store)
         XCTAssertEqual(controller.lastError, .corruptedData)
     }
+
+    func testNegativeTimestampsAndInvalidElapsedOrIntervalGuards() {
+        XCTAssertEqual(SyncConflictPolicy.newestTimestamp.resolve(localTimestampMs: -1, remoteTimestampMs: -5), .promptUser)
+        XCTAssertEqual(SyncConflictPolicy.newestTimestamp.resolve(localTimestampMs: -1, remoteTimestampMs: 0), .useRemote)
+        XCTAssertEqual(SyncConflictPolicy.newestTimestamp.resolve(localTimestampMs: 500, remoteTimestampMs: -1), .keepLocal)
+        XCTAssertEqual(SyncConflictPolicy.newestTimestamp.resolve(localTimestampMs: 0, remoteTimestampMs: Int64.max), .useRemote)
+
+        let validSnapshot = CloudSyncPreferencesSnapshot(isEnabled: true, wifiOnly: false, autoSyncIntervalMinutes: 15)
+        XCTAssertFalse(validSnapshot.shouldSyncNow(isOnWifi: true, isBatteryLow: false, elapsedMinutes: -10))
+        XCTAssertTrue(validSnapshot.shouldSyncNow(isOnWifi: true, isBatteryLow: false, elapsedMinutes: 15))
+
+        let invalidIntervalSnapshot = CloudSyncPreferencesSnapshot(isEnabled: true, wifiOnly: false, autoSyncIntervalMinutes: 0)
+        XCTAssertFalse(invalidIntervalSnapshot.shouldSyncNow(isOnWifi: true, isBatteryLow: false, elapsedMinutes: 60))
+    }
 }

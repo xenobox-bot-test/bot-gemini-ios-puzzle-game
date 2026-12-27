@@ -121,6 +121,51 @@ final class MoveComboHistoryLogTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testBlankAndWhitespaceDuplicateIDsAreRejectedWithoutSaving() throws {
+        final class CountingStore: MoveComboHistoryLogStore {
+            var stored: MoveComboHistoryLogSnapshot?
+            var saveCalls = 0
+
+            func load() throws -> MoveComboHistoryLogSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: MoveComboHistoryLogSnapshot) throws {
+                saveCalls += 1
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let store = CountingStore()
+        let controller = MoveComboHistoryLogController(store: store)
+        XCTAssertFalse(controller.recordCombo(id: "   ", comboLength: 3, bonusPoints: 100, highestTile: 32))
+        XCTAssertEqual(controller.lastError, .invalidID)
+        XCTAssertEqual(store.saveCalls, 0)
+
+        XCTAssertTrue(controller.recordCombo(id: " c1 ", comboLength: 3, bonusPoints: 100, highestTile: 32))
+        XCTAssertEqual(controller.snapshot.entries.first?.id, "c1")
+        XCTAssertEqual(store.saveCalls, 1)
+
+        XCTAssertFalse(controller.recordCombo(id: "c1", comboLength: 4, bonusPoints: 150, highestTile: 64))
+        XCTAssertEqual(controller.lastError, .duplicateID)
+        XCTAssertEqual(store.saveCalls, 1)
+
+        let defaults = makeIsolatedDefaults()
+        let key = "test.move_combo_history_log.blank_id.v1"
+        let blankSnapshot = MoveComboHistoryLogSnapshot(entries: [
+            MoveComboHistoryEntry(id: "  ", comboLength: 2, bonusPoints: 40, highestTile: 8)
+        ])
+        let blankData = try JSONEncoder().encode(blankSnapshot)
+        defaults.set(blankData, forKey: key)
+        let loaded = MoveComboHistoryLogController(store: UserDefaultsMoveComboHistoryLogStore(userDefaults: defaults, key: key))
+        XCTAssertEqual(loaded.lastError, .corruptedData)
+        XCTAssertEqual(defaults.data(forKey: key), blankData)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardAndErrorBannerViews() {

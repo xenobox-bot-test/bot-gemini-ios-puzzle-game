@@ -143,6 +143,28 @@ final class DailyChallengeReminderScheduleTests: XCTestCase {
             XCTAssertEqual(error as? DailyChallengeReminderScheduleError, .corruptedData)
         }
     }
+
+    func testCorruptedDataBlocksMutationsUntilReset() {
+        let store = CountingDailyChallengeReminderScheduleStore()
+        store.shouldFailLoad = true
+        let controller = DailyChallengeReminderScheduleController(store: store)
+
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertFalse(controller.setEnabled(true))
+        XCTAssertFalse(controller.setReminderTime(hour: 18, minute: 0))
+        XCTAssertFalse(controller.toggleWeekday(.sunday))
+        XCTAssertFalse(controller.setActiveWeekdays([.monday]))
+        XCTAssertFalse(controller.setQuietHours(enabled: true))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertEqual(store.saveCallCount, 0)
+
+        controller.reset()
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(store.saveCallCount, 1)
+        XCTAssertTrue(controller.setEnabled(true))
+        XCTAssertTrue(controller.snapshot.isEnabled)
+        XCTAssertEqual(store.saveCallCount, 2)
+    }
 }
 
 private extension DailyChallengeReminderScheduleController {
@@ -154,10 +176,14 @@ private extension DailyChallengeReminderScheduleController {
 private final class CountingDailyChallengeReminderScheduleStore: DailyChallengeReminderScheduleStore {
     var storedSnapshot: DailyChallengeReminderScheduleSnapshot?
     var saveCallCount = 0
+    var shouldFailLoad = false
     var shouldFailSave = false
 
     func load() throws -> DailyChallengeReminderScheduleSnapshot? {
-        storedSnapshot
+        if shouldFailLoad {
+            throw DailyChallengeReminderScheduleError.corruptedData
+        }
+        return storedSnapshot
     }
 
     func save(_ snapshot: DailyChallengeReminderScheduleSnapshot) throws {

@@ -38,9 +38,18 @@ final class BasaltBoardTexturePreferencesTests: XCTestCase {
             enabled.effectiveShadowContrast(bevelAngleDegrees: 10.0)
         )
         XCTAssertEqual(
-            enabled.effectiveShadowContrast(bevelAngleDegrees: -15.0),
-            enabled.effectiveShadowContrast(bevelAngleDegrees: 0.0),
+            enabled.effectiveShadowContrast(bevelAngleDegrees: -45.0),
+            enabled.effectiveShadowContrast(bevelAngleDegrees: 45.0),
             accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            enabled.effectiveShadowContrast(bevelAngleDegrees: -120.0),
+            enabled.effectiveShadowContrast(bevelAngleDegrees: 90.0),
+            accuracy: 0.0001
+        )
+        XCTAssertGreaterThan(
+            enabled.effectiveShadowContrast(bevelAngleDegrees: -45.0),
+            enabled.effectiveShadowContrast(bevelAngleDegrees: 0.0)
         )
 
         XCTAssertEqual(enabled.dampnessReflection(ambientHumidity: .nan), 0.0)

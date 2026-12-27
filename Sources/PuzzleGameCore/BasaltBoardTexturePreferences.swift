@@ -137,8 +137,9 @@ public struct BasaltBoardTexturePreferencesSnapshot: Codable, Equatable, Sendabl
 
     public func effectiveShadowContrast(bevelAngleDegrees: Double) -> Double {
         guard bevelAngleDegrees.isFinite else { return 0.0 }
+        let absoluteAngle = abs(bevelAngleDegrees)
         let clampedAngle = min(
-            max(bevelAngleDegrees, BasaltBoardTextureBounds.minBevelAngleDegrees),
+            max(absoluteAngle, BasaltBoardTextureBounds.minBevelAngleDegrees),
             BasaltBoardTextureBounds.maxBevelAngleDegrees
         )
         let angleRatio = clampedAngle / BasaltBoardTextureBounds.maxBevelAngleDegrees

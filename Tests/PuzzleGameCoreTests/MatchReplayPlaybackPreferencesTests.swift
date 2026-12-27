@@ -105,4 +105,26 @@ final class MatchReplayPlaybackPreferencesTests: XCTestCase {
         XCTAssertTrue(corrupted.setLoopMode(.repeatSingle))
         XCTAssertEqual(corrupted.snapshot.loopMode, .repeatSingle)
     }
+
+    func testEffectiveStepDurationPreventsHalfSpeedOverflow() {
+        let noSkipHalfSpeed = MatchReplayPlaybackPreferencesSnapshot(
+            playbackSpeed: .half,
+            skipIdlePauses: false,
+            skipIdleThresholdSeconds: 4
+        )
+        let scaled = noSkipHalfSpeed.effectiveStepDuration(rawIntervalSeconds: .greatestFiniteMagnitude)
+        XCTAssertTrue(scaled.isFinite)
+        XCTAssertEqual(scaled, .greatestFiniteMagnitude)
+
+        let skipHalfSpeed = MatchReplayPlaybackPreferencesSnapshot(
+            playbackSpeed: .half,
+            skipIdlePauses: true,
+            skipIdleThresholdSeconds: 4
+        )
+        XCTAssertEqual(
+            skipHalfSpeed.effectiveStepDuration(rawIntervalSeconds: .greatestFiniteMagnitude),
+            8.0,
+            accuracy: 0.0001
+        )
+    }
 }

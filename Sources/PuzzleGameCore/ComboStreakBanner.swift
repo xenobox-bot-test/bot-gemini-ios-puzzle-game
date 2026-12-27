@@ -198,6 +198,9 @@ public final class ComboStreakController {
         }
         var next = snapshot
         next.recordCombo(comboCount)
+        guard next != snapshot else {
+            return false
+        }
         return persist(next)
     }
 
@@ -207,6 +210,9 @@ public final class ComboStreakController {
         }
         var next = snapshot
         next.clearCurrentCombo()
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 

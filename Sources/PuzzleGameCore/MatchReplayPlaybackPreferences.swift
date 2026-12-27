@@ -130,7 +130,8 @@ public struct MatchReplayPlaybackPreferencesSnapshot: Codable, Equatable, Sendab
         } else {
             cappedInterval = rawIntervalSeconds
         }
-        return cappedInterval / playbackSpeed.multiplier
+        let scaled = cappedInterval / playbackSpeed.multiplier
+        return scaled.isFinite ? scaled : Double.greatestFiniteMagnitude
     }
 }
 

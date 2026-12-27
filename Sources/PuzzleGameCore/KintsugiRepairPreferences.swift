@@ -80,11 +80,14 @@ public struct KintsugiRepairPreferencesSnapshot: Codable, Equatable, Sendable {
     public static let `default` = KintsugiRepairPreferencesSnapshot()
 
     public func seamOpacity(elapsedMs: Double, hasMergedSinceUndo: Bool) -> Double {
-        guard isEnabled, elapsedMs.isFinite, elapsedMs >= 0 else {
+        guard isEnabled else {
             return 0
         }
         if persistUntilNextMerge {
             return hasMergedSinceUndo ? 0 : metal.baseSheen
+        }
+        guard elapsedMs.isFinite, elapsedMs >= 0 else {
+            return 0
         }
         let duration = Double(fadeDurationMs)
         guard duration.isFinite, duration > 0, elapsedMs <= duration else {

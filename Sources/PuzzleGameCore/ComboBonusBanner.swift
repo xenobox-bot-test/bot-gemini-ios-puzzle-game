@@ -169,6 +169,9 @@ public final class ComboBonusBannerController {
             bonusPoints: shouldShow ? bonusPoints : 0,
             isBannerVisible: shouldShow
         )
+        guard updated != snapshot else {
+            return false
+        }
         return persist(updated)
     }
 

@@ -42,6 +42,11 @@ final class ShaleTileShadowPreferencesTests: XCTestCase {
             accuracy: 0.0001
         )
         XCTAssertEqual(
+            snapshot.effectiveBlurRadius(liftFactor: -.infinity, isDragging: false),
+            snapshot.effectiveBlurRadius(liftFactor: ShaleTileShadowBounds.minLiftFactor, isDragging: false),
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
             snapshot.effectiveBlurRadius(liftFactor: .nan, isDragging: false),
             snapshot.effectiveBlurRadius(liftFactor: 1.0, isDragging: false),
             accuracy: 0.0001

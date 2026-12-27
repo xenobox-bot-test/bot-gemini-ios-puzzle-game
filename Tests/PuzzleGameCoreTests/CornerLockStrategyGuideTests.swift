@@ -115,6 +115,9 @@ final class CornerLockStrategyGuideTests: XCTestCase {
         XCTAssertFalse(controller.setGuideVisible(false))
         XCTAssertFalse(controller.markLessonCompleted(.keepMaxInCorner))
         XCTAssertFalse(controller.markLessonIncomplete(.keepMaxInCorner))
+        XCTAssertFalse(controller.markLessonCompletedByID("nonexistent"))
+        XCTAssertEqual(controller.lastError, .corruptedData)
+        XCTAssertFalse(controller.setPreferredCorner(.topLeft))
         XCTAssertEqual(counting.saveCallCount, 0)
 
         controller.reset()

@@ -178,6 +178,9 @@ public final class MoveUndoQuotaController {
         }
         var next = snapshot
         next.refillForNewGame()
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 
@@ -187,6 +190,9 @@ public final class MoveUndoQuotaController {
         }
         var next = snapshot
         next.grantBonusCharges(count)
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 

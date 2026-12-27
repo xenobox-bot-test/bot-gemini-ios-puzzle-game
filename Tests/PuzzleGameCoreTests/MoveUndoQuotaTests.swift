@@ -139,6 +139,53 @@ final class MoveUndoQuotaTests: XCTestCase {
         XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
     }
 
+    func testNoOpRefillAndBonusChargesSkipSaveAndPreserveLastError() {
+        final class CountingMoveUndoQuotaStore: MoveUndoQuotaStore {
+            var stored: MoveUndoQuotaSnapshot?
+            var saveCalls = 0
+
+            func load() throws -> MoveUndoQuotaSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: MoveUndoQuotaSnapshot) throws {
+                saveCalls += 1
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let store = CountingMoveUndoQuotaStore()
+        let controller = MoveUndoQuotaController(store: store, maxCharges: 1)
+        XCTAssertTrue(controller.consumeUndo())
+        XCTAssertFalse(controller.consumeUndo())
+        XCTAssertEqual(controller.lastError, .exhausted)
+        let savesWhileExhausted = store.saveCalls
+
+        controller.grantBonusCharges(0)
+        XCTAssertEqual(controller.lastError, .exhausted)
+        XCTAssertEqual(store.saveCalls, savesWhileExhausted)
+
+        controller.grantBonusCharges(-2)
+        XCTAssertEqual(controller.lastError, .exhausted)
+        XCTAssertEqual(store.saveCalls, savesWhileExhausted)
+
+        controller.grantBonusCharges(1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot.remainingCharges, 1)
+        let savesWhileFull = store.saveCalls
+        XCTAssertEqual(savesWhileFull, savesWhileExhausted + 1)
+
+        controller.refillForNewGame()
+        XCTAssertEqual(store.saveCalls, savesWhileFull)
+
+        controller.grantBonusCharges(2)
+        XCTAssertEqual(store.saveCalls, savesWhileFull)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testMoveUndoQuotaBadgeViewText() {

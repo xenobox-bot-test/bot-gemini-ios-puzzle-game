@@ -68,6 +68,13 @@ public struct HintArrowStylePreferencesSnapshot: Codable, Equatable, Sendable {
 
     public static let `default` = HintArrowStylePreferencesSnapshot()
 
+    public func effectiveAmplitudePoints() -> Double {
+        guard isEnabled else {
+            return 0
+        }
+        return Double(Swift.min(6, Swift.max(3, strokePoints)))
+    }
+
     public func pulseOffset(elapsedMs: Double) -> Double {
         guard isEnabled, elapsedMs.isFinite, elapsedMs >= 0 else {
             return 0
@@ -80,8 +87,11 @@ public struct HintArrowStylePreferencesSnapshot: Codable, Equatable, Sendable {
         guard phase.isFinite else {
             return 0
         }
-        let value = sin(phase * 2.0 * .pi) * Double(strokePoints)
-        return value.isFinite ? value : 0
+        let value = sin(phase * 2.0 * .pi) * effectiveAmplitudePoints()
+        guard value.isFinite else {
+            return 0
+        }
+        return abs(value) < 1e-12 ? 0 : value
     }
 
     public func validated() -> HintArrowStylePreferencesSnapshot {

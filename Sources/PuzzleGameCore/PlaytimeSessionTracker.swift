@@ -226,6 +226,9 @@ public final class PlaytimeSessionController {
     }
 
     public func clearError() {
+        guard lastError != .corruptedData else {
+            return
+        }
         lastError = nil
     }
 

@@ -135,8 +135,26 @@ public struct LimestoneDustRipplePreferencesSnapshot: Codable, Equatable, Sendab
     }
 
     public func effectiveRadiusPoints(dropImpact: Double, elapsedSeconds: Double) -> Double {
-        let safeImpact = dropImpact.isFinite ? min(max(dropImpact, 0.0), LimestoneDustRippleBounds.maxDropImpact) : 0.0
-        let safeElapsed = elapsedSeconds.isFinite ? max(elapsedSeconds, 0.0) : 0.0
+        let safeImpact: Double
+        if dropImpact == .infinity {
+            safeImpact = LimestoneDustRippleBounds.maxDropImpact
+        } else if dropImpact == -.infinity {
+            safeImpact = 0.0
+        } else if dropImpact.isFinite {
+            safeImpact = min(max(dropImpact, 0.0), LimestoneDustRippleBounds.maxDropImpact)
+        } else {
+            safeImpact = 0.0
+        }
+        let safeElapsed: Double
+        if elapsedSeconds == .infinity {
+            safeElapsed = 1.0
+        } else if elapsedSeconds == -.infinity {
+            safeElapsed = 0.0
+        } else if elapsedSeconds.isFinite {
+            safeElapsed = max(elapsedSeconds, 0.0)
+        } else {
+            safeElapsed = 0.0
+        }
         let expansion = min(safeElapsed, 1.0)
         let raw = rippleRadiusPoints * (0.5 + safeImpact * 0.25) * expansion
         guard raw.isFinite, raw > 0.0 else { return 0.0 }

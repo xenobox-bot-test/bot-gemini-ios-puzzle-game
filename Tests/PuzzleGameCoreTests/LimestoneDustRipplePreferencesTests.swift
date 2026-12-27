@@ -53,6 +53,29 @@ final class LimestoneDustRipplePreferencesTests: XCTestCase {
             20.0,
             accuracy: 0.0001
         )
+        XCTAssertEqual(
+            snapshot.effectiveRadiusPoints(dropImpact: .infinity, elapsedSeconds: 1.0),
+            40.0,
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            snapshot.effectiveRadiusPoints(dropImpact: -.infinity, elapsedSeconds: 1.0),
+            20.0,
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            snapshot.effectiveRadiusPoints(dropImpact: 2.0, elapsedSeconds: .infinity),
+            40.0,
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            snapshot.effectiveRadiusPoints(dropImpact: 2.0, elapsedSeconds: -.infinity),
+            0.0,
+            accuracy: 0.0001
+        )
+        XCTAssertFalse(
+            snapshot.effectiveRadiusPoints(dropImpact: -0.0, elapsedSeconds: -0.0).sign == .minus
+        )
 
         XCTAssertEqual(snapshot.effectiveRippleOpacity(elapsedSeconds: 0.5, totalDurationSeconds: 0.0), 0.0)
         XCTAssertEqual(snapshot.effectiveRippleOpacity(elapsedSeconds: 1.0, totalDurationSeconds: 1.0), 0.0)

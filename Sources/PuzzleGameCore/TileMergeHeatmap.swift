@@ -30,7 +30,10 @@ public struct TileMergeHeatmapSnapshot: Codable, Equatable, Sendable {
     }
 
     public var totalMerges: Int {
-        counts.reduce(0, +)
+        counts.reduce(0) { sum, value in
+            let (next, overflow) = sum.addingReportingOverflow(value)
+            return overflow ? Int.max : next
+        }
     }
 
     public var maxCellMerges: Int {
@@ -38,7 +41,7 @@ public struct TileMergeHeatmapSnapshot: Codable, Equatable, Sendable {
     }
 
     public var isEmpty: Bool {
-        totalMerges == 0
+        counts.allSatisfy { $0 == 0 }
     }
 
     public var hottestCoordinate: TileMergeHeatmapCoordinate? {
@@ -74,6 +77,7 @@ public enum TileMergeHeatmapError: Error, Equatable, Sendable {
     case invalidBoardSize
     case outOfBounds
     case invalidCount
+    case countOverflow
 
     public var userFacingMessage: String {
         switch self {
@@ -87,6 +91,8 @@ public enum TileMergeHeatmapError: Error, Equatable, Sendable {
             return "Tile coordinate is outside the board."
         case .invalidCount:
             return "Merge count must not be negative."
+        case .countOverflow:
+            return "Merge count exceeds the supported maximum."
         }
     }
 }
@@ -206,8 +212,14 @@ public final class TileMergeHeatmapController {
         guard count > 0 else {
             return false
         }
+        let index = row * snapshot.boardSize + column
+        let (nextCount, overflow) = snapshot.counts[index].addingReportingOverflow(count)
+        guard !overflow else {
+            lastError = .countOverflow
+            return false
+        }
         var updatedCounts = snapshot.counts
-        updatedCounts[row * snapshot.boardSize + column] += count
+        updatedCounts[index] = nextCount
         return persist(TileMergeHeatmapSnapshot(boardSize: snapshot.boardSize, counts: updatedCounts))
     }
 

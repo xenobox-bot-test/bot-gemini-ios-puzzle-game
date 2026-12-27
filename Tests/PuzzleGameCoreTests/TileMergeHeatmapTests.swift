@@ -118,6 +118,47 @@ final class TileMergeHeatmapTests: XCTestCase {
         XCTAssertNil(controller.lastError)
     }
 
+    func testMergeCountOverflowIsRejectedWithoutCrashingOrSaving() {
+        final class CountingStore: TileMergeHeatmapStore {
+            var stored: TileMergeHeatmapSnapshot?
+            var saveCalls = 0
+
+            func load() throws -> TileMergeHeatmapSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: TileMergeHeatmapSnapshot) throws {
+                saveCalls += 1
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        var initialCounts = Array(repeating: 0, count: 16)
+        initialCounts[0] = Int.max - 2
+        initialCounts[1] = 10
+        let initial = TileMergeHeatmapSnapshot(boardSize: 4, counts: initialCounts)
+        XCTAssertFalse(initial.isEmpty)
+        XCTAssertEqual(initial.totalMerges, Int.max)
+
+        let store = CountingStore()
+        store.stored = initial
+        let controller = TileMergeHeatmapController(store: store, defaultBoardSize: 4)
+
+        XCTAssertFalse(controller.recordMerge(row: 0, column: 0, count: 5))
+        XCTAssertEqual(controller.lastError, .countOverflow)
+        XCTAssertEqual(store.saveCalls, 0)
+        XCTAssertEqual(controller.snapshot.count(row: 0, column: 0), Int.max - 2)
+
+        XCTAssertTrue(controller.recordMerge(row: 0, column: 0, count: 2))
+        XCTAssertEqual(controller.snapshot.count(row: 0, column: 0), Int.max)
+        XCTAssertEqual(store.saveCalls, 1)
+        XCTAssertNil(controller.lastError)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardAndErrorBannerViews() {

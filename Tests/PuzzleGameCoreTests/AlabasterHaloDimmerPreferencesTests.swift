@@ -56,6 +56,21 @@ final class AlabasterHaloDimmerPreferencesTests: XCTestCase {
             steady.effectiveHaloOpacity(idleSeconds: 5.0),
             accuracy: 0.0001
         )
+        XCTAssertEqual(
+            steady.effectiveHaloOpacity(idleSeconds: -2.0),
+            steady.effectiveHaloOpacity(idleSeconds: 0.0),
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            steady.effectiveHaloOpacity(idleSeconds: .nan),
+            steady.effectiveHaloOpacity(idleSeconds: 0.0),
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            steady.effectiveHaloOpacity(idleSeconds: .infinity),
+            steady.effectiveHaloOpacity(idleSeconds: 0.0),
+            accuracy: 0.0001
+        )
 
         XCTAssertEqual(autoDim.focusRingContrast(ambientBrightness: .nan), 0.0)
         XCTAssertEqual(autoDim.focusRingContrast(ambientBrightness: .infinity), 0.0)

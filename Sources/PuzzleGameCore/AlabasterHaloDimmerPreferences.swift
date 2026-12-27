@@ -133,14 +133,14 @@ public struct AlabasterHaloDimmerPreferencesSnapshot: Codable, Equatable, Sendab
     }
 
     public func effectiveHaloOpacity(idleSeconds: Double) -> Double {
-        guard idleSeconds.isFinite, idleSeconds >= 0.0, dimmerFadeSeconds.isFinite, dimmerFadeSeconds > 0.0 else {
-            return 0.0
-        }
         let base = haloOpacity * warmthTone.luminanceScale
         guard base.isFinite else { return 0.0 }
         if !autoDimIdleEnabled {
             let clamped = min(max(base, 0.0), 1.0)
             return clamped == 0.0 ? 0.0 : clamped
+        }
+        guard idleSeconds.isFinite, idleSeconds >= 0.0, dimmerFadeSeconds.isFinite, dimmerFadeSeconds > 0.0 else {
+            return 0.0
         }
         let progress = min(idleSeconds / dimmerFadeSeconds, 1.0)
         let dimmed = base * (1.0 - 0.65 * progress)

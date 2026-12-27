@@ -143,6 +143,8 @@ public struct ShaleTileShadowPreferencesSnapshot: Codable, Equatable, Sendable {
         let safeLift: Double
         if liftFactor == .infinity {
             safeLift = ShaleTileShadowBounds.maxLiftFactor
+        } else if liftFactor == -.infinity {
+            safeLift = ShaleTileShadowBounds.minLiftFactor
         } else if liftFactor.isFinite {
             safeLift = min(max(liftFactor, ShaleTileShadowBounds.minLiftFactor), ShaleTileShadowBounds.maxLiftFactor)
         } else {

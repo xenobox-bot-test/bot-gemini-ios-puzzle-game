@@ -70,6 +70,43 @@ final class SessionGoalChecklistTests: XCTestCase {
         XCTAssertEqual(controller.snapshot.completedCount, 1)
     }
 
+    func testSaveFailurePreservesSnapshotAndNoOpPreservesLastError() {
+        final class FailingSessionGoalChecklistStore: SessionGoalChecklistStore {
+            var stored = SessionGoalChecklistSnapshot()
+            var saveError: Error?
+
+            func load() throws -> SessionGoalChecklistSnapshot {
+                stored
+            }
+
+            func save(_ snapshot: SessionGoalChecklistSnapshot) throws {
+                if let saveError {
+                    throw saveError
+                }
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = SessionGoalChecklistSnapshot()
+                saveError = nil
+            }
+        }
+
+        let store = FailingSessionGoalChecklistStore()
+        let controller = SessionGoalChecklistController(store: store)
+        XCTAssertTrue(controller.markCompleted(.makeFirstMerge))
+        let expectedSnapshot = controller.snapshot
+
+        store.saveError = SessionGoalChecklistError.saveFailed
+        XCTAssertFalse(controller.markCompleted(.reachTile64))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, expectedSnapshot)
+
+        XCTAssertFalse(controller.markCompleted(.makeFirstMerge))
+        XCTAssertEqual(controller.lastError, .saveFailed)
+        XCTAssertEqual(controller.snapshot, expectedSnapshot)
+    }
+
     #if canImport(SwiftUI)
     @available(macOS 11.0, iOS 14.0, *)
     func testCardViewVisualStatesBadgeAndAccessibilityStrings() {

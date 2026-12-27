@@ -152,7 +152,6 @@ public final class SessionGoalChecklistController {
             return false
         }
         guard !snapshot.isCompleted(item) else {
-            lastError = nil
             return false
         }
         let updated = SessionGoalChecklistSnapshot(completedItems: snapshot.completedItems + [item])

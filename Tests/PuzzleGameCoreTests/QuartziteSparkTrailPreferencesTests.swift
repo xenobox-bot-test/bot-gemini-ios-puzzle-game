@@ -44,6 +44,14 @@ final class QuartziteSparkTrailPreferencesTests: XCTestCase {
             snapshot.effectiveParticleCount(velocity: 10.0, isReduceMotionActive: false)
         )
         XCTAssertEqual(snapshot.effectiveParticleCount(velocity: .nan, isReduceMotionActive: false), 6)
+        XCTAssertEqual(
+            snapshot.effectiveParticleCount(velocity: .infinity, isReduceMotionActive: false),
+            snapshot.effectiveParticleCount(velocity: QuartziteSparkTrailBounds.maxVelocity, isReduceMotionActive: false)
+        )
+        XCTAssertEqual(
+            snapshot.effectiveParticleCount(velocity: -.infinity, isReduceMotionActive: false),
+            snapshot.effectiveParticleCount(velocity: QuartziteSparkTrailBounds.maxVelocity, isReduceMotionActive: false)
+        )
 
         XCTAssertEqual(snapshot.effectiveTrailOpacity(streakLevel: 4, isReduceMotionActive: true), 0.0)
         XCTAssertGreaterThan(

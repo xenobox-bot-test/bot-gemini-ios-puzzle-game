@@ -114,4 +114,27 @@ final class MoveHistoryStripPreferencesTests: XCTestCase {
         XCTAssertEqual(controller.snapshot, .default)
         XCTAssertNil(controller.error)
     }
+
+    @MainActor
+    func testHiddenPlacementSyncsWithEnabledToggle() {
+        let store = InMemoryMoveHistoryStripPreferencesStore()
+        let controller = MoveHistoryStripPreferencesController(store: store)
+        XCTAssertTrue(controller.snapshot.isEffectivelyVisible)
+
+        XCTAssertTrue(controller.setPlacement(.hidden))
+        XCTAssertFalse(controller.snapshot.isEnabled)
+        XCTAssertEqual(controller.snapshot.placement, .hidden)
+        XCTAssertFalse(controller.snapshot.isEffectivelyVisible)
+        XCTAssertEqual(controller.snapshot.displayedMoveCount(totalMoves: 8), 0)
+
+        XCTAssertTrue(controller.setEnabled(true))
+        XCTAssertTrue(controller.snapshot.isEnabled)
+        XCTAssertEqual(controller.snapshot.placement, .bottom)
+        XCTAssertTrue(controller.snapshot.isEffectivelyVisible)
+        XCTAssertEqual(controller.snapshot.displayedMoveCount(totalMoves: 8), 6)
+
+        XCTAssertTrue(controller.setPlacement(.top))
+        XCTAssertTrue(controller.snapshot.isEnabled)
+        XCTAssertEqual(controller.snapshot.placement, .top)
+    }
 }

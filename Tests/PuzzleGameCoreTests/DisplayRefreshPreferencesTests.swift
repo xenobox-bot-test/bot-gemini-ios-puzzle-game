@@ -49,6 +49,14 @@ final class DisplayRefreshPreferencesTests: XCTestCase {
             30
         )
         XCTAssertEqual(
+            adaptive.effectiveTargetFramesPerSecond(deviceMaxFramesPerSecond: 60, isLowPowerMode: true),
+            30
+        )
+        XCTAssertEqual(
+            adaptive.effectiveTargetFramesPerSecond(deviceMaxFramesPerSecond: 60, thermalState: .serious),
+            30
+        )
+        XCTAssertEqual(
             adaptive.effectiveTargetFramesPerSecond(deviceMaxFramesPerSecond: 120, isPaused: true),
             15
         )

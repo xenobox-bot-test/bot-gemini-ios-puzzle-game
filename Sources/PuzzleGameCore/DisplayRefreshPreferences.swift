@@ -110,16 +110,17 @@ public struct DisplayRefreshPreferencesSnapshot: Codable, Equatable, Sendable {
         if isPaused && dropToIdleRateWhenPaused {
             return min(idleFramesPerSecond, hardwareCap)
         }
+        let moderateThrottleCap = hardwareCap <= 60 ? 30 : 60
         var target = min(mode.targetFramesPerSecond, hardwareCap)
         if throttleInLowPowerMode && isLowPowerMode {
-            target = min(target, 60)
+            target = min(target, moderateThrottleCap)
         }
         if throttleOnThermalPressure {
             switch thermalState {
             case .nominal, .fair:
                 break
             case .serious:
-                target = min(target, 60)
+                target = min(target, moderateThrottleCap)
             case .critical:
                 target = min(target, 30)
             }

@@ -258,6 +258,9 @@ public final class LoginStreakRewardController {
     }
 
     public func clearError() {
+        guard lastError != .corruptedData else {
+            return
+        }
         lastError = nil
     }
 

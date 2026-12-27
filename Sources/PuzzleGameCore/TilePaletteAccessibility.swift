@@ -189,6 +189,9 @@ public final class TilePaletteAccessibilityController {
     }
 
     public func clearError() {
+        guard lastError != .corruptedData else {
+            return
+        }
         lastError = nil
     }
 

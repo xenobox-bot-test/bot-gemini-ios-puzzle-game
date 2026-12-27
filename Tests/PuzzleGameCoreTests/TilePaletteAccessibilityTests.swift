@@ -88,6 +88,8 @@ final class TilePaletteAccessibilityTests: XCTestCase {
         let corruptedController = TilePaletteAccessibilityController(store: corruptedStore)
 
         XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.clearError()
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
         corruptedController.selectPaletteMode(.highContrast)
         corruptedController.setUsesBoldLabels(true)
         corruptedController.setReducesMotion(true)

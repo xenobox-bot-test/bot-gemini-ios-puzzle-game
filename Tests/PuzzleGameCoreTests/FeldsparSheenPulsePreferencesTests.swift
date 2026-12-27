@@ -41,6 +41,10 @@ final class FeldsparSheenPulsePreferencesTests: XCTestCase {
         XCTAssertEqual(snapshot.normalizedAngleRadians(tiltOffsetDegrees: 100.0), .pi / 2.0, accuracy: 0.0001)
         XCTAssertEqual(snapshot.normalizedAngleRadians(tiltOffsetDegrees: -100.0), 0.0, accuracy: 0.0001)
         XCTAssertEqual(snapshot.normalizedAngleRadians(tiltOffsetDegrees: .nan), .pi / 4.0, accuracy: 0.0001)
+        XCTAssertEqual(snapshot.normalizedAngleRadians(tiltOffsetDegrees: .infinity), .pi / 2.0, accuracy: 0.0001)
+        XCTAssertEqual(snapshot.normalizedAngleRadians(tiltOffsetDegrees: -.infinity), 0.0, accuracy: 0.0001)
+        XCTAssertFalse(snapshot.normalizedAngleRadians(tiltOffsetDegrees: -.infinity).sign == .minus)
+        XCTAssertEqual(snapshot.normalizedAngleRadians(tiltOffsetDegrees: -0.0), .pi / 4.0, accuracy: 0.0001)
     }
 
     func testCodableRoundTripAndStrictValidation() throws {

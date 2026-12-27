@@ -170,6 +170,9 @@ public final class SwipeSensitivityController {
             minimumDistance: preset.defaultMinimumDistance,
             allowDiagonalTolerance: snapshot.allowDiagonalTolerance
         )
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 
@@ -182,6 +185,9 @@ public final class SwipeSensitivityController {
             minimumDistance: distance,
             allowDiagonalTolerance: snapshot.allowDiagonalTolerance
         )
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 

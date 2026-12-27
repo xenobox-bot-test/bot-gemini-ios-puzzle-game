@@ -124,6 +124,8 @@ final class LoginStreakRewardTests: XCTestCase {
         let corruptedController = LoginStreakRewardController(store: corruptedStore)
 
         XCTAssertEqual(corruptedController.lastError, .corruptedData)
+        corruptedController.clearError()
+        XCTAssertEqual(corruptedController.lastError, .corruptedData)
         XCTAssertNil(corruptedController.claimDailyReward(on: day1))
         XCTAssertEqual(corruptedController.lastError, .corruptedData)
         XCTAssertEqual(corruptedController.snapshot.currentStreak, 0)

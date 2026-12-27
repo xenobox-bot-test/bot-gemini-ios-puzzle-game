@@ -103,4 +103,19 @@ final class VoiceOverAnnouncementProfileTests: XCTestCase {
         let controller = VoiceOverAnnouncementProfileController(store: store)
         XCTAssertEqual(controller.lastError, .corruptedData)
     }
+
+    func testClockRollbackAndExtremeTimestampsDoNotSuppressOrOverflow() {
+        let controller = VoiceOverAnnouncementProfileController()
+        XCTAssertTrue(controller.setCooldownMs(500))
+
+        XCTAssertNotNil(controller.recordEvent(.milestoneReached(tileValue: 512), atMillis: 10_000))
+        XCTAssertNil(controller.recordEvent(.milestoneReached(tileValue: 1024), atMillis: 10_200))
+
+        XCTAssertNotNil(controller.recordEvent(.milestoneReached(tileValue: 1024), atMillis: 2_000))
+        XCTAssertNil(controller.recordEvent(.milestoneReached(tileValue: 2048), atMillis: 2_400))
+        XCTAssertNotNil(controller.recordEvent(.milestoneReached(tileValue: 2048), atMillis: 2_500))
+
+        XCTAssertNotNil(controller.recordEvent(.invalidMove(direction: "left"), atMillis: Int64.min + 1))
+        XCTAssertNotNil(controller.recordEvent(.invalidMove(direction: "right"), atMillis: Int64.max))
+    }
 }

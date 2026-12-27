@@ -360,8 +360,11 @@ public final class VoiceOverAnnouncementProfileController: ObservableObject {
         guard let message = snapshot.formatAnnouncement(for: event) else {
             return nil
         }
-        if let previous = lastAnnouncementTimeMs, nowMs - previous < Int64(snapshot.cooldownMs) {
-            return nil
+        if let previous = lastAnnouncementTimeMs, nowMs >= previous {
+            let (elapsed, overflow) = nowMs.subtractingReportingOverflow(previous)
+            if !overflow && elapsed < Int64(snapshot.cooldownMs) {
+                return nil
+            }
         }
         lastAnnouncementTimeMs = nowMs
         lastAnnouncement = message

@@ -277,6 +277,9 @@ public final class WeeklyQuestController {
         }
         var next = snapshot
         next.recordProgress(metric: metric, delta: delta, on: date)
+        guard next != snapshot else {
+            return
+        }
         persist(next)
     }
 

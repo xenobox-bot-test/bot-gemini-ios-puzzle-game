@@ -152,4 +152,45 @@ final class WeeklyQuestTests: XCTestCase {
         XCTAssertEqual(saveFailController.lastError, .corruptedData)
         XCTAssertEqual(saveFailController.snapshot, expectedSnapshot)
     }
+
+    func testNoOpRecordSkipsSaveAndPreservesLastError() {
+        final class CountingWeeklyQuestStore: WeeklyQuestStore {
+            var stored: WeeklyQuestSnapshot?
+            var saveCalls = 0
+
+            func load() throws -> WeeklyQuestSnapshot? {
+                stored
+            }
+
+            func save(_ snapshot: WeeklyQuestSnapshot) throws {
+                saveCalls += 1
+                stored = snapshot
+            }
+
+            func clear() {
+                stored = nil
+            }
+        }
+
+        let date = Date(timeIntervalSince1970: 1_765_000_000)
+        let store = CountingWeeklyQuestStore()
+        let controller = WeeklyQuestController(store: store, referenceDate: date)
+
+        XCTAssertNil(controller.claim(questID: "weekly.missing", on: date))
+        let errorBeforeNoOp = controller.lastError
+        XCTAssertNotNil(errorBeforeNoOp)
+
+        controller.record(metric: .mergeCount, delta: 0, on: date)
+        XCTAssertEqual(store.saveCalls, 0)
+        XCTAssertEqual(controller.lastError, errorBeforeNoOp)
+
+        controller.record(metric: .mergeCount, delta: -5, on: date)
+        XCTAssertEqual(store.saveCalls, 0)
+        XCTAssertEqual(controller.lastError, errorBeforeNoOp)
+
+        controller.record(metric: .mergeCount, delta: 250, on: date)
+        XCTAssertEqual(store.saveCalls, 1)
+        XCTAssertNil(controller.lastError)
+        XCTAssertEqual(controller.snapshot.completedCount, 1)
+    }
 }

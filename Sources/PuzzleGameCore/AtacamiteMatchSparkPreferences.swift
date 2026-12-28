@@ -1,0 +1,216 @@
+import Foundation
+
+public enum AtacamiteMatchSparkStyle: String, Codable, CaseIterable, Sendable, Equatable {
+    case off
+    case subtle
+    case spark
+    case burst
+}
+
+public enum AtacamiteMatchSparkError: Error, Sendable, Equatable {
+    case storageEncodingFailed
+    case storageWriteFailed
+}
+
+public struct AtacamiteMatchSparkSettings: Codable, Sendable, Equatable {
+    public static let defaultDurationSeconds: Double = 0.64
+    public static let minDurationSeconds: Double = 0.14
+    public static let maxDurationSeconds: Double = 2.9
+
+    public static let defaultSparkRadius: Double = 6.5
+    public static let minSparkRadius: Double = 1.2
+    public static let maxSparkRadius: Double = 24.0
+
+    public static let defaultOpacity: Double = 0.84
+    public static let minOpacity: Double = 0.12
+    public static let maxOpacity: Double = 1.0
+
+    public static let defaultMinComboCount: Int = 3
+    public static let minAllowedComboCount: Int = 1
+    public static let maxAllowedComboCount: Int = 22
+
+    public var isEnabled: Bool
+    public var style: AtacamiteMatchSparkStyle
+    public var durationSeconds: Double
+    public var sparkRadius: Double
+    public var opacity: Double
+    public var minComboCount: Int
+    public var respectsReduceMotion: Bool
+
+    public init(
+        isEnabled: Bool = true,
+        style: AtacamiteMatchSparkStyle = .subtle,
+        durationSeconds: Double = Self.defaultDurationSeconds,
+        sparkRadius: Double = Self.defaultSparkRadius,
+        opacity: Double = Self.defaultOpacity,
+        minComboCount: Int = Self.defaultMinComboCount,
+        respectsReduceMotion: Bool = true
+    ) {
+        self.isEnabled = isEnabled
+        self.style = style
+        self.durationSeconds = Self.clampDurationSeconds(durationSeconds)
+        self.sparkRadius = Self.clampSparkRadius(sparkRadius)
+        self.opacity = Self.clampOpacity(opacity)
+        self.minComboCount = Self.clampMinComboCount(minComboCount)
+        self.respectsReduceMotion = respectsReduceMotion
+    }
+
+    public static func clampDurationSeconds(_ value: Double) -> Double {
+        guard value.isFinite else {
+            if value == .infinity { return maxDurationSeconds }
+            if value == -.infinity { return minDurationSeconds }
+            return defaultDurationSeconds
+        }
+        let normalized = value == 0.0 ? 0.0 : value
+        return min(max(normalized, minDurationSeconds), maxDurationSeconds)
+    }
+
+    public static func clampSparkRadius(_ value: Double) -> Double {
+        guard value.isFinite else {
+            if value == .infinity { return maxSparkRadius }
+            if value == -.infinity { return minSparkRadius }
+            return defaultSparkRadius
+        }
+        let normalized = value == 0.0 ? 0.0 : value
+        return min(max(normalized, minSparkRadius), maxSparkRadius)
+    }
+
+    public static func clampOpacity(_ value: Double) -> Double {
+        guard value.isFinite else {
+            if value == .infinity { return maxOpacity }
+            if value == -.infinity { return minOpacity }
+            return defaultOpacity
+        }
+        let normalized = value == 0.0 ? 0.0 : value
+        return min(max(normalized, minOpacity), maxOpacity)
+    }
+
+    public static func clampMinComboCount(_ value: Int) -> Int {
+        min(max(value, minAllowedComboCount), maxAllowedComboCount)
+    }
+
+    public func normalized() -> AtacamiteMatchSparkSettings {
+        AtacamiteMatchSparkSettings(
+            isEnabled: isEnabled,
+            style: style,
+            durationSeconds: durationSeconds,
+            sparkRadius: sparkRadius,
+            opacity: opacity,
+            minComboCount: minComboCount,
+            respectsReduceMotion: respectsReduceMotion
+        )
+    }
+
+    public func resolvedSpark(
+        comboCount: Int,
+        scaleMultiplier: Double,
+        isReduceMotionEnabled: Bool
+    ) -> AtacamiteMatchSparkPlan {
+        let clamped = normalized()
+        guard clamped.isEnabled, clamped.style != .off, comboCount >= clamped.minComboCount else {
+            return AtacamiteMatchSparkPlan(
+                isVisible: false,
+                style: .off,
+                durationSeconds: 0.0,
+                sparkRadius: 0.0,
+                opacity: 0.0
+            )
+        }
+
+        let safeMultiplier: Double
+        if scaleMultiplier.isFinite {
+            let normalizedMultiplier = scaleMultiplier == 0.0 ? 0.0 : scaleMultiplier
+            safeMultiplier = min(max(normalizedMultiplier, 0.5), 2.0)
+        } else if scaleMultiplier == .infinity {
+            safeMultiplier = 2.0
+        } else if scaleMultiplier == -.infinity {
+            safeMultiplier = 0.5
+        } else {
+            safeMultiplier = 1.0
+        }
+
+        let resolvedRadius = Self.clampSparkRadius(clamped.sparkRadius * safeMultiplier)
+
+        if clamped.respectsReduceMotion && isReduceMotionEnabled {
+            return AtacamiteMatchSparkPlan(
+                isVisible: true,
+                style: .subtle,
+                durationSeconds: 0.0,
+                sparkRadius: clamped.sparkRadius,
+                opacity: clamped.opacity
+            )
+        }
+
+        return AtacamiteMatchSparkPlan(
+            isVisible: true,
+            style: clamped.style,
+            durationSeconds: clamped.durationSeconds,
+            sparkRadius: resolvedRadius,
+            opacity: clamped.opacity
+        )
+    }
+}
+
+public struct AtacamiteMatchSparkPlan: Sendable, Equatable {
+    public let isVisible: Bool
+    public let style: AtacamiteMatchSparkStyle
+    public let durationSeconds: Double
+    public let sparkRadius: Double
+    public let opacity: Double
+
+    public init(
+        isVisible: Bool,
+        style: AtacamiteMatchSparkStyle,
+        durationSeconds: Double,
+        sparkRadius: Double,
+        opacity: Double
+    ) {
+        self.isVisible = isVisible
+        self.style = style
+        self.durationSeconds = durationSeconds == 0.0 ? 0.0 : durationSeconds
+        self.sparkRadius = sparkRadius == 0.0 ? 0.0 : sparkRadius
+        self.opacity = opacity == 0.0 ? 0.0 : opacity
+    }
+}
+
+public final class AtacamiteMatchSparkPreferences: @unchecked Sendable {
+    public static let storageKey = "com.puzzlegame.atacamiteMatchSparkPreferences.v1"
+
+    private let userDefaults: UserDefaults
+    private let key: String
+    private let encoder = JSONEncoder()
+    private let decoder = JSONDecoder()
+
+    public init(
+        userDefaults: UserDefaults = .standard,
+        storageKey: String = AtacamiteMatchSparkPreferences.storageKey
+    ) {
+        self.userDefaults = userDefaults
+        self.key = storageKey
+    }
+
+    public func load() -> AtacamiteMatchSparkSettings {
+        guard let data = userDefaults.data(forKey: key),
+              let decoded = try? decoder.decode(AtacamiteMatchSparkSettings.self, from: data) else {
+            return AtacamiteMatchSparkSettings()
+        }
+        return decoded.normalized()
+    }
+
+    @discardableResult
+    public func save(_ settings: AtacamiteMatchSparkSettings) -> Result<Void, AtacamiteMatchSparkError> {
+        let normalized = settings.normalized()
+        guard let data = try? encoder.encode(normalized) else {
+            return .failure(.storageEncodingFailed)
+        }
+        userDefaults.set(data, forKey: key)
+        guard userDefaults.data(forKey: key) != nil else {
+            return .failure(.storageWriteFailed)
+        }
+        return .success(())
+    }
+
+    public func reset() {
+        userDefaults.removeObject(forKey: key)
+    }
+}

@@ -1,0 +1,137 @@
+import XCTest
+@testable import PuzzleGameCore
+
+final class CinnabarHintPulsePreferencesTests: XCTestCase {
+    private var suiteName: String!
+    private var defaults: UserDefaults!
+    private var preferences: CinnabarHintPulsePreferences!
+
+    override func setUp() {
+        super.setUp()
+        suiteName = "CinnabarHintPulsePreferencesTests.\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suiteName)!
+        defaults.removePersistentDomain(forName: suiteName)
+        preferences = CinnabarHintPulsePreferences(userDefaults: defaults)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suiteName)
+        preferences = nil
+        defaults = nil
+        suiteName = nil
+        super.tearDown()
+    }
+
+    func testDefaultsSaveLoadAndReset() {
+        XCTAssertEqual(preferences.load(), CinnabarHintPulseSettings())
+
+        let custom = CinnabarHintPulseSettings(
+            isEnabled: true,
+            style: .flare,
+            durationSeconds: 1.05,
+            pulseRadius: 8.5,
+            opacity: 0.9,
+            minComboCount: 3,
+            respectsReduceMotion: false
+        )
+        XCTAssertNoThrow(try preferences.save(custom).get())
+        XCTAssertEqual(preferences.load(), custom)
+
+        preferences.reset()
+        XCTAssertEqual(preferences.load(), CinnabarHintPulseSettings())
+    }
+
+    func testClampingGuardsInfiniteNaNAndNegativeZero() {
+        let extreme = CinnabarHintPulseSettings(
+            durationSeconds: .infinity,
+            pulseRadius: -0.0,
+            opacity: -.infinity,
+            minComboCount: 999
+        )
+        XCTAssertEqual(extreme.durationSeconds, CinnabarHintPulseSettings.maxDurationSeconds)
+        XCTAssertEqual(extreme.pulseRadius, CinnabarHintPulseSettings.minPulseRadius)
+        XCTAssertEqual(extreme.pulseRadius.sign, .plus)
+        XCTAssertEqual(extreme.opacity, CinnabarHintPulseSettings.minOpacity)
+        XCTAssertEqual(extreme.minComboCount, CinnabarHintPulseSettings.maxAllowedComboCount)
+
+        let nanValues = CinnabarHintPulseSettings(
+            durationSeconds: .nan,
+            pulseRadius: .nan,
+            opacity: .nan,
+            minComboCount: -3
+        )
+        XCTAssertEqual(nanValues.durationSeconds, CinnabarHintPulseSettings.defaultDurationSeconds)
+        XCTAssertEqual(nanValues.pulseRadius, CinnabarHintPulseSettings.defaultPulseRadius)
+        XCTAssertEqual(nanValues.opacity, CinnabarHintPulseSettings.defaultOpacity)
+        XCTAssertEqual(nanValues.minComboCount, CinnabarHintPulseSettings.minAllowedComboCount)
+    }
+
+    func testResolvedPulseWhenDisabledOffOrBelowThreshold() {
+        let disabled = CinnabarHintPulseSettings(isEnabled: false, style: .pulse)
+        XCTAssertFalse(disabled.resolvedPulse(comboCount: 5, scaleMultiplier: 1.0, isReduceMotionEnabled: false).isVisible)
+
+        let offStyle = CinnabarHintPulseSettings(isEnabled: true, style: .off)
+        XCTAssertFalse(offStyle.resolvedPulse(comboCount: 5, scaleMultiplier: 1.0, isReduceMotionEnabled: false).isVisible)
+
+        let settings = CinnabarHintPulseSettings(isEnabled: true, style: .soft, minComboCount: 4)
+        let belowPlan = settings.resolvedPulse(comboCount: 2, scaleMultiplier: 1.0, isReduceMotionEnabled: false)
+        XCTAssertFalse(belowPlan.isVisible)
+        XCTAssertEqual(belowPlan.durationSeconds.sign, .plus)
+        XCTAssertEqual(belowPlan.pulseRadius.sign, .plus)
+        XCTAssertEqual(belowPlan.opacity.sign, .plus)
+    }
+
+    func testResolvedPulseAdaptsToReduceMotion() {
+        let settings = CinnabarHintPulseSettings(
+            isEnabled: true,
+            style: .flare,
+            durationSeconds: 1.1,
+            pulseRadius: 7.5,
+            opacity: 0.85,
+            minComboCount: 2,
+            respectsReduceMotion: true
+        )
+        let plan = settings.resolvedPulse(comboCount: 5, scaleMultiplier: 1.5, isReduceMotionEnabled: true)
+        XCTAssertTrue(plan.isVisible)
+        XCTAssertEqual(plan.style, .soft)
+        XCTAssertEqual(plan.durationSeconds, 0.0)
+        XCTAssertEqual(plan.pulseRadius, 7.5)
+    }
+
+    func testResolvedPulseHandlesNonFiniteAndNegativeZeroScale() {
+        let settings = CinnabarHintPulseSettings(
+            isEnabled: true,
+            style: .pulse,
+            durationSeconds: 0.52,
+            pulseRadius: 6.0,
+            opacity: 0.8,
+            minComboCount: 2,
+            respectsReduceMotion: false
+        )
+        let infPlan = settings.resolvedPulse(comboCount: 4, scaleMultiplier: .infinity, isReduceMotionEnabled: false)
+        XCTAssertEqual(infPlan.pulseRadius, 12.0, accuracy: 0.001)
+
+        let negInfPlan = settings.resolvedPulse(comboCount: 4, scaleMultiplier: -.infinity, isReduceMotionEnabled: false)
+        XCTAssertEqual(negInfPlan.pulseRadius, 3.0, accuracy: 0.001)
+
+        let nanPlan = settings.resolvedPulse(comboCount: 4, scaleMultiplier: .nan, isReduceMotionEnabled: false)
+        XCTAssertEqual(nanPlan.pulseRadius, 6.0, accuracy: 0.001)
+
+        let negZeroPlan = settings.resolvedPulse(comboCount: 4, scaleMultiplier: -0.0, isReduceMotionEnabled: false)
+        XCTAssertEqual(negZeroPlan.pulseRadius, 3.0, accuracy: 0.001)
+    }
+
+    func testLoadRecoversFromCorruptedAndOutOfRangeJSON() {
+        defaults.set(Data("corrupt".utf8), forKey: CinnabarHintPulsePreferences.storageKey)
+        XCTAssertEqual(preferences.load(), CinnabarHintPulseSettings())
+
+        let outOfRange = #"{"isEnabled":true,"style":"pulse","durationSeconds":25,"pulseRadius":0.1,"opacity":4,"minComboCount":0,"respectsReduceMotion":false}"#
+        defaults.set(Data(outOfRange.utf8), forKey: CinnabarHintPulsePreferences.storageKey)
+        let loaded = preferences.load()
+        XCTAssertEqual(loaded.style, .pulse)
+        XCTAssertEqual(loaded.durationSeconds, CinnabarHintPulseSettings.maxDurationSeconds)
+        XCTAssertEqual(loaded.pulseRadius, CinnabarHintPulseSettings.minPulseRadius)
+        XCTAssertEqual(loaded.opacity, CinnabarHintPulseSettings.maxOpacity)
+        XCTAssertEqual(loaded.minComboCount, CinnabarHintPulseSettings.minAllowedComboCount)
+    }
+}

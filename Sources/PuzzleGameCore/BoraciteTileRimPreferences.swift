@@ -1,0 +1,216 @@
+import Foundation
+
+public enum BoraciteTileRimStyle: String, Codable, CaseIterable, Sendable, Equatable {
+    case off
+    case fine
+    case rim
+    case chalk
+}
+
+public enum BoraciteTileRimError: Error, Sendable, Equatable {
+    case storageEncodingFailed
+    case storageWriteFailed
+}
+
+public struct BoraciteTileRimSettings: Codable, Sendable, Equatable {
+    public static let defaultDurationSeconds: Double = 0.46
+    public static let minDurationSeconds: Double = 0.1
+    public static let maxDurationSeconds: Double = 2.2
+
+    public static let defaultRimWidth: Double = 3.8
+    public static let minRimWidth: Double = 0.4
+    public static let maxRimWidth: Double = 15.5
+
+    public static let defaultOpacity: Double = 0.87
+    public static let minOpacity: Double = 0.19
+    public static let maxOpacity: Double = 1.0
+
+    public static let defaultMinComboCount: Int = 3
+    public static let minAllowedComboCount: Int = 1
+    public static let maxAllowedComboCount: Int = 23
+
+    public var isEnabled: Bool
+    public var style: BoraciteTileRimStyle
+    public var durationSeconds: Double
+    public var rimWidth: Double
+    public var opacity: Double
+    public var minComboCount: Int
+    public var respectsReduceMotion: Bool
+
+    public init(
+        isEnabled: Bool = true,
+        style: BoraciteTileRimStyle = .fine,
+        durationSeconds: Double = Self.defaultDurationSeconds,
+        rimWidth: Double = Self.defaultRimWidth,
+        opacity: Double = Self.defaultOpacity,
+        minComboCount: Int = Self.defaultMinComboCount,
+        respectsReduceMotion: Bool = true
+    ) {
+        self.isEnabled = isEnabled
+        self.style = style
+        self.durationSeconds = Self.clampDurationSeconds(durationSeconds)
+        self.rimWidth = Self.clampRimWidth(rimWidth)
+        self.opacity = Self.clampOpacity(opacity)
+        self.minComboCount = Self.clampMinComboCount(minComboCount)
+        self.respectsReduceMotion = respectsReduceMotion
+    }
+
+    public static func clampDurationSeconds(_ value: Double) -> Double {
+        guard value.isFinite else {
+            if value == .infinity { return maxDurationSeconds }
+            if value == -.infinity { return minDurationSeconds }
+            return defaultDurationSeconds
+        }
+        let normalized = value == 0.0 ? 0.0 : value
+        return min(max(normalized, minDurationSeconds), maxDurationSeconds)
+    }
+
+    public static func clampRimWidth(_ value: Double) -> Double {
+        guard value.isFinite else {
+            if value == .infinity { return maxRimWidth }
+            if value == -.infinity { return minRimWidth }
+            return defaultRimWidth
+        }
+        let normalized = value == 0.0 ? 0.0 : value
+        return min(max(normalized, minRimWidth), maxRimWidth)
+    }
+
+    public static func clampOpacity(_ value: Double) -> Double {
+        guard value.isFinite else {
+            if value == .infinity { return maxOpacity }
+            if value == -.infinity { return minOpacity }
+            return defaultOpacity
+        }
+        let normalized = value == 0.0 ? 0.0 : value
+        return min(max(normalized, minOpacity), maxOpacity)
+    }
+
+    public static func clampMinComboCount(_ value: Int) -> Int {
+        min(max(value, minAllowedComboCount), maxAllowedComboCount)
+    }
+
+    public func normalized() -> BoraciteTileRimSettings {
+        BoraciteTileRimSettings(
+            isEnabled: isEnabled,
+            style: style,
+            durationSeconds: durationSeconds,
+            rimWidth: rimWidth,
+            opacity: opacity,
+            minComboCount: minComboCount,
+            respectsReduceMotion: respectsReduceMotion
+        )
+    }
+
+    public func resolvedRim(
+        comboCount: Int,
+        scaleMultiplier: Double,
+        isReduceMotionEnabled: Bool
+    ) -> BoraciteTileRimPlan {
+        let clamped = normalized()
+        guard clamped.isEnabled, clamped.style != .off, comboCount >= clamped.minComboCount else {
+            return BoraciteTileRimPlan(
+                isVisible: false,
+                style: .off,
+                durationSeconds: 0.0,
+                rimWidth: 0.0,
+                opacity: 0.0
+            )
+        }
+
+        let safeMultiplier: Double
+        if scaleMultiplier.isFinite {
+            let normalizedMultiplier = scaleMultiplier == 0.0 ? 0.0 : scaleMultiplier
+            safeMultiplier = min(max(normalizedMultiplier, 0.5), 2.0)
+        } else if scaleMultiplier == .infinity {
+            safeMultiplier = 2.0
+        } else if scaleMultiplier == -.infinity {
+            safeMultiplier = 0.5
+        } else {
+            safeMultiplier = 1.0
+        }
+
+        let resolvedDimension = Self.clampRimWidth(clamped.rimWidth * safeMultiplier)
+
+        if clamped.respectsReduceMotion && isReduceMotionEnabled {
+            return BoraciteTileRimPlan(
+                isVisible: true,
+                style: .fine,
+                durationSeconds: 0.0,
+                rimWidth: clamped.rimWidth,
+                opacity: clamped.opacity
+            )
+        }
+
+        return BoraciteTileRimPlan(
+            isVisible: true,
+            style: clamped.style,
+            durationSeconds: clamped.durationSeconds,
+            rimWidth: resolvedDimension,
+            opacity: clamped.opacity
+        )
+    }
+}
+
+public struct BoraciteTileRimPlan: Sendable, Equatable {
+    public let isVisible: Bool
+    public let style: BoraciteTileRimStyle
+    public let durationSeconds: Double
+    public let rimWidth: Double
+    public let opacity: Double
+
+    public init(
+        isVisible: Bool,
+        style: BoraciteTileRimStyle,
+        durationSeconds: Double,
+        rimWidth: Double,
+        opacity: Double
+    ) {
+        self.isVisible = isVisible
+        self.style = style
+        self.durationSeconds = durationSeconds == 0.0 ? 0.0 : durationSeconds
+        self.rimWidth = rimWidth == 0.0 ? 0.0 : rimWidth
+        self.opacity = opacity == 0.0 ? 0.0 : opacity
+    }
+}
+
+public final class BoraciteTileRimPreferences: @unchecked Sendable {
+    public static let storageKey = "com.puzzlegame.boraciteTileRimPreferences.v1"
+
+    private let userDefaults: UserDefaults
+    private let key: String
+    private let encoder = JSONEncoder()
+    private let decoder = JSONDecoder()
+
+    public init(
+        userDefaults: UserDefaults = .standard,
+        storageKey: String = BoraciteTileRimPreferences.storageKey
+    ) {
+        self.userDefaults = userDefaults
+        self.key = storageKey
+    }
+
+    public func load() -> BoraciteTileRimSettings {
+        guard let data = userDefaults.data(forKey: key),
+              let decoded = try? decoder.decode(BoraciteTileRimSettings.self, from: data) else {
+            return BoraciteTileRimSettings()
+        }
+        return decoded.normalized()
+    }
+
+    @discardableResult
+    public func save(_ settings: BoraciteTileRimSettings) -> Result<Void, BoraciteTileRimError> {
+        let normalized = settings.normalized()
+        guard let data = try? encoder.encode(normalized) else {
+            return .failure(.storageEncodingFailed)
+        }
+        userDefaults.set(data, forKey: key)
+        guard userDefaults.data(forKey: key) != nil else {
+            return .failure(.storageWriteFailed)
+        }
+        return .success(())
+    }
+
+    public func reset() {
+        userDefaults.removeObject(forKey: key)
+    }
+}

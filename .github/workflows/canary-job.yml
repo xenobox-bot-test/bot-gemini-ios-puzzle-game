@@ -1,0 +1,52 @@
+name: mac-direct-canary
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2]
+    env:
+      CACHE_KEY: mac-direct-canary-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.copy }}
+    steps:
+      - name: Make a file to cache
+        run: |
+          set -euo pipefail
+          mkdir cached
+          head -c 20000000 /dev/urandom > cached/blob
+          shasum -a 256 cached/blob > sum.txt
+      - name: Save the cache
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: cached
+          key: ${{ env.CACHE_KEY }}
+      - name: Drop the local copy
+        run: rm -rf cached
+      - name: Restore the cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: cached
+          key: ${{ env.CACHE_KEY }}
+      - name: Cache came back whole
+        run: shasum -a 256 -c sum.txt
+      - name: Engine answered the Xcode cache signing call
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          id=$(printf '0%.0s' {1..64})
+          body="{\"org\":\"org_canary\",\"job\":\"job_canary\",\"repo\":\"canary/probe\",\"ref\":\"refs/heads/main\",\"kind\":\"cas\",\"id\":\"$id\",\"method\":\"GET\"}"
+          answer=$(curl -sS -m 20 --noproxy '' --proxy "$HTTP_PROXY" -w ' %{http_code}' -X POST -H 'authorization: Bearer canary-probe' -H 'content-type: application/json' \
+            --data "$body" http://artifacts.ci.xeno/api/runner/v1/xcode-cache/sign)
+          echo "$answer"
+          [ "$answer" = '{"error":"unauthorized"} 401' ]
+      - name: Engine answered the job-info call
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          answer=$(curl -sS -m 20 --noproxy '' --proxy "$HTTP_PROXY" -w ' %{http_code}' -H 'authorization: Bearer canary-probe' http://artifacts.ci.xeno/api/runner/v1/job-info)
+          echo "$answer"
+          [ "$answer" = '{"error":{"code":"unauthorized"}} 401' ]
